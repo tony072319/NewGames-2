@@ -1,0 +1,286 @@
+[
+  {
+    "id": "z_array_return", "stage": ["foundation", "core"], "tags": ["机缘"], "when": {"lore": "temple_marks"}, "weight": 14,
+    "text": "筑基之后，你回了一趟青石镇。镇口的破庙还在，屋顶又塌了一角。你跨进门槛，脚底下忽然亮了：砖缝里、墙根下，一道道细线往地底扎，密得像树根，全朝着那三个铜钱磨出的圆印收拢。三钱翁蹲在老地方，三枚铜钱停在指间，没有落下去。",
+    "loreText": [{"when": {"lore": "array_seen"}, "text": "这些线你上一世看过。这一回你数了数，比记得的又多了几道。"}],
+    "options": [
+      {"id": "ask", "text": "蹲下来，问他这是什么",
+       "outcome": {"text": "你在他对面蹲下。他把你从头看到脚，铜钱在指间转了一圈。“看得见了？”他说，“看得见就好办。夜里来，白天人多，砖底下的东西怕吵。”他缺着两颗门牙笑了笑，这一回没有打哑谜。", "effects": [{"lore": "array_seen"}, {"rel": "sanqian", "add": 10}, {"codex": "npcs", "id": "sanqian"}, {"queue": "z_array_truth", "after": 1}]}},
+      {"id": "probe", "text": "把神识探进地底", "check": {"attr": "wuxing", "base": 25},
+       "outcomes": {
+         "success": {"text": "神识顺着线往下走了三十丈，碰到一块东西，不是石头，也不是铁，是从天上掉下来的。它在转，很慢。每转一圈，你魂魄里就有什么跟着紧一下。三钱翁咳了一声：“摸着了？夜里来，我同你讲。”", "effects": [{"lore": "array_seen"}, {"stat": "cultivation", "add": 40}, {"codex": "npcs", "id": "sanqian"}, {"queue": "z_array_truth", "after": 1}]},
+         "fail": {"text": "神识探下去不到三丈，被一股力道原样弹了回来。你眼前一黑，鼻血滴在圆印上，立时被砖吃了进去。三钱翁递过来半块脏布。“筑基的神识，够看，不够摸。夜里来，我同你讲。”", "effects": [{"lore": "array_seen"}, {"stat": "lifespan", "add": -3}, {"codex": "npcs", "id": "sanqian"}, {"queue": "z_array_truth", "after": 1}]}}},
+      {"id": "again", "text": "「我又来了，这回也筑基了」", "when": {"lore": "array_seen"}, "lore": true,
+       "outcome": {"text": "三钱翁抬头看了你很久，铜钱从指间掉下去一枚，他没有捡。“回来两趟的，你是头一个。”他拍了拍身边的砖，让你坐。“上回同你讲到哪儿了？我不记得。你记得，你讲给我听，我看看对不对。”", "effects": [{"lore": "array_seen"}, {"rel": "sanqian", "add": 25}, {"codex": "npcs", "id": "sanqian"}, {"queue": "z_array_truth", "after": 1}]}},
+      {"id": "leave", "text": "退出门去，当没看见",
+       "outcome": {"text": "你退到门槛外，那些线就看不见了。庙还是那座破庙，墙根还是那个老乞丐。你转身往镇里走，听见他在背后说：“看见了就是看见了，退出去也不算。”三枚铜钱落地，响了三声。", "effects": [{"lore": "array_seen"}, {"attr": "xinxing", "add": 1}, {"codex": "npcs", "id": "sanqian"}]}}
+    ]
+  },
+  {
+    "id": "z_array_truth", "kind": "chain",
+    "text": "夜里，三钱翁把三枚铜钱摆在那三个圆印上，严丝合缝。“九百八十八年落在后山的不是星星，是一块阵基。有人拿这方天地做阵，把日子钉在一千年上。他一回不成，天地就退回去重来一回。”他拿指甲敲了敲砖。“你头一回落地那夜，正压在阵眼上。你不是给挑中的，是给夹住的。”",
+    "options": [
+      {"id": "who", "text": "问他：布阵的是谁",
+       "outcome": {"text": "他朝天上指了指，又朝东南指了指。“名字我忘了。只记得他隔些年出来讲一回道，讲完了往上冲，冲不过去，咱们就都回去。”他把铜钱一枚枚收起来。“我守在这儿，是他叫我守的，还是我自己要守的，也忘了。”", "effects": [{"rel": "sanqian", "add": 10}, {"stat": "cultivation", "add": 20}]}},
+      {"id": "how", "text": "问他：这阵破得了么",
+       "outcome": {"text": "“破得了。”他答得很快，像是等这句话等了很多回。“铜钱是钥匙，我是锁。得我肯，还得你到了那一天站得住。”他把红绳串着的三枚铜钱塞给你。“先拿着。信不信得过你，我还要再看。”", "effects": [{"item": "copper_charm", "give": true}, {"codex": "items", "id": "copper_charm"}, {"rel": "sanqian", "add": 15}, {"flag": "z_asked_break", "set": true}]}},
+      {"id": "you", "text": "问他：你守了多久",
+       "outcome": {"text": "他掰着指头数，数到第三根就停了。“墙根这三个印子，是我一回一回摆出来的。砖磨穿过两层。”他抬眼看你。“坐下来问我这句的，你是头一个。前头那个说书的，只问了怎么出去。”", "effects": [{"rel": "sanqian", "add": 20}, {"attr": "xinxing", "add": 1}]}}
+    ]
+  },
+  {
+    "id": "z_guizang_lecture", "kind": "chronicle", "year": 1080, "until": 1100, "stage": ["foundation", "core"], "tags": ["大机缘"],
+    "text": "玄黄历一千零八十年，归藏真人出世，在玄水泽讲道三日。泽上不设坛，他就坐在水面上。方圆千里的筑基、金丹挤满了岸，没有一个人敢御器。头一日讲吐纳，第二日讲生死，你听得懂的不到三成，丹田里的灵力却自己转了起来。第三日散场，人人低头退走。他的目光从几千人头顶扫过去，在你身上停住了。“那位小友，”他的声音不大，整片大泽都听得见，“我们是不是见过？”",
+    "loreText": [
+      {"when": {"lore": "array_seen"}, "text": "他身上有东西在转，很慢。破庙地底下那块，一模一样。"},
+      {"when": {"lore": "guizang_met"}, "text": "这句话他上一世也问过，一字不差。"}
+    ],
+    "options": [
+      {"id": "deny", "text": "「晚辈头一回得见真人」",
+       "outcome": {"text": "他看了你三息。“是么。”他笑了一下，“活得久了，看谁都眼熟。”他起身踏水而去。岸上几千人这才敢喘气，有人拿眼角瞟你，往旁边挪了半步。你回去闭关一年，把三日所听一点一点嚼碎了。只有那一句问话嚼不动，一直硌在那里。", "effects": [{"lore": "guizang_met"}, {"stat": "cultivation", "add": 80}, {"codex": "npcs", "id": "guizang"}]}},
+      {"id": "stare", "text": "迎着他的目光，不答", "check": {"attr": "xinxing", "base": 25},
+       "outcomes": {
+         "success": {"text": "化神修士的目光压在身上，像背了一座山。你没有低头。他点了点头：“骨头轻，心倒沉。”这话的前半句，你在青石镇一个老乞丐嘴里听过。他走后，你发觉经脉被那一眼冲宽了一分，三日所听的道，有一半自己通了。", "effects": [{"lore": "guizang_met"}, {"stat": "cultivation", "add": 100}, {"attr": "xinxing", "add": 1}, {"codex": "npcs", "id": "guizang"}]},
+         "fail": {"text": "你撑了两息，膝盖先软了，跪进岸边的泥里。他收回目光，说了声“罢了”，踏水走了。旁人只当你失了礼数。你自己知道，他看你的时候是在找一样东西，没有找着。三日所听的道，你回去慢慢磨，也够用上几十年。", "effects": [{"lore": "guizang_met"}, {"stat": "cultivation", "add": 60}, {"codex": "npcs", "id": "guizang"}]}}},
+      {"id": "seen", "text": "「见过。每一回都见」", "when": {"lore": "array_seen"}, "lore": true,
+       "outcome": {"text": "泽上静了很久。他没有动怒，只把你从头到脚又看了一遍，像看一枚夹在旧书里忘了取的书签。“原来卡在这儿。”他低声说，随手弹来一缕清气。“一千二百四十年那一天，你若还在，到近处来看。”清气入体，三日所听的道忽然全通了。岸上的人离你又远了三步。", "effects": [{"lore": "guizang_met"}, {"stat": "cultivation", "add": 120}, {"flag": "z_guizang_invite", "set": true}, {"rel": "guizang", "add": 10}, {"codex": "npcs", "id": "guizang"}]}},
+      {"id": "odds", "text": "「真人这回有几成把握」", "when": {"lore": "saw_world_end"}, "lore": true,
+       "outcome": {"text": "他脸上的笑收了。“你记得。”这不是问话。几千人听不懂你们在说什么，只看见水面无风起了一圈纹。“不到一成，”他说，“每回多半分。”他看了你一会儿，又添一句：“你若肯帮我，或许不止半分。若不肯，也由你。到那天，叫我一声。”", "effects": [{"lore": "guizang_met"}, {"stat": "cultivation", "add": 100}, {"flag": "z_guizang_invite", "set": true}, {"rel": "guizang", "add": 15}, {"codex": "npcs", "id": "guizang"}]}}
+    ]
+  },
+  {
+    "id": "z_thin_air", "kind": "chronicle", "year": 1200, "until": 1220, "stage": ["foundation", "core"],
+    "text": "玄黄历一千二百年。你晨起吐纳，一口气吸到底，丹田里只落下往年的六成。起初你当是自己老了。后来坊市的聚气丹涨到三十块灵石一粒，还买不着；各家下山收徒，十年测不出一个能引气入体的孩子；炼气的老修士成批坐化，没有一个筑基的补上来。天地像一只漏了底的碗。同你一辈的人里，还在往前走的已经凑不齐一桌酒。",
+    "loreText": [{"when": {"lore": "saw_world_end"}, "text": "你知道碗底的水流去了哪里。还有四十年。"}],
+    "options": [
+      {"id": "hoard", "text": "封山，守住自家那点灵气",
+       "outcome": {"text": "你封了山，把聚灵的阵缩到三丈方圆。灵气是守住了。山下来求一处吐纳之地的小辈，在禁制外跪了七日，后来不见了。你没有去问他们往哪里去了。", "effects": [{"stat": "cultivation", "add": 60}, {"attr": "xinxing", "add": -1}]}},
+      {"id": "share", "text": "开阵，放小辈进来吐纳",
+       "outcome": {"text": "你撤了禁制。十几个炼气小辈挤在门外的石坪上打坐，夜里咳嗽声此起彼伏，你自己的进境慢了一半。三年后其中一个筑了基，是这十年方圆千里唯一的一个。那孩子给你磕了三个头，下山去了，没有说去哪里。", "effects": [{"stat": "cultivation", "add": 20}, {"attr": "xinxing", "add": 1}, {"attr": "qiyun", "add": 1}]}},
+      {"id": "trace", "text": "追查灵气往哪里去了", "check": {"attr": "wuxing", "base": 20, "bonus": [{"when": {"lore": "array_seen"}, "add": 20}]},
+       "outcomes": {
+         "success": {"text": "你放出神识，跟着一缕灵气走。它不散，也不落，一路往东南去，汇进玄水泽上空一个看不见的口子里。四面八方的灵气都在往那里淌。有人在把整方天地的灵气收作一口气，留着一次用。", "effects": [{"stat": "cultivation", "add": 50}, {"attr": "wuxing", "add": 1}]},
+         "fail": {"text": "你跟丢了。那缕灵气飘出三百里就淡得辨不清，你只知道它没有散，是被什么带走了。回程路过三座空了的山门，门匾还挂着，石阶缝里长了草。最后一座的门槛上搁着一只碗，碗里有半碗雨水。", "effects": [{"stat": "cultivation", "add": 20}]}}},
+      {"id": "count", "text": "「不必查了，我见过尽头」", "when": {"lore": "saw_world_end"}, "lore": true,
+       "outcome": {"text": "你没有封山，也没有去查。你把剩下四十年要做的事一条条写在纸上：要见的人，要回的破庙，要问的那句话。写完数了数，只有五条。你把纸烧了，起身下山，头一站是青石镇。", "effects": [{"stat": "cultivation", "add": 40}, {"attr": "xinxing", "add": 1}, {"rel": "sanqian", "add": 10}]}}
+    ]
+  },
+  {
+    "id": "z_world_end", "kind": "chronicle", "year": 1240, "until": 1260,
+    "when": {"not": {"all": [{"lore": "array_seen"}, {"lore": "guizang_met"}, {"lore": "saw_world_end"}]}},
+    "text": "玄黄历一千二百四十年，冬。东南方的天亮了三日没有黑。第四日，一道人影自玄水泽上升起，越升越高，所过之处云分两边。你身边还活着的人都仰着头，有人跪下，有人在哭。那是归藏真人，此界千年来头一个冲击飞升的人。他升到看不见的地方，停了一停。然后天从他停住的那一点开始裂。裂纹往四面走，没有声音，像冬天河面上的冰。裂纹后面什么也没有。",
+    "loreText": [{"when": {"lore": "saw_world_end"}, "text": "你见过这道裂纹。上一世，它也是从那一点开始的。"}],
+    "options": [
+      {"id": "watch", "text": "睁着眼，看到最后",
+       "outcome": {"text": "裂纹走到你头顶，走过去，走到天的另一边。山还在，河还在，只是都薄了，薄得像纸上画的。你抬起手，隔着手背看见了后头的天。没有疼。很远的地方有人在数数，数到一千，停了。你把这一幕从头到尾刻进魂魄里：哪一年，哪一方，哪一个人，从哪一点裂开。你活了这么久，同辈一个个送走，原来是为了赶上看这一眼。你不甘心只看这一眼。", "effects": [{"lore": "saw_world_end"}, {"die": "world_end"}]}},
+      {"id": "run", "text": "往青石镇的方向赶",
+       "outcome": {"text": "你往西北赶。你也说不清去那里做什么，只记得镇口有座破庙，庙里有个摆弄铜钱的老乞丐。赶出三百里，脚下的山河一片片褪了颜色，先是红，再是青，最后连黑白也没有了。路还在往前伸，已经没有东西可踩。你没能赶到。那三枚铜钱，这会儿该是落在地上了。下一回，你要早些动身。", "effects": [{"lore": "saw_world_end"}, {"die": "world_end"}]}},
+      {"id": "shout", "text": "朝天上那个人喊",
+       "outcome": {"text": "你朝天喊了一声。喊的什么，你自己也没听清。天上那人低了一下头，隔着整片裂开的天看了你一眼。那一眼里没有恶意，只有一点歉意，像是走路的人踩了一只蚂蚁，回头看了看。然后天合上了，是往回合的。日子一年一年倒着走，走过你结识的每一个人，走过你埋下的每一座坟，走到一千年，停住。你记住了那张脸。", "effects": [{"lore": "saw_world_end"}, {"die": "world_end"}]}}
+    ]
+  },
+  {
+    "id": "z_choice", "kind": "chronicle", "year": 1240, "until": 1260, "tags": ["大机缘"],
+    "when": {"all": [{"lore": "array_seen"}, {"lore": "guizang_met"}, {"lore": "saw_world_end"}]},
+    "text": "玄黄历一千二百四十年，冬。东南的天又亮了三日。这一回你没有在别处等。你站在青石镇口的破庙里，脚下的阵纹亮得发烫，全往那三个圆印里收。镇子早已不是当年的镇子，庙还是那座庙。三钱翁蹲在墙根，三枚铜钱已经摆好了。“他升上去了，”他说，“这回你来得及。要怎么着，你说。”庙顶的破洞里，天开始裂。裂纹走得很慢，够你做一件事，只够一件。",
+    "options": [
+      {"id": "break", "text": "把三枚铜钱砸进阵眼", "when": {"rel": "sanqian", "gte": 40},
+       "check": {"attr": "xinxing", "base": 30, "bonus": [{"when": {"item": "copper_charm"}, "add": 15}, {"when": {"flag": "z_asked_break"}, "add": 15}, {"when": {"rel": "sanqian", "gte": 70}, "add": 15}]},
+       "outcomes": {
+         "success": {"text": "三钱翁把铜钱推到你手边，自己往阵眼上一坐。“锁在这儿，你砸。”你一掌拍下去。铜钱碎了，他也跟着散了，散之前缺着牙笑了一下，说了句“总算”。地底那块东西停了转。天上的裂纹没有合，也没有再走，就那么留着，像一道疤。很远的地方，有人从高处坠了下来。破庙里很静。然后你听见了镇上的鸡叫，是一千二百四十一年的头一声。", "effects": [{"flag": "z_end_break", "set": true}, {"lore": "saw_world_end"}, {"die": "world_end"}]},
+         "fail": {"text": "你的手落到一半，想起了这许多世里的人。破了阵，他们就只活这一回了，你也是。手停了一息。三钱翁叹了口气：“差一点。下回早些想好。”裂纹走过了头顶。铜钱还是温的，天地已经开始往回退。你攥着它，把那一息的犹豫记了下来。", "effects": [{"lore": "saw_world_end"}, {"die": "world_end"}]}}},
+      {"id": "seize", "text": "坐上阵眼，把阵夺过来", "when": {"realmGte": "core"},
+       "check": {"attr": "gengu", "base": 15, "bonus": [{"when": {"stat": "cultivation", "gte": 300}, "add": 15}, {"when": {"attr": "xinxing", "gte": 6}, "add": 10}]},
+       "outcomes": {
+         "success": {"text": "你盘膝坐上那三个圆印，金丹沉进地底，一口咬住了阵基。整方天地的线一根根从天上那人手里滑脱，缠到你身上。他低头看你，头一回露出惊惧，随即散成了一阵风。三钱翁退到庙门外，没有再看你。裂纹合上了。日子开始往回走，这一回是你叫它走的。从今往后，每一回都是。", "effects": [{"flag": "z_end_seize", "set": true}, {"lore": "saw_world_end"}, {"die": "world_end"}]},
+         "fail": {"text": "金丹沉下去，碰到了阵基，崩开一道纹。那东西认一个主认了无数回，不认你。反震从地底上来，你一口血喷在圆印上。三钱翁摇头：“金丹去咬化神的东西，牙口不够。”裂纹走到了头顶。你记下了还差多少，下一回要补上。", "effects": [{"lore": "saw_world_end"}, {"die": "world_end"}]}}},
+      {"id": "help", "text": "把无数世的见闻送上去",
+       "check": {"attr": "wuxing", "base": 30, "bonus": [{"when": {"flag": "z_guizang_invite"}, "add": 25}, {"when": {"item": "liu_fan"}, "add": 10}]},
+       "outcomes": {
+         "success": {"text": "你把手按在阵纹上，把记得的一切顺着线送了上去：哪一世他败在哪一步，天是从哪一点裂的，裂之前他停了几息。天上那人接住了，停了很久，朝下深深一揖。裂纹合拢，他不见了。天还是天。三钱翁看看手里的铜钱，又看看你：“他走了。日子不回头了。你呢？”你也没有地方可以回了。", "effects": [{"flag": "z_end_help", "set": true}, {"lore": "saw_world_end"}, {"die": "world_end"}]},
+         "fail": {"text": "你把见闻送上去，送到一半，线断了。隔得太远，他又正在关口上，只接住了零碎几世。天上那人晃了一下，没有稳住。三钱翁把铜钱一枚枚拾起来：“话太长，路太远。下回先叫他认得你。”裂纹走过头顶，日子往回退去。", "effects": [{"lore": "saw_world_end"}, {"die": "world_end"}]}}},
+      {"id": "wait", "text": "什么也不做，再看一回",
+       "outcome": {"text": "你在三钱翁旁边蹲下来，同他一起看天。他没有催你。“不急，”他说，“我也是看了好些回，才想明白自己要什么。”裂纹走过庙顶，瓦片一片片变薄。他把一枚铜钱按进你手心，还是温的。日子开始往回退。你攥着它，没有松手。", "effects": [{"lore": "saw_world_end"}, {"rel": "sanqian", "add": 10}, {"die": "world_end"}]}}
+    ]
+  },
+  {
+    "id": "z_liu_last", "stage": ["foundation", "core"], "actions": ["socialize", "venture"], "weight": 12,
+    "when": {"all": [{"lore": "liu_remembers"}, {"stat": "year", "lte": 1075}]},
+    "text": "安平县城的茶馆换了三任东家，说书的台子还在。柳先生不上台了，躺在后院一张竹榻上晒太阳，瘦得只剩一把骨头，县里没人说得清他多大年纪。你在榻边站了一会儿，他没睁眼。“入了道，走得不近了。我头十几回也走到过这儿。坐。”他摸出那把旧折扇，搁在自己胸口上。“问你句话：走到头那天，你打算怎么办？”",
+    "options": [
+      {"id": "later", "text": "「走到头再说」",
+       "outcome": {"text": "他笑出了声，笑得咳起来。“我第七回也这么答。”他把折扇递过来，扇骨上四十三道细痕，最后一道刻得很浅。“拿去。走到头的时候数一数，别比我多。”你接过扇子，他已经合上眼，呼吸很轻。", "effects": [{"item": "liu_fan", "give": true}, {"codex": "items", "id": "liu_fan"}, {"codex": "npcs", "id": "liu_xiansheng"}, {"rel": "liu_xiansheng", "add": 10}]}},
+      {"id": "flip", "text": "「把它掀了」",
+       "outcome": {"text": "他睁开眼，看了你很久。“我第二十回也想掀。找不着从哪儿下手。”他把折扇塞进你手里，手指冰凉。“你若找着了，替我在扇骨上划一道横的，把那四十三道都划掉。”他转过头去看天，不再说话。", "effects": [{"item": "liu_fan", "give": true}, {"codex": "items", "id": "liu_fan"}, {"codex": "npcs", "id": "liu_xiansheng"}, {"rel": "liu_xiansheng", "add": 15}, {"attr": "xinxing", "add": 1}]}},
+      {"id": "temple", "text": "「阵眼在破庙底下」", "when": {"lore": "array_seen"}, "lore": true,
+       "outcome": {"text": "竹榻吱呀响了一声。他撑着坐起来，这是你头一回见他坐直。“破庙。”他念了两遍。“我在那门口避过四十三回雨，没往地下看过一眼。”他把折扇拍在你掌心，手在抖。“我早没修为了，看不见。你替我看。”", "effects": [{"item": "liu_fan", "give": true}, {"codex": "items", "id": "liu_fan"}, {"codex": "npcs", "id": "liu_xiansheng"}, {"rel": "liu_xiansheng", "add": 20}, {"attr": "qiyun", "add": 1}, {"stat": "cultivation", "add": 40}]}},
+      {"id": "you", "text": "问他：你当年怎么答的",
+       "outcome": {"text": "“头几回说要出去。后来说要弄明白。再后来不说了，说书。”他拿扇子点了点自己心口。“书里那些事都是我自己干过的。讲给不记得的人听，他们还叫好。”他把扇子给了你。“我不走了。你走。”", "effects": [{"item": "liu_fan", "give": true}, {"codex": "items", "id": "liu_fan"}, {"codex": "npcs", "id": "liu_xiansheng"}, {"rel": "liu_xiansheng", "add": 10}, {"attr": "wuxing", "add": 1}]}}
+    ]
+  },
+  {
+    "id": "z_aheng_again", "stage": ["foundation", "core"], "tags": ["机缘"], "weight": 12,
+    "when": {"all": [{"flag": "aheng_friend"}, {"rel": "aheng", "gte": 30}]},
+    "text": "山道上有人叫你这一世的名字。你回头，是阿蘅。隔了几十年，她的样貌没怎么变，气息比你沉了不止一截。腰间早不挂采药篓了，发间那根桃木簪子还是歪的。“{名}。还在走。”她打量你，“比我想的慢，也比我想的久。”她身后跟着两个弟子，垂手站着，不敢抬头。",
+    "options": [
+      {"id": "walk", "text": "与她并肩走一段山路",
+       "outcome": {"text": "你们走了半日，说的都是青石镇后山哪条沟里长什么药。她记得每一条小路，你也记得。分别时她说：“同一批上山的，还喘气的只剩七个。你别做下一个。”她留下一瓶丹药，瓶底压着一张去她洞府的路引。", "effects": [{"stat": "cultivation", "add": 50}, {"rel": "aheng", "add": 10}, {"codex": "npcs", "id": "aheng"}]}},
+      {"id": "ask", "text": "向她请教前头的关隘", "check": {"attr": "wuxing", "base": 25, "bonus": [{"when": {"rel": "aheng", "gte": 60}, "add": 20}]},
+       "outcomes": {
+         "success": {"text": "她没有藏私，把自己走岔的三处一一说了，又伸指在你腕上一搭，替你理顺了一条滞涩多年的经脉。“这些话我没对弟子讲过，”她说，“他们没陪我挖过黄精。”两个弟子把头垂得更低了。", "effects": [{"stat": "cultivation", "add": 100}, {"rel": "aheng", "add": 5}, {"codex": "npcs", "id": "aheng"}]},
+         "fail": {"text": "她讲了一个时辰，你听懂了一半。她看出来了，没有说破，只把话放慢，又讲了一遍。临走她回头：“灵根差的人，路要多走几遍。你走得起。”这话从她嘴里说出来，不伤人。", "effects": [{"stat": "cultivation", "add": 50}, {"codex": "npcs", "id": "aheng"}]}}},
+      {"id": "knew", "text": "「我早知道你会走这么远」", "when": {"lore": "aheng_talent"}, "lore": true,
+       "outcome": {"text": "她停住脚。“你看我的眼神，从十二岁起就是这样，像看一个已经知道下场的人。”她盯着你，“{名}，你到底是从哪儿知道的？”你没有答。她等了一会儿，拔下发间的木簪放进你手里。“不说也行。哪天想说了，拿这个来找我。”", "effects": [{"item": "aheng_hairpin", "give": true}, {"codex": "items", "id": "aheng_hairpin"}, {"rel": "aheng", "add": 15}, {"codex": "npcs", "id": "aheng"}]}}
+    ]
+  },
+  {
+    "id": "z_aheng_grave", "stage": ["foundation", "core"], "weight": 12,
+    "when": {"all": [{"flag": "aheng_friend"}, {"not": {"rel": "aheng", "gte": 30}}]},
+    "text": "阿蘅的消息，你是在坊市茶摊上听来的。两个散修闲谈，说起一位女修多年前冲击金丹，雷火入体，没能出关。她灵根好，走得快，身边一个替她护法的人也没有。你照着他们说的地方找过去。后山一处向阳的坡上有座坟，没有碑，坟前长着一丛黄精，是人种的。",
+    "options": [
+      {"id": "sit", "text": "在坟前坐一夜",
+       "outcome": {"text": "你坐到天亮。后山的小路她都认得，这面坡是她自己挑的，朝着青石镇。当年有许多回，多走两步就能去敲她的门，你都没有去。露水下来，你起身把坟头的草拔了。下一世，十二岁，她还在后山采药。", "effects": [{"attr": "xinxing", "add": 1}, {"lore": "aheng_talent"}, {"codex": "npcs", "id": "aheng"}]}},
+      {"id": "dig", "text": "挖一株黄精带走",
+       "outcome": {"text": "你挖了最小的一株，栽在自己住处门口。它活了，年年开一串青白的小花。来客问起，你只说是故人种的。夜里打坐，你把她冲关的年份和地方记了一遍，记得很牢。这一世是用不上了。", "effects": [{"stat": "cultivation", "add": 40}, {"lore": "aheng_talent"}, {"codex": "npcs", "id": "aheng"}]}},
+      {"id": "trace", "text": "去查她冲关时出了什么岔", "check": {"attr": "wuxing", "base": 25},
+       "outcomes": {
+         "success": {"text": "你寻到了她当年的闭关处。石室里阵旗摆得一丝不乱，只缺一个在外头守阵的人。雷火是从阵外引进来的，有人在场便挡得住。石壁上她刻了半行字：“若是那年有人同来”。后半行没有刻。", "effects": [{"stat": "cultivation", "add": 40}, {"attr": "xinxing", "add": 1}, {"lore": "aheng_talent"}, {"codex": "npcs", "id": "aheng"}]},
+         "fail": {"text": "闭关处早被人搜过三遍，石室空了，连插阵旗的孔都被人撬过。你只在门槛缝里拾到半截桃木簪子，簪头的花刻得歪歪扭扭。你把它收进袖里，在洞口站到天黑。", "effects": [{"item": "aheng_hairpin", "give": true}, {"codex": "items", "id": "aheng_hairpin"}, {"lore": "aheng_talent"}, {"codex": "npcs", "id": "aheng"}]}}}
+    ]
+  },
+  {
+    "id": "z_seclusion", "stage": ["foundation", "core"], "actions": ["cultivate"], "limit": "repeat", "weight": 10,
+    "text": "你封了石门，打算闭一次长关。筑基之后的修行不看一朝一夕，一坐就是许多年。石室里只有一只蒲团、三瓶辟谷丹、一盏长明灯。封门前你往山下看了一眼，坊市的灯火比上回闭关时又稀了些。这一关闭下来，外头又该换一茬人了。",
+    "options": [
+      {"id": "steady", "text": "稳扎稳打，坐满年头",
+       "outcome": {"text": "出关时石门外的落叶积了半尺，辟谷丹还剩一瓶。修为涨得不多不少，根基扎实。山下托人捎上来的信攒了一叠，你一封封拆开，有三封是讣告，都是当年同你一道筑基的人。", "effects": [{"stat": "cultivation", "add": 60}]}},
+      {"id": "push", "text": "强冲关隘，一口气不歇", "check": {"attr": "gengu", "base": 20, "bonus": [{"when": {"flag": "z_has_cave"}, "add": 15}]},
+       "outcomes": {
+         "success": {"text": "你把灵力逼到经脉的尽头，又往前顶了一寸。那一寸顶过去，丹田里轰然一响，阔了三分。出关那日你须发皆长，石室四壁被灵压挤出了细纹。山下已经没有人记得你是哪一年进去的。", "effects": [{"stat": "cultivation", "add": 120}]},
+         "fail": {"text": "第七年上灵力走岔，你一口血喷在蒲团上，昏了三日。醒来时长明灯灭了。修为没掉，寿元折了一截。你坐在黑里把岔掉的那条经脉摸了一遍，记住了位置。", "effects": [{"stat": "cultivation", "add": 30}, {"stat": "lifespan", "add": -8}]},
+         "fumble": {"text": "灵力在第九年上倒卷回来，冲碎了心脉。你想去够石门的机关，手抬到一半落了下去。长明灯又亮了很多年。后来有人破开石门，看见蒲团上端坐着一具枯骨，面朝山下，膝上摊着三封没拆的信。", "effects": [{"die": "breakthrough"}]}}},
+      {"id": "pill", "text": "服丹闭关，以药力推", "when": {"stat": "stones", "gte": 20},
+       "outcome": {"text": "你把二十块灵石换来的丹药一粒粒吞下去。药力推着修为往上走，走得很快，丹毒也一层层沉进经脉。出关时你对着水面照了照，眼底多了一圈青。坊市丹房的丹，掺的料一年比一年重。", "effects": [{"stat": "stones", "add": -20}, {"stat": "cultivation", "add": 90}, {"stat": "lifespan", "add": -3}]}}
+    ]
+  },
+  {
+    "id": "z_disciple", "stage": ["foundation", "core"], "actions": ["socialize", "work"], "weight": 9,
+    "text": "你住处门外跪着一个十二三岁的孩子，膝盖底下垫着自己的破袄，已经跪了两天。灵根你一眼就看完了：杂，薄，比你当年好不了多少。孩子不哭，也不说好话，只说了一句：“前辈当年也是这样的资质。”这话不知是谁教的，还是自己打听来的。",
+    "options": [
+      {"id": "accept", "text": "收下，从吐纳教起",
+       "outcome": {"text": "你把孩子领进了门。头三年只教吐纳，孩子学得慢，一个周天要走旁人两倍的工夫，却没有一日缺过。你给取了个道号，孩子自己不用，仍叫本名。夜里你听见隔壁的呼吸声，一长一短，像你自己十二岁那年。", "effects": [{"flag": "z_disciple", "set": true}, {"attr": "xinxing", "add": 1}, {"queue": "z_disciple_end", "after": 4}]}},
+      {"id": "refuse", "text": "给三块灵石，打发下山",
+       "outcome": {"text": "你摸出三块灵石放在孩子面前。孩子看了看灵石，又看了看你，把灵石推回来，磕了个头，起身走了，袄子忘了拿。那件破袄在你门口挂了三年。后来听说山下坊市多了个学徒，手脚勤快，没有修行。", "effects": [{"stat": "cultivation", "add": 10}]}},
+      {"id": "test", "text": "先考一考心性", "check": {"attr": "wuxing", "base": 30},
+       "outcomes": {
+         "success": {"text": "你让孩子去挑水，挑满一缸，你倒掉，再挑。倒到第九回，孩子放下扁担问你：“前辈是要看我恼不恼，还是真要用水？”你笑了，这是筑基以来头一回。心性比灵根值钱，这个徒弟你收了。", "effects": [{"flag": "z_disciple", "set": true}, {"stat": "cultivation", "add": 20}, {"queue": "z_disciple_end", "after": 4}]},
+         "fail": {"text": "你倒了九回水，孩子挑了九回，一声不吭。第十回你没有倒，孩子却晕在了缸边，是饿的，两天没人给过一口饭。你把人背进门，喂了半碗粥。考是没考出什么，徒弟倒是这么收下了。", "effects": [{"flag": "z_disciple", "set": true}, {"queue": "z_disciple_end", "after": 4}]}}}
+    ]
+  },
+  {
+    "id": "z_disciple_end", "kind": "chain",
+    "text": "你的徒弟老了。杂灵根，苦修了几十年，停在炼气圆满，筑基冲了两回都没有过去。如今头发全白，站在你面前比你还显老，仍旧每日来请安，替你扫门口的落叶。这一日扫完，徒弟放下扫帚，跪下说：“师父，弟子寿元只剩三年。想再冲一回。”",
+    "options": [
+      {"id": "buy", "text": "花三十块灵石换丹相助", "when": {"all": [{"flag": "z_disciple"}, {"stat": "stones", "gte": 30}]},
+       "outcome": {"text": "你跑了三处坊市，拿三十块灵石换回一粒筑基丹。徒弟闭关那夜你守在石门外。天亮时门里透出一线灵光，很淡，是筑基的光。徒弟出来给你磕头，头发还是白的，腰直了。“师父，弟子能多陪您一百年了。”", "effects": [{"stat": "stones", "add": -30}, {"attr": "xinxing", "add": 1}, {"attr": "qiyun", "add": 1}]}},
+      {"id": "guard", "text": "亲自护法，助其冲关", "check": {"attr": "xinxing", "base": 25},
+       "outcomes": {
+         "success": {"text": "你以自身灵力替徒弟压住了最凶的那一道关，折了些元气。三日后石门开了，徒弟筑基了，不知道该说什么，又拿起扫帚去扫落叶，扫着扫着蹲在地上哭了，一个头发全白的人。", "effects": [{"stat": "lifespan", "add": -5}, {"attr": "xinxing", "add": 1}, {"stat": "cultivation", "add": 40}]},
+         "fail": {"text": "你压住了头两道关，第三道没压住。石门里的气息一点点散了。你推门进去，徒弟靠墙坐着，脸上很平静，手边放着那把扫帚。墙上刻了一行字：“师父，弟子资质愚钝，这辈子已经赚了。”", "effects": [{"stat": "lifespan", "add": -5}, {"attr": "xinxing", "add": 1}]}}},
+      {"id": "rest", "text": "劝其安度余年",
+       "outcome": {"text": "你说不必冲了。徒弟磕了头，没有再提。往后三年，你门口没有一片落叶。第三年冬天扫帚靠在门边，人没有来。你在徒弟屋里找到一只匣子，里头是你当年给的辟谷丹，一粒没动，还有一沓纸，记着你这些年随口说过的每一句话。", "effects": [{"attr": "xinxing", "add": 1}, {"stat": "cultivation", "add": 40}]}}
+    ]
+  },
+  {
+    "id": "z_guard", "stage": ["foundation", "core"], "actions": ["socialize"], "limit": "repeat", "weight": 8,
+    "text": "一位相识多年的筑基同道找上门，说寿元将尽，要冲金丹，请你护法。照规矩，护法的人在关外守七七四十九日，挡外魔，也挡闻着味来捡便宜的人。酬劳是八十块灵石，先付一半。他把灵石放在桌上，又添了一句：“若是不成，尸首劳你烧了，别留给人拿去炼。”",
+    "options": [
+      {"id": "guard", "text": "应下，守足四十九日", "check": {"attr": "gengu", "base": 30},
+       "outcomes": {
+         "success": {"text": "第三十日夜里来了两个蒙面的，在阵外转了三圈，试了你一剑，退了。第四十九日，石门里丹成，一声清响。他出关时年轻了二十岁，把剩下的灵石和一卷结丹手记都给了你。“记的全是岔路，你少走几条。”", "effects": [{"stat": "stones", "add": 80}, {"stat": "cultivation", "add": 80}]},
+         "fail": {"text": "第四十日，石门里没了声息。你照规矩等满四十九日才破门，人已经凉了，丹凝了一半，碎在丹田里。你把尸首烧了，骨灰撒进他洞府后头的溪里。那四十块灵石你收下了，拎在手里很沉。", "effects": [{"stat": "stones", "add": 40}, {"attr": "xinxing", "add": 1}, {"stat": "cultivation", "add": 40}]},
+         "fumble": {"text": "第三十日夜里来的不是两个，是五个，领头的是金丹。你在阵门前守了半个时辰，够里头的人把最后一道关走完。石门开的时候，你靠在门上已经站不住了。他抱着你喊你的名字。你听见了，没有力气应。", "effects": [{"die": "sacrifice"}]}}},
+      {"id": "refer", "text": "不接，替他另荐一人",
+       "outcome": {"text": "你荐了一个靠得住的散修，抽了十块灵石的引荐钱。三个月后听说他丹没结成，护法的人尽了力，把尸首烧了。你去他洞府门口站了站，禁制已经散了，里头被人搬得很干净，只剩墙上一个挂剑的钉子。", "effects": [{"stat": "stones", "add": 10}]}}
+    ]
+  },
+  {
+    "id": "z_peer_death", "stage": ["foundation", "core"], "limit": "repeat", "weight": 8,
+    "text": "又一封讣告送上山来。坐化的是当年和你同一批筑基的人，一百九十岁，在筑基里算是善终。信是他的徒孙写的，字很恭敬，请你去观礼。你把信和从前那些放在一处，匣子快满了。当年在坊市同桌喝过酒的十一个人，名字你还都叫得出，能应声的已经没有几个。",
+    "options": [
+      {"id": "attend", "text": "下山观礼，送他一程",
+       "outcome": {"text": "灵堂上你辈分最高，满堂小辈没有一个认得你。他的徒孙捧出一只木匣，说是师祖留给你的：半壶当年没喝完的酒，壶底刻着十一个名字，大半已经划掉。你当着灵位把酒喝了，又划掉一个。", "effects": [{"attr": "xinxing", "add": 1}, {"stat": "stones", "add": 20}]}},
+      {"id": "stay", "text": "不去，闭门打坐",
+       "outcome": {"text": "你没有下山。当夜打坐，灵力走到一半，想起他年轻时欠你两块灵石没还，每回见面都说下回。你睁开眼，石室里只有一盏灯。这两块灵石的账，这一世是讨不回来了。你重新闭上眼，把周天走完。", "effects": [{"stat": "cultivation", "add": 40}]}},
+      {"id": "ponder", "text": "去他坐化处参悟生死", "check": {"attr": "xinxing", "base": 25},
+       "outcomes": {
+         "success": {"text": "他坐化的蒲团还在。你在对面坐了七日，看一个筑基修士留下的灵力怎样一点点还给天地。散得很慢，很干净。第七日你起身时，自己丹田里那道多年不动的关隘松了一线。", "effects": [{"stat": "cultivation", "add": 90}]},
+         "fail": {"text": "你坐了三日，越坐心里越空。他比你灵根好，比你勤，比你早筑基十年，也就走到这里。你起身时腿是麻的，下山的石阶数了两遍，数目不一样。往后半年，打坐总静不下来。", "effects": [{"stat": "cultivation", "add": 10}, {"attr": "xinxing", "add": -1}]}}}
+    ]
+  },
+  {
+    "id": "z_cave", "stage": ["foundation", "core"], "actions": ["venture", "work"], "tags": ["大机缘"], "weight": 9,
+    "when": {"not": {"flag": "z_has_cave"}},
+    "text": "你在青云山以西四百里寻到一处无主的山谷。谷底有一眼泉，泉水入手微温，是一条小灵脉露了头。筑基修士有了自己的灵脉，才算扎下了根。你在崖壁上选好了开凿洞府的位置。布一座聚灵阵要四十块灵石的阵材。泉边的泥地上有一行脚印，不是你的，还很新。",
+    "options": [
+      {"id": "build", "text": "倾尽灵石，布下聚灵阵", "when": {"stat": "stones", "gte": 40},
+       "outcome": {"text": "你把四十块灵石全换了阵材，自己凿了三个月的石头。阵成那日，谷里起了一层薄雾，泉眼涨了半尺。你在洞府里打了头一回坐，灵气浓得呛人。夜里阵外有人影晃了一下，没有进来。那行脚印的主人还没走远。", "effects": [{"stat": "stones", "add": -40}, {"flag": "z_has_cave", "set": true}, {"stat": "cultivation", "add": 60}, {"queue": "z_vein", "after": 2}]}},
+      {"id": "plain", "text": "先凿个石室，将就住下",
+       "outcome": {"text": "你没有布阵，只凿了一间石室，搬了只蒲团进去。灵气比外头浓三成，够用了。你在泉边立了块石头，刻上这一世的名字。第二日石头被人推倒了，旁边多了一块，刻着别人的姓。", "effects": [{"flag": "z_has_cave", "set": true}, {"stat": "cultivation", "add": 40}, {"queue": "z_vein", "after": 2}]}},
+      {"id": "track", "text": "顺着脚印，看看是谁", "check": {"attr": "qiyun", "base": 25},
+       "outcomes": {
+         "success": {"text": "脚印通到谷口一个塌了半边的旧洞。洞里坐着一具枯骨，是这条灵脉的上一任主人，阵盘阵旗都是现成的，还有一匣灵石。新脚印是一只来偷吃供果的獾留下的。你给枯骨磕了三个头，把阵盘搬了回去。", "effects": [{"stat": "stones", "add": 30}, {"flag": "z_has_cave", "set": true}, {"stat": "cultivation", "add": 80}]},
+         "fail": {"text": "脚印在谷口断了。你抬头，崖上立着一个人，筑基气息，腰间挂着玄水宫的水纹牌，朝你笑了笑，转身走了。你回到泉边，照旧凿了石室住下。只是从此打坐，总留三分神识在谷口。", "effects": [{"flag": "z_has_cave", "set": true}, {"stat": "cultivation", "add": 30}, {"queue": "z_vein", "after": 1}]}}}
+    ]
+  },
+  {
+    "id": "z_vein", "kind": "chain",
+    "text": "谷口来了三个人，都是筑基，腰间挂着玄水宫的水纹牌。领头的很客气，说这条灵脉的水源通着玄水泽，照玄水宫的规矩，下游的水都算宫里的。他给你两条路：每年纳二十块灵石的“水钱”，洞府照住；或者三日之内搬走。他身后两个人已经在打量你的泉眼了。",
+    "loreText": [{"when": {"lore": "shui_did_it"}, "text": "截水脉，收水钱，玄水宫的老法子。青石河就是这么干的。"}],
+    "options": [
+      {"id": "pay", "text": "纳水钱，认了", "when": {"stat": "stones", "gte": 20},
+       "outcome": {"text": "你数出二十块灵石。领头的收了，给你一面巴掌大的青旗，说插在泉眼边，往后玄水宫的人见旗不扰。你把旗插上，泉水当即细了一分。这旗不光是记号，它在抽水。明年他们还会再来。", "effects": [{"stat": "stones", "add": -20}, {"stat": "cultivation", "add": 20}]}},
+      {"id": "fight", "text": "动手，守住泉眼", "check": {"attr": "gengu", "base": 15, "bonus": [{"when": {"realmGte": "core"}, "add": 30}]},
+       "outcomes": {
+         "success": {"text": "你没有答话，先毁了他身后那人偷偷按进泥里的阵旗。三对一，你仗着地利打了一炷香，伤了领头的一条胳膊。他们退到谷口，丢下一句“水脉的账，宫里记着”。泉眼保住了，你的名字也上了玄水宫的册子。", "effects": [{"stat": "cultivation", "add": 80}, {"attr": "gengu", "add": 1}]},
+         "fail": {"text": "三对一，你撑了一炷香。他们在上游钉下一面阵旗，泉水从此只剩细细一线。你肋下中了一记寒毒，每逢阴雨就疼，折了几年寿数。洞府还是你的，只是不值得谁再来抢了。", "effects": [{"stat": "lifespan", "add": -8}, {"stat": "cultivation", "add": 30}]},
+         "fumble": {"text": "领头的不是筑基，是压着气息的金丹。你出手的那一下，他叹了口气。寒气从脚底封上来，封到胸口时你还睁着眼，看见他们把一面青旗插进你的泉眼。泉水倒流，往东南去了。", "effects": [{"die": "slain"}]}}},
+      {"id": "move", "text": "搬走，灵脉不要了",
+       "outcome": {"text": "你收了蒲团，把刻着名字的石头自己推倒了。走出谷口时回头看了一眼，那三个人已经在泉边钉阵旗。此后许多年，你在七处荒山轮着住，哪一处的灵气都不够用，哪一处也没人来收水钱。", "effects": [{"stat": "cultivation", "add": 10}, {"attr": "xinxing", "add": 1}]}},
+      {"id": "flag", "text": "「你们的阵旗，我拔过」", "when": {"lore": "water_array_flag"}, "lore": true,
+       "outcome": {"text": "你说出青石河源头那面旗插在第几块石头底下，旗面上绣的是几道水纹。领头的脸色变了，这是玄水宫不肯叫外人知道的事。他看了你半晌，拱手说今日只是来认个邻居，水钱不必提了。三个人退得很快。", "effects": [{"stat": "cultivation", "add": 60}, {"attr": "qiyun", "add": 1}]}}
+    ]
+  },
+  {
+    "id": "z_heart_demon", "stage": ["foundation", "core"], "actions": ["cultivate"], "weight": 9,
+    "when": {"stat": "cultivation", "gte": 150},
+    "text": "灵力走到第九个周天，石室里多了一个人。十二岁，穿着青石镇孩子的粗布衣裳，蹲在你对面，脸是你的脸，又不全是。“我是你头一世，”孩子说，“死得最早的那个。你修到这儿了，回头救过我没有？”石壁上又浮出几张脸，都看着你。你知道这是心魔。知道没有用。",
+    "loreText": [{"when": {"stat": "lifeNo", "gte": 5}, "text": "石壁上的脸比你数的要多。有几世，你自己都忘了。"}],
+    "options": [
+      {"id": "hold", "text": "守住灵台，不看不答", "check": {"attr": "xinxing", "base": 20},
+       "outcomes": {
+         "success": {"text": "你闭着眼把周天走完。那些脸一张张淡下去，孩子最后一个走，走之前说：“下回你还得见我。”出关时你浑身湿透，灵台却比从前亮了一层。心魔这东西，过一回，关隘就松一回。", "effects": [{"stat": "cultivation", "add": 100}, {"attr": "xinxing", "add": 1}]},
+         "fail": {"text": "你到底睁了眼。孩子的手伸过来，冰凉，按在你心口。灵力当场乱了，你咳着血爬出石室，在门口躺了一天一夜。修为掉了一截，心口留下指印大的一块青，许久不退。", "effects": [{"stat": "cultivation", "add": -40}, {"stat": "lifespan", "add": -5}]},
+         "fumble": {"text": "你睁了眼，又应了声。石壁上的脸一齐笑了。灵力倒冲灵台，你听见自己的嗓子在说很多世的话，一句叠着一句。旁人找到你时，你坐得端端正正，七窍里的血已经干了，嘴角还弯着。", "effects": [{"die": "breakthrough"}]}}},
+      {"id": "answer", "text": "「没有。我只是走过来了」",
+       "outcome": {"text": "孩子点点头，像是早就知道。“那你走到头的时候，替我看一眼。”他站起来，拍了拍膝盖上的土，是破庙墙根的那种土。石壁上的脸散了。你睁开眼，灯还亮着，周天断在一半，心里堵了多年的那一块却不在了。", "effects": [{"stat": "cultivation", "add": 40}, {"attr": "xinxing", "add": 1}]}},
+      {"id": "end", "text": "「尽头我见过，你吓不住我」", "when": {"lore": "saw_world_end"}, "lore": true,
+       "outcome": {"text": "孩子歪着头看你。“天裂你都见过了，”他说，“那你怕的就不是死，是白来。”这句话比心魔厉害。你坐了很久，把它咽了下去。再睁眼时石室空了，丹田里多了一股沉实的灵力，像船底压舱的石头。", "effects": [{"stat": "cultivation", "add": 120}]}}
+    ]
+  },
+  {
+    "id": "z_no_records", "stage": ["core"], "weight": 12,
+    "text": "结丹之后，你想找一份元婴的功法心得。你翻遍了三家藏经阁、万宝楼的暗账、两处前辈洞府。金丹的手札堆了半屋，再往上，一个字也没有。人人都说元婴寿千年、化神寿两千年，可没有一个元婴留下过只言片语。手札里人人写着“待我元婴之后”，没有一个人等到。",
+    "loreText": [{"when": {"lore": "array_seen"}, "text": "日子拢共二百四十年。没有人活到过写元婴心得的那一天。"}],
+    "options": [
+      {"id": "grope", "text": "自己摸索，往上硬走", "check": {"attr": "wuxing", "base": 20},
+       "outcomes": {
+         "success": {"text": "没有前人的路，你就拿自己的金丹当石头，一寸一寸往外摸。摸了三十年，在丹壁上摸到一道极细的缝，缝后头是空的。那就是元婴的门。日子不够你把它推开，可你知道它在哪儿了。", "effects": [{"stat": "cultivation", "add": 120}, {"attr": "wuxing", "add": 1}]},
+         "fail": {"text": "你摸了三十年，金丹上多了七道岔纹，没有一道通到头，每一道都折了些元气。你把七条死路画成图，收进匣子。这图没处传，后来的人活不到用得上它的年岁。", "effects": [{"stat": "cultivation", "add": 40}, {"stat": "lifespan", "add": -6}]}}},
+      {"id": "buy", "text": "去万宝楼问：谁见过元婴",
+       "outcome": {"text": "万宝楼如今的掌柜翻了三代的账，抬头说：“客官，这消息本楼挂了两百年，没有一回交得出货。只有一位不算元婴，算化神。他的来历，本楼账上是空的，像是哪一年忽然就有了这么个人。”她收了你十块灵石。", "effects": [{"stat": "stones", "add": -10}, {"attr": "wuxing", "add": 1}, {"stat": "cultivation", "add": 20}]}},
+      {"id": "know", "text": "「不必找了，从来没有过」", "when": {"lore": "saw_world_end"}, "lore": true,
+       "outcome": {"text": "你把半屋手札按落款的年份排开，没有一卷晚过你知道的那一年。千年无人飞升，不是此界的人不成器，是日子从来没有走到过那么远。你把手札收好，坐下来算自己还剩几年，够不够走到那扇门跟前。", "effects": [{"stat": "cultivation", "add": 60}, {"attr": "xinxing", "add": 1}]}}
+    ]
+  }
+]
