@@ -1,0 +1,67 @@
+// Browser smoke test: play one whole life on a phone-sized viewport.
+import { createRequire } from 'node:module';
+import { serve } from './serve.mjs';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const fail = (msg) => { console.error('SMOKE FAIL: ' + msg); process.exitCode = 1; throw new Error(msg); };
+
+const server = await serve();
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const problems = [];
+  page.on('pageerror', (e) => problems.push('pageerror: ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
+  const screen = () => page.getAttribute('#app', 'data-screen');
+  const has = async (sel) => (await page.locator(sel).count()) > 0;
+  const click = (sel) => page.locator(sel).first().click();
+  const waitScreen = (name) => page.waitForSelector(`#app[data-screen="${name}"]`, { timeout: 5000 });
+
+  await page.goto(server.url);
+  await waitScreen('title');
+  await click('[data-action="new-life"]');
+  await waitScreen('setup');
+  if (!(await page.locator('[data-action="begin"]').isDisabled())) fail('begin should be disabled before choices are made');
+  await click('[data-action="gender-f"]');
+  for (let i = 0; i < 3; i++) await page.locator('[data-action="talent"]').nth(i).click();
+  for (const attr of ['gengu', 'wuxing', 'xinxing', 'qiyun', 'jiashi']) {
+    for (let i = 0; i < 4; i++) await click(`[data-action="attr-plus"][data-attr="${attr}"]`);
+  }
+  await click('[data-action="begin"]');
+  await waitScreen('turn');
+
+  // Reload in the middle of an event: same screen, same options.
+  await click('[data-action="act"]');
+  await page.waitForSelector('[data-action="option"]');
+  const before = await page.locator('[data-action="option"]').allInnerTexts();
+  await page.reload();
+  await waitScreen('turn');
+  const after = await page.locator('[data-action="option"]').allInnerTexts();
+  if (JSON.stringify(before) !== JSON.stringify(after)) fail(`options changed after reload: ${before} -> ${after}`);
+
+  let steps = 0;
+  while ((await screen()) !== 'ending') {
+    if (++steps > 500) fail('life did not end within 500 steps');
+    if (await has('[data-action="option"]')) await click('[data-action="option"]');
+    else if (await has('[data-action="next"]')) await click('[data-action="next"]');
+    else if (await has('[data-action="act"]')) await click('[data-action="act"]');
+    else fail('nothing to click on screen ' + (await screen()));
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  if (overflow) fail('horizontal overflow on the ending screen');
+  await click('[data-action="to-reincarnate"]');
+  await waitScreen('reincarnate');
+  await click('[data-action="carry-none"]');
+  await waitScreen('title');
+  const text = await page.innerText('#app');
+  if (!text.includes('第 2 世')) fail('title should announce the 2nd life, got: ' + text.slice(0, 80));
+  await click('[data-action="codex"]');
+  await waitScreen('codex');
+  await click('[data-action="back"]');
+  await waitScreen('title');
+  if (problems.length) fail(problems.join('\n'));
+  console.log(`SMOKE OK (${steps} steps)`);
+} finally {
+  await browser.close();
+  server.close();
+}
