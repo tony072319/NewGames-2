@@ -1,0 +1,285 @@
+[
+  {
+    "id": "j_chen_stall", "stage": ["mortal"], "actions": ["work", "socialize"], "weight": 10,
+    "text": "青石镇肉铺的陈屠户一天说不上十句话。你来割肉，报了半斤，他眼皮不抬，一刀下去，扔上秤，秤杆平得像拿尺子比过。案板上的骨头断口齐整，没有一粒碎渣。街坊都说他手稳。隔壁卖豆腐的说，他来镇上十六年，没人见他磨过刀。",
+    "loreText": [{"when": {"lore": "chen_is_duanshui"}, "text": "你知道这把刀从前断的不是骨头。"}],
+    "options": [
+      {"id": "help", "text": "天天来帮他挑水扫地",
+       "outcome": {"text": "你挑了一个月的水。他没说谢，也没赶你。月底收摊，他切了一条后腿肉用荷叶包了，搁在你挑水的桶沿上。你走出几步回头，他正用拇指肚试刀刃，试的是刀背那一面。", "effects": [{"codex": "npcs", "id": "chen_tuhu"}, {"rel": "chen_tuhu", "add": 10}, {"flag": "j_chen_known", "set": true}, {"queue": "j_chen_night", "after": 2}]}},
+      {"id": "watch", "text": "站着看他下刀", "check": {"attr": "wuxing", "base": 20},
+       "outcomes": {
+         "success": {"text": "你看了一个晌午，看出了门道：他每一刀都落在同一个高度，分毫不差，肉是他送到刀下去的。他忽然停手，看了你一眼。“看够了就买，不买别挡着亮。”第二天他却在案板边给你留了个凳子。", "effects": [{"codex": "npcs", "id": "chen_tuhu"}, {"attr": "wuxing", "add": 1}, {"rel": "chen_tuhu", "add": 5}, {"flag": "j_chen_known", "set": true}, {"queue": "j_chen_night", "after": 3}]},
+         "fail": {"text": "你看了一个晌午，只看出他切得快。苍蝇落在案板上，他用刀面拍死了，刀面上没沾一点血。你把这事讲给别人听，没人当回事。卖豆腐的说，屠户拍苍蝇，有什么稀奇。", "effects": [{"codex": "npcs", "id": "chen_tuhu"}]}}},
+      {"id": "name", "text": "「断水刀切肉，可惜了」", "when": {"lore": "chen_is_duanshui"}, "lore": true,
+       "outcome": {"text": "他的刀停在半空。案板上那只苍蝇飞走了，他没有理。过了很久，他把刀放下，在围裙上擦了手。“谁告诉你的。”你说不出是谁。他盯着你看了半晌，说：“收摊以后，从后门进来。”", "effects": [{"codex": "npcs", "id": "chen_tuhu"}, {"rel": "chen_tuhu", "add": 15}, {"flag": "j_chen_known", "set": true}, {"queue": "j_chen_teach", "after": 1}]}}
+    ]
+  },
+  {
+    "id": "j_chen_night", "kind": "chain",
+    "text": "夜里你去肉铺还荷叶包，后门虚掩着。院子当中摆一口大水缸，月亮落在缸里。陈屠户赤着上身站在缸前，手里是白天那把剔骨尖刀。他一刀横着抹过水面，没有水声。缸里的月亮分成了上下两半，隔了三息才合上。",
+    "options": [
+      {"id": "kneel", "text": "推门进去，跪下", "check": {"attr": "xinxing", "base": 25, "bonus": [{"when": {"rel": "chen_tuhu", "gte": 10}, "add": 10}]},
+       "outcomes": {
+         "success": {"text": "你跪在院子里，膝盖底下是白天冲过血水的青砖。他没回头。“二十年前有人叫我断水刀，后来这名字值三百两赏银。你要学的是这个？”你说是。他把刀往缸沿上一搁。“明日收摊以后再来。”", "effects": [{"lore": "chen_is_duanshui"}, {"rel": "chen_tuhu", "add": 10}, {"queue": "j_chen_teach", "after": 1}]},
+         "fail": {"text": "你跪下去的时候踢翻了门边的潲水桶。他回过头，脸上看不出喜怒。“我只会杀猪。”他进了屋，灯灭了。你在院里站了一会儿，看见缸沿上有一道旧刻痕，刻的是三个字：断水刀。字被油泥糊了大半。", "effects": [{"lore": "chen_is_duanshui"}]}}},
+      {"id": "leave", "text": "放下荷叶，悄悄退走",
+       "outcome": {"text": "你把荷叶搁在门槛上，一步一步退出巷子。第二天他照常开铺，照常不说话，只是称肉时多给了你二两。你想起茶馆里讲过的旧事：二十年前有个使快刀的，一刀能把河水断开三息。那人叫断水刀。", "effects": [{"lore": "chen_is_duanshui"}, {"rel": "chen_tuhu", "add": 5}]}}
+    ]
+  },
+  {
+    "id": "j_chen_teach", "kind": "chain", "tags": ["大机缘"],
+    "text": "收摊以后，陈屠户把一扇猪肋排挂上铁钩，递给你一把钝刀。“一刀一根，不许碰着骨头，不许铁钩晃。晃一回，重来。”他坐到门槛上剥蒜，再没看你。铁钩上的肋排一共十四根。墙角还堆着六扇。",
+    "options": [
+      {"id": "cut", "text": "切，切到他点头为止", "check": {"attr": "gengu", "base": 30, "bonus": [{"when": {"rel": "chen_tuhu", "gte": 20}, "add": 10}]},
+       "outcomes": {
+         "success": {"text": "你切了三个月。头一个月刀刀碰骨，第二个月手腕肿得端不住碗，第三个月的最后一天，十四刀下去，铁钩没有晃。他剥完手里那瓣蒜，进屋拿出七页纸，页页带着油渍。“刀谱。看完烧了。”你没烧。", "effects": [{"flag": "chen_student", "set": true}, {"item": "duanshui_dao", "give": true}, {"codex": "items", "id": "duanshui_dao"}, {"attr": "gengu", "add": 1}, {"rel": "chen_tuhu", "add": 15}]},
+         "fail": {"text": "你切了三个月，到底没能让铁钩不晃。他看了看你切下的肉，说：“卖得出去。”这是他夸人最重的一句。刀谱他没给，只让你往后每日来切。街坊开始管你叫小屠户。你的手腕比从前粗了一圈。", "effects": [{"flag": "chen_student", "set": true}, {"attr": "gengu", "add": 1}, {"rel": "chen_tuhu", "add": 10}]}}},
+      {"id": "ask", "text": "先问他当年为何封刀",
+       "outcome": {"text": "他剥蒜的手没停。“杀了一个人，该杀。他有个儿子，那年六岁，躲在米缸里看着。”蒜皮落了一地。“我没掀那口缸。算日子，那孩子如今二十出头了。”他把钝刀又往你手里推了推。“切。”", "effects": [{"flag": "chen_student", "set": true}, {"attr": "xinxing", "add": 1}, {"rel": "chen_tuhu", "add": 10}]}},
+      {"id": "quit", "text": "嫌慢，放下刀走人",
+       "outcome": {"text": "你把钝刀搁回案板。他点点头，没有留你。往后你再去割肉，他照旧一刀下去，秤杆照旧是平的，只是再没给你留过凳子。铁钩上的肋排换了一扇又一扇，不知后来挂给谁切。", "effects": [{"rel": "chen_tuhu", "add": -5}]}}
+    ]
+  },
+  {
+    "id": "j_chen_1004", "kind": "chronicle", "year": 1004, "stage": ["mortal", "qi"], "when": {"not": {"flag": "sect_disciple"}},
+    "text": "玄黄历一千零四年，开春。三个外乡人进了青石镇，住进镇口的车马店，不买不卖，每日只在街上走。为首的二十五六岁，左手始终拢在袖子里。他们在肉铺前停过一回，要了三斤前腿肉，看着陈屠户切完，付了钱，肉没有拿。那天陈屠户收摊比平日早了一个时辰。当夜镇上的狗叫了半宿，后来一齐不叫了。",
+    "loreText": [{"when": {"lore": "chen_enemy_date"}, "text": "就是今夜。上一世天亮以后，肉铺的门板再也没有卸下来。"}],
+    "options": [
+      {"id": "sleep", "text": "关紧门窗睡觉",
+       "outcome": {"text": "天亮后肉铺没有开门。案板洗得发白，铁钩上空着，后院那口水缸裂成了整整齐齐的两半，水流了一地。三个外乡人也不见了，车马店的房钱压在枕头底下，一文不少。里正来看过，说大约是回老家了。没有人知道陈屠户的老家在哪。你记下了这个年份，这个夜晚。", "effects": [{"codex": "npcs", "id": "chen_tuhu"}, {"lore": "chen_enemy_date"}]}},
+      {"id": "look", "text": "去肉铺后巷看一眼", "when": {"flag": "j_chen_known"},
+       "outcome": {"text": "后门开着。院里没有人，没有血，水缸裂成了整整齐齐的两半。那把剔骨尖刀钉在案板正中，刀下压着一张包肉的荷叶，上头用炭条写了两个字：别找。你把刀拔下来，刃口薄得透光。巷子那头有人咳嗽了一声，是车马店的方向。你攥着刀站到天亮，再没有人来。你记下了今夜。", "effects": [{"lore": "chen_enemy_date"}, {"item": "butcher_knife", "give": true}, {"codex": "items", "id": "butcher_knife"}]}},
+      {"id": "warn", "text": "「今夜有人来，你先走」", "when": {"lore": "chen_enemy_date"}, "lore": true,
+       "outcome": {"text": "你白天就去了肉铺，把三个人的样貌、车马店的房号一样一样说了。他听完，切了半斤肉给你，照旧上秤。“躲在米缸里的那个孩子，长大了。”他说，“我欠他一个爹，不欠他一条命。”当夜他从后山走了，走前把案板冲了三遍。三个外乡人在空院子里站到天亮。为首的在水缸前蹲了很久，伸手搅了搅缸里的水。", "effects": [{"codex": "npcs", "id": "chen_tuhu"}, {"flag": "saved_chen", "set": true}, {"rel": "chen_tuhu", "add": 15}, {"queue": "j_chen_payoff", "after": 5}]}},
+      {"id": "stand", "text": "提刀站到他身后", "when": {"lore": "chen_enemy_date"}, "lore": true,
+       "check": {"attr": "gengu", "base": 10, "bonus": [{"when": {"flag": "chen_student"}, "add": 25}, {"when": {"item": "butcher_knife"}, "add": 5}, {"when": {"flag": "j_wang_trust"}, "add": 15}]},
+       "outcomes": {
+         "success": {"text": "你在后院等到三更。墙头落下三个人，陈屠户只说了一句：“他不相干。”为首的没有答话，袖中滑出一柄短钩。你挡住了右边那个，挨了一脚，没有退。缸里的水响了一声。为首的短钩断成两截，人没有伤。陈屠户说：“回去吧。我等了二十年，不差再等二十年。”他们走了。天亮前他也走了，说要去把二十年前的事了一了。", "effects": [{"codex": "npcs", "id": "chen_tuhu"}, {"flag": "saved_chen", "set": true}, {"rel": "chen_tuhu", "add": 20}, {"attr": "gengu", "add": 1}, {"queue": "j_chen_payoff", "after": 4}]},
+         "fail": {"text": "你在后院等到三更。墙头落下三个人，右边那个一刀背砸在你锁骨上，你听见自己骨头响。后来的事你是躺在地上看的：缸里的水响了一声，为首的短钩断成两截。陈屠户把你背去药铺，一路没有说话。天亮前他走了，肉铺的钥匙塞在你枕头底下。", "effects": [{"codex": "npcs", "id": "chen_tuhu"}, {"flag": "saved_chen", "set": true}, {"stat": "lifespan", "add": -4}, {"rel": "chen_tuhu", "add": 15}, {"queue": "j_chen_payoff", "after": 5}]},
+         "fumble": {"text": "你在后院等到三更。墙头落下三个人，你迎上右边那个，脚下踩中了白天没冲净的油。刀是从肋下进去的，不怎么疼，只是凉。你倒在水缸边上，看见缸里的月亮晃了晃，碎了。陈屠户喊了一声什么，你头一回听见他喊，原来他的嗓门这样大。你想告诉他，肋排你已经切得很好了，十四刀，铁钩不晃。嘴里全是血，没能说出来。月亮在缸里慢慢合上。你不甘心。下一回，你要早来半个时辰，带一把磨过的刀。", "effects": [{"codex": "npcs", "id": "chen_tuhu"}, {"die": "slain"}]}}}
+    ]
+  },
+  {
+    "id": "j_chen_payoff", "kind": "chain", "tags": ["机缘"], "when": {"flag": "saved_chen"},
+    "text": "陈屠户回来了。肉铺的门板卸下来那天，半条街的人都来割肉，没有人问他去了哪。他瘦了些，左边眉骨多了一道疤，下刀照旧，秤杆照旧是平的。收摊以后他叫住你，从案板底下摸出一个油纸包，又指了指后院那口新换的水缸。",
+    "options": [
+      {"id": "pack", "text": "打开油纸包",
+       "outcome": {"text": "纸包里是七页新抄的刀谱，字比从前工整，末页多了一行：断水易，收刀难。底下压着三两碎银，是他在外头替人杀年猪攒的。“谱是给你的，银子是还你的。”他说，“那一夜的事，我还欠着。”", "effects": [{"item": "duanshui_dao", "give": true}, {"codex": "items", "id": "duanshui_dao"}, {"stat": "stones", "add": 3}, {"rel": "chen_tuhu", "add": 10}]}},
+      {"id": "vat", "text": "跟他去水缸前", "check": {"attr": "gengu", "base": 30, "bonus": [{"when": {"flag": "chen_student"}, "add": 20}]},
+       "outcomes": {
+         "success": {"text": "他让你对着水缸出刀。你抹了四十九刀，水花溅了一身。第五十刀没有水声，缸里的云分成两半，隔了一息才合上。他站在你身后，过了很久说：“一息。我当年头一回也是一息。”这是你听他说过最长的闲话。", "effects": [{"attr": "gengu", "add": 1}, {"attr": "xinxing", "add": 1}, {"rel": "chen_tuhu", "add": 10}]},
+         "fail": {"text": "你抹了一百刀，水溅湿了半个院子，缸里的云一回也没断过。他看完，回屋端出两碗肉汤。“不急。”他说，“如今我有的是年头。”汤里的肉切得一般厚薄，你数了数，十四片。", "effects": [{"attr": "gengu", "add": 1}, {"rel": "chen_tuhu", "add": 5}]}}}
+    ]
+  },
+  {
+    "id": "j_wang_poster", "stage": ["mortal", "qi"], "actions": ["socialize", "venture"], "weight": 9,
+    "text": "安平县衙的照壁上贴着一张海捕文书，纸黄得发脆，赏银三百两，缉拿的人叫断水刀。画像上的脸方不方圆不圆，谁都像，谁都不像。一个穿旧皂衣的捕头正拿笔蘸墨，把淡了的眉毛重描一遍。旁人说他叫王铁衣，这张像他每年描一回，描了十五年。",
+    "options": [
+      {"id": "look", "text": "凑近看画像",
+       "outcome": {"text": "你凑近了看。眉毛描粗了，鼻子描歪了，比去年更不像一个活人。王铁衣搁下笔，问你看出什么。你说看不出。他点点头，很满意的样子，把笔洗了，墨泼在墙根。墙根那一块地，十五年泼下来已经黑透了。", "effects": [{"codex": "npcs", "id": "wang_tieyi"}, {"rel": "wang_tieyi", "add": 5}, {"flag": "j_wang_met", "set": true}]}},
+      {"id": "ask", "text": "问他这案子的来历", "check": {"attr": "wuxing", "base": 25},
+       "outcomes": {
+         "success": {"text": "他带你到衙门对面喝了一碗茶。“他杀的那个人，手上有十一条人命，苦主的状子在我这里压了三年，递不上去。”他把茶碗转了半圈。“后来有人替我递了，用刀递的。上头要我拿人，我就拿到今天。”茶钱是他付的。", "effects": [{"codex": "npcs", "id": "wang_tieyi"}, {"rel": "wang_tieyi", "add": 10}, {"attr": "wuxing", "add": 1}, {"flag": "j_wang_met", "set": true}, {"flag": "j_wang_trust", "set": true}]},
+         "fail": {"text": "“杀人的案子。”他说完这五个字就不再说了，低头去描画像上的耳朵。你站了一会儿，看见他描的是一只招风耳。旁边卖梨的小声告诉你，去年还不是招风耳。", "effects": [{"codex": "npcs", "id": "wang_tieyi"}, {"flag": "j_wang_met", "set": true}]}}},
+      {"id": "tell", "text": "「这人在青石镇卖肉」", "when": {"lore": "chen_is_duanshui"}, "lore": true,
+       "outcome": {"text": "王铁衣的笔尖顿住，一滴墨落在画像的下巴上。他左右看了看，把你拉到照壁后头。“我每年去青石镇买一回肉。他认得我，给我切的总比别人多二两。”他松开你的袖子。“这话你烂在肚里。那张像，我会越描越不像。”", "effects": [{"codex": "npcs", "id": "wang_tieyi"}, {"rel": "wang_tieyi", "add": 15}, {"flag": "j_wang_met", "set": true}, {"flag": "j_wang_trust", "set": true}]}},
+      {"id": "date", "text": "「开春有人去青石镇寻仇」", "when": {"all": [{"lore": "chen_enemy_date"}, {"stat": "year", "lte": 1003}]}, "lore": true,
+       "outcome": {"text": "他听完，把笔搁在砚台上，半天没动。“江湖仇杀，衙门管不着。”他说，“不过到那时节，三十里山道要查路引，查得细，外乡人带的铁器一律暂扣。这是公事。”他重新提起笔，把画像的眉毛又描粗了一分。", "effects": [{"codex": "npcs", "id": "wang_tieyi"}, {"rel": "wang_tieyi", "add": 10}, {"flag": "j_wang_met", "set": true}, {"flag": "j_wang_trust", "set": true}]}}
+    ]
+  },
+  {
+    "id": "j_wang_after", "stage": ["mortal", "qi"], "actions": ["socialize", "venture"], "weight": 10,
+    "when": {"all": [{"stat": "year", "gte": 1005}, {"flag": "j_wang_met"}]},
+    "text": "县衙照壁上那张海捕文书不见了，墙上留下一块四四方方的白印子。王铁衣蹲在墙根底下烧纸，烧的就是那张像，火苗舔到三百两的“三”字时，他拿树枝拨了拨。旁边卖梨的说，青石镇的屠户走了以后，上头来了公文，这案子销了。",
+    "options": [
+      {"id": "stay", "text": "蹲下陪他烧完",
+       "outcome": {"text": "纸烧完了，他用脚把灰碾进那块黑透的墙根。“十五年，”他说，“这三十里山道我走了四百多趟，鞋磨穿了二十三双，县里的账房不给报。”他站起来拍了拍皂衣。“明年不用描了。倒有点不知道开春干什么。”", "effects": [{"rel": "wang_tieyi", "add": 10}, {"attr": "xinxing", "add": 1}]}},
+      {"id": "saved", "text": "「他走的时候，人是好的」", "when": {"flag": "saved_chen"},
+       "outcome": {"text": "王铁衣拨火的树枝停了。他没有问你怎么知道，只把怀里一个布包掏出来塞给你。“赏银三百两我是没有。这是十五年里，他每回多切的那二两肉，我折成钱攒着的，本想哪天还他。”布包不重，铜钱磨得发亮。", "effects": [{"stat": "stones", "add": 4}, {"rel": "wang_tieyi", "add": 20}]}},
+      {"id": "drink", "text": "请他去对面喝酒", "when": {"flag": "j_wang_trust"},
+       "outcome": {"text": "三碗酒下去，他话多了。说断水刀一刀能把河水断开三息，他亲眼见过一回，隔着一条河。“我当时要是蹚水过去，就拿住了。”他看着酒碗。“我水性很好。那天我说我不会水，跟班的信了十五年。”酒钱最后是他抢着付的。", "effects": [{"rel": "wang_tieyi", "add": 15}, {"attr": "wuxing", "add": 1}]}}
+    ]
+  },
+  {
+    "id": "j_zhao_camp", "stage": ["mortal"], "actions": ["venture"], "weight": 8,
+    "text": "黑松岭的山贼没有抢你，嫌你身上太干净，蒙了眼带上山，说要让当家的看看是不是官府的探子。布条解开时你站在一片豆子地里。一个黑脸汉子正蹲在垄上捉虫，裤腿卷到膝盖，锄头比他腰间那把刀磨得亮。他们叫他赵黑子。",
+    "loreText": [{"when": {"lore": "bandit_ambush"}, "text": "领你上山的三个人，身形你都认得。"}],
+    "options": [
+      {"id": "pay", "text": "掏钱买路",
+       "outcome": {"text": "你把身上的铜钱都掏出来。赵黑子数了数，退给你一大半。“岭上的规矩，过路的只取三成，留七成让人回得了家。”他把钱揣进怀里，又弯腰去捉虫。“下回走这条道，喊一声借过，省得弟兄们蹲半天。”", "effects": [{"codex": "npcs", "id": "zhao_heizi"}, {"stat": "stones", "add": -2}, {"rel": "zhao_heizi", "add": 5}, {"flag": "j_zhao_met", "set": true}]}},
+      {"id": "eat", "text": "留下吃顿饭",
+       "outcome": {"text": "饭是豆饭，掺了一半野菜。赵黑子吃得很慢，掉在桌上的饭粒捡起来吃了。他是邻县人，那年闹蝗灾，一家七口走到黑松岭底下只剩他一个。“上山那天我只想找口吃的。寨里原先的当家比我还饿，我们就一块儿开了这片地。”地不够吃，才下山。", "effects": [{"codex": "npcs", "id": "zhao_heizi"}, {"rel": "zhao_heizi", "add": 10}, {"flag": "j_zhao_met", "set": true}, {"queue": "j_zhao_offer", "after": 2}]}},
+      {"id": "seen", "text": "「坡上蹲三个，马拴在沟里」", "when": {"lore": "bandit_ambush"}, "lore": true,
+       "outcome": {"text": "赵黑子捉虫的手停了，抬头把你重新看了一遍。领你上山的三个汉子脸都白了。“我带了他们五年，就教会这一手，还叫个过路的看穿了。”他笑起来，一口牙很白。“留下吃饭。吃完你给他们讲讲，马该拴在哪。”", "effects": [{"codex": "npcs", "id": "zhao_heizi"}, {"rel": "zhao_heizi", "add": 15}, {"flag": "j_zhao_met", "set": true}, {"queue": "j_zhao_offer", "after": 2}]}}
+    ]
+  },
+  {
+    "id": "j_zhao_offer", "kind": "chain",
+    "text": "赵黑子又叫人把你请上了岭。聚义堂是三间漏雨的草房，梁上挂着腊豆角。他把一张告示拍在桌上，是县衙的，上头画着他，赏银二十两。“画得比我白。”他说。寨里缺一个识数的人管粮账，他问你干不干，管饭，年底分一份。",
+    "options": [
+      {"id": "join", "text": "入伙，管粮账",
+       "outcome": {"text": "你在岭上管了一年账。寨里四十七口人，刀十一把，能用的六把，存粮够吃到来年二月。下山“借粮”的日子你也跟着去，蹲在坡上，手心全是汗。年底分到你手里的是一袋豆子和几块碎银。赵黑子说，账头一回对上了。", "effects": [{"stat": "stones", "add": 4}, {"attr": "gengu", "add": 1}, {"rel": "zhao_heizi", "add": 15}, {"flag": "j_zhao_friend", "set": true}]}},
+      {"id": "friend", "text": "不入伙，替他捎盐",
+       "outcome": {"text": "你不上山，只替寨里往县城捎盐、捎针线，价钱比货郎便宜三成。赵黑子每回都留你吃饭，每回都是豆饭。有一回他喝多了，说等攒够了种子就不干这个了。寨里的人都笑。他也笑，笑完去看了他的豆子地。", "effects": [{"stat": "stones", "add": 2}, {"rel": "zhao_heizi", "add": 15}, {"flag": "j_zhao_friend", "set": true}]}},
+      {"id": "kill", "text": "夜里动手，拿人头换赏银", "check": {"attr": "gengu", "base": 10, "bonus": [{"when": {"flag": "chen_student"}, "add": 20}]},
+       "outcomes": {
+         "success": {"text": "你等到后半夜。他睡得很沉，枕头底下没有刀，只有半块没吃完的豆饼。事情办得不难。你背着包袱下岭，天亮进了县城。衙门里的捕头验过，数给你二十两，一句话没说。走出衙门时，你闻见自己袖口上有豆饭的味道。", "effects": [{"stat": "stones", "add": 6}, {"attr": "xinxing", "add": -1}, {"flag": "j_zhao_dead", "set": true}]},
+         "fail": {"text": "你的刀刚出鞘一寸，手腕就被攥住了。赵黑子没睡。他看了你很久，把刀夺过去扔出窗外。“二十两，够一家人吃两年。我不怪你。”他让人把你捆了扔到山道上，没伤你，只是寨门从此不再为你开。", "effects": [{"rel": "zhao_heizi", "add": -20}]},
+         "fumble": {"text": "你的刀刚出鞘，门外守夜的就扑了进来。柴刀落下来之前，你看见赵黑子坐起身，喊了一声“留活口”。喊晚了。你躺在聚义堂的泥地上，梁上的腊豆角一串一串地晃。二十两银子，你连成色都没见过。你不甘心，把这条上岭的路记了个清楚。", "effects": [{"die": "slain"}]}}}
+    ]
+  },
+  {
+    "id": "j_zhao_refuge", "stage": ["mortal", "qi"], "weight": 12,
+    "when": {"all": [{"stat": "year", "gte": 1010}, {"stat": "year", "lte": 1012}, {"not": {"flag": "j_zhao_dead"}}]},
+    "text": "大旱这年，黑松岭的寨门是开着的。山道上的流民一拨一拨往岭上走，没有人拦。寨里那片豆子地早就旱死了，赵黑子把十一把刀当了九把，换回来的粮熬成粥，一天两顿，稀得照见人影。排队的有一百多口。他自己排在最后头。",
+    "options": [
+      {"id": "give", "text": "把身上的钱粮留下",
+       "outcome": {"text": "你把褡裢里的干粮和钱都倒在粥棚的案上。赵黑子没推辞，叫人记了账，账本是拿烧火棍在门板上画的道道。“等下了雨，一道还一斗。”门板上已经画了三十多道，有十几道记在县城几家粮铺的名下，底下各打了个叉。", "effects": [{"codex": "npcs", "id": "zhao_heizi"}, {"stat": "stones", "add": -4}, {"rel": "zhao_heizi", "add": 20}, {"attr": "xinxing", "add": 1}]}},
+      {"id": "guard", "text": "替他守一夜寨门", "check": {"attr": "gengu", "base": 25, "bonus": [{"when": {"flag": "chen_student"}, "add": 15}]},
+       "outcomes": {
+         "success": {"text": "半夜来了十几个人，是邻寨的，听说这里有粮。你横着棍子站在门洞里，没让。打到第三个，后头的人不上了。天亮时赵黑子端来一碗粥，比别人的稠。你递给了门边一个孩子。他看见了，没说话，回头又给你盛了一碗稀的。", "effects": [{"codex": "npcs", "id": "zhao_heizi"}, {"attr": "gengu", "add": 1}, {"rel": "zhao_heizi", "add": 15}]},
+         "fail": {"text": "半夜来了十几个人，是邻寨的。你挨了两棍，门没守住，一袋半粮食被抢走了。赵黑子带人追出去三里，追回来半袋。他蹲在地上一粒一粒捡撒掉的米，捡完对你说：“不怪你。饿急了的人，力气都大。”", "effects": [{"codex": "npcs", "id": "zhao_heizi"}, {"stat": "lifespan", "add": -2}, {"rel": "zhao_heizi", "add": 5}]}}},
+      {"id": "ask", "text": "问他往后的打算", "when": {"flag": "j_zhao_friend"},
+       "outcome": {"text": "“往后？”他看着粥棚前的队。“原先想攒够种子就散伙。如今一百多张嘴，散不了了。”他托你一件事：寨里有二十三个没了爹娘的孩子，等雨下来，带他们去县城寻个活路。镖局收趟子手，药铺收学徒。你应了。他给你磕了个头，拦都拦不住。", "effects": [{"rel": "zhao_heizi", "add": 20}, {"attr": "xinxing", "add": 1}]}},
+      {"id": "grain", "text": "「开春我就替岭上备了粮」", "when": {"all": [{"lore": "drought_coming"}, {"stat": "stones", "gte": 4}]}, "lore": true,
+       "outcome": {"text": "开春你就买下四石陈粮，雇车分三趟送上了岭，那时粮价还没动。赵黑子当时笑你钱多烧手。如今他领着一百多口人站在粮垛前，半天说不出话，末了叫人在寨门的柱子上刻你的名字。{名}这几个字他不会写，是你自己刻的。", "effects": [{"codex": "npcs", "id": "zhao_heizi"}, {"stat": "stones", "add": -4}, {"rel": "zhao_heizi", "add": 25}, {"attr": "xinxing", "add": 1}]}}
+    ]
+  },
+  {
+    "id": "j_liu_story", "stage": ["mortal", "qi"], "actions": ["socialize"], "weight": 10,
+    "when": {"stat": "lifeNo", "gte": 3},
+    "text": "安平县城的茶馆里，说书的柳先生今日讲一段“前朝旧事”。说的是个没名没姓的后生，十二岁那年在一座三百来户的小镇上醒过来，镇口有座破庙，河从镇中间过。他讲那后生头一回去赶集，摊上压秤的是块黑石头。满堂茶客嗑着瓜子。他的扇子朝你这一桌点了一下。",
+    "loreText": [
+      {"when": {"lore": "bandit_ambush"}, "text": "他讲到山道上三个蒙脸的汉子，连柴刀磨得发亮都讲了。"},
+      {"when": {"lore": "beggar_is_cultivator"}, "text": "他讲到三枚铜钱，红绳串着，摸上去是温的。"}
+    ],
+    "options": [
+      {"id": "tip", "text": "听完，放下茶钱",
+       "outcome": {"text": "这一段讲到后生死在二十岁上，死法他一带而过。茶客嫌不过瘾，要他讲狐仙。柳先生合了扇子，说明日请早。你放茶钱时，他从台上往下看了你一眼，那一眼很长。散场后跑堂的追出来，说先生问{g:小哥|姑娘}明日还来不来。", "effects": [{"codex": "npcs", "id": "liu_xiansheng"}, {"stat": "stones", "add": -1}, {"rel": "liu_xiansheng", "add": 5}, {"queue": "j_liu_recognize", "after": 2}]}},
+      {"id": "block", "text": "散场后去后台堵他",
+       "outcome": {"text": "后台是灶房隔出来的半间，柳先生正就着凉茶吃一块烧饼。你问他这段书是哪里听来的。他把烧饼掰了一半给你。“不是听来的，是看来的。”他说，“你先回去，把想问的想清楚。想清楚了再来，我都在。我一直都在。”", "effects": [{"codex": "npcs", "id": "liu_xiansheng"}, {"rel": "liu_xiansheng", "add": 10}, {"queue": "j_liu_recognize", "after": 1}]}},
+      {"id": "again", "text": "「第四十四回，先生讲不讲」", "when": {"lore": "liu_remembers"}, "lore": true,
+       "outcome": {"text": "台上的醒木悬在半空，没有落下来。柳先生看了你很久，对满堂茶客拱了拱手，说今日嗓子不成，茶钱全退。人走空了，他从台上下来，坐到你对面，把折扇放在两人中间。“你倒记得。”他说，“上一回你也是坐这张桌子。”", "effects": [{"codex": "npcs", "id": "liu_xiansheng"}, {"rel": "liu_xiansheng", "add": 20}, {"queue": "j_liu_fan", "after": 1}]}}
+    ]
+  },
+  {
+    "id": "j_liu_recognize", "kind": "chain",
+    "text": "茶馆打烊以后，柳先生留了一盏灯。他把折扇摊开在桌上，扇面是空的，一个字也没有，扇骨上密密地刻着细痕。“我头一回看见你，就知道了。镇上的人走路，是不知道明天的走法。你不是。”他拿指甲顺着扇骨一道一道数过去，数到头，抬眼看你。“别找了，我找了四十三回。”",
+    "options": [
+      {"id": "what", "text": "问他找的是什么",
+       "outcome": {"text": "“找一个出口。”他说，“我做过镖师，做过和尚，上过青云山，下过玄水泽，有一回活到九十一。四十三回，每回睁眼都是那一年。”他把扇子合上。“后来不找了，就坐在这里讲。讲出来，好歹有人听过。”灯芯爆了一下。四十三回里有没有哪一回只差一点，他没有说。", "effects": [{"lore": "liu_remembers"}, {"rel": "liu_xiansheng", "add": 10}, {"attr": "wuxing", "add": 1}]}},
+      {"id": "why", "text": "问他为什么劝你别找",
+       "outcome": {"text": "“因为找到最后，你会找到一个人。”他朝青石镇的方向抬了抬下巴。“镇口破庙里那个，你见过。我问过他四十三回，他回回都说不记得。我信他是真不记得。”他吹了灯。“这才是最没意思的地方。回去吧，好好过这一世，算我劝你。”", "effects": [{"lore": "liu_remembers"}, {"rel": "liu_xiansheng", "add": 5}, {"attr": "xinxing", "add": 1}]}}
+    ]
+  },
+  {
+    "id": "j_liu_fan", "kind": "chain", "tags": ["机缘"],
+    "text": "柳先生没有回后台。他叫跑堂的上了一壶好茶，自己付的钱，这在茶馆里是头一遭。“每一回你来，我都劝你别找。每一回你都不听。”他把那柄旧折扇推到你面前，扇骨上四十三道细痕，最后一道刻得很浅。“我数到这里，数不动了。”",
+    "options": [
+      {"id": "take", "text": "收下折扇",
+       "outcome": {"text": "扇子比看着沉。他说第四十四道留给你刻，哪天找到了，或者也不想找了，就刻上。“我讲了你那么多世，有一样没讲过：你每一回走出这间茶馆，都没有回头。”你走到门口，回了头。他坐在灯底下，朝你摆了摆手，像赶一只鸽子。", "effects": [{"item": "liu_fan", "give": true}, {"codex": "items", "id": "liu_fan"}, {"attr": "xinxing", "add": 1}, {"rel": "liu_xiansheng", "add": 10}]}},
+      {"id": "stay", "text": "不收，陪他把茶喝完",
+       "outcome": {"text": "你把扇子推了回去。他愣了一下，笑了，眼角的褶子很深。那一壶茶喝到后半夜，他讲了他头一世的事：一个走镖的，死在三十里山道上，死的时候二十九，怀里揣着一封没送到的信。“信是给谁的，我早忘了。就这件事，我还想找一找。”", "effects": [{"rel": "liu_xiansheng", "add": 20}, {"attr": "wuxing", "add": 1}]}}
+    ]
+  },
+  {
+    "id": "j_biao_join", "stage": ["mortal"], "actions": ["work", "venture"], "weight": 9, "when": {"stat": "age", "gte": 15},
+    "text": "安平镖局门口竖着一杆褪了色的镖旗，旗下摆一只石锁，一面铜锣。镖局招趟子手，管吃住，走一趟镖分三钱银子。总镖头坐在门槛上抽旱烟，说两样本事挑一样：石锁举过头顶，或者喊一嗓子镖号，要让街那头当铺的朝奉听见了骂人。",
+    "options": [
+      {"id": "lift", "text": "举石锁", "check": {"attr": "gengu", "base": 30},
+       "outcomes": {
+         "success": {"text": "石锁离地时你听见自己腰响了一声，到底举过了头顶，数了三息才放。总镖头磕了磕烟锅。“力气一般，胆子还行，没往我脚上砸。”他扔给你一件号坎，背上一个“安”字，洗得快看不见了。后天有趟镖，走三十里山道。", "effects": [{"flag": "j_biao_hand", "set": true}, {"stat": "stones", "add": 1}, {"queue": "j_biao_road", "after": 2}]},
+         "fail": {"text": "石锁离地三寸，又坐了回去，砸出一个坑。总镖头看了看坑，说去年有个后生砸的是自己的脚，如今在柜上打算盘，也挺好。他让你去马房铡三个月草，铡完再来。草你铡了，镖局的马都认得你了。", "effects": [{"attr": "gengu", "add": 1}]}}},
+      {"id": "shout", "text": "喊镖号", "check": {"attr": "xinxing", "base": 30},
+       "outcomes": {
+         "success": {"text": "你吸足一口气，喊的是“安平镖局，借道”。锣没敲，街那头当铺的窗板先掀开了，朝奉探出半个身子，骂了一句很长的话。总镖头听完，点头说骂得比上回那个长，可见你嗓子更亮。号坎扔了过来。后天有趟镖，走三十里山道。", "effects": [{"flag": "j_biao_hand", "set": true}, {"stat": "stones", "add": 1}, {"queue": "j_biao_road", "after": 2}]},
+         "fail": {"text": "你喊到一半劈了嗓子，尾音拐上了房。街那头的当铺毫无动静，倒是隔壁的驴跟着叫了一声。总镖头抽完一锅烟，说驴叫得比你准。他留你在灶上烧了一个月火，每日清早对着井口喊，井里的回声渐渐像样了。", "effects": [{"attr": "xinxing", "add": 1}]}}},
+      {"id": "watch", "text": "站在一边看别人试",
+       "outcome": {"text": "你看了一上午。七个人里举起石锁的两个，喊镖号的三个都没惊动当铺。散的时候总镖头收了锣，嘟囔说朝奉今日怕是不在。你后来路过当铺，看见朝奉坐在高柜后头，两只耳朵里各塞着一团棉花。", "effects": []}}
+    ]
+  },
+  {
+    "id": "j_biao_road", "kind": "chain",
+    "text": "镖车两辆，押的是布匹和盐，你走在车尾。过黑松岭时，前头山道上横着一根新砍的松树，断口还在淌松脂。林子里没有鸟叫。领队的独眼老镖师勒住骡子，低声说了规矩：先喊镖，再递茶钱，对方不接，才轮到刀说话。他朝你抬了抬下巴，让你去。",
+    "loreText": [{"when": {"lore": "bandit_ambush"}, "text": "坡上蹲三个，马拴在沟里。你闭着眼都数得出来。"}],
+    "options": [
+      {"id": "rule", "text": "照规矩喊镖，递茶钱",
+       "outcome": {"text": "你喊了一声借道，把一串茶钱挂在松树枝上，退了七步。坡上下来一个人，取了钱，数也没数，和同伴把松树抬到了路边。镖车过去的时候两边谁也没看谁。老镖师说，这叫给脸。走镖走的不是刀，是这点脸面。", "effects": [{"stat": "stones", "add": 3}, {"attr": "xinxing", "add": 1}, {"queue": "j_biao_box", "after": 2}]}},
+      {"id": "force", "text": "不递钱，抽刀清路", "check": {"attr": "gengu", "base": 15, "bonus": [{"when": {"flag": "chen_student"}, "add": 20}]},
+       "outcomes": {
+         "success": {"text": "你一刀砍在松树上，刀嵌进去半尺。坡上的人看了一会儿，没下来。镖车绕着树过去了，省下的茶钱老镖师分了你一半，又骂了你半个时辰：今日省三钱，往后这条道上的镖，趟趟都得见血。他骂得对不对，你当时不知道。", "effects": [{"stat": "stones", "add": 5}, {"attr": "gengu", "add": 1}, {"queue": "j_biao_box", "after": 2}]},
+         "fail": {"text": "你的刀刚抽出来，坡上的石头就下来了。一块砸在你肩上，一块砸断了车辕。老镖师赔了双份茶钱才把这事揭过去，回头从你那份镖银里扣。你吊着胳膊走完了剩下的十几里，他一路没和你说话。", "effects": [{"stat": "stones", "add": -2}, {"stat": "lifespan", "add": -2}, {"queue": "j_biao_box", "after": 3}]},
+         "fumble": {"text": "你抽刀冲上了坡。老镖师在后头喊了你一声，你没有听。坡上不止三个人。你倒下的地方离那根松树只有十来步，松脂的味道很浓。镖车到底过去了，是赔了三倍茶钱过去的。老镖师把你的号坎盖在你脸上。你不甘心。规矩你听了，只是没信。", "effects": [{"die": "slain"}]}}},
+      {"id": "zhao", "text": "「当家的欠我一顿豆饭」", "when": {"flag": "j_zhao_met"},
+       "outcome": {"text": "你朝坡上喊了这一句。林子里静了一会儿，有人笑出了声。三个汉子下来把松树抬开，茶钱只取了一半，说当家的交代过，认得的人打对折。老镖师的独眼盯了你一路，到县城才开口：“你这路子，比我的刀宽。往后少用。”", "effects": [{"stat": "stones", "add": 4}, {"rel": "zhao_heizi", "add": 5}, {"queue": "j_biao_box", "after": 2}]}}
+    ]
+  },
+  {
+    "id": "j_biao_box", "kind": "chain", "tags": ["机缘"],
+    "text": "总镖头单独把你叫进账房，交给你一只巴掌大的木匣，封着火漆。这是暗镖，不上镖单，送到青石镇药铺沈掌柜手里，镖银是平日的五倍。规矩只有一条：不问，不看。当夜你宿在山道边的野店，匣子搁在枕边，缝里透出一线很淡的光，不是灯火的颜色。",
+    "options": [
+      {"id": "deliver", "text": "裹紧了，不看",
+       "outcome": {"text": "你拿包袱皮裹了三层，一夜没睡踏实。次日晌午送到药铺，沈掌柜验过火漆，把匣子锁进柜里，数给你镖银，另抓了一把枸杞。“回去告诉你们总镖头，山上的人说，下个月还有。”哪座山，他没说。你照规矩没问。", "effects": [{"codex": "npcs", "id": "shen_zhanggui"}, {"stat": "stones", "add": 5}, {"rel": "shen_zhanggui", "add": 10}, {"flag": "knows_sect", "set": true}, {"queue": "j_biao_rob", "after": 2}]}},
+      {"id": "peek", "text": "挑开火漆看一眼", "check": {"attr": "wuxing", "base": 20},
+       "outcomes": {
+         "success": {"text": "你拿烧热的针挑起火漆，没有碎。匣里是一块指甲大的石头，自己发着光，握在手里，有一丝暖意顺着腕子往上走。你握了半夜，又原样封好。沈掌柜验漆时多看了你一眼，没说什么，镖银照付。回去的路上你走得比平日轻快。", "effects": [{"codex": "npcs", "id": "shen_zhanggui"}, {"stat": "cultivation", "add": 8}, {"attr": "wuxing", "add": 1}, {"stat": "stones", "add": 5}, {"flag": "knows_sect", "set": true}, {"queue": "j_biao_rob", "after": 2}]},
+         "fail": {"text": "火漆碎了。匣里是块会发光的小石头，你没来得及细看。沈掌柜对着碎漆看了很久，说东西没少，规矩坏了。镖银一文没给，总镖头另赔出去三两，把你的号坎收了回去。“手艺可以练，”他说，“这个毛病不好练。”", "effects": [{"codex": "npcs", "id": "shen_zhanggui"}, {"stat": "stones", "add": -3}, {"rel": "shen_zhanggui", "add": -10}]}}}
+    ]
+  },
+  {
+    "id": "j_biao_rob", "kind": "chain",
+    "text": "回程走到黑松岭下，镖车上只剩空箱和这一趟的镖银。天擦黑，路边蹿出个蒙脸的，一把刀横在你面前，刀使得很熟，只是握刀的手在抖。他不说话，拿刀尖指了指装银子的褡裢。你认得那把刀的吞口，认得他站的架势。蒙脸布上头，只露着一只眼睛。",
+    "options": [
+      {"id": "name", "text": "「师傅，是我」",
+       "outcome": {"text": "他的刀垂了下去。老镖师扯下蒙脸布，在路边石头上坐了很久。他儿子病了半年，借了药铺沈掌柜的印子钱，利滚利，三十年的镖银填不满。“劫别人的镖坏规矩，”他说，“劫自家的，算家丑。”你把自己那份镖银分了他一半。他没接，后来接了。", "effects": [{"stat": "stones", "add": -2}, {"attr": "xinxing", "add": 1}]}},
+      {"id": "fight", "text": "装作不认得，动手", "check": {"attr": "gengu", "base": 20, "bonus": [{"when": {"flag": "chen_student"}, "add": 20}]},
+       "outcomes": {
+         "success": {"text": "你三招磕飞了他的刀，没去揭他的蒙脸布。他站在原地喘了一阵，捡起刀，朝你抱了抱拳，钻进林子。第二天他照常来镖局点卯，照常骂你铡草铡得粗。月底总镖头忽然给各人涨了一钱银子，说是有人替大伙讨的。", "effects": [{"attr": "gengu", "add": 1}, {"stat": "stones", "add": 2}]},
+         "fail": {"text": "他只有一只眼，刀却比你快得多，刀背在你腕上一磕，褡裢就到了他手里。他掂了掂，只取了一半，剩下的扔还给你，转身走了。回到镖局，总镖头听你说完，抽了一锅烟，没报官。丢的那一半，从此没人再提。", "effects": [{"stat": "stones", "add": -3}]}}},
+      {"id": "report", "text": "给他，回城报与王捕头",
+       "outcome": {"text": "你把褡裢扔了过去。次日你去了县衙，王铁衣听完，问你看没看清脸。你说只看清一只眼睛。他把笔搁下。“一只眼的贼，这县里我一个也不认得。”他把刚写了一行的状纸揉了。“回去告诉他，沈掌柜那笔账，利钱不合律，衙门可以管。”", "effects": [{"codex": "npcs", "id": "wang_tieyi"}, {"stat": "stones", "add": -3}, {"rel": "wang_tieyi", "add": 10}]}}
+    ]
+  },
+  {
+    "id": "j_pawn", "stage": ["mortal"], "actions": ["work", "socialize"], "limit": "repeat", "weight": 7,
+    "text": "安平县城的当铺，柜台比人高出一头，朝奉坐在上面，看什么都往下看。你前头是个庄稼汉，当一件八成新的棉袄。朝奉抖开看了一眼，拖着长腔唱：“虫吃鼠咬，光板没毛，破棉袄一件。”笔下已经写好了当票。庄稼汉张了张嘴，没说出话。",
+    "options": [
+      {"id": "speak", "text": "替庄稼汉说句话", "check": {"attr": "jiashi", "base": 25, "bonus": [{"when": {"flag": "j_biao_hand"}, "add": 15}]},
+       "outcomes": {
+         "success": {"text": "你说这袄子的棉花是今年的新棉，针脚是双线。朝奉从柜台上探下半张脸，看了看你的衣裳，又看了看你的站相，把当票撕了重写，多给了二十文。庄稼汉出门后硬塞给你一把炒豆子。朝奉在上头说：“下回你自己来当，我照样唱。”", "effects": [{"attr": "xinxing", "add": 1}]},
+         "fail": {"text": "朝奉头也不低。“嫌少，出门左转，没有第二家。”这县城确实只有这一家当铺。庄稼汉拿了钱，冲你点点头走了。你站在高柜台底下，才看清柜面上刻着一行小字：当面点清，出门不认。字被无数只手磨得发亮。", "effects": []}}},
+      {"id": "pawnself", "text": "把自己的旧物当了",
+       "outcome": {"text": "你解下身上最值钱的一样东西递上去。朝奉唱的是“缺边少角，破旧一件”，唱完数给你一小串钱，比你估的少四成，比你怕的多一成。当期三个月，月利三分。当票上的字像一团揉过的草，你一个也认不得。他说认不得就对了。", "effects": [{"stat": "stones", "add": 2}]}},
+      {"id": "buy", "text": "翻一翻死当的旧货", "check": {"attr": "qiyun", "base": 20},
+       "outcomes": {
+         "success": {"text": "死当的货堆在墙角一只筐里，三十文一件，挑拣不许超过一炷香。你摸出一副牛皮护腕，夹层里硬硬的。出门拆开，里头缝着两粒碎银，还有一张叠成指甲大的纸，写着一个人名、一个日子。日子是十九年前的。", "effects": [{"stat": "stones", "add": 3}]},
+         "fail": {"text": "你花三十文挑了一把带鞘的短刀，鞘上嵌着铜钉，很像样。出门拔出来，里头只有半截，断口是旧的。你回去理论，朝奉指了指柜面上那行小字。半截刀你后来拿去削梨，倒也顺手。", "effects": [{"stat": "stones", "add": -1}]}}}
+    ]
+  },
+  {
+    "id": "j_road_injustice", "stage": ["mortal", "qi"], "actions": ["venture"], "limit": "repeat", "weight": 7,
+    "text": "山道拐弯处围了一圈人。一个壮汉揪着个瘦小的后生往死里打，后生抱着头喊救命，嘴角全是血。围观的有挑担的、赶驴的，还有个戴毡帽的蹲在石头上嗑瓜子，瓜子壳吐得很有准头。壮汉抬头扫了一圈，嗓门很大：“哪个要管闲事？”",
+    "options": [
+      {"id": "help", "text": "管这个闲事", "check": {"attr": "wuxing", "base": 25},
+       "outcomes": {
+         "success": {"text": "你往前走了两步，停住了。后生嘴角的血颜色太正，壮汉的拳头落得响，却回回落在肉厚的地方。你转头问戴毡帽的，今日讹了几个。毡帽的瓜子停在嘴边。三个人对看一眼，后生自己爬起来拍了拍土，塞给你一串铜钱，请你别在这条道上声张。", "effects": [{"attr": "wuxing", "add": 1}, {"stat": "stones", "add": 1}]},
+         "fail": {"text": "你一把推开壮汉。他顺势倒下去，捂着胸口不起来了。瘦后生抹掉嘴角的血，头一个喊“打死人了”。戴毡帽的从石头上跳下来，自称是苦主的表舅，开口要五两汤药钱，最后三钱银子了事。你走出很远，听见三个人在后头分账。", "effects": [{"stat": "stones", "add": -3}]}}},
+      {"id": "chat", "text": "找戴毡帽的搭话",
+       "outcome": {"text": "毡帽的往旁边挪了挪，让出半块石头。他说这出戏一日演四场，专等带刀的、穿绸的、脸上写着侠字的。“好汉最好讹。坏人不管闲事。”他分了你一把瓜子。你看完一整场，有个外乡镖师赔了一两二钱，走时还在劝那后生往后少惹事。", "effects": []}},
+      {"id": "pass", "text": "低头走过去",
+       "outcome": {"text": "你贴着山壁走了过去。身后打人的声音停了一下，又响起来，比方才稀松。走出半里地，一个挑担的赶上你，说那三个是一伙的，你算走对了。又走了半里，他说去年这地方真打死过一个，也没人管。", "effects": []}}
+    ]
+  },
+  {
+    "id": "j_leitai", "stage": ["mortal"], "actions": ["socialize", "venture"], "limit": "repeat", "weight": 6,
+    "text": "县城十字街口搭了座擂台，红布横幅写着“比武招亲”。台上坐着铁匠铺的女儿，膀子比你大腿粗，手边横一条枣木棍。台下看热闹的围了三层，三天没有一个人上去。台口摆只瓦罐，上台先投二十文，叫汤药钱。瓦罐已经半满了，都是看客打赌输的。",
+    "options": [
+      {"id": "up", "text": "投二十文，上台", "check": {"attr": "gengu", "base": 20, "bonus": [{"when": {"flag": "chen_student"}, "add": 15}]},
+       "outcomes": {
+         "success": {"text": "你接了她十一棍，第十二棍没让她抡圆，棍头被你夹在了腋下。台下哄的一声。她松开手，压低声音说：“招亲是我爹写的。我只想找个能挨打的陪练，一天十文，管一顿饭。”你陪她练了一个月，身上青了又黄，筋骨倒是结实了。", "effects": [{"attr": "gengu", "add": 1}, {"stat": "stones", "add": 1}]},
+         "fail": {"text": "第一棍你躲开了，第二棍没有。你是横着下台的，瓦罐里的二十文不退。铁匠在台下替你揉了药酒，小声说对不住，他闺女下手没轻重，又说这横幅是他写的，本想吓退媒人，没想到真有不怕死的。药酒钱他没收。", "effects": [{"stat": "stones", "add": -1}]}}},
+      {"id": "sell", "text": "在台下卖凉茶",
+       "outcome": {"text": "你借了一副挑子，在台下卖了三天凉茶。看客站得久，喝得多，赌第四天有没有人上台的盘口已经开到一赔七。收摊时铁匠的女儿下来买了一碗，喝完说，再没人上来，她爹就要把横幅改成“比武收徒”了。她看着倒很高兴。", "effects": [{"stat": "stones", "add": 2}]}}
+    ]
+  }
+]
