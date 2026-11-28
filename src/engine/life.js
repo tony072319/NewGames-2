@@ -1,0 +1,98 @@
+// Turn state machine: action -> event -> result -> (action | dead).
+import { evalCond } from './conditions.js';
+import { applyEffects } from './effects.js';
+import { checkChance, rollCheck, chanceLabel } from './checks.js';
+import { renderText } from './text.js';
+import { LABELS } from './labels.js';
+import { availableActions, pickEvent, realmOf } from './select.js';
+
+export const ADULT_AGE = 18;
+const CONTINUE = '_continue';
+const hasTag = (e, tag) => (e.tags ?? []).includes(tag);
+
+function outcomesOf(option) {
+  return option.check ? Object.values(option.outcomes) : [option.outcome];
+}
+export function isRisky(option) {
+  return Boolean(option.risk) || outcomesOf(option).some((o) => (o?.effects ?? []).some((e) => 'die' in e));
+}
+
+function currentEvent(ctx) { return ctx.content.eventById.get(ctx.state.current.event); }
+function visibleOptions(ctx, event) { return event.options.filter((o) => evalCond(o.when, ctx)); }
+
+export function act(ctx, actionId) {
+  const { state, meta } = ctx;
+  if (state.phase !== 'action') return false;
+  const action = availableActions(ctx).find((a) => a.id === actionId);
+  if (!action) return false;
+  applyEffects(action.effects, ctx);
+  const event = pickEvent(ctx, actionId);
+  state.seen[event.id] = (state.seen[event.id] ?? 0) + 1;
+  meta.everSeen[event.id] = true;
+  meta.codex.events[event.id] = true;
+  const lucky = hasTag(event, '机缘') || hasTag(event, '大机缘');
+  state.dryStreak = lucky ? 0 : state.dryStreak + 1;
+  if (hasTag(event, '大机缘')) state.bigLuck = true;
+  state.current = { event: event.id };
+  state.phase = 'event';
+  return true;
+}
+
+export function eventView(ctx) {
+  const { state } = ctx;
+  const event = currentEvent(ctx);
+  const parts = [renderText(event.text, state)];
+  for (const l of event.loreText ?? []) if (evalCond(l.when, ctx)) parts.push(renderText(l.text, state));
+  const options = visibleOptions(ctx, event).map((o) => ({
+    id: o.id,
+    text: renderText(o.text, state),
+    risk: isRisky(o),
+    lore: Boolean(o.lore),
+    chanceLabel: o.check ? chanceLabel(checkChance(o.check, ctx)) : null,
+  }));
+  if (options.length === 0) options.push({ id: CONTINUE, text: LABELS.continue, risk: false, lore: false, chanceLabel: null });
+  return { text: parts.join('\n'), options };
+}
+
+export function choose(ctx, optionId) {
+  const { state, rng } = ctx;
+  if (state.phase !== 'event') return false;
+  const visible = visibleOptions(ctx, currentEvent(ctx));
+  let key = 'done';
+  let outcome = { text: '', effects: [] };
+  if (visible.length === 0) {
+    if (optionId !== CONTINUE) return false;
+  } else {
+    const option = visible.find((o) => o.id === optionId);
+    if (!option) return false;
+    if (option.check) {
+      key = rollCheck(option.check, option.outcomes, ctx, rng);
+      outcome = option.outcomes[key];
+    } else {
+      outcome = option.outcome;
+    }
+  }
+  applyEffects(outcome.effects, ctx);
+  state.current.option = optionId;
+  state.current.resultKey = key;
+  state.current.resultText = renderText(outcome.text, state);
+  state.history.push({ turn: state.turn, age: state.age, event: state.current.event, option: optionId, result: key });
+  state.phase = 'result';
+  return true;
+}
+
+export function next(ctx) {
+  const { state } = ctx;
+  if (state.phase !== 'result') return false;
+  state.turn += 1;
+  state.age += state.age < ADULT_AGE ? 1 : realmOf(ctx).yearsPerTurn;
+  const cause = state.pendingDeath ?? (state.age >= state.lifespan ? 'oldage' : null);
+  if (cause) {
+    state.death = cause;
+    state.phase = 'dead';
+  } else {
+    state.current = null;
+    state.phase = 'action';
+  }
+  return true;
+}
