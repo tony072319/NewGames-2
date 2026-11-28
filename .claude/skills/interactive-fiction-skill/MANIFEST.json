@@ -1,0 +1,357 @@
+{
+  "version": "10.3.0",
+  "generated": "2026-10-18T06:48:44Z",
+  "root": "interactive-fiction",
+  "files": {
+    ".gitignore": {
+      "sha256": "f8fd631139d1f1169f860f74afb46f03269d7322201b6d0bb1a824cefe1848c6",
+      "bytes": 523,
+      "role": "meta"
+    },
+    "CHANGELOG.md": {
+      "sha256": "ad01f451bb45d1bc2be1fb4c8f5ead7ed2fdd3b572864267c2aee168b586410f",
+      "bytes": 8312,
+      "role": "meta"
+    },
+    "CODE_OF_CONDUCT.md": {
+      "sha256": "6249d1d8a246e3aa78cad877f96049b770bfe4eebdb485d0a956ca7954caf7eb",
+      "bytes": 1357,
+      "role": "meta"
+    },
+    "CONTRIBUTING.md": {
+      "sha256": "4e790be4530fe314ae0a3207a1b2d7f5051236bcd9c80033d924fcea2b8ca992",
+      "bytes": 1107,
+      "role": "meta"
+    },
+    "DISCLAIMER.en.md": {
+      "sha256": "ab94d4a2d771197da5baea6883410dc778f67530dc692b3da8837857aacf7fe5",
+      "bytes": 3067,
+      "role": "meta"
+    },
+    "DISCLAIMER.md": {
+      "sha256": "61f24d5fe71534d3a856c64acfeea091a9574e2b5c65885b9208471380e2ae22",
+      "bytes": 2747,
+      "role": "meta"
+    },
+    "LICENSE": {
+      "sha256": "92bc09632a498cab8a31ae187aec641e413de13e67c6d8e9c8c3c90bd980ef1e",
+      "bytes": 1075,
+      "role": "runtime"
+    },
+    "README.en.md": {
+      "sha256": "fb932c5de542c15da205a0dadb790fb1b7ecb13bc2c2276ed498159b2f4a9560",
+      "bytes": 11861,
+      "role": "runtime"
+    },
+    "README.md": {
+      "sha256": "1bad7389d0409a5f200bb3e1dbdd1764975f7a4fe91089e483db9e457c26265b",
+      "bytes": 12247,
+      "role": "runtime"
+    },
+    "SECURITY.md": {
+      "sha256": "6e24868c24d13446006503119aabed19856d49d3ef7b1129b509e4445ecd2ecb",
+      "bytes": 581,
+      "role": "meta"
+    },
+    "SKILL.md": {
+      "sha256": "ea7c9d7de49bb01afd6f9df147343eb1b550f5c44b6048f48f86d2e39b3a14db",
+      "bytes": 30042,
+      "role": "runtime"
+    },
+    "VERSION": {
+      "sha256": "65745ac6755776deabfe07bc1af84fa9a14572dc22b4c4e4c9ba72a36e143c1c",
+      "bytes": 6,
+      "role": "runtime"
+    },
+    "assets/banner-dark.svg": {
+      "sha256": "b1fe0b0c7fd5b29dc40ce46989026009024b92dc11ef68685f450194b5f01068",
+      "bytes": 6651,
+      "role": "meta"
+    },
+    "assets/banner.svg": {
+      "sha256": "2d984eba87dda746e24531a8138f802eaa00ab784977620c60f288c8f4e1fd45",
+      "bytes": 6574,
+      "role": "meta"
+    },
+    "assets/clients.svg": {
+      "sha256": "257676e6d6a1a11f81da6888136557c936af8b144ce1b17e52e7c28a75fdc0d1",
+      "bytes": 7158,
+      "role": "meta"
+    },
+    "assets/compare.svg": {
+      "sha256": "ee102fe13cac04851dd9b88e3dfdd7a1e81611d57e6f5dfca157fb2266c4356c",
+      "bytes": 6799,
+      "role": "meta"
+    },
+    "assets/compat.svg": {
+      "sha256": "3eb8d9e7d85640833a109b6534dce870e25e11063553e27904b9cf8da927af65",
+      "bytes": 6115,
+      "role": "meta"
+    },
+    "assets/features.svg": {
+      "sha256": "83d2faf74bf4d09c6d0f89be15c5815b1d4d15ff1212f9619ace9b5ac54c7f3f",
+      "bytes": 8032,
+      "role": "meta"
+    },
+    "assets/how.svg": {
+      "sha256": "a7af90a86aa0b3c4ac530a7d9fc847bbae4ae62dc5f829ff7c1333ef79e98231",
+      "bytes": 6117,
+      "role": "meta"
+    },
+    "data/_README.md": {
+      "sha256": "38c5db5b3ca26e190071beaa3e52bcc66ad8b3a2805c28f30e9fabcff54fbc55",
+      "bytes": 1717,
+      "role": "runtime"
+    },
+    "data/commands.json": {
+      "sha256": "4de78c6df0f0f3d50ac336824a503b38304157ed19973da8ffc15432a2178cd2",
+      "bytes": 4927,
+      "role": "runtime"
+    },
+    "data/emotion_daily.json": {
+      "sha256": "a02b232f41bc4cc8342ace6c1eadf1fea6f11b114f3562ed1c66b43d0d6ab73d",
+      "bytes": 2577,
+      "role": "runtime"
+    },
+    "data/random_pool.json": {
+      "sha256": "10120da68c6b5871e15d95993a48d09d011828ea7a3c2fae7be72823570fcf86",
+      "bytes": 1810,
+      "role": "runtime"
+    },
+    "data/tags.json": {
+      "sha256": "ad9344df0bc752ebab5daef119a995ac25a25fd618451768b870dcd51f3393d6",
+      "bytes": 1710,
+      "role": "runtime"
+    },
+    "data/wordcount.json": {
+      "sha256": "0b3e7c38c8561b9403cf3905dea8b86cc17f5699671366f8cfe793c26fb4d9f6",
+      "bytes": 429,
+      "role": "runtime"
+    },
+    "extended/character_card.md": {
+      "sha256": "5d7f91969c55361c566d804a1559ef4cd214c30c2c90b79f1cf731c23041413e",
+      "bytes": 10915,
+      "role": "runtime"
+    },
+    "extended/creation_world.md": {
+      "sha256": "31ed5101d243fa6519f452ffe0bcf9384b5ae8bffdcf568b3712303d63632450",
+      "bytes": 9735,
+      "role": "runtime"
+    },
+    "extended/deep_character_creation.md": {
+      "sha256": "afe27afc696638c43107a377a83a0d0092af72222ab8904e5cad608c22e19279",
+      "bytes": 9875,
+      "role": "runtime"
+    },
+    "extended/distillation.md": {
+      "sha256": "b9e89595c03ef2ebff47daaedf256dafde669ece0e724ee6791b683b4c381dc9",
+      "bytes": 14076,
+      "role": "runtime"
+    },
+    "extended/event_behaviors.md": {
+      "sha256": "806333c0e6bd2001d6d9c84adff248a2dc7271589408a1750f72b9af870e1b5e",
+      "bytes": 6477,
+      "role": "runtime"
+    },
+    "extended/features.md": {
+      "sha256": "c02f55356b9907a46f79267dadbb47238aada6dbf8cd393fdcf7d284abd88116",
+      "bytes": 15449,
+      "role": "runtime"
+    },
+    "extended/route_system.md": {
+      "sha256": "d6d5cdac2f7f1e17dd42146f6bb43caa693a40a8091f00dbc8f928c11cfeef4e",
+      "bytes": 33500,
+      "role": "runtime"
+    },
+    "extended/side_chars.md": {
+      "sha256": "cedef07f937f080829c0f034e8c9ce1d294933b89b3f8e80618f7e246c663d68",
+      "bytes": 9883,
+      "role": "runtime"
+    },
+    "extended/storage_runtime.md": {
+      "sha256": "0526644287fd7ca439ef5c0f7f0a5af8e7e1c3259be87d5b2224598b9efeb907",
+      "bytes": 24066,
+      "role": "runtime"
+    },
+    "extended/subagent_mode.md": {
+      "sha256": "51ecd1de3b6f654f52e5874272a592bc70192382252d8f6ae09166ced023e5ae",
+      "bytes": 6063,
+      "role": "runtime"
+    },
+    "extended/tavern_import.md": {
+      "sha256": "9a192b76ecfe8d96cfa24e13a58ec19b04be66ac7595b0c27fc9685c1634c0ce",
+      "bytes": 6864,
+      "role": "runtime"
+    },
+    "extended/title_distillation.md": {
+      "sha256": "5b700b84d1bc467fd2593b0d676d2e6feb8b1ea400512e5fcefb033ed79586db",
+      "bytes": 6127,
+      "role": "runtime"
+    },
+    "extended/txt_distillation.md": {
+      "sha256": "e5f1abf50e7a2dbdc9b465c396de33c5f81820669052e0db95ef8f68997b9af9",
+      "bytes": 10175,
+      "role": "runtime"
+    },
+    "modes/immersion.md": {
+      "sha256": "6e3c4148af9b9193de41552b145e5f8ad5b8c55987b9221c7cc9a4a1d705d9f0",
+      "bytes": 2944,
+      "role": "runtime"
+    },
+    "modes/mainline.md": {
+      "sha256": "92d161625996bb95dcf455ba4f8cef40808e9b459fd7ede58cdba4d9a088fc5e",
+      "bytes": 908,
+      "role": "runtime"
+    },
+    "modes/shuangwen.md": {
+      "sha256": "c51aa34ce9ad9f0f2f4e053b096e7c078415a3a625fcffc2f847711b4cc6f13f",
+      "bytes": 3231,
+      "role": "runtime"
+    },
+    "package.json": {
+      "sha256": "e888a3174b65cb0f036ccd4d57b2ac9d8a93969e5bd209617d6d2b4322c595c5",
+      "bytes": 1377,
+      "role": "runtime"
+    },
+    "references/appearance.md": {
+      "sha256": "e552fcac6872caa59ec279d901682b9db43429ec34e09ff9b99b22bafcb4b295",
+      "bytes": 13360,
+      "role": "runtime"
+    },
+    "references/changelog.md": {
+      "sha256": "0c6c2dc95cd8ee44e50f9a88578a29b11a5206ef31e7ffb388d7c6b84b1621e7",
+      "bytes": 29642,
+      "role": "runtime"
+    },
+    "references/character-card-usage.md": {
+      "sha256": "8ff25336a4896f9f72cea51795b07f553bd12faca69483ca4ccad9b2c8a098b0",
+      "bytes": 4785,
+      "role": "runtime"
+    },
+    "references/command_nav.md": {
+      "sha256": "3145484e9f9aee2a9eee1ab750a689d24679533a891cc00585e2c78bd14fadb5",
+      "bytes": 11038,
+      "role": "runtime"
+    },
+    "references/delegation-context.md": {
+      "sha256": "23b7c03e3904cea41705bd53211066763eac209ae3b474d20013c327c4598c73",
+      "bytes": 5349,
+      "role": "runtime"
+    },
+    "references/deployment.md": {
+      "sha256": "3b5a49d3b88d6add53521ae552f0ae4f1a27714c4b2a6796e79a7f5ad741b2d3",
+      "bytes": 4437,
+      "role": "runtime"
+    },
+    "references/emotion-escalation-motifs.md": {
+      "sha256": "08a40f7e7160fd6b4fdd918cfd3c44647c7039bcc6ec767a0ef1bd1ac44309ca",
+      "bytes": 2976,
+      "role": "runtime"
+    },
+    "references/intimate-character-voice.md": {
+      "sha256": "3f53936ef8043e271728435c35e3af75260b139ac2190e2d847ddbe6b6dba153",
+      "bytes": 4826,
+      "role": "runtime"
+    },
+    "references/options-quickref.md": {
+      "sha256": "1be442b640383c748abf4012f11b39f0277a6e2c4256cb1039287256de59b884",
+      "bytes": 5250,
+      "role": "runtime"
+    },
+    "references/original-role-data.md": {
+      "sha256": "0fa178778dc61e626bc458a6f1018246aacd139d33dfeed9f4e7a48790b0e2ff",
+      "bytes": 3328,
+      "role": "runtime"
+    },
+    "references/switch-rules.md": {
+      "sha256": "9cbfe8eb8bd5447bf1e686437f2e05a3583c35d06de5ee3fca501b6d8ed3be55",
+      "bytes": 2199,
+      "role": "runtime"
+    },
+    "references/usage-guide.md": {
+      "sha256": "1a816b5fdfdaec3f813707a643c44259a8dc2fab9983e9d6b77be7422099799d",
+      "bytes": 7310,
+      "role": "runtime"
+    },
+    "references/writing_guide.md": {
+      "sha256": "7216c167d0abff5f630242be065e442efbcfce20f66a164fd921be31c6eb4b76",
+      "bytes": 16505,
+      "role": "runtime"
+    },
+    "schema/novel_runtime.schema.json": {
+      "sha256": "ec4c5c4bb7a98c7c9a367a167836e4d838695018af4cb4bab1b743fec7dea0c9",
+      "bytes": 6863,
+      "role": "runtime"
+    },
+    "scripts/gen_manifest.py": {
+      "sha256": "86ddd168030c27a17e290497dcff1af39dba319a90acb2e9da9d8d1034e7a2ea",
+      "bytes": 5230,
+      "role": "runtime"
+    },
+    "scripts/gen_social_preview.py": {
+      "sha256": "21fe0bb7d0b1d104ffd5599f8793676f35c685293db2f8bd202f54892ec8f699",
+      "bytes": 2567,
+      "role": "runtime"
+    },
+    "scripts/novel.py": {
+      "sha256": "cc0ec5e43dc378005f07465b9f5afbb41a53ea5d7d20fee1f00ff0bc05853c2e",
+      "bytes": 34044,
+      "role": "runtime"
+    },
+    "scripts/tavern_prep.py": {
+      "sha256": "acfc8f1536ba498ca070fdaf6450d8ff99116fcf827957b49c7b5074916467a6",
+      "bytes": 26953,
+      "role": "runtime"
+    },
+    "scripts/test_data.py": {
+      "sha256": "51afc97e904b2190a6248191d100058e648a68a13d03f75e1dc9390d42c9965a",
+      "bytes": 3916,
+      "role": "runtime"
+    },
+    "scripts/test_manifest.py": {
+      "sha256": "183bcbf79dc2450ef1619134445090de0f8161e162f78f79f210406d4f5fc566",
+      "bytes": 2314,
+      "role": "runtime"
+    },
+    "scripts/test_novel.py": {
+      "sha256": "fc30c86e7ebd7f1065c5ebe2c8b0bc8735db234faa7f8d2bea383f36eb702029",
+      "bytes": 22097,
+      "role": "runtime"
+    },
+    "scripts/test_schema.py": {
+      "sha256": "345a2efcaf0669736dcd6049380d587097ec8af6cea5991b0b562bda729fed75",
+      "bytes": 3279,
+      "role": "runtime"
+    },
+    "scripts/test_tavern.py": {
+      "sha256": "2f3a444e3e8db7867e510d7df08af8e8104d7109397243fc7fb755c256cb7206",
+      "bytes": 32143,
+      "role": "runtime"
+    },
+    "scripts/test_txt_prep.py": {
+      "sha256": "7da036d3823b0c0ce6a2db9b220711d976d6f0ed6f254aba8f3a8914c87766ab",
+      "bytes": 12425,
+      "role": "runtime"
+    },
+    "scripts/test_validate.py": {
+      "sha256": "7a1c8517b05ece369ad71a1319ba2e6bad76c1d74c825793b922f1e9766b9e48",
+      "bytes": 3363,
+      "role": "runtime"
+    },
+    "scripts/txt_prep.py": {
+      "sha256": "6bcf34618d59121768986fb307aae121ac2eb7d5cc7680ac9c54cc1330856b4a",
+      "bytes": 15731,
+      "role": "runtime"
+    },
+    "scripts/validate.py": {
+      "sha256": "5d99f97152df7abd7c37344c98df75ae572e943aae784e71b377adbda653a948",
+      "bytes": 13525,
+      "role": "runtime"
+    },
+    "social-preview.png": {
+      "sha256": "6da88e7c3482e7b14e1294821290de032681bdd73c6063e0f56b31c16873dd40",
+      "bytes": 41993,
+      "role": "meta"
+    }
+  }
+}
