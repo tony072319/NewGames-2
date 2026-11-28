@@ -1,0 +1,69 @@
+[
+  {
+    "id": "q_alley", "stage": ["qi"], "actions": ["venture", "socialize", "work"], "tags": ["机缘"], "when": {"stat": "stones", "gte": 5}, "weight": 10,
+    "text": "青石坊市的药铺后巷里，一个瘸腿老修士拦住了你。他左右看了看，从袖中露出半截泛黄的玉简，压低声音说：“小友，五块灵石，换一场造化。黑风谷里的东西，老夫腿脚不便，取不了啦。”",
+    "loreText": [{"when": {"lore": "heifeng_trap"}, "text": "你认得这张脸。上一世，正是他把你领进了黑风谷。"}],
+    "options": [
+      {"id": "buy", "text": "掏出灵石买下",
+       "outcome": {"text": "玉简入手温凉，里头记着半篇吐纳法门和一幅潦草的地图。老修士收了灵石，一瘸一拐地走了，转过巷口时步子似乎利索了不少。你心里咯噔一下，却也说不出哪里不对。", "effects": [{"stat": "stones", "add": -5}, {"item": "jade_slip", "give": true}, {"codex": "items", "id": "jade_slip"}, {"codex": "npcs", "id": "old_qu"}]}},
+      {"id": "haggle", "text": "讨价还价", "check": {"attr": "wuxing", "base": 20},
+       "outcomes": {
+         "success": {"text": "你把玉简翻来覆去看了几遍，指出三处磨损，又说地图少了一角。老修士脸色变了几变，最后以两块灵石成交，临走嘟囔了一句“现在的小辈真不好糊弄”。", "effects": [{"stat": "stones", "add": -2}, {"item": "jade_slip", "give": true}, {"codex": "items", "id": "jade_slip"}, {"codex": "npcs", "id": "old_qu"}]},
+         "fail": {"text": "你刚开口压价，老修士就把玉简收回了袖子里。“不识货，”他摇着头走开，“有的是人要。”你站在巷子里，总觉得自己错过了什么，又好像躲过了什么。", "effects": [{"codex": "npcs", "id": "old_qu"}]}}},
+      {"id": "follow", "text": "跟踪他回住处", "check": {"attr": "xinxing", "base": 15},
+       "outcomes": {
+         "success": {"text": "你远远缀着他出了坊市。城外破窑里，三个人正等着他分账，地上摊着七八枚一模一样的玉简。你屏住呼吸退了出来。黑风谷里等着买主的，恐怕不是造化。", "effects": [{"lore": "heifeng_trap"}, {"codex": "npcs", "id": "old_qu"}]},
+         "fail": {"text": "跟到城外，人忽然不见了。你正四下张望，后颈一麻便没了知觉。醒来时躺在乱葬岗边上，储物袋空了，经脉里多了一道阴寒的暗伤，怕是要折不少寿数。", "effects": [{"stat": "stones", "add": -99}, {"stat": "lifespan", "add": -10}, {"lore": "heifeng_trap"}, {"codex": "npcs", "id": "old_qu"}]},
+         "fumble": {"text": "破窑里的人早就发现了你。你转身想跑，一道乌光已经穿过了胸口。倒下去的时候，你看见瘸腿老修士走过来，腿一点也不瘸，蹲下身开始解你的储物袋。", "effects": [{"die": "murdered"}, {"lore": "heifeng_trap"}]}}},
+      {"id": "settle", "text": "「黑风谷的账，该算了」", "when": {"lore": "heifeng_trap"}, "lore": true,
+       "outcome": {"text": "老修士的笑僵在脸上。你一字一句报出破窑的位置和他三个同伙的样貌，他的腿忽然不瘸了，连退三步撞在墙上。片刻后，他哆嗦着把一只储物袋推到你脚边，转身就跑。", "effects": [{"stat": "stones", "add": 15}, {"item": "jade_slip", "give": true}, {"codex": "items", "id": "jade_slip"}, {"codex": "npcs", "id": "old_qu"}]}}
+    ]
+  },
+  {
+    "id": "q_cave", "stage": ["qi", "foundation"], "actions": ["venture"], "tags": ["机缘"], "weight": 8,
+    "text": "追一只受伤的灵狐追进了深山，狐狸没追上，你却在瀑布后头发现了一个洞口。洞里很干燥，石壁上凿着几排小字，角落的蒲团已经朽成了灰。看样子，是很多年前某位前辈坐关的地方。",
+    "options": [
+      {"id": "read", "text": "细读石壁上的字", "check": {"attr": "wuxing", "base": 20},
+       "outcomes": {
+         "success": {"text": "石壁上刻的是一位散修的行功心得，字字都是走过弯路之后的大实话。你在洞里一坐七日，出来时胡子拉碴，体内灵力却比进去时凝实了一圈。", "effects": [{"stat": "cultivation", "add": 45}, {"attr": "wuxing", "add": 1}]},
+         "fail": {"text": "字是认得的，意思却似懂非懂。你硬着头皮照着运了一遍功，胸口闷得像压了块石头，赶紧停了下来。只好把字拓了一份带走，留待日后慢慢琢磨。", "effects": [{"stat": "cultivation", "add": 10}]}}},
+      {"id": "search", "text": "翻找有没有遗物",
+       "outcome": {"text": "你把洞里每一寸都摸遍了，只在蒲团灰底下找到几块灵气将尽的灵石。临走时回头看了一眼石壁，那位前辈在最后一行刻的是：“求了一辈子，不过如此。”", "effects": [{"stat": "stones", "add": 4}]}}
+    ]
+  },
+  {
+    "id": "q_spar", "stage": ["qi"], "actions": ["socialize", "cultivate"], "limit": "repeat", "weight": 8,
+    "text": "演武场上，一位入门比你早三年的同门拦住了你，说是切磋，眼睛却一直往你腰间的储物袋上瞟。周围已经有人围了过来。外门的规矩人人都懂：输了的人，下个月的份例灵石归赢家。",
+    "options": [
+      {"id": "accept", "text": "应下切磋", "check": {"attr": "gengu", "base": 20},
+       "outcomes": {
+         "success": {"text": "你挨了三拳，换了他一个破绽。他摔出圈外时满场都静了一下。那人爬起来，盯着你看了半晌，丢下灵石走了。从那以后，外门再没人随便来找你“切磋”。", "effects": [{"stat": "stones", "add": 4}, {"attr": "gengu", "add": 1}]},
+         "fail": {"text": "你撑了二十招，被一掌拍在胸口，坐在地上半天喘不上气。他从你袋里数走了灵石，还拍了拍你的肩膀说“{g:师弟|师妹}承让”。围观的人散得很快。", "effects": [{"stat": "stones", "add": -3}, {"attr": "xinxing", "add": 1}]}}},
+      {"id": "refuse", "text": "认怂，绕道走",
+       "outcome": {"text": "你拱了拱手说自己旧伤未愈，在一片嘘声里走出了演武场。面子是丢了，灵石还在。夜里打坐时你想，修行路长，没必要在这种地方跟人较劲。", "effects": [{"attr": "xinxing", "add": 1}]}}
+    ]
+  },
+  {
+    "id": "q_pill", "stage": ["qi", "foundation"], "actions": ["cultivate", "work"], "limit": "repeat", "when": {"stat": "stones", "gte": 3}, "weight": 8,
+    "text": "坊市丹房新出了一炉聚气丹，三块灵石一粒，掌柜拍着胸脯说药效抵得上半年苦修。柜台前挤满了人。你捏着储物袋算了又算：买了这粒丹，下个月就得去接采药的苦差事了。",
+    "options": [
+      {"id": "buy", "text": "咬牙买一粒",
+       "outcome": {"text": "丹药入腹化作一股热流，你连夜打坐炼化，天亮时修为果然涨了一截。只是丹毒也跟着沉进了经脉里，隐隐发涩。老修士们都说，丹药吃多了，早晚要还。", "effects": [{"stat": "stones", "add": -3}, {"stat": "cultivation", "add": 35}]}},
+      {"id": "skip", "text": "省下灵石，慢慢修",
+       "outcome": {"text": "你从人堆里挤了出来。回到住处照常打坐，一夜下来进境微乎其微，心里却踏实。隔壁那位买了三粒的同门，据说第二天是被人抬去药堂的。", "effects": [{"stat": "cultivation", "add": 8}]}}
+    ]
+  },
+  {
+    "id": "q_demon", "stage": ["qi", "foundation"], "actions": ["venture"], "weight": 6,
+    "text": "接了宗门的差事去清剿后山妖兽，本以为只是几只成了气候的野猪。追到山坳里才发现，地上散着的不是兽骨。雾气里亮起两盏灯笼似的眼睛，腥风扑面而来，同行的两个人已经扔下你跑了。",
+    "options": [
+      {"id": "stand", "text": "稳住心神，且战且退", "check": {"attr": "xinxing", "base": 15},
+       "outcomes": {
+         "success": {"text": "你没有转身。一步一步倒退着走，剑尖始终对着那双眼睛。退出山坳时衣服已经被冷汗浸透。那东西没有追。回去之后，你把那两位同门的名字报给了执事堂。", "effects": [{"attr": "xinxing", "add": 1}, {"stat": "cultivation", "add": 20}]},
+         "fail": {"text": "你到底还是慌了，转身就跑。背上挨了一爪，火辣辣地疼，好在一头栽进了山涧，顺水漂出去二里地。伤养了三个月，夜里一闭眼就是那两盏灯笼。", "effects": [{"stat": "lifespan", "add": -6}]},
+         "fumble": {"text": "脚下一滑，剑脱了手。你最后看见的是雾里那两盏越来越近的灯笼。后来有人在山坳里拾到一柄断剑，剑穗上系着你的外门腰牌。", "effects": [{"die": "demon"}]}}},
+      {"id": "run", "text": "扔下差事就跑",
+       "outcome": {"text": "你跑得比那两个同门还快。回去之后差事算是砸了，被执事堂扣了两个月的份例。不过活着总比什么都强，你一边啃着干粮一边这样想。", "effects": [{"stat": "stones", "add": -2}]}}
+    ]
+  }
+]

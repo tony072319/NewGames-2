@@ -1,0 +1,66 @@
+[
+  {
+    "id": "sys_quiet", "kind": "fallback", "limit": "repeat",
+    "text": "这段日子过得平平淡淡。晨起，劳作，吐纳，入睡，一天接着一天，像溪水流过石头，没留下什么痕迹。偶尔抬头看看远处的山，山还是那座山，你却又长了几岁。",
+    "options": [
+      {"id": "on", "text": "日子照旧过下去",
+       "outcome": {"text": "没有奇遇，也没有祸事。你后来回想这几年，竟想不起一件值得说的事。可修行人都知道，能平平安安地熬过去，本身就是一种福气。", "effects": [{"stat": "cultivation", "add": 5}]}}
+    ]
+  },
+  {
+    "id": "sys_drought", "kind": "chronicle", "year": 1010,
+    "text": "这一年入夏之后，一滴雨也没有下。青石河见了底，河床裂开的口子能塞进一只拳头。镇上的粮价一天一个样，城外开始有成群的流民。有人说，是山上的仙人斗法，搅乱了这一方水脉。",
+    "loreText": [{"when": {"lore": "drought_coming"}, "text": "你早就知道会有这场大旱。"}],
+    "options": [
+      {"id": "endure", "text": "勒紧裤带硬熬",
+       "outcome": {"text": "你把能吃的都吃了，树皮也啃过。熬到第二年开春，雨终于来了。镇上少了三成的人。你活下来了，只是从此落下了胃疼的毛病，也记住了这个年份。", "effects": [{"stat": "lifespan", "add": -2}, {"lore": "drought_coming"}]}},
+      {"id": "leave", "text": "跟着流民往南走",
+       "outcome": {"text": "你混在流民里走了四十天，见了太多这辈子不想再见的事。到南边时人瘦得脱了相，心却像被什么东西磨过一遍，硬了，也冷了。", "effects": [{"attr": "xinxing", "add": 1}, {"lore": "drought_coming"}]}},
+      {"id": "hoard", "text": "开春就囤的粮，如今正好", "when": {"lore": "drought_coming"}, "lore": true,
+       "outcome": {"text": "别人还在笑你春天抢着买陈粮的时候，你已经把地窖堆满了。大旱这一年，你不但没饿着，还用三石粮换下了镇东头一间铺面，另接济了几户人家。", "effects": [{"stat": "stones", "add": 8}, {"attr": "jiashi", "add": 1}]}}
+    ]
+  },
+  {
+    "id": "c_beggar_gift", "kind": "chain", "limit": "repeat",
+    "text": "破庙里的老乞丐不见了。你路过时特意进去看了一眼，墙根底下干干净净，只在他常蹲的那块砖上压着三枚铜钱，用一截红绳串着。铜钱摸上去是温的，像是刚从谁的手心里放下。",
+    "options": [
+      {"id": "take", "text": "把铜钱收好",
+       "outcome": {"text": "你把铜钱揣进怀里。当夜做了个梦，梦见三枚铜钱浮在半空缓缓转动，一个缺了门牙的声音在笑。醒来时铜钱还在，窗纸上却多了三个圆圆的小洞。", "effects": [{"item": "copper_charm", "give": true}, {"codex": "items", "id": "copper_charm"}, {"lore": "beggar_is_cultivator"}]}},
+      {"id": "leave", "text": "不是自己的东西，不拿",
+       "outcome": {"text": "你把铜钱原样放了回去，对着空荡荡的墙根作了个揖。走出庙门时，好像听见身后有人轻轻“咦”了一声。回头去看，砖上的铜钱已经不见了。", "effects": [{"lore": "beggar_is_cultivator"}, {"attr": "xinxing", "add": 1}]}}
+    ]
+  },
+  {
+    "id": "bt_mortal", "kind": "breakthrough", "stage": ["mortal"], "limit": "repeat",
+    "text": "丹田里那一丝暖意已经积攒到了不得不发的地步。你寻了一处僻静的地方盘膝坐下，照着记下的法门，一点一点引着天地间稀薄的灵气往体内灌。成了，便是炼气；不成，轻则经脉受损，重则当场毙命。",
+    "options": [
+      {"id": "go", "text": "引气入体", "check": {"attr": "gengu", "base": 25, "bonus": [{"when": {"flag": "sect_disciple"}, "add": 20}, {"when": {"item": "copper_charm"}, "add": 10}]},
+       "outcomes": {
+         "success": {"text": "灵气冲开关窍的一刻，你听见身体里像有冰面裂开的声音。睁开眼，天地还是那个天地，却处处不同了：你看得见叶脉里流动的光。从今日起，你不再是凡人。", "effects": [{"realm": "up"}]},
+         "fail": {"text": "灵气走到胸口便散了，反冲回来，你一口血喷在地上。躺了整整一个月才能下床。郎中把着脉直摇头，说这伤伤在根本，少说要折五年阳寿。", "effects": [{"stat": "lifespan", "add": -5}, {"stat": "cultivation", "add": -30}]},
+         "fumble": {"text": "灵气失控的那一瞬，你甚至来不及喊出声。经脉寸寸崩裂，眼前一片血红。邻人三日后才发现你，盘膝坐着，七窍流血，脸上还留着一点没来得及散去的期待。", "effects": [{"die": "breakthrough"}]}}}
+    ]
+  },
+  {
+    "id": "bt_qi", "kind": "breakthrough", "stage": ["qi"], "limit": "repeat",
+    "text": "炼气圆满，灵力在经脉里奔涌，像涨到堤沿的河水。筑基这一关，外门十个人里九个半过不去。你把洞府的禁制检查了三遍，丹药、灵石、护法的阵旗一一摆好，深吸一口气，闭上了眼睛。",
+    "options": [
+      {"id": "go", "text": "凝气筑基", "check": {"attr": "xinxing", "base": 5, "bonus": [{"when": {"item": "jade_slip"}, "add": 15}, {"when": {"attr": "gengu", "gte": 7}, "add": 10}]},
+       "outcomes": {
+         "success": {"text": "灵力一遍遍冲刷丹田，终于在某个时刻沉了下去，凝成一方稳稳当当的道基。你睁开眼，洞府外已经换了季节。寿元凭空多出百余年，这才算真正踏上了仙路。", "effects": [{"realm": "up"}]},
+         "fail": {"text": "道基凝到七分，心头忽然闪过一个不该有的念头，灵力轰然溃散。你吐着血爬出洞府，修为跌了一大截，鬓角一夜之间白了。筑基之难，今日算是领教了。", "effects": [{"stat": "lifespan", "add": -15}, {"stat": "cultivation", "add": -80}]},
+         "fumble": {"text": "心魔来得毫无征兆。你看见了许多张脸，有这一世的，也有不该记得的。灵力在体内炸开的时候，你竟然松了一口气。洞府的禁制，很多年后才被人打开。", "effects": [{"die": "breakthrough"}]}}}
+    ]
+  },
+  {
+    "id": "bt_high", "kind": "breakthrough", "stage": ["foundation", "core", "nascent"], "limit": "repeat",
+    "text": "又一道关隘横在面前。到了这个境界，身边已经没有可以请教的人，前人留下的只言片语也各说各话。你闭关的石室外，四季轮转了不知多少回。这一步迈出去，要么海阔天空，要么万事皆休。",
+    "options": [
+      {"id": "go", "text": "放手一搏", "check": {"attr": "xinxing", "base": 0, "bonus": [{"when": {"attr": "wuxing", "gte": 8}, "add": 10}]},
+       "outcomes": {
+         "success": {"text": "瓶颈碎裂的声音只有你自己听得见。出关那天，方圆百里的灵气都朝你闭关的山头涌来，引得好几拨人远远观望。你站在崖边，第一次觉得天也没有那么高。", "effects": [{"realm": "up"}]},
+         "fail": {"text": "差了一线。就这一线，把数十年的积累打回原形。你在石室里枯坐了很久，才扶着墙站起来。寿元折了一大截，下一次再冲关，不知道还等不等得到。", "effects": [{"stat": "lifespan", "add": -40}, {"stat": "cultivation", "add": -200}]},
+         "fumble": {"text": "天劫比你推演的早到了三息。护身的法器一件接一件碎掉，最后一道雷落下时，你抬头看了它一眼。山头被削去了一半，许多年后，那里长出了一片不知名的白花。", "effects": [{"die": "breakthrough"}]}}}
+    ]
+  }
+]

@@ -1,0 +1,5 @@
+[
+  {"id": "p_foundation", "priority": 20, "when": {"realmGte": "foundation"}, "text": "能走到筑基的人，百中无一。你已经比绝大多数人走得远了。"},
+  {"id": "p_qi", "priority": 10, "when": {"realmGte": "qi"}, "text": "你摸到了仙路的门，也只是摸到了门。"},
+  {"id": "p_default", "priority": 0, "text": "凡人一世，草木一秋。下一世，或许会不一样。"}
+]

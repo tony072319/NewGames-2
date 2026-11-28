@@ -1,0 +1,79 @@
+[
+  {
+    "id": "m_herb", "stage": ["mortal"], "actions": ["venture", "work"], "limit": "repeat", "weight": 8,
+    "text": "你背着竹篓进后山采药。日头偏西时，在一处石缝里看见一株叶子发紫的草，根须扎得很深，旁边盘着一条指头粗的青蛇，正吐着信子看你。山里老人说过，好东西旁边总有东西守着。",
+    "options": [
+      {"id": "grab", "text": "伸手就拔", "check": {"attr": "gengu", "base": 25},
+       "outcomes": {
+         "success": {"text": "你手快，连根带泥拔了出来，青蛇扑了个空。回到镇上，药铺掌柜盯着这株草看了半天，数给你一把碎银，比你爹半年挣得还多。", "effects": [{"stat": "stones", "add": 4}]},
+         "fail": {"text": "手刚碰到草叶，腕上就是一凉。你甩开蛇跌跌撞撞跑下山，胳膊肿了半个月，郎中说毒已入血，往后怕是要折几年阳寿。", "effects": [{"stat": "lifespan", "add": -3}]}}},
+      {"id": "leave", "text": "记下位置，改日再来",
+       "outcome": {"text": "你退后几步，在旁边的树上刻了个记号。下山路上你一直在想那株草，可等你带着雄黄再上山时，石缝里只剩一个新挖的坑。", "effects": []}}
+    ]
+  },
+  {
+    "id": "m_old_beggar", "stage": ["mortal"], "actions": ["socialize", "work"], "tags": ["机缘"], "weight": 10,
+    "text": "镇口的破庙里住着个老乞丐，冬天也只穿一件单衣，却从没见他打过哆嗦。这天你路过，他正蹲在墙根底下，拿三枚铜钱在地上摆来摆去，嘴里念念有词。见你看他，他抬头咧嘴一笑，缺了两颗门牙。",
+    "loreText": [{"when": {"lore": "beggar_is_cultivator"}, "text": "你认得这三枚铜钱。上一世你见过它们浮在半空。"}],
+    "options": [
+      {"id": "feed", "text": "把干粮分他一半",
+       "outcome": {"text": "老乞丐接过饼子，三两口吃完，抹了抹嘴，把你从头到脚打量了一遍，说了句“骨头轻了点，心倒还行”，便又低头去摆他的铜钱。你没听懂，只觉得这人古怪。", "effects": [{"flag": "beggar_kind", "set": true}, {"queue": "c_beggar_gift", "after": 2}]}},
+      {"id": "ignore", "text": "绕开走",
+       "outcome": {"text": "你加快脚步走了过去。身后传来铜钱落地的轻响，一声，两声，第三声迟迟没有来。你忍不住回头，墙根底下已经空了，只剩地上三个浅浅的圆印。", "effects": []}},
+      {"id": "kneel", "text": "「前辈，请收我为徒」", "when": {"lore": "beggar_is_cultivator"}, "lore": true,
+       "outcome": {"text": "老乞丐摆铜钱的手停住了。他眯起眼看了你很久，久到你后背发凉。“有意思，”他慢慢说，“我还没露过相，你倒先认出来了。”他弹起一枚铜钱，落在你掌心，烫得像刚出炉的炭。", "effects": [{"stat": "cultivation", "add": 40}, {"item": "copper_charm", "give": true}, {"codex": "items", "id": "copper_charm"}]}}
+    ]
+  },
+  {
+    "id": "m_bandits", "stage": ["mortal"], "actions": ["venture"], "weight": 8,
+    "text": "去县城的山道走到一半，前头的林子里忽然没了鸟叫。你停下脚步，听见右边坡上有石子滚落的声音。三个蒙着脸的汉子从树后转出来，手里的柴刀磨得发亮，为首的那个朝你勾了勾手指。",
+    "loreText": [{"when": {"lore": "bandit_ambush"}, "text": "又是这片林子。上一世你就是在这里吃的亏。"}],
+    "options": [
+      {"id": "pay", "text": "把钱袋扔过去",
+       "outcome": {"text": "钱袋在空中划了道弧线，为首的接住掂了掂，嫌少似的啐了一口，到底还是摆手放你过去了。你走出很远腿还在抖，心里把这三个人的身形记了又记。", "effects": [{"stat": "stones", "add": -3}, {"lore": "bandit_ambush"}]}},
+      {"id": "fight", "text": "抄起木棍拼了", "check": {"attr": "gengu", "base": 15},
+       "outcomes": {
+         "success": {"text": "你抡圆了棍子砸翻一个，另外两个没想到这半大孩子敢还手，愣了一瞬。就这一瞬，你已经钻进林子跑没影了，手里还多了一把抢来的柴刀。", "effects": [{"attr": "gengu", "add": 1}, {"lore": "bandit_ambush"}]},
+         "fail": {"text": "棍子被一刀削成两截，刀背接着砸在你肩上。他们搜走了你身上所有东西，把你踹下了坡。你在沟里躺到天黑才爬起来，肩膀此后每逢阴雨就疼。", "effects": [{"stat": "stones", "add": -99}, {"stat": "lifespan", "add": -2}, {"lore": "bandit_ambush"}]},
+         "fumble": {"text": "你冲得太急，脚下被树根绊了一下。柴刀落下来的时候你只来得及抬起胳膊。山道上很快又安静了，鸟重新叫起来，好像什么都没发生过。", "effects": [{"die": "slain"}]}}},
+      {"id": "detour", "text": "早一步拐进小路", "when": {"lore": "bandit_ambush"}, "lore": true,
+       "outcome": {"text": "林子还没安静下来，你已经拐上了猎户踩出的小路。绕到坡顶往下看，三个人影果然蹲在老地方。你想了想，摸到他们拴马的地方，解了缰绳，顺手牵走了马背上的褡裢。", "effects": [{"stat": "stones", "add": 6}]}}
+    ]
+  },
+  {
+    "id": "m_school", "stage": ["mortal"], "actions": ["cultivate", "work"], "limit": "repeat", "weight": 8,
+    "text": "镇上的私塾先生是个落第秀才，教书之余爱讲些山野怪谈。这天散学后他叫住你，从箱底翻出一本没有封皮的旧书，说是早年从一个游方道人手里换来的，自己看了二十年也没看懂，问你要不要拿去翻翻。",
+    "options": [
+      {"id": "study", "text": "带回去细读", "check": {"attr": "wuxing", "base": 20},
+       "outcomes": {
+         "success": {"text": "书里的字你认得一大半，连起来却像在说呼吸的快慢。你照着试了几夜，有天清晨忽然觉得小腹里有一丝暖意游过，转瞬即逝，却真真切切。", "effects": [{"attr": "wuxing", "add": 1}, {"stat": "cultivation", "add": 15}]},
+         "fail": {"text": "你翻了半个月，只觉得满纸都是车轱辘话。倒是字认得多了些，先生考你功课时难得夸了一句。那本书后来被你娘拿去垫了桌脚。", "effects": [{"stat": "cultivation", "add": 3}]}}},
+      {"id": "decline", "text": "谢过先生，没有收",
+       "outcome": {"text": "先生也不勉强，把书又压回了箱底，叹了口气说“也是，这东西误人”。你走出私塾，回头看见他站在门口望着远处的山，站了很久很久。", "effects": []}}
+    ]
+  },
+  {
+    "id": "m_sect_test", "stage": ["mortal"], "tags": ["大机缘"], "when": {"stat": "age", "gte": 14}, "weight": 14,
+    "text": "青云门十年一度下山收徒的消息传遍了十里八乡。镇口搭起了高台，一位灰袍执事端坐其上，面前摆着一块半人高的青石。排队的少年从台下一直排到河边，每个人把手按上去，石头亮了便留下，不亮便走人。",
+    "options": [
+      {"id": "queue", "text": "排队上台", "check": {"attr": "gengu", "base": 10, "bonus": [{"when": {"flag": "knows_sect"}, "add": 10}, {"when": {"talent": "t_heaven_root"}, "add": 60}]},
+       "outcomes": {
+         "success": {"text": "青石在你掌下亮起一层淡淡的光，不算耀眼，却稳稳地没有熄。灰袍执事抬了抬眼皮，在名册上添了一笔。“外门，”他说，“三日后山门报到，过时不候。”", "effects": [{"flag": "sect_disciple", "set": true}, {"stat": "cultivation", "add": 60}, {"codex": "npcs", "id": "elder_lin"}, {"rel": "elder_lin", "add": 5}]},
+         "fail": {"text": "你把手按上去，数了十息，又数了十息。青石冷冰冰的，一点动静也没有。执事头也不抬地摆了摆手。你走下台时听见身后有人在笑，分不清是不是在笑你。", "effects": [{"codex": "npcs", "id": "elder_lin"}, {"attr": "xinxing", "add": 1}]}}},
+      {"id": "watch", "text": "站在人群里看",
+       "outcome": {"text": "你没有上台。一整天里，青石只亮过七次。散场时灰袍执事的目光从人群里扫过，在你脸上停了一瞬，又移开了。你总觉得那一眼里有点别的意思。", "effects": [{"codex": "npcs", "id": "elder_lin"}]}}
+    ]
+  },
+  {
+    "id": "m_market", "stage": ["mortal"], "actions": ["work", "socialize"], "limit": "repeat", "weight": 8,
+    "text": "逢五逢十是青石镇的大集。你在街角支了个小摊，卖些山货草药。晌午时来了个外乡人，衣料看着普通，手指却白净得不像干活的。他蹲在你摊前挑挑拣拣，最后拿起一块你捡来压秤的黑石头，问多少钱。",
+    "options": [
+      {"id": "cheap", "text": "随口要了十文",
+       "outcome": {"text": "外乡人痛快地数了钱，把石头揣进怀里就走，脚步快得像怕你反悔。你数着铜板，越想越不对劲。后来听人说，那天有人在集上捡漏买到了一块灵石原矿。", "effects": [{"stat": "stones", "add": 1}]}},
+      {"id": "pricey", "text": "看他神色，往高了要", "check": {"attr": "jiashi", "base": 30},
+       "outcomes": {
+         "success": {"text": "你把价钱翻了一百倍，眼睛都没眨。外乡人盯着你看了一会儿，忽然笑了，摸出一小块泛着微光的碎石放在摊上。“小兄弟识货，”他说，“这个换，不亏你。”", "effects": [{"stat": "stones", "add": 5}]},
+         "fail": {"text": "你报了个自己都心虚的数。外乡人把石头往摊上一放，起身就走，任你在后面怎么喊也不回头。黑石头后来被你拿回家，垫了鸡窝。", "effects": []}}}
+    ]
+  }
+]

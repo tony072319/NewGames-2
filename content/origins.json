@@ -1,0 +1,5 @@
+[
+  {"id": "farmer", "name": "农家子", "text": "你生在青石镇外的一户农家，十二岁这年，已经能下地干一整天的活。", "weight": 10, "effects": []},
+  {"id": "merchant", "name": "商贾庶子", "text": "你是镇上布商的庶出孩子，吃穿不愁，却也没人指望你继承家业。", "when": {"attr": "jiashi", "gte": 5}, "weight": 20, "effects": [{"stat": "stones", "add": 10}]},
+  {"id": "servant", "name": "杂役之后", "text": "你爹是山上宗门的杂役，你自小在山脚长大，远远见过御剑的人影。", "when": {"attr": "qiyun", "gte": 5}, "weight": 15, "effects": [{"flag": "knows_sect", "set": true}]}
+]

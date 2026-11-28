@@ -1,0 +1,7 @@
+[
+  {"id": "breakthrough", "name": "尝试突破", "desc": "修为已满，冲击下一境。成则脱胎换骨，败则折损寿元。", "priority": 100, "effects": []},
+  {"id": "cultivate", "name": "闭门修炼", "desc": "打坐吐纳，积攒修为。", "priority": 40, "effects": [{"stat": "cultivation", "add": 20}]},
+  {"id": "venture", "name": "外出历练", "desc": "走出去，机缘与凶险都在路上。", "priority": 30, "effects": [{"stat": "cultivation", "add": 5}]},
+  {"id": "socialize", "name": "结交同道", "desc": "多个朋友多条路，也多一分牵扯。", "priority": 20, "effects": []},
+  {"id": "work", "name": "经营营生", "desc": "挣些灵石银钱，修行处处要用。", "priority": 10, "effects": [{"stat": "stones", "add": 3}]}
+]
