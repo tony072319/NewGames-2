@@ -1,5 +1,17 @@
 [
-  {"id": "p_foundation", "priority": 20, "when": {"realmGte": "foundation"}, "text": "能走到筑基的人，百中无一。你已经比绝大多数人走得远了。"},
-  {"id": "p_qi", "priority": 10, "when": {"realmGte": "qi"}, "text": "你摸到了仙路的门，也只是摸到了门。"},
-  {"id": "p_default", "priority": 0, "text": "凡人一世，草木一秋。下一世，或许会不一样。"}
+  {"id":"p_foundation","priority":20,"when":{"realmGte":"foundation"},"text":"能走到筑基的人，百中无一。你已经比绝大多数人走得远了。"},
+  {"id":"p_qi","priority":10,"when":{"realmGte":"qi"},"text":"你摸到了仙路的门，也只是摸到了门。"},
+  {"id":"p_default","priority":0,"text":"凡人一世，草木一秋。下一世，或许会不一样。"},
+  {"id":"p_child","priority":40,"when":{"all":[{"stat":"age","lte":16},{"not":{"death":"oldage"}}]},"text":"十六岁都没活过。这一世短得像一声咳嗽。"},
+  {"id":"p_saved_su","priority":35,"when":{"flag":"saved_su"},"text":"苏晚晴还活着，还在骂人。这一世不算白来。"},
+  {"id":"p_core","priority":30,"when":{"realmGte":"core"},"text":"金丹。一宗之主的门槛，一副凡骨硬是迈了过去。"},
+  {"id":"p_saved_chen","priority":24,"when":{"flag":"saved_chen"},"text":"陈屠户的肉铺照常开张。镇上没人知道它差一点就关了。"},
+  {"id":"p_life30","priority":18,"when":{"stat":"lifeNo","gte":30},"text":"死到三十回往上，柳先生的四十三道刻痕，你快追上了。"},
+  {"id":"p_left_sect","priority":17,"when":{"flag":"left_sect"},"text":"你下了山。山上后来的事，都是听人说的。"},
+  {"id":"p_qi_old","priority":16,"when":{"all":[{"realm":"qi"},{"stat":"age","gte":100}]},"text":"炼气百年，没等到筑基。山上这样的人占了九成。"},
+  {"id":"p_rich","priority":14,"when":{"stat":"stones","gte":50},"text":"身后留下五十多块灵石。别人替你花得很快。"},
+  {"id":"p_broke_qi","priority":13,"when":{"all":[{"realmGte":"qi"},{"stat":"stones","lte":0}]},"text":"修了一辈子仙，死时一块灵石也没有。账倒是清的。"},
+  {"id":"p_first","priority":12,"when":{"all":[{"stat":"lifeNo","lte":1},{"not":{"death":"oldage"}}]},"text":"头一回死，难免手生。往后会熟练些。"},
+  {"id":"p_old_mortal","priority":9,"when":{"all":[{"realm":"mortal"},{"stat":"age","gte":70}]},"text":"活过七十，死在自家床上。在青石镇，这就叫福气。"},
+  {"id":"p_life10","priority":8,"when":{"stat":"lifeNo","gte":10},"text":"第十回往上了。青石镇没变，变的只有你。"}
 ]
