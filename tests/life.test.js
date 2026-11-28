@@ -107,7 +107,7 @@ test('years per turn: 1 while under 18, then by realm', () => {
   const ctx = one({ id: 'e', limit: 'repeat', text: 't', options: [opt()] });
   ctx.state.age = 17;
   act(ctx, 'a1'); choose(ctx, 'o1'); next(ctx); assert.equal(ctx.state.age, 18);
-  act(ctx, 'a1'); choose(ctx, 'o1'); next(ctx); assert.equal(ctx.state.age, 22);
+  act(ctx, "a1"); choose(ctx, "o1"); next(ctx); assert.equal(ctx.state.age, 20);
 });
 test('breakthrough flow raises the realm', () => {
   const ctx = one({ id: 'bt', kind: 'breakthrough', stage: ['mortal'], limit: 'repeat', text: 't', options: [opt('go', [{ realm: 'up' }])] });

@@ -16,7 +16,7 @@ test('breakthrough adds the lifespan difference instead of resetting it', () => 
   applyEffects([{ realm: 'up' }], ctx);
   assert.equal(ctx.state.lifespan, 120 + 15 - 5);
   applyEffects([{ realm: 'up' }], ctx);
-  assert.equal(ctx.state.lifespan, 250 + 15 - 5);
+  assert.equal(ctx.state.lifespan, 260 + 15 - 5);
 });
 test('chronicle variants: stage and condition pick the right one for the same year', () => {
   const c = miniContent([

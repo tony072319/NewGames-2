@@ -1,10 +1,15 @@
 {
-  "placeholder": true,
   "startYear": 1000,
   "events": [
     "events/mortal.json",
     "events/qi.json",
-    "events/system.json"
+    "events/system.json",
+    "events/b1_town.json",
+    "events/b2_jianghu.json",
+    "events/b3_outer.json",
+    "events/b4_market.json",
+    "events/b5_fall.json",
+    "events/b6_late.json"
   ],
   "files": {
     "realms": "realms.json",

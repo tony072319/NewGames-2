@@ -1,0 +1,355 @@
+[
+  {
+    "id": "f_shui_envoy", "kind": "chronicle", "year": 1024, "stage": ["qi", "foundation", "core"], "when": {"flag": "sect_disciple"},
+    "text": "玄黄历一千零二十四年春，玄水宫来了使者。一个人，一柄伞，从山门走到议事堂，三百级石阶，鞋底没沾一点泥。执事堂点了十个弟子去廊下站班，你是其中一个。堂门没关严。里头的女声不高，一句一句递出来：“水往低处流。贵派的灵脉在高处，这不是玄水宫的错。”掌门没有接话。茶换了三道。",
+    "loreText": [
+      {"when": {"all": [{"lore": "drought_coming"}, {"not": {"flag": "f_drought_averted"}}]}, "text": "一千零一十年，青石河干了，镇上少了三成人。堂里没有人提。"},
+      {"when": {"flag": "f_drought_averted"}, "text": "那年青石河没有断流。她进山门时，往廊下多看了一眼。"}
+    ],
+    "options": [
+      {"id": "listen", "text": "站好你的班，竖着耳朵",
+       "outcome": {"text": "你听了一个时辰。两家争的是地底一条水脉，谁多一尺，谁少一尺。从头到尾没有人提青石河，也没有人提青石镇。散班时林长老从你身边过，丢下四个字：“听了就忘。”使者下山时伞还是撑着的，那天没有下雨。", "effects": [{"codex": "npcs", "id": "shui_yunchang"}, {"codex": "npcs", "id": "elder_lin"}, {"stat": "cultivation", "add": 5}]}},
+      {"id": "tea", "text": "抢着进去换茶", "check": {"attr": "xinxing", "base": 25},
+       "outcomes": {
+         "success": {"text": "你端着茶盘进去，手没有抖。水云裳正用指尖蘸了茶水在案上画，一条线，从东南画到青云山脚，中间点了一点。那一点的位置你认得，是青石河的源头。她抬眼看你，你已经退到了门边。掌门的手按在案上，指节是白的，一句话也没有说。", "effects": [{"codex": "npcs", "id": "shui_yunchang"}, {"codex": "npcs", "id": "gu_changyuan"}, {"attr": "wuxing", "add": 1}]},
+         "fail": {"text": "茶盘在门槛上磕了一下。水云裳没有回头，只说：“贵派的弟子，耳朵比手稳。”掌门的脸色不好看。当晚执事堂扣了你一个月的份例，三块灵石。案上那摊茶水画的是什么，你只看见了半条线。", "effects": [{"codex": "npcs", "id": "shui_yunchang"}, {"stat": "stones", "add": -3}]}}},
+      {"id": "ask", "text": "「使者可去过青石河源头」", "when": {"lore": "drought_coming"}, "lore": true,
+       "outcome": {"text": "廊下静了。水云裳走出堂门，伞尖点着地，把你从头看到脚。“去过。”她说，“水很好。”她笑了笑，问林长老这个弟子叫什么名字。林长老报的是另一个人的名字。回去的路上他一句话没跟你说，走到岔路口才开口：“那面旗，宗门知道。你不知道。”", "effects": [{"codex": "npcs", "id": "shui_yunchang"}, {"codex": "npcs", "id": "elder_lin"}, {"rel": "elder_lin", "add": 5}, {"rel": "shui_yunchang", "add": -10}]}}
+    ]
+  },
+  {
+    "id": "f_upstream", "stage": ["qi", "foundation", "core"], "actions": ["venture"], "tags": ["机缘"], "weight": 14,
+    "when": {"all": [{"lore": "drought_coming"}, {"not": {"flag": "f_drought_averted"}}]},
+    "text": "你沿着青石河往上走。过了后山，过了采药人不去的老林，第四天傍晚走到了头。源头是石壁下一眼泉，脸盆大。泉边石缝里插着一面巴掌大的青旗，没有风，旗面自己在动。泉水涌到旗跟前就矮下去一截，一半流向山下，一半不知去了哪里。",
+    "loreText": [{"when": {"lore": "water_array_flag"}, "text": "你来过。上一世它也插在这里，一寸没挪。"}],
+    "options": [
+      {"id": "study", "text": "不碰它，看清楚，记下", "check": {"attr": "wuxing", "base": 25},
+       "outcomes": {
+         "success": {"text": "旗杆上刻着一行小字：玄水宫水云裳立。旗座底下压着一张符，是青云门巡山弟子的制式，朱笔批了四个字：已阅，勿动。落款是执事堂。你把那四个字看了三遍，把山形和路记牢，下了山。河滩上有妇人在捶衣裳，水刚没过脚踝。", "effects": [{"lore": "water_array_flag"}, {"lore": "shui_did_it"}, {"codex": "npcs", "id": "shui_yunchang"}, {"attr": "xinxing", "add": 1}]},
+         "fail": {"text": "杆上有字，被水气沤花了，只认出一个“水”字。旗座下压着什么，你不敢伸手。你在泉边的树上砍了三刀做记号，记下了路。这东西不该在这里。是谁插的，谁又装作没看见，还得再来一趟。", "effects": [{"lore": "water_array_flag"}]}}},
+      {"id": "pull", "text": "拔了它", "when": {"stat": "year", "gte": 1010},
+       "outcome": {"text": "旗杆入石三寸，你拔了一炷香，虎口震裂了。旗一离地，泉眼咕咚响了一声，水高出来一截，全往山下去了。你把旗卷进怀里，下山的路上回了七次头。阵少了一面旗，布阵的人当天就会知道。", "effects": [{"lore": "water_array_flag"}, {"item": "array_flag", "give": true}, {"codex": "items", "id": "array_flag"}, {"rel": "shui_yunchang", "add": -20}, {"queue": "f_flag_hunted", "after": 2}]}},
+      {"id": "report", "text": "回山报给执事堂", "when": {"flag": "sect_disciple"},
+       "outcome": {"text": "林长老听完，把门关上了。“玄水宫水云裳插的。宗门知道。”他说，“一条河换三年不动刀兵，掌门算过。”他数出五块灵石推过来。“凡人的田，不值一场争执。你闭嘴。”灵石是凉的，五块，码得很齐。", "effects": [{"lore": "water_array_flag"}, {"lore": "shui_did_it"}, {"stat": "stones", "add": 5}, {"rel": "elder_lin", "add": 5}, {"codex": "npcs", "id": "elder_lin"}, {"codex": "npcs", "id": "shui_yunchang"}]}},
+      {"id": "early", "text": "趁大旱还没来，拔了它", "when": {"all": [{"lore": "water_array_flag"}, {"stat": "year", "lte": 1009}]}, "lore": true,
+       "outcome": {"text": "旗杆入石三寸，你拔了一炷香，虎口震裂了。旗一离地，泉眼咕咚一声，水全往山下去了。你把旗卷进怀里，一路没敢歇。一千零一十年，青石河不会干，镇上那三成人不会知道自己本来要死。东南方迟早有人来问这面旗。", "effects": [{"flag": "f_drought_averted", "set": true}, {"lore": "water_array_flag"}, {"item": "array_flag", "give": true}, {"codex": "items", "id": "array_flag"}, {"rel": "shui_yunchang", "add": -20}, {"queue": "f_flag_hunted", "after": 4}]}}
+    ]
+  },
+  {
+    "id": "f_flag_hunted", "kind": "chain",
+    "text": "有人敲门。三下，不急。门外站着一个撑伞的女人，天没有下雨。“我少了一面旗。”水云裳说，“巴掌大，青的。你拿它没有用，我拿它有用。”她身后的巷子里一个人也没有了，连狗都不叫。筑基圆满的灵压沉下来，窗纸一格一格往里凹。",
+    "loreText": [{"when": {"flag": "f_drought_averted"}, "text": "青石河今年水很足。她是为这个来的。"}],
+    "options": [
+      {"id": "give", "text": "把旗还给她", "when": {"item": "array_flag"},
+       "outcome": {"text": "你把旗放在门槛上。她用伞尖挑起来，看了看旗杆上的裂口。“拔得很用力。泉眼的阵纹叫你扯断了，重布要十年。”她叹了口气，像丢了一只碗。她走后三天你才敢出门，经脉里留了一道寒气，每逢阴雨就疼。", "effects": [{"item": "array_flag", "take": true}, {"stat": "lifespan", "add": -5}, {"codex": "npcs", "id": "shui_yunchang"}]}},
+      {"id": "run", "text": "撞开后窗跑", "check": {"attr": "gengu", "base": 15, "bonus": [{"when": {"realmGte": "foundation"}, "add": 20}]},
+       "outcomes": {
+         "success": {"text": "你滚进沟里，贴着沟底爬了半里。伞尖在背后点了三下，三面墙塌了。她没有追远，使者不便在别家地界上杀太久的人。你在黑松岭的山洞里躲了两个月，旗还在怀里，捂得发潮。", "effects": [{"stat": "lifespan", "add": -3}, {"attr": "gengu", "add": 1}, {"codex": "npcs", "id": "shui_yunchang"}]},
+         "fail": {"text": "你没跑出巷子。寒气从脚踝往上冻，冻到腰。她走过来，从你怀里抽走了旗。“青云门的人问起，就说是摔的。”你的左腿养了一年，从此阴天走不快。旗没了，泉眼断过的阵纹，她说要十年才布得回去。", "effects": [{"item": "array_flag", "take": true}, {"stat": "lifespan", "add": -10}, {"codex": "npcs", "id": "shui_yunchang"}]},
+         "fumble": {"text": "伞尖从背后点进来，不疼，只是冷。你趴在巷口的泥里，看见她蹲下来，从你怀里把旗抽走，抖了抖上面的血。“一条河罢了。”她说。巷子那头有狗叫了一声，又不叫了。青石河滩上捶衣裳的妇人，水刚没过她们的脚踝。你把这面旗的位置带走了。", "effects": [{"item": "array_flag", "take": true}, {"die": "slain"}]}}},
+      {"id": "name", "text": "「已阅，勿动。执事堂批的」", "when": {"lore": "shui_did_it"}, "lore": true,
+       "outcome": {"text": "她的伞停了一下。你把旗座下那张符的朱批背给她听，又说这张符你抄了三份，放在三个地方。水云裳看了你很久。“青云门养了个有记性的。”她收了灵压，“旗你留着。话烂在肚子里。”她走时没有回头。", "effects": [{"rel": "shui_yunchang", "add": 10}, {"attr": "xinxing", "add": 1}, {"codex": "npcs", "id": "shui_yunchang"}]}}
+    ]
+  },
+  {
+    "id": "f_gu_seclusion", "kind": "chronicle", "year": 1030, "stage": ["qi", "foundation", "core"], "when": {"flag": "sect_disciple"},
+    "text": "玄黄历一千零三十年，掌门顾长渊闭关，冲击元婴。封关那天全宗在主峰下站了半日。石门落下之前，掌门解下腰间一枚青铜钥匙，交到大师兄韩照夜手里，说了句“看好家”。石门合上了。韩照夜捧着钥匙站了很久，转过身来时在笑。他说今日不训话，膳堂加一个菜，外门内门都有。",
+    "loreText": [
+      {"when": {"all": [{"lore": "sect_massacre"}, {"not": {"lore": "han_is_traitor"}}]}, "text": "十六年后的冬至夜，这座山上没有活人。"},
+      {"when": {"lore": "han_is_traitor"}, "text": "就是这把钥匙。他接过去的时候，手是稳的。"}
+    ],
+    "options": [
+      {"id": "eat", "text": "去膳堂吃那个菜",
+       "outcome": {"text": "加的是一碗红烧肉，一人三块。韩照夜端着碗坐到外门这一桌，问每个人叫什么、哪年上的山。问到你，他把自己碗里的一块夹给了你，说{名}这个名字好记。旁边的苏晚晴踢了你一脚：“大师兄给的，愣着干什么，吃。吃完回去把被子叠了，早上那叫叠的什么东西。”", "effects": [{"rel": "han_zhaoye", "add": 10}, {"rel": "su_wanqing", "add": 5}, {"codex": "npcs", "id": "han_zhaoye"}, {"codex": "npcs", "id": "su_wanqing"}, {"codex": "npcs", "id": "gu_changyuan"}]}},
+      {"id": "watch", "text": "留在主峰下看石门",
+       "outcome": {"text": "人散了，你没走。石门上的禁制一层一层亮起来，又一层一层暗下去。藏经阁的守阁人哑伯拄着扫帚站在远处，也没走。他盯着石门，嘴唇动了动。一个又聋又哑的人，不该有口型。他察觉你在看，低下头，扫起地上本来就没有的落叶。", "effects": [{"stat": "cultivation", "add": 10}, {"codex": "npcs", "id": "gu_changyuan"}, {"codex": "npcs", "id": "han_zhaoye"}, {"codex": "npcs", "id": "yabo"}]}},
+      {"id": "key", "text": "盯住那把钥匙的去向", "when": {"lore": "sect_massacre"}, "lore": true,
+       "outcome": {"text": "你跟了他三天。钥匙他贴身挂着，洗漱也不解。他巡山，查账，替外门讨回了被克扣的两成口粮，杂役管事钱富贵见了他腿肚子发软。第三天夜里他在住处写信，写完看了一遍，凑到灯上烧了。纸灰他用手接着，一点没落在地上。护山大阵的钥匙，全宗只有两把，一把进了石门。", "effects": [{"rel": "han_zhaoye", "add": 5}, {"codex": "npcs", "id": "han_zhaoye"}, {"codex": "npcs", "id": "gu_changyuan"}, {"codex": "npcs", "id": "qian_fugui"}]}}
+    ]
+  },
+  {
+    "id": "f_han_lantern", "stage": ["qi"], "actions": ["cultivate"], "tags": ["机缘"], "weight": 12,
+    "when": {"all": [{"flag": "sect_disciple"}, {"stat": "year", "gte": 1014}, {"stat": "year", "lte": 1045}, {"not": {"flag": "f_exposed"}}]},
+    "text": "子时，你在外门后坡打坐，气走到胸口就岔，岔了三回。坡下上来一盏灯笼。提灯的人走到跟前才看清，是大师兄韩照夜，巡夜巡到了外门。他把灯笼放在石头上，看了你一会儿，说：“你这口气，是照着大路货的图谱走的吧。图上那一寸画错了三十年，没人改。”",
+    "options": [
+      {"id": "ask", "text": "请他指点",
+       "outcome": {"text": "他蹲下来，两根手指按在你背上，让你再走一遍。气到胸口，他的手指往左挪了半寸。通了。“我当年也岔在这里，岔了两年，没人告诉我。”他提起灯笼，“别跟人说是我教的，执事堂要我守规矩。”灯笼下了坡，在每一排屋子前都停了停。", "effects": [{"stat": "cultivation", "add": 40}, {"rel": "han_zhaoye", "add": 10}, {"codex": "npcs", "id": "han_zhaoye"}]}},
+      {"id": "refuse", "text": "说不敢劳烦大师兄",
+       "outcome": {"text": "他点点头，没有勉强，从袖里摸出一粒聚气丹放在石头上。“我自己炼的，没掺东西，丹毒轻。”第二天你才听说，他每夜都这样把外门走一圈，走了十几年，哪间屋漏雨、哪个新人夜里哭，他都知道。", "effects": [{"item": "juqi_pill", "give": true}, {"codex": "items", "id": "juqi_pill"}, {"rel": "han_zhaoye", "add": 5}, {"codex": "npcs", "id": "han_zhaoye"}]}},
+      {"id": "stare", "text": "「大师兄夜里睡得着么」", "when": {"lore": "han_is_traitor"}, "lore": true,
+       "outcome": {"text": "灯笼晃了一下。他看着你，脸上那点笑还在，没有收。“睡不着才出来走。”他说，“{g:师弟|师妹}也睡不着？”他还是替你把那口气理顺了，手很稳。下坡时他在第三排屋子前站得最久。那是苏晚晴带新人住的地方。", "effects": [{"stat": "cultivation", "add": 40}, {"rel": "han_zhaoye", "add": 5}, {"codex": "npcs", "id": "han_zhaoye"}]}}
+    ]
+  },
+  {
+    "id": "f_han_letter", "stage": ["qi", "foundation"], "actions": ["socialize", "work"], "weight": 12,
+    "when": {"all": [{"flag": "sect_disciple"}, {"stat": "year", "gte": 1031}, {"stat": "year", "lte": 1045}, {"not": {"flag": "f_exposed"}}, {"not": {"flag": "f_family_saved"}}]},
+    "text": "冬至，山上放一日假。你去执事堂交差事，堂里只有韩照夜一个人，案上摊着一封写了一半的信，抬头是“父亲大人膝下”。见你进来，他没有遮，把笔搁下了。“每年这天写一封。”他说，“写完没处寄。{名}，你家里还有人么？”炭盆里的纸灰积了很厚一层。",
+    "options": [
+      {"id": "answer", "text": "照实说青石镇的事",
+       "outcome": {"text": "你说了镇口的破庙、逢五的大集、青石河。他听得很细，问河里如今还有没有鱼。末了他把你的差事簿拿过去，划掉下月后山的差事，改成看守药田。“后山近来不太平。家里有人的，别去送命。”他把簿子递还给你，两只手递的。", "effects": [{"rel": "han_zhaoye", "add": 15}, {"stat": "cultivation", "add": 10}, {"codex": "npcs", "id": "han_zhaoye"}]}},
+      {"id": "askback", "text": "问他为何没处寄",
+       "outcome": {"text": "“太远。”他说。隔了一会儿又说：“西北边，过了渡口还要走。我上山那年儿子刚会叫人，如今该比你高了。”他笑了笑，把那半封信折起来丢进炭盆。火舌舔上来，他伸手拨了拨，让它烧透。", "effects": [{"rel": "han_zhaoye", "add": 10}, {"attr": "wuxing", "add": 1}, {"codex": "npcs", "id": "han_zhaoye"}]}},
+      {"id": "know", "text": "「血河渡，红墙庄子」", "when": {"lore": "han_family_place"}, "lore": true,
+       "outcome": {"text": "他手里的笔断了。很久他才开口，声音很低：“别去。去的人会死，他们也会死。”他把断笔一截一截捡起来，捡了三回才捡干净。“你今天没来过执事堂。我也没听见。”你出门时他还坐在那里，天黑了，没有点灯。", "effects": [{"rel": "han_zhaoye", "add": 5}, {"attr": "xinxing", "add": 1}, {"codex": "npcs", "id": "han_zhaoye"}]}}
+    ]
+  },
+  {
+    "id": "f_before_solstice", "stage": ["qi", "foundation"], "weight": 20,
+    "when": {"all": [{"flag": "sect_disciple"}, {"lore": "massacre_date"}, {"stat": "year", "gte": 1039}, {"stat": "year", "lte": 1045}, {"not": {"flag": "f_left_early"}}, {"not": {"flag": "f_family_saved"}}]},
+    "text": "山上一切照旧。份例还是只发一半，膳堂的粥越来越稀，苏晚晴还在骂新人叠不好被子。只有你在数日子。一千零四十六年冬至，离现在没有几年了。那一夜山门前的石阶是什么颜色，你记得。山下的雪是什么颜色，你也记得。",
+    "options": [
+      {"id": "leave", "text": "交了腰牌，去坊市落脚", "when": {"lore": "massacre_date"}, "lore": true,
+       "outcome": {"text": "林长老翻着眼皮看你：“熬了这么多年，这时候走？”你没有解释。苏晚晴追到山门，骂了你一路没出息，最后把一包干粮砸在你怀里。干粮是热的。你下了三百级石阶，没有回头。回头就走不了了。", "effects": [{"flag": "f_left_early", "set": true}, {"flag": "left_sect", "set": true}, {"item": "sect_token", "take": true}, {"rel": "su_wanqing", "add": -5}, {"codex": "npcs", "id": "su_wanqing"}]}},
+      {"id": "warn", "text": "劝苏晚晴冬至前下山", "when": {"lore": "massacre_date"}, "lore": true,
+       "outcome": {"text": "“放屁。”她说，“我带的人都在山上，我下山？”你说不出理由。她盯着你看了一阵，口气软了半分：“你是不是听见了什么。”你点头。她没有再问，只把剑从墙上摘下来，从那天起睡觉也放在手边。", "effects": [{"flag": "f_su_warned", "set": true}, {"rel": "su_wanqing", "add": 10}, {"codex": "npcs", "id": "su_wanqing"}]}},
+      {"id": "stay", "text": "留下，把剑磨快",
+       "outcome": {"text": "你把攒下的灵石换了伤药和符，藏在山门石狮子的底座下头。夜里练剑，白天接差事，谁也没告诉。一个人知道日子，三百个人不知道日子，山上的雪照样下，苏晚晴照样在骂人。", "effects": [{"flag": "f_prepared", "set": true}, {"stat": "stones", "add": -6}, {"attr": "gengu", "add": 1}]}}
+    ]
+  },
+  {
+    "id": "f_night_qi", "kind": "chronicle", "year": 1046, "stage": ["qi"],
+    "when": {"all": [{"flag": "sect_disciple"}, {"not": {"flag": "f_left_early"}}, {"not": {"flag": "f_family_saved"}}, {"not": {"flag": "f_exposed"}}, {"not": {"flag": "f_night_seen"}}]},
+    "text": "玄黄历一千零四十六年，冬至夜。亥时，护山大阵的光幕灭了。没有响动，像有人吹了一盏灯。然后山下亮起来，是火把，红的，一条一条往山门上爬。钟只敲了两声，敲钟的人就没了。外门弟子被从铺上叫起来，有人鞋都没穿。苏晚晴站在山门石阶最上头，提着剑，头发没来得及束。“炼气的站我后头。”她喊，“谁他娘的往前挤，回头我抽谁。”许不凡已经不见了。石阶底下，穿血色袍子的人走得不快。他们不用快。",
+    "loreText": [{"when": {"lore": "massacre_date"}, "text": "你知道这一夜。你知道她会站在哪一级石阶上。"}],
+    "options": [
+      {"id": "stand", "text": "站到她身后去", "check": {"attr": "gengu", "base": 5, "bonus": [{"when": {"flag": "f_prepared"}, "add": 15}, {"when": {"flag": "f_su_warned"}, "add": 10}]},
+       "outcomes": {
+         "success": {"text": "你活到了天亮，自己也说不清是怎么活的。石阶上的血冻成了冰，踩上去打滑。苏晚晴守到第三拨人上来，剑断了，她用断剑又捅倒一个，然后被一只手从背后穿了胸。她倒下来压在你身上，嘴还在动。你凑过去听，她说的是：“被子……叠好。”你在她身子底下躺到后半夜，没有人来翻。冬至夜，一千零四十六年。你把这个日子咬进了骨头里。", "effects": [{"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"rel": "su_wanqing", "add": 20}, {"stat": "lifespan", "add": -8}, {"attr": "xinxing", "add": 1}, {"codex": "npcs", "id": "su_wanqing"}, {"queue": "f_night_li", "after": 1}]},
+         "fail": {"text": "你挡了一下。只一下。那人的袖子扫过来，你的剑和你握剑的手一起飞了出去。你坐在石阶上，后背靠着一个人的腿，是苏晚晴。她没有低头看你，只骂了一句：“叫你站后头。”声音是抖的。然后她也倒了，倒在你旁边，脸朝着你，眼睛睁着，雪落进去不化。山门的石狮子在烧。你上山那年，她就是站在这一级石阶上，叉着腰，把你们一个一个骂进门的。主峰的石门始终没有开。大阵是怎么灭的，谁灭的，你到死也没有看见。你不甘心。你把这一夜的火光和她站的那一级石阶，一样一样带走了。", "effects": [{"lore": "sect_massacre"}, {"flag": "f_night_seen", "set": true}, {"codex": "npcs", "id": "su_wanqing"}, {"die": "sect_fall"}]}}},
+      {"id": "run", "text": "跟着人往后山跑",
+       "outcome": {"text": "你跑了。后山小径上全是人，推着，踩着。跑到半山你回了一次头：山门那里还有一道剑光亮着，青的，很细，在一片红里一下一下地挑。挑了大约一盏茶工夫，灭了。你认得那道剑光，你的入门剑法就是她一招一招骂出来的。前头的林子里有鹿蹄声，有人在赶路，走得比逃命的人稳。冬至夜。你记住了。", "effects": [{"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"attr": "xinxing", "add": -1}, {"codex": "npcs", "id": "su_wanqing"}, {"codex": "npcs", "id": "xu_bufan"}, {"queue": "f_night_tingxue", "after": 1}]}},
+      {"id": "drag", "text": "打晕苏晚晴，背起来走", "when": {"lore": "massacre_date"}, "lore": true,
+       "check": {"attr": "gengu", "base": 35, "bonus": [{"when": {"flag": "f_su_warned"}, "add": 20}, {"when": {"rel": "su_wanqing", "gte": 20}, "add": 10}]},
+       "outcomes": {
+         "success": {"text": "你从背后一掌切在她颈侧。她软下来之前回头看了你一眼，那一眼是要杀人的。你背着她走后山小径，她的剑一路拖在地上响。天亮时她在黑松岭的山洞里醒了，先给了你一耳光，然后坐在洞口，对着青云山的烟坐了一整天。傍晚她开口，嗓子是哑的：“三百多个人。你就背了我一个。”过了很久又说：“被子都没叠。”", "effects": [{"flag": "saved_su", "set": true}, {"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"rel": "su_wanqing", "add": 15}, {"codex": "npcs", "id": "su_wanqing"}]},
+         "fail": {"text": "你那一掌轻了。她只晃了一下，反手把你搡下三级石阶。“滚后头去。”她没有回头，“再碰我，先砍你。”第一拨人已经到了。你被往后退的人裹着卷下了石阶，回头时山门只剩一道青的剑光，然后没有了。你知道日子，知道她站在哪一级，还是没有用。下一回手要重。或者早几年，就让她肯信你一句。", "effects": [{"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"stat": "lifespan", "add": -4}, {"codex": "npcs", "id": "su_wanqing"}, {"queue": "f_night_li", "after": 1}]}}},
+      {"id": "array", "text": "不去山门，去阵枢", "when": {"lore": "massacre_date"}, "lore": true,
+       "outcome": {"text": "别人往山门跑，你往主峰跑。阵枢在掌门闭关的石门左侧，一座石台。台上没有血，没有脚印，没有打斗过的痕迹。锁孔开着，钥匙拧过的印子还是新的。阵外的人碰不到这座台子。大阵不是被攻破的，是山上有人拿钥匙关的。石台边坐着哑伯，扫帚横在膝上。他看见了你，没有比划，开口说了一句话：“顾长渊，你碎我道基那年，也是冬至。”血色的袍子上了主峰。你从后崖滚下去，断了两根肋骨，活了。山门那道青色的剑光，你没有赶上看最后一眼。", "effects": [{"lore": "array_closed_inside"}, {"lore": "f_yabo_wound"}, {"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"stat": "lifespan", "add": -6}, {"codex": "npcs", "id": "yabo"}]}}
+    ]
+  },
+  {
+    "id": "f_night_foundation", "kind": "chronicle", "year": 1046, "stage": ["foundation", "core"],
+    "when": {"all": [{"flag": "sect_disciple"}, {"not": {"flag": "f_left_early"}}, {"not": {"flag": "f_family_saved"}}, {"not": {"flag": "f_exposed"}}, {"not": {"flag": "f_night_seen"}}]},
+    "text": "一千零四十六年冬至，亥时，护山大阵的光幕灭了。你是筑基，筑基不守石阶。执事堂的传音只有一句：各峰筑基死守主峰，掌门还在关里。你赶到时，主峰下站着十一个人。林长老也在，拄着剑，喘得很厉害。山门方向一片红，外门弟子的喊声隔着两座峰传过来，一声比一声少。半空里有人踏着一条血河走过来，袍角不沾火。是金丹。十一个筑基，他数都没数。藏经阁那边忽然起了一道很旧的剑意，只亮了三息。",
+    "loreText": [{"when": {"lore": "massacre_date"}, "text": "你知道这一夜。山门石阶上站着谁，你也知道。"}],
+    "options": [
+      {"id": "hold", "text": "守在主峰石门前", "check": {"attr": "gengu", "base": 10, "bonus": [{"when": {"flag": "f_prepared"}, "add": 15}, {"when": {"realmGte": "core"}, "add": 20}]},
+       "outcomes": {
+         "success": {"text": "十一个人剩下三个。你是其中一个，因为林栖梧替你挡了半招。他寿元本来就没剩几年，这一下全用完了。他坐在石门前，从怀里摸出一只沉甸甸的储物袋，看了看，笑了一声：“攒了三十年，差一粒筑基丹的钱。”袋子他塞给了你。石门始终没有开。天亮前血河宗的人不再杀了，开始往地下打桩。冬至夜，一千零四十六年。两座峰外的山门，早就没有声音了。", "effects": [{"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"stat": "stones", "add": 15}, {"stat": "lifespan", "add": -10}, {"rel": "elder_lin", "add": 20}, {"codex": "npcs", "id": "elder_lin"}, {"codex": "npcs", "id": "li_wujiu"}, {"queue": "f_night_li", "after": 1}]},
+         "fail": {"text": "血河从半空倒下来。你祭出的法器只撑了两息，碎片扎进了自己的胸口。你跪在石门前，手按着门上的禁制。门是凉的，里头的人没有动静。两座峰外，山门那边的喊声停了。那里有一个人，头发总是束不好，骂起人来三座山都听得见。你修到了筑基，比她高出一个大境界，可这一夜你离她两座峰，一步也没能过去。林长老倒在你左边，手里还攥着储物袋。金丹修士从你们身上跨过去，低头看的是地，不是人。大阵为什么会灭，你没有来得及想。你不甘心。下一回，你要站在看得见她的地方。", "effects": [{"lore": "sect_massacre"}, {"flag": "f_night_seen", "set": true}, {"codex": "npcs", "id": "elder_lin"}, {"codex": "npcs", "id": "li_wujiu"}, {"die": "sect_fall"}]}}},
+      {"id": "gate", "text": "违令，杀回山门找人", "check": {"attr": "xinxing", "base": 15, "bonus": [{"when": {"rel": "su_wanqing", "gte": 20}, "add": 10}]},
+       "outcomes": {
+         "success": {"text": "你到的时候，石阶上已经没有站着的人了。苏晚晴靠着石狮子坐着，胸口一个洞，还有气。她认了半天才认出你。“筑基了……出息了。”她说，“我带的那批，跑出去几个？”你说都跑了。她知道你在骗她，还是点了点头，把断剑塞到你手里，要你还给兵器房，说是借的。你抱着她从后山下去。走到半山，她的手松了。前头的林子里有鹿蹄声。", "effects": [{"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"rel": "su_wanqing", "add": 20}, {"stat": "lifespan", "add": -5}, {"codex": "npcs", "id": "su_wanqing"}, {"queue": "f_night_tingxue", "after": 1}]},
+         "fail": {"text": "两座峰之间全是血色的袍子。你杀了三个，第四个把你钉在了一棵松树上。你挂在那里，看着山门的方向，那道青色的剑光挑了一盏茶工夫，灭了。有人把你当成死的，从树下走过去。后半夜你自己把剑拔出来，往山下爬。冬至夜。你离她只差一座峰。", "effects": [{"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"stat": "lifespan", "add": -15}, {"codex": "npcs", "id": "su_wanqing"}, {"queue": "f_night_li", "after": 1}]}}},
+      {"id": "drag", "text": "先去山门，把苏晚晴带走", "when": {"lore": "massacre_date"}, "lore": true,
+       "outcome": {"text": "筑基按住一个炼气圆满，不费事。她被你夹在胳膊底下，骂了整整一条后山小径，从你祖上骂到你的剑法。骂到山脚没了声。你把她放下来，她站着，看着山上的火，肩膀在抖。“我带的人还在石阶上。”她说，“{名}，你让我这辈子怎么睡觉。”她没有谢你。往后许多年，每个冬至她都朝着青云山的方向摆碗，一年摆不完三百只，她就分几年摆。", "effects": [{"flag": "saved_su", "set": true}, {"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"rel": "su_wanqing", "add": 10}, {"codex": "npcs", "id": "su_wanqing"}]}},
+      {"id": "array", "text": "去看阵枢是谁动的", "when": {"lore": "massacre_date"}, "lore": true,
+       "outcome": {"text": "阵枢石台就在石门左侧，离你二十步。台上没有血，没有打斗的痕迹，锁孔开着，钥匙拧过的印子还是新的。阵外的人碰不到这座台子。大阵是从里面关的，用的是钥匙。藏经阁那道旧剑意灭了。你赶过去，哑伯倒在书架底下，道基碎过的人硬提了一口金丹的气，七窍都在流血。他抓着你的袖子，三十年来头一回出声：“顾长渊碎我道基……我就看着他的山……烂。”他没有说是谁关的。他的眼睛朝主峰抬了一下，就不动了。", "effects": [{"lore": "array_closed_inside"}, {"lore": "f_yabo_wound"}, {"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"stat": "lifespan", "add": -5}, {"codex": "npcs", "id": "yabo"}, {"queue": "f_night_li", "after": 1}]}}
+    ]
+  },
+  {
+    "id": "f_night_market", "kind": "chronicle", "year": 1046, "stage": ["qi", "foundation", "core"],
+    "when": {"all": [{"any": [{"not": {"flag": "sect_disciple"}}, {"flag": "f_left_early"}]}, {"not": {"flag": "f_family_saved"}}, {"not": {"flag": "f_night_seen"}}]},
+    "text": "一千零四十六年冬，你在青石坊市。夜里亥时，街上的人忽然都抬起了头。青云山顶那层淡青的光幕，亮了几百年，没了。坊市静了一息，然后所有铺子同时上门板。万宝楼的沈知微站在二楼窗口，没有关窗，手里拨着算盘。山上起了火，先是山门，然后一座峰一座峰地烧过去。隔着十几里听不见声音，只看得见光。算命的莫问坐在街口没动，瞎着眼朝着山的方向，说：“这一卦不用算。”",
+    "loreText": [{"when": {"flag": "f_left_early"}, "text": "你的腰牌早就交了。石阶上现在站着的人，你个个叫得出名字。"}],
+    "options": [
+      {"id": "watch", "text": "站在街上看到天亮",
+       "outcome": {"text": "火烧了一夜。天快亮时山上下来了人，零零星星，都是往坊市反方向跑的。许不凡是头一个到的，鞋跑丢了一只，见人就说他是散修，从没上过青云山。沈知微的算盘停了。她隔着窗对你说：“记个日子吧。往后这条街要换东家了。”一千零四十六年，冬至前后。你记了。", "effects": [{"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"codex": "npcs", "id": "shen_zhiwei"}, {"codex": "npcs", "id": "xu_bufan"}, {"codex": "npcs", "id": "mo_wen"}]}},
+      {"id": "up", "text": "逆着人流往山上去", "check": {"attr": "qiyun", "base": 20},
+       "outcomes": {
+         "success": {"text": "半道上你捡到了一个人。外门的小弟子，十四五岁，肚子上一道口子，自己用腰带勒着。他说是苏师姐把他从石阶上踹下来的，踹之前还骂他站错了地方。“她说她数到十就来。”孩子说，“我数到三百了。”你背他下了山。他活了。他一直不知道你的名字，你也没问他数到了多少才停。", "effects": [{"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"attr": "xinxing", "add": 1}, {"codex": "npcs", "id": "su_wanqing"}]},
+         "fail": {"text": "山道被封了。两个血色袍子的人守在路口，没有动手，只朝你摆了摆手，像赶一只走错门的鸡。你退回来。坊市里有人在收拾细软，有人已经在打听血河宗收几成的贡。你在街口站到天亮，山上的光一点一点暗下去。不是火小了，是没有东西可烧了。", "effects": [{"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}]}}},
+      {"id": "ask", "text": "「大阵是怎么灭的」", "when": {"all": [{"lore": "massacre_date"}, {"not": {"flag": "f_exposed"}}]}, "lore": true,
+       "outcome": {"text": "你上了万宝楼。五块灵石，沈知微只卖一句：“护山大阵不是破的，是灭的。破要三天，灭只要一把钥匙。钥匙在山上，不在山下。”她把灵石扫进抽屉。“再往下的，你买不起，我也不敢卖。”楼下有人在砸丹房的门。山上的火映在她的算盘珠子上，一粒一粒是红的。", "effects": [{"lore": "array_closed_inside"}, {"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"stat": "stones", "add": -5}, {"codex": "npcs", "id": "shen_zhiwei"}]}}
+    ]
+  },
+  {
+    "id": "f_night_town", "kind": "chronicle", "year": 1046, "stage": ["mortal"], "when": {"not": {"flag": "f_night_seen"}},
+    "text": "一千零四十六年冬至夜，你五十八了。青石镇家家关门吃饺子。半夜，狗忽然都不叫了。你披衣出门，北边的天是红的。不是烧荒的红，烧荒的红贴着地。这个红在半天上，隔着一百多里，把镇口破庙的瓦都照出了颜色。街上站了些人，没人说话。里正吴伯庸说是山火。货郎孙七今年没回乡过节，蹲在自己的货担旁边，朝着北边，脸上没有惊讶。",
+    "loreText": [
+      {"when": {"lore": "sunqi_is_spy"}, "text": "他等这一夜等了三十年。"},
+      {"when": {"lore": "aheng_talent"}, "text": "阿蘅就是被那座山收走的。"}
+    ],
+    "options": [
+      {"id": "watch", "text": "站在街上看",
+       "outcome": {"text": "红光到后半夜才暗下去。第二天有烧焦的纸灰顺着北风飘到镇上，落在青石河里，落在各家晒着的咸菜上。私塾的孩子捡到半张，上头的字没人认得。过了半个月，县城传来消息，说北边山上的仙人换了一家。镇上人问：那往后求雨找谁。没有人知道。你记下了这个日子：冬至夜。", "effects": [{"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"codex": "npcs", "id": "wu_boyong"}]}},
+      {"id": "sunqi", "text": "去问孙七在看什么",
+       "outcome": {"text": "“看热闹。”孙七说。他从货担里摸出一把炒豆子分给你，自己也嚼，嚼得很慢。“老哥，我在这镇上卖了三十年针线，谁家几口人、几个壮丁，我比里正清楚。”他拍拍手上的豆皮，“往后用得着。”天亮他挑起担子往北走了。那是你最后一次见他挑货担。冬至夜，你记下了。", "effects": [{"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"codex": "npcs", "id": "sun_qi"}]}},
+      {"id": "pray", "text": "朝北边磕三个头",
+       "outcome": {"text": "你也不知道是给谁磕的。山上的仙人没管过青石河断流，没管过后山的妖兽，十年下来收一回徒，带走的孩子再没回来过。可你还是跪下了。三钱翁蹲在庙门口，三枚铜钱在手里翻了一遍。“这颜色，”他说，“我见过。”他缺了门牙，“色”字漏风。问他哪年见的，他想了很久，说记不得了。", "effects": [{"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"attr": "xinxing", "add": 1}, {"codex": "npcs", "id": "sanqian"}]}}
+    ]
+  },
+  {
+    "id": "f_night_saved", "kind": "chronicle", "year": 1046, "stage": ["qi", "foundation", "core"], "tags": ["大机缘"],
+    "when": {"all": [{"flag": "f_family_saved"}, {"not": {"flag": "f_night_seen"}}]},
+    "text": "一千零四十六年冬至夜。亥时，山下亮起了火把，红的，一条一条往山门上爬。爬到光幕跟前，停住了。护山大阵亮着。淡青的一层，跟过去几百年的每一夜一样。血河宗的人在阵外站了一个时辰，有人朝山上喊话，喊的是韩照夜的名字，喊了三遍。山上没有人应。阵枢石台前，韩照夜坐着，钥匙搁在膝上，两只手压着它。他十年前收到过一封信，信上是他儿子自己的字。",
+    "loreText": [{"when": {"lore": "sect_massacre"}, "text": "你见过这一夜的另一个样子。那一回石阶是红的。"}],
+    "options": [
+      {"id": "gate", "text": "去山门，站在苏晚晴旁边",
+       "outcome": {"text": "她头发没束，提着剑，对着阵外的火把骂了半夜，骂他们没胆，骂他们祖宗。光幕被血河撞了十七次，一次也没破。天亮时火把退了。苏晚晴把剑往地上一插，坐在石阶上，忽然说饿。外门三百多人挤在山门口，没有一个知道这一夜本来是什么样子。你知道。你去膳堂给她端了一碗粥，稠的。她嫌烫，还是喝完了，喝完去查新人的被子。", "effects": [{"flag": "saved_su", "set": true}, {"flag": "f_night_seen", "set": true}, {"rel": "su_wanqing", "add": 15}, {"stat": "cultivation", "add": 30}, {"codex": "npcs", "id": "su_wanqing"}]}},
+      {"id": "han", "text": "去阵枢，陪他坐着",
+       "outcome": {"text": "他没有回头。“他们喊我名字的时候，”他说，“我的手是动了的。”钥匙上全是汗。“三十年，我每夜巡山，把每一排屋子数一遍。数的是到时候要死多少人。”光幕外又撞了一次，他的肩膀跟着一震。天亮了。他站起来，把钥匙交还执事堂，自己走进了刑堂。临进门他朝你作了一个揖，很深，很久才直起来。", "effects": [{"flag": "saved_su", "set": true}, {"flag": "f_night_seen", "set": true}, {"rel": "han_zhaoye", "add": 20}, {"attr": "xinxing", "add": 1}, {"stat": "cultivation", "add": 20}, {"codex": "npcs", "id": "han_zhaoye"}]}},
+      {"id": "li", "text": "上山门楼，看领头的人",
+       "outcome": {"text": "厉无咎站在火把最前头，没穿甲，袍角垂着。他看的不是大阵，是脚下的地，像庄稼人看一块别人家的好田。退兵前他抬了一次头，目光从山门楼上扫过去，在你脸上停了一息。隔着一层光幕，一个金丹记住了你的长相。阵还能亮多少年，掌门出不出得了关，都是后话。这一夜没有死人。", "effects": [{"flag": "saved_su", "set": true}, {"flag": "f_night_seen", "set": true}, {"rel": "li_wujiu", "add": -10}, {"stat": "cultivation", "add": 20}, {"codex": "npcs", "id": "li_wujiu"}]}}
+    ]
+  },
+  {
+    "id": "f_night_exposed", "kind": "chronicle", "year": 1046, "stage": ["qi", "foundation", "core"],
+    "when": {"all": [{"flag": "f_exposed"}, {"flag": "sect_disciple"}, {"not": {"flag": "f_left_early"}}, {"not": {"flag": "f_night_seen"}}]},
+    "text": "一千零四十六年冬至夜，山下亮起了火把。没有人替他们关阵。血河宗只好硬攻：四十九根铜桩钉在阵外，烧了三天三夜的血，把光幕一层一层磨薄，磨阵的人折了一半。第三夜，光幕碎了。山门石阶上早已站满了人，剑都出了鞘。苏晚晴站在最上头，这一回头发束得整整齐齐。韩照夜死了许多年，他从前站的那个位置空着，没有人去补。执事堂的传音只有一句：能走的，从后山走。",
+    "options": [
+      {"id": "stand", "text": "站到石阶上去", "check": {"attr": "gengu", "base": 30, "bonus": [{"when": {"flag": "f_prepared"}, "add": 10}, {"when": {"realmGte": "foundation"}, "add": 15}]},
+       "outcomes": {
+         "success": {"text": "守了两个时辰。他们人少，石阶窄，一拨一拨填上来，一拨一拨滚下去。后山小径上，外门的孩子一个接一个下了山。寅时苏晚晴拽着你的领子往后拖：“够了，走。”她左臂没了半截袖子，血是别人的。青云门的山没有守住，三百多人走脱了两百。她在山脚回头看了一眼火，骂了一句很脏的话，然后清点人数，点了三遍。", "effects": [{"flag": "saved_su", "set": true}, {"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"rel": "su_wanqing", "add": 15}, {"stat": "lifespan", "add": -5}, {"codex": "npcs", "id": "su_wanqing"}]},
+         "fail": {"text": "你在第二拨里伤了腿，被人拖下了石阶。苏晚晴断后。山门的人撤完了，她没有下来。后来有人说，看见她最后把剑横在石狮子跟前，堵着路，一个人骂了半炷香。走脱的有一百多个。你揭发过一个人，逼死了他一家四口，换来这一百多个。这笔数你算了很多年，算不平。", "effects": [{"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"stat": "lifespan", "add": -8}, {"codex": "npcs", "id": "su_wanqing"}, {"queue": "f_night_li", "after": 1}]}}},
+      {"id": "evac", "text": "去后山，带外门的孩子走",
+       "outcome": {"text": "你走在最后一个。四十几个孩子，最小的十三，一路没人哭，因为苏晚晴交代过，谁哭抽谁。到山脚清点，一个不少。天亮时山上下来的人越来越多，带伤的，抬着的。苏晚晴是自己走下来的，拄着半截剑，见了你先问：“我的人呢。”你说都在。她坐到地上，半天没起来。山丢了。人还在一大半。", "effects": [{"flag": "saved_su", "set": true}, {"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"rel": "su_wanqing", "add": 10}, {"attr": "xinxing", "add": 1}, {"codex": "npcs", "id": "su_wanqing"}]}},
+      {"id": "yabo", "text": "去藏经阁背哑伯下山",
+       "outcome": {"text": "他坐在门槛上，扫帚横在膝头，看着光幕碎。你去背他，他不让。三十年没出过声的人开了口：“顾长渊碎我道基那年也是冬至。他的山，我等它烂等了三十年。有人替它挡了一刀，没挡住。”他把一卷书塞进你怀里，推你走。“碎过道基的人，下不了山。”你回头时，藏经阁里起了一道很旧的剑意，亮了三息。", "effects": [{"lore": "f_yabo_wound"}, {"lore": "sect_massacre"}, {"lore": "massacre_date"}, {"flag": "f_night_seen", "set": true}, {"stat": "cultivation", "add": 20}, {"codex": "npcs", "id": "yabo"}]}}
+    ]
+  },
+  {
+    "id": "f_night_tingxue", "kind": "chain",
+    "text": "后山小径，离山门的火已经隔了一道梁。前面有两个人。韩照夜半拖半抱着一个女子，是掌门的女儿顾听雪，她在挣，在喊爹还在关里。韩照夜一掌切晕了她，把她放上一头青鹿的背，系了三道绳，每一道都试过松紧。今夜全山只有他的袍子是干净的。他拍了拍鹿，鹿不走，他又拍了一下。",
+    "loreText": [{"when": {"lore": "han_is_traitor"}, "text": "他关了阵。三百多人里，他只敢亲手送走这一个。"}],
+    "options": [
+      {"id": "hide", "text": "伏在草里，不出声",
+       "outcome": {"text": "鹿走了。他朝山门的方向跪下去，磕头，一下，两下，磕到第九下没有起来，额头抵着雪。你数得清楚，因为你一动也不敢动。后来他起身往山上走，是往火里走。大师兄为什么不在山门，袍子为什么是干净的，你想了一路。", "effects": [{"codex": "npcs", "id": "gu_tingxue"}, {"codex": "npcs", "id": "han_zhaoye"}, {"attr": "wuxing", "add": 1}]}},
+      {"id": "out", "text": "走出去，叫他大师兄",
+       "outcome": {"text": "他的手按上了剑，看清是你，松开了。“{名}。还活着，好。”他把鹿的缰绳塞到你手里，“往东，别进坊市。她醒了会恨人，让她恨。”他替你掸了衣领上的雪，同从前巡夜时一样。“走。别回头看我。”你走出很远，山上有一道剑光亮了一下，是朝着自己去的。", "effects": [{"rel": "gu_tingxue", "add": 15}, {"rel": "han_zhaoye", "add": 5}, {"codex": "npcs", "id": "gu_tingxue"}, {"codex": "npcs", "id": "han_zhaoye"}]}},
+      {"id": "key", "text": "「钥匙是你拧的」", "when": {"lore": "han_is_traitor"}, "lore": true,
+       "outcome": {"text": "他没有否认。“他们每年给我看一回人。隔着一条河，我儿子朝我挥手。”他解下青铜钥匙放在你掌心，还是热的。“说了他们四个死，不说这里三百个死。我算了三十年。我算错了。”他把鹿赶向东边，自己往火里走。他没有求你原谅。", "effects": [{"item": "array_key", "give": true}, {"codex": "items", "id": "array_key"}, {"codex": "npcs", "id": "gu_tingxue"}, {"codex": "npcs", "id": "han_zhaoye"}, {"attr": "xinxing", "add": 1}]}}
+    ]
+  },
+  {
+    "id": "f_night_li", "kind": "chain",
+    "text": "天快亮了。下山的石阶上躺满了人，你在其中，还喘气的不多。有脚步声从上头下来，不重。一个穿暗红袍子的年轻人一级一级往下走，身后跟着的人抬着铜桩。他走几步就停下，用脚尖点点地，说一声“这里”，就有人把桩打下去。打桩的声音很闷。他离你还有七八级。金丹的灵压没有收，石阶上的血在往他脚边流。",
+    "options": [
+      {"id": "dead", "text": "屏住气，装成死人", "check": {"attr": "xinxing", "base": 25},
+       "outcomes": {
+         "success": {"text": "他的靴子停在你脸旁边。你听见他说：“青云山的灵脉，埋了八百年，叫这些人拿来种菜。”语气里没有恨，只是可惜。靴子跨了过去。铜桩一路打到山门，地底有东西闷闷地响了一声。你到天黑才敢动。那张脸很年轻，很干净，你记住了。", "effects": [{"lore": "f_li_wants_vein"}, {"codex": "npcs", "id": "li_wujiu"}, {"attr": "xinxing", "add": 1}]},
+         "fail": {"text": "你的眼皮跳了一下。他看见了，蹲下来，歪着头看你。“这一个，不值一桩。”他伸出一根手指在你丹田上按了按，站起来走了。“灵脉要紧，别在死人身上耽搁。”寒气在经脉里钻了一夜。你活下来了，修为掉了一截。他懒得杀你。", "effects": [{"lore": "f_li_wants_vein"}, {"stat": "cultivation", "add": -30}, {"stat": "lifespan", "add": -10}, {"codex": "npcs", "id": "li_wujiu"}]},
+         "fumble": {"text": "你咳了一声。只一声。他头也没回，抬桩的人顺手把铜桩立在了你胸口上，像往地里栽一棵树。桩落下去的时候天亮了。冬至过了，从这一日起白天一天比一天长。山门的石狮子塌了半边。你把那张年轻干净的脸，连同这个日子，一起带走。你还会再来。", "effects": [{"codex": "npcs", "id": "li_wujiu"}, {"die": "sect_fall"}]}}},
+      {"id": "crawl", "text": "趁他点地，往沟里滚", "check": {"attr": "qiyun", "base": 20},
+       "outcomes": {
+         "success": {"text": "你滚进了石阶边的排水沟。沟里已经有一个人，穿血色袍子，死的，胸口插着半截青色的断剑。你认得那截剑。你从他腰间摸到一块暗红的令牌，握着它顺沟爬到了山脚。守路口的人看见令牌，没有拦。", "effects": [{"item": "blood_token", "give": true}, {"codex": "items", "id": "blood_token"}, {"codex": "npcs", "id": "li_wujiu"}]},
+         "fail": {"text": "你滚下去三级，撞在一根刚打下的铜桩上。抬桩的人踢了你一脚，把你踢进沟里，骂了句碍事。那个年轻人始终没有往这边看。你的右腿断了，在沟里泡到天黑，泡在别人的血里。能爬的时候，山上已经没有青云门了。", "effects": [{"stat": "lifespan", "add": -8}, {"codex": "npcs", "id": "li_wujiu"}]}}},
+      {"id": "speak", "text": "「你要的是灵脉，不是人」", "when": {"lore": "f_li_wants_vein"}, "lore": true,
+       "outcome": {"text": "他停下来，头一回正眼看一个躺着的人。“说下去。”你说活人不碍他打桩，杀干净了反倒脏了地气。厉无咎想了想，点头：“有理。”他朝山下抬了抬手，守路口的血袍让开了。那天早上从后山多走脱了四十几个人，没有一个知道为什么。他临走问了你的名字。", "effects": [{"rel": "li_wujiu", "add": 10}, {"attr": "xinxing", "add": 1}, {"codex": "npcs", "id": "li_wujiu"}]}}
+    ]
+  },
+  {
+    "id": "f_town_draft", "kind": "chronicle", "year": 1060, "stage": ["mortal"],
+    "text": "玄黄历一千零六十年，你七十二了。开春，镇口破庙的墙上贴了一张告示，红纸黑字，盖的印没人见过。念告示的是孙七。他不挑货担了，穿一身暗红的短褂。青石镇并后山一带，划为血河宗药田。每户抽一丁，上山侍弄药草，三年一换。他念得很顺，谁家几口人、几个壮丁，不用翻册子。有人问三年后人回不回来。孙七把告示又念了一遍。",
+    "loreText": [{"when": {"lore": "sunqi_is_spy"}, "text": "针线卖了几十年，册子早就在他肚子里。"}],
+    "options": [
+      {"id": "go", "text": "替家里的后生去",
+       "outcome": {"text": "孙七看了看你的牙口，说七十二的不要。你说你认得后山每一种草。他想了想，在册子上勾了一笔，没有抬头。上山那天你回头看了一眼青石镇，三百来户，冒炊烟的不到一半。药田里的草是红的，要拿血浇。你浇了一年零四个月。同去的后生问你，孙货郎从前不是常给孩子抓豆子么。你说是。", "effects": [{"lore": "sunqi_is_spy"}, {"stat": "lifespan", "add": -15}, {"codex": "npcs", "id": "sun_qi"}]}},
+      {"id": "hide", "text": "把后生藏进后山", "check": {"attr": "wuxing", "base": 25},
+       "outcomes": {
+         "success": {"text": "你带着镇上七个后生，走的是当年采药人的小路，藏进了一个岩洞。抽丁的人搜了三天，带走了别的七户。你保住了七个，也害了七个。数目是一样的，孙七的册子上一笔不差。那七户的门上，后来都画了一道红。你每天出门都看得见。", "effects": [{"lore": "sunqi_is_spy"}, {"attr": "xinxing", "add": -1}, {"codex": "npcs", "id": "sun_qi"}]},
+         "fail": {"text": "半路被截住了。孙七没有为难你，只叫人把后生带走，又在你家门上多画了一道红。“老哥，”他说，“我在这镇上走了几十年，哪条小路我没走过。”一道红是一丁，两道红是两丁。他画得很仔细，画完退后一步，看了看正不正。", "effects": [{"lore": "sunqi_is_spy"}, {"rel": "sun_qi", "add": -10}, {"stat": "stones", "add": -4}, {"codex": "npcs", "id": "sun_qi"}]}}},
+      {"id": "curse", "text": "当众叫破他的来历", "when": {"lore": "sunqi_is_spy"}, "lore": true,
+       "outcome": {"text": "“孙七，血河宗的细作，在这镇上踩了三十年的点。”你说得很大声。街上没有人动。孙七笑了，笑得和从前卖你针线时一样和气。“老哥说得对。”他说，“所以呢。”所以没有然后。山上已经没有青云门了。这句话早十四年说，值一座山。如今它只换来他一个笑，和你家门上多出来的一道红。", "effects": [{"lore": "sunqi_is_spy"}, {"attr": "xinxing", "add": 1}, {"rel": "sun_qi", "add": -10}, {"codex": "npcs", "id": "sun_qi"}]}}
+    ]
+  },
+  {
+    "id": "f_suspect_xu", "stage": ["qi", "foundation"], "actions": ["socialize", "venture"], "weight": 14,
+    "when": {"all": [{"flag": "sect_disciple"}, {"lore": "array_closed_inside"}, {"stat": "year", "lte": 1045}, {"not": {"flag": "f_exposed"}}]},
+    "text": "大阵是从里面关的。你把山上的人一个一个过了一遍，头一个停在许不凡身上。这人抢了十几年新人的份例，近来却常在后半夜下山，天亮前回来，袖子里沉甸甸的。有人看见他在坊市后巷跟一个生面孔说话，说完接了一只布袋。山门的值守表，他上月托人抄了一份。",
+    "loreText": [
+      {"when": {"lore": "xu_bully"}, "text": "灭门夜他是第一个跑的。跑得那么快，像早就知道。"},
+      {"when": {"flag": "f_accused"}, "text": "你已经告错过一个人。"}
+    ],
+    "options": [
+      {"id": "accuse", "text": "去执事堂告发他",
+       "outcome": {"text": "韩照夜亲自审的。布袋里是许不凡倒卖丹药换的灵石，值守表是为了挑没人的时辰下山。通敌没有，偷卖有。他挨了四十鞭，逐出外门，在山门口指着你：“老子记住你了。”韩照夜送你出来，温声说：“{g:师弟|师妹}警醒是好事。下回有疑，先来找我。”", "effects": [{"flag": "f_accused", "set": true}, {"lore": "xu_bully"}, {"rel": "xu_bufan", "add": -20}, {"rel": "han_zhaoye", "add": 5}, {"codex": "npcs", "id": "xu_bufan"}, {"codex": "npcs", "id": "han_zhaoye"}]}},
+      {"id": "tail", "text": "跟他下一趟山", "check": {"attr": "xinxing", "base": 25},
+       "outcomes": {
+         "success": {"text": "后巷里那个生面孔是丹房的伙计。许不凡卖的是抢来的聚气丹，一粒两块半，比柜上便宜半块。他数灵石时手指头沾唾沫，数了三遍。一个内应用不着挣这半块灵石的差价。不是他。阵枢的石台，他这辈子连石阶都没上去过。", "effects": [{"lore": "xu_bully"}, {"attr": "wuxing", "add": 1}, {"codex": "npcs", "id": "xu_bufan"}]},
+         "fail": {"text": "他发现了你。巷子里他把你按在墙上，搜走了你身上的灵石，说是压惊钱。“跟我？”他拍你的脸，“新人的份例喂大的胆子。”他要是内应，这会儿你已经死了。他只是个贼。你白丢了四块灵石，纸上的名字一个也没划掉。", "effects": [{"lore": "xu_bully"}, {"stat": "stones", "add": -4}, {"rel": "xu_bufan", "add": -5}, {"codex": "npcs", "id": "xu_bufan"}]}}},
+      {"id": "drop", "text": "先放一放，看别人",
+       "outcome": {"text": "你把他的名字从纸上划了，又没划干净。山上三百多人，能走到阵枢跟前的不过七八个。藏经阁的哑伯每天扫主峰的石阶，扫到阵枢那一段总要多停一会儿。他聋，他哑，他什么都看得见。", "effects": [{"codex": "npcs", "id": "xu_bufan"}, {"codex": "npcs", "id": "yabo"}]}}
+    ]
+  },
+  {
+    "id": "f_suspect_lin", "stage": ["qi", "foundation"], "actions": ["work", "socialize"], "weight": 14,
+    "when": {"all": [{"flag": "sect_disciple"}, {"lore": "array_closed_inside"}, {"stat": "year", "lte": 1045}, {"not": {"flag": "f_exposed"}}]},
+    "text": "纸上第二个名字是林栖梧。外门执事，筑基后期，寿元没剩几年。他管收徒，管值守，主峰的门禁牌他有一块。你替他跑过腿，见过他床底那只匣子：灵石码得整整齐齐，少说四五百块，一个执事的份例攒不出这个数。上个月有个穿着不像本地人的修士来找他，两人关着门说了半个时辰。",
+    "loreText": [
+      {"when": {"lore": "lin_sells_slots"}, "text": "他卖的是外门名额，你早就知道。可卖名额的人，未必不卖别的。"},
+      {"when": {"flag": "f_accused"}, "text": "你已经告错过一个人。"}
+    ],
+    "options": [
+      {"id": "accuse", "text": "把匣子的事报给韩照夜",
+       "outcome": {"text": "匣子抄出来，四百六十块灵石，一本名额账。外乡修士是替侄子买名额的。林栖梧革了执事，匣子充公。他没有辩，隔着半个院子看了你一眼。筑基丹他终究差了这笔钱，两年后坐化在外门一间空屋里。韩照夜给他收的殓。阵钥，他从来没有碰过。", "effects": [{"flag": "f_accused", "set": true}, {"lore": "lin_sells_slots"}, {"rel": "elder_lin", "add": -20}, {"rel": "han_zhaoye", "add": 5}, {"attr": "xinxing", "add": -1}, {"codex": "npcs", "id": "elder_lin"}, {"codex": "npcs", "id": "han_zhaoye"}]}},
+      {"id": "ask", "text": "当面问他", "check": {"attr": "wuxing", "base": 20, "bonus": [{"when": {"rel": "elder_lin", "gte": 20}, "add": 15}]},
+       "outcomes": {
+         "success": {"text": "他听完，没有恼。“卖名额。一个四十块。我要一粒筑基丹续命，就这么回事。”他把茶推给你。“你疑我通敌。通敌的人不攒灵石，攒退路。你去看谁什么都不缺，又没有退路。”他不肯再往下说，眼睛朝主峰的方向抬了一下。", "effects": [{"lore": "lin_sells_slots"}, {"rel": "elder_lin", "add": 5}, {"attr": "wuxing", "add": 1}, {"codex": "npcs", "id": "elder_lin"}]},
+         "fail": {"text": "“出去。”他只说了两个字。第二天你的差事改成了清后山的兽粪，一清三个月。他没有罚你别的。真通敌的人，不会留一个起了疑心的弟子在山上活着。你铲到第二个月，把他的名字从纸上划了。", "effects": [{"rel": "elder_lin", "add": -10}, {"stat": "stones", "add": -3}, {"codex": "npcs", "id": "elder_lin"}]}}},
+      {"id": "deal", "text": "「名额的账我不说，换一句话」", "when": {"lore": "lin_sells_slots"}, "lore": true,
+       "outcome": {"text": "他的眼皮抬起来。你说了价钱，说了买主的姓。他沉默一阵，把门闩上了。“阵枢的门禁，我的牌子只到石阶下。能走上石台的，全山两个人。一个在关里。”他不说另一个的名字。“这话哑伯比我清楚。我还有几年好活，别拿这几年害我。”", "effects": [{"rel": "elder_lin", "add": -5}, {"attr": "wuxing", "add": 1}, {"codex": "npcs", "id": "elder_lin"}, {"codex": "npcs", "id": "yabo"}]}}
+    ]
+  },
+  {
+    "id": "f_yabo", "stage": ["qi", "foundation", "core"], "actions": ["cultivate", "work", "socialize"], "weight": 14,
+    "when": {"all": [{"flag": "sect_disciple"}, {"lore": "array_closed_inside"}, {"stat": "year", "lte": 1045}]},
+    "text": "藏经阁一楼，哑伯在擦书架。一块抹布，从左擦到右，三十年了。你在他跟前站定，他不抬头。你比划：阵枢，钥匙，谁。他看了，摇头，指指耳朵，又指指嘴，接着擦。抹布擦过的那一格放的是历代掌门的名录，最后一页是顾长渊，页角被人捻得起了毛。",
+    "options": [
+      {"id": "write", "text": "把话写在纸上给他看",
+       "outcome": {"text": "他接过纸，凑到眼前看了很久，然后拿它擦了桌子。墨糊成一团。他把纸叠好还给你，还笑了一下，是又聋又哑的人见谁都有的那种笑。你走到门口回头，他正把名录最后一页的页角一点一点捻平。", "effects": [{"codex": "npcs", "id": "yabo"}]}},
+      {"id": "sweep", "text": "天天来，替他扫地",
+       "outcome": {"text": "你替他扫了一个月的地。他不拦，也不谢。月底他把一卷功法注疏搁在你常坐的位置上，批注的字很老，笔笔见骨，讲的是金丹才用得上的东西。一个守阁的杂役写不出这种字。你去还书，他指指耳朵，摆摆手。", "effects": [{"rel": "yabo", "add": 10}, {"stat": "cultivation", "add": 25}, {"codex": "npcs", "id": "yabo"}]}},
+      {"id": "wound", "text": "「顾长渊碎你道基那年，也是冬至」", "when": {"lore": "f_yabo_wound"}, "lore": true,
+       "outcome": {"text": "抹布掉在地上。他直起腰，背不驼了。三十年没用过的嗓子，声音像砂石：“谁告诉你的。”你说，是你，在一个还没到的夜里。他没有再问。“阵钥两把。一把跟顾长渊进了石门。另一把挂在谁腰上，你天天看得见。”他捡起抹布。“我早看出来了。我要看着他的山烂。你去拦吧。我不拦。”", "effects": [{"lore": "yabo_secret"}, {"lore": "han_is_traitor"}, {"rel": "yabo", "add": 10}, {"codex": "npcs", "id": "yabo"}, {"codex": "npcs", "id": "han_zhaoye"}]}}
+    ]
+  },
+  {
+    "id": "f_sunqi_town", "stage": ["mortal"], "actions": ["work", "socialize"], "weight": 10,
+    "when": {"stat": "year", "lte": 1045},
+    "text": "货郎孙七又来了。拨浪鼓一响，半条街的妇人孩子都围上去。针线、顶针、麦芽糖，赊账也行，他记性好，谁欠三文谁欠五文从不记错。他一边找零一边闲聊：东头老李家添丁了没有，西头那户的后生是不是去了县城。他给你抓了一把炒豆子，没要钱，问你家如今几口人吃饭。",
+    "loreText": [{"when": {"lore": "sunqi_is_spy"}, "text": "他问的每一句，都会写进一本册子。"}],
+    "options": [
+      {"id": "chat", "text": "照实答了，接过豆子",
+       "outcome": {"text": "豆子很香。他点点头，把你家的人口在嘴里念了一遍，像在记账。“好，好，人丁旺。”他挑起担子往下一家走，拨浪鼓摇得很欢。镇上人都说孙七是个热心肠，谁家红白喜事他都记得随一份礼，从不落下一户。", "effects": [{"rel": "sun_qi", "add": 5}, {"codex": "npcs", "id": "sun_qi"}]}},
+      {"id": "peek", "text": "趁他找零，瞄一眼担底", "check": {"attr": "wuxing", "base": 20},
+       "outcomes": {
+         "success": {"text": "货担底下有个夹层。针线盒子下面压着一本册子，翻开的那页画着青石镇的街巷，每户门上标着数：几口，几丁，几个测过灵根。册子边上是一块暗红的牌子。他的手按住了夹层，笑着看你：“眼睛别太尖。”那只手上没有茧，不像挑了半辈子担子的。", "effects": [{"lore": "sunqi_is_spy"}, {"rel": "sun_qi", "add": -5}, {"codex": "npcs", "id": "sun_qi"}]},
+         "fail": {"text": "你只看见一角暗红的东西，他已经把布帘放下了。“糖在上头，底下是我的铺盖。”他又多给了你一块麦芽糖，很甜。那天之后，他每回进镇都先朝你家的方向看一眼，再摇拨浪鼓。", "effects": [{"rel": "sun_qi", "add": -5}, {"codex": "npcs", "id": "sun_qi"}]}}},
+      {"id": "follow", "text": "等他出镇，远远跟着", "when": {"lore": "sunqi_is_spy"}, "lore": true,
+       "outcome": {"text": "你跟了他两天。他出了镇不往县城去，拐上一条往西北的野路，在一座没有名字的山神庙里歇脚。夜里有人来取走一卷纸，留下一封信。他就着火看完，叹了口气，自言自语：“韩家那小的又病了，上头还得我去哄。”", "effects": [{"flag": "f_sunqi_trail", "set": true}, {"codex": "npcs", "id": "sun_qi"}]}}
+    ]
+  },
+  {
+    "id": "f_sunqi_house", "stage": ["mortal", "qi", "foundation"], "actions": ["venture"], "weight": 14,
+    "when": {"all": [{"lore": "sunqi_is_spy"}, {"stat": "year", "lte": 1045}, {"not": {"flag": "f_family_saved"}}]},
+    "text": "孙七每年有两个月不在青石镇一带。你这回跟到了底。往西北走十一天，过一个渡口，河水是锈红的。渡口往里三里有座庄子，围墙很高，墙里种着菜。孙七在门口换了一身干净衣裳才进去。隔着墙能听见孩子念书的声音，还有一个老妇人在咳嗽。门口守着两个人，袍子是暗红的。",
+    "options": [
+      {"id": "climb", "text": "夜里翻墙进去看", "check": {"attr": "xinxing", "base": 15, "bonus": [{"when": {"flag": "f_sunqi_trail"}, "add": 15}, {"when": {"realmGte": "qi"}, "add": 10}]},
+       "outcomes": {
+         "success": {"text": "庄子里住着四口人：一对老夫妇，一个妇人，一个少年。屋里供着一块长生牌，写的是“韩照夜”。少年在灯下写信，抬头是“父亲大人膝下”。孙七坐在边上，一个字一个字教他怎么写才像平安。你顺走了门房桌上一块暗红的令牌。血河渡，往里三里，红墙庄子。", "effects": [{"lore": "han_family_place"}, {"item": "blood_token", "give": true}, {"codex": "items", "id": "blood_token"}, {"codex": "npcs", "id": "sun_qi"}, {"codex": "npcs", "id": "han_zhaoye"}]},
+         "fail": {"text": "墙头有禁制。你的手刚搭上去，半条胳膊就没了知觉。守门的人把你当成偷菜的，打了一顿扔在渡口。孙七隔着门缝认出了你，没有声张。回去的路上你的胳膊一直是麻的。墙里住的是谁，要下回才看得清。", "effects": [{"stat": "lifespan", "add": -6}, {"rel": "sun_qi", "add": -5}, {"codex": "npcs", "id": "sun_qi"}]},
+         "fumble": {"text": "墙头的禁制响了。守门的人没有问话。你倒在菜畦里，脸贴着一棵白菜。孙七提着灯出来，照了照你的脸，叹气：“青石镇的。”他蹲下来替你合眼，手很轻。“怪我，豆子给多了，养出个多事的。”墙里的孩子还在念信。你把渡口的方向带走了。", "effects": [{"codex": "npcs", "id": "sun_qi"}, {"die": "murdered"}]}}},
+      {"id": "wait", "text": "在渡口摆茶摊等着",
+       "outcome": {"text": "你卖了五天茶水。第五天庄里出来一个少年，十五六岁，两个红袍人跟着，到河边站了一刻钟。他朝对岸挥手。对岸很远，站着一个人影，看不清脸，只看得出站得很直，穿青云门的袍子。船夫说每年入秋都有这么一回。血河渡，红墙庄子。", "effects": [{"lore": "han_family_place"}, {"stat": "stones", "add": -2}, {"codex": "npcs", "id": "sun_qi"}]}}
+    ]
+  },
+  {
+    "id": "f_choice", "kind": "chronicle", "year": 1031, "until": 1045, "stage": ["qi", "foundation", "core"], "tags": ["大机缘"],
+    "when": {"all": [{"flag": "sect_disciple"}, {"lore": "han_is_traitor"}, {"not": {"flag": "f_left_early"}}]},
+    "text": "你知道是谁了。韩照夜今天在演武场教外门的孩子站桩，一个一个扶腰、正肩，扶到苏晚晴带的那一排，被她嫌手太轻。他笑。腰间的青铜钥匙随着步子一晃一晃。一千零四十六年冬至夜，他会用这把钥匙关掉护山大阵。三百多人里，有他今天扶过的每一个。他的父母妻儿在血河宗手里，三十年了。他朝你招手：“{名}，来，你的桩也该正一正。”",
+    "loreText": [{"when": {"lore": "han_family_place"}, "text": "血河渡，往里三里，红墙庄子。四口人。去一趟要十一天。"}],
+    "options": [
+      {"id": "expose", "text": "当着全宗的面揭发他",
+       "outcome": {"text": "你说完，演武场上没有声音。韩照夜没有辩。他把钥匙解下来放在地上，朝闭关的石门跪了，又朝西北跪了。“他们活不成了。”他说，“也好，不用再写信。”剑是他自己的。苏晚晴冲过去按他的脖子，按不住，血从她指缝里往外冒，她骂他，骂得不成句子。三个月后西北传来消息：渡口里头有座庄子烧了，四口人，没有一个出来。外门的夜里从此没有灯笼。血河宗还是会来。没有内应，他们来得晚，也来得少。", "effects": [{"flag": "f_exposed", "set": true}, {"rel": "han_zhaoye", "add": -20}, {"rel": "su_wanqing", "add": -5}, {"attr": "xinxing", "add": -1}, {"codex": "npcs", "id": "han_zhaoye"}, {"codex": "npcs", "id": "su_wanqing"}]}},
+      {"id": "rescue", "text": "去血河渡，把人抢出来", "when": {"all": [{"lore": "han_family_place"}, {"stat": "year", "lte": 1036}]}, "lore": true,
+       "check": {"attr": "gengu", "base": 5, "bonus": [{"when": {"realmGte": "foundation"}, "add": 20}, {"when": {"item": "blood_token"}, "add": 15}, {"when": {"lore": "sunqi_is_spy"}, "add": 5}]},
+       "outcomes": {
+         "success": {"text": "十一天路，一个渡口，一堵红墙。你是夜里进去的。老夫妇走不快，你背一个，少年背一个，妇人自己跑，鞋跑掉了也没停。追的人追到渡口，船已经离了岸。你把四个人藏在安平县城一间当铺的后院，让少年写了一封信，写他自己想写的。信你带回山上，搁在执事堂的案头。韩照夜看了第一行就站不住了，扶着案沿，一点声音也没有，肩膀塌下去。很久，他说：“这把钥匙在我腰上挂了这些年，今天才是我的。”", "effects": [{"flag": "f_family_saved", "set": true}, {"rel": "han_zhaoye", "add": 20}, {"stat": "lifespan", "add": -5}, {"attr": "xinxing", "add": 1}, {"codex": "npcs", "id": "han_zhaoye"}]},
+         "fail": {"text": "红墙上的禁制比你想的深。你只摸到后院的门，守庄的人就围上来了。你带着三处伤逃回渡口，身后庄子里亮起了灯，有孩子在哭。半年后你才知道，那一家四口被挪了地方，挪去了哪里，连孙七也不再往那条路上走。韩照夜那阵子瘦得很快，巡夜的灯笼还是每晚都亮。他不知道是你。冬至夜照旧会来。", "effects": [{"stat": "lifespan", "add": -10}, {"flag": "f_prepared", "set": true}, {"codex": "npcs", "id": "han_zhaoye"}]},
+         "fumble": {"text": "你进了后院，摸到了门。门里的少年举着灯，问你是不是他爹派来的。你还没有答，背后的铜桩已经到了。你趴在门槛上，少年被人拖回屋里，一路在喊。他喊的是爹。有人翻过你的脸，认出了青云门的功法路数。韩照夜往后的日子会更难，冬至夜会照旧来。你离那扇门只差一步。你把红墙的高矮、守庄人换班的时辰，一样一样带走了。", "effects": [{"die": "slain"}]}}},
+      {"id": "silent", "text": "什么都不说，走过去站桩",
+       "outcome": {"text": "他的手扶在你腰上，往下按了半寸。“沉住。”他说，“脚下有根，天塌了也站得稳。”你站了一个时辰。你没有揭发他，也没有去西北。你只是从这天起记一份名单：冬至前要带下山的人。头一个名字是苏晚晴。写到第七个，纸不够了。三百多人，你带得走几个，他今天扶过的那些孩子里，你又记得住几张脸。", "effects": [{"flag": "f_prepared", "set": true}, {"rel": "han_zhaoye", "add": 5}, {"attr": "xinxing", "add": 1}, {"codex": "npcs", "id": "han_zhaoye"}, {"codex": "npcs", "id": "su_wanqing"}]}}
+    ]
+  }
+]

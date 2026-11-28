@@ -1,8 +1,44 @@
 [
-  {"id": "mortal", "name": "凡人", "lifespan": 75, "yearsPerTurn": 4, "need": 100},
-  {"id": "qi", "name": "炼气", "lifespan": 120, "yearsPerTurn": 3, "need": 200},
-  {"id": "foundation", "name": "筑基", "lifespan": 250, "yearsPerTurn": 8, "need": 400},
-  {"id": "core", "name": "金丹", "lifespan": 500, "yearsPerTurn": 20, "need": 800},
-  {"id": "nascent", "name": "元婴", "lifespan": 1000, "yearsPerTurn": 40, "need": 1600},
-  {"id": "spirit", "name": "化神", "lifespan": 2000, "yearsPerTurn": 80, "need": null}
+ {
+  "id": "mortal",
+  "name": "凡人",
+  "lifespan": 75,
+  "yearsPerTurn": 2,
+  "need": 100
+ },
+ {
+  "id": "qi",
+  "name": "炼气",
+  "lifespan": 120,
+  "yearsPerTurn": 3,
+  "need": 200
+ },
+ {
+  "id": "foundation",
+  "name": "筑基",
+  "lifespan": 260,
+  "yearsPerTurn": 8,
+  "need": 400
+ },
+ {
+  "id": "core",
+  "name": "金丹",
+  "lifespan": 500,
+  "yearsPerTurn": 20,
+  "need": 800
+ },
+ {
+  "id": "nascent",
+  "name": "元婴",
+  "lifespan": 1000,
+  "yearsPerTurn": 40,
+  "need": 1600
+ },
+ {
+  "id": "spirit",
+  "name": "化神",
+  "lifespan": 2000,
+  "yearsPerTurn": 80,
+  "need": null
+ }
 ]
