@@ -168,8 +168,14 @@ export function validateContent(content, { assumeSet } = {}) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { loadContentNode } = await import('./load-node.js');
-  const content = await loadContentNode(process.argv[2] ?? 'content');
-  const { errors, warnings } = validateContent(content);
+  const content = await loadContentNode('content');
+  // --assume-registry: treat the shared keys in docs/setting/registry.json as written (for work in progress).
+  let assumeSet;
+  if (process.argv.includes('--assume-registry')) {
+    const { readFile } = await import('node:fs/promises');
+    assumeSet = JSON.parse(await readFile('docs/setting/registry.json', 'utf8'));
+  }
+  const { errors, warnings } = validateContent(content, { assumeSet });
   for (const w of warnings) console.log(`warn  [${w.rule}] ${w.where}: ${w.message}`);
   for (const e of errors) console.log(`ERROR [${e.rule}] ${e.where}: ${e.message}`);
   console.log(`${content.events.length} events, ${errors.length} errors, ${warnings.length} warnings`);
