@@ -20,7 +20,7 @@ function valid() {
     talents: [{ id: 't1', name: 't', desc: 'd', rarity: 1, effects: [] }],
     origins: [{ id: 'o1', name: 'o', text: 't', effects: [] }],
     names: { surnames: ['陈'], male: ['九'], female: ['蘅'] },
-    endings: [{ id: 'e0', name: 'n', priority: 0, text: zh(50) }],
+    endings: [{ id: 'e0', name: 'n', priority: 0, text: zh(120) }],
     epitaphs: [{ id: 'p0', priority: 0, text: zh(20) }],
     lexicon: { terms: [{ canon: '炼气', variants: ['练气'] }] },
     npcs: [{ id: 'n1', name: 'n', desc: 'd' }], items: [{ id: 'i1', name: 'i', desc: 'd' }],

@@ -7,7 +7,7 @@ const LIMITS = ['life', 'ever', 'repeat'];
 const CODEX_CATS = ['npcs', 'items'];
 const LONG_KINDS = new Set(['chronicle', 'breakthrough']);
 export const LIMITS_LEN = {
-  body: [60, 220], option: [1, 20], result: [40, 160], long: 400, ending: [40, 400], loreText: [1, 60],
+  body: [60, 220], option: [1, 20], result: [40, 160], long: 400, ending: [100, 400], loreText: [1, 60], memory: [1, 80],
 };
 export const textLength = (s) => [...String(s ?? '').replace(/\{[^{}]*\}/g, '')].length;
 
@@ -24,14 +24,14 @@ function jaccard(a, b) {
   return inter / (a.size + b.size - inter);
 }
 
-export function validateContent(content) {
+export function validateContent(content, { assumeSet } = {}) {
   const errors = [], warnings = [];
   const err = (rule, where, message) => errors.push({ rule, where, message });
   const ids = (list) => new Set((list ?? []).map((x) => x.id));
   const known = { event: ids(content.events), item: ids(content.items), talent: ids(content.talents),
     npc: ids(content.npcs), action: ids(content.actions), origin: ids(content.origins) };
   const read = { flag: new Map(), lore: new Map() };
-  const written = { flag: new Set(), lore: new Set() };
+  const written = { flag: new Set(assumeSet?.flag ?? []), lore: new Set(assumeSet?.lore ?? []) };
   const queued = new Set();
   const texts = [];
   const refCheck = (set, id, where, what) => { if (!set.has(id)) err('ref', where, `unknown ${what}: ${id}`); };
@@ -137,6 +137,7 @@ export function validateContent(content) {
   for (const o of content.origins ?? []) { cond(o.when, `origin ${o.id}`); effects(o.effects, `origin ${o.id}`); texts.push([o.name, `origin ${o.id}`], [o.text, `origin ${o.id}`]); }
   for (const x of [...(content.npcs ?? []), ...(content.items ?? [])]) texts.push([x.name, `entry ${x.id}`], [x.desc, `entry ${x.id}`]);
   for (const e of content.endings ?? []) { cond(e.when, `ending ${e.id}`); len(e.text, LIMITS_LEN.ending, `ending ${e.id}`, 'ending'); texts.push([e.name, `ending ${e.id}`]); }
+  for (const m of content.memories ?? []) { cond(m.when, `memory ${m.id}`); len(m.text, LIMITS_LEN.memory, `memory ${m.id}`, 'memory'); }
   for (const p of content.epitaphs ?? []) { cond(p.when, `epitaph ${p.id}`); texts.push([p.text, `epitaph ${p.id}`]); }
   lexicon();
 

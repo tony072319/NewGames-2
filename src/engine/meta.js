@@ -3,6 +3,7 @@ import { renderText } from './text.js';
 import { LABELS } from './labels.js';
 
 export const RECAP_MAX = 12;
+export const MEMORY_MAX = 5;
 const CODEX_KEYS = ['events', 'endings', 'talents', 'npcs', 'items'];
 
 export function newMeta() {
@@ -51,6 +52,9 @@ export function ending(ctx) {
     id: e.id, name: e.name, text: renderText(e.text, state),
     epitaph: renderText(best(content.epitaphs, c)?.text, state),
     recap: recapOf(ctx), inheritables: inheritablesOf(ctx),
+    memories: (content.memories ?? []).filter((m) => evalCond(m.when, c))
+      .sort((x, y) => (y.priority ?? 0) - (x.priority ?? 0)).slice(0, MEMORY_MAX)
+      .map((m) => renderText(m.text, state)),
   };
 }
 

@@ -1,10 +1,22 @@
 {
   "placeholder": true,
   "startYear": 1000,
-  "events": ["events/mortal.json", "events/qi.json", "events/system.json"],
+  "events": [
+    "events/mortal.json",
+    "events/qi.json",
+    "events/system.json"
+  ],
   "files": {
-    "realms": "realms.json", "actions": "actions.json", "talents": "talents.json",
-    "origins": "origins.json", "names": "names.json", "endings": "endings.json",
-    "epitaphs": "epitaphs.json", "lexicon": "lexicon.json", "npcs": "npcs.json", "items": "items.json"
+    "realms": "realms.json",
+    "actions": "actions.json",
+    "talents": "talents.json",
+    "origins": "origins.json",
+    "names": "names.json",
+    "endings": "endings.json",
+    "epitaphs": "epitaphs.json",
+    "lexicon": "lexicon.json",
+    "npcs": "npcs.json",
+    "items": "items.json",
+    "memories": "memories.json"
   }
 }

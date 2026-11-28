@@ -1,0 +1,11 @@
+[
+  {"id": "mem_sect", "priority": 30, "when": {"flag": "sect_disciple"}, "text": "你曾把手按在那块青石上，看它为你亮起一层淡淡的光。"},
+  {"id": "mem_beggar", "priority": 25, "when": {"flag": "beggar_kind"}, "text": "破庙墙根下，你分过半块饼给一个缺了门牙的老乞丐。"},
+  {"id": "mem_charm", "priority": 20, "when": {"item": "copper_charm"}, "text": "那三枚铜钱你一直贴身带着，到最后摸上去还是温的。"},
+  {"id": "mem_qi", "priority": 15, "when": {"realmGte": "qi"}, "text": "你见过叶脉里流动的光。这一点，镇上的人谁也不会信。"},
+  {"id": "mem_foundation", "priority": 35, "when": {"realmGte": "foundation"}, "text": "十个人里九个半过不去的那一关，你过去了。"},
+  {"id": "mem_rich", "priority": 8, "when": {"stat": "stones", "gte": 20}, "text": "你攒下了不少灵石，一块也没能带走。"},
+  {"id": "mem_poor", "priority": 6, "when": {"stat": "stones", "lte": 0}, "text": "你走的时候身无分文，倒也干净。"},
+  {"id": "mem_young", "priority": 40, "when": {"stat": "age", "lte": 20}, "text": "你还那么年轻，许多事连头都没来得及开。"},
+  {"id": "mem_again", "priority": 4, "when": {"stat": "lifeNo", "gte": 2}, "text": "这已经不是你第一次死了。可每一次，都还是会怕。"}
+]

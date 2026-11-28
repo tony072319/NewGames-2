@@ -112,6 +112,7 @@ export function endingScreen({ ending, state, realmName }) {
     <p class="note center">第${esc(zhNum(state.lifeNo))}世 · ${esc(state.name)} · 享年 ${esc(state.age)} 岁 · ${esc(realmName)}</p>
     <h2 class="center" style="padding-top: var(--gap-4)">${esc(ending.name)}</h2>
     <div class="prose">${paras(ending.text)}</div>
+    ${(ending.memories ?? []).length ? `<h3>这一世</h3><div class="prose">${ending.memories.map((m) => `<p>${esc(m)}</p>`).join('')}</div>` : ''}
     <p class="epitaph" style="margin-top: var(--gap-6)">${esc(ending.epitaph)}</p>
     <h3>一生回顾</h3>
     <ul class="recap">${ending.recap.map((r) => `<li><span>${esc(r.age)} 岁</span><span>${esc(r.text)}</span></li>`).join('')}</ul>

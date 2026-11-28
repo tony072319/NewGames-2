@@ -3,6 +3,7 @@ import { evalCond, worldYear } from './conditions.js';
 export const MAX_ACTIONS = 4;
 export const DRY_STREAK = 4;
 export const BIG_LUCK_TURN = 15;
+export const CHRONICLE_WINDOW = 10;
 const hasTag = (e, tag) => (e.tags ?? []).includes(tag);
 
 export function realmOf(ctx) { return ctx.content.realms.find((r) => r.id === ctx.state.realm); }
@@ -40,7 +41,8 @@ export function pickEvent(ctx, actionId) {
   }
   const year = worldYear(state);
   const chronicle = content.events
-    .filter((e) => e.kind === 'chronicle' && e.year <= year && !state.seen[e.id])
+    .filter((e) => e.kind === 'chronicle' && e.year <= year && year <= (e.until ?? e.year + CHRONICLE_WINDOW) &&
+      !state.seen[e.id] && inStage(e, state.realm) && evalCond(e.when, ctx))
     .sort((a, b) => a.year - b.year)[0];
   if (chronicle) return chronicle;
 

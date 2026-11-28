@@ -34,9 +34,11 @@ export function applyEffects(effects, ctx) {
     } else if ('realm' in e) {
       const i = REALM_ORDER.indexOf(state.realm);
       if (i < REALM_ORDER.length - 1) {
+        const span = (id) => realms.find((r) => r.id === id).lifespan;
+        // Add the difference, so talent bonuses and earlier penalties carry over.
+        state.lifespan += span(REALM_ORDER[i + 1]) - span(state.realm);
         state.realm = REALM_ORDER[i + 1];
         state.cultivation = 0;
-        state.lifespan = realms.find((r) => r.id === state.realm).lifespan;
       }
     } else if ('codex' in e) {
       meta.codex[e.codex][e.id] = true;
