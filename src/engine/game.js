@@ -11,17 +11,29 @@ export const LIFE_KEY = 'fangu.life.v1';
 const LIFE_PHASES = ['action', 'event', 'result', 'dead'];
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
+const num = Number.isFinite;
+const str = (v) => typeof v === 'string';
+const mapOf = (o, ok) => isObj(o) && Object.values(o).every(ok);
+
 function isValidLife(s, content) {
   if (!isObj(s) || !LIFE_PHASES.includes(s.phase) || !REALM_ORDER.includes(s.realm)) return false;
-  if (!isObj(s.attrs) || !ATTR_KEYS.every((k) => typeof s.attrs[k] === 'number')) return false;
-  if (!['age', 'turn', 'lifespan', 'cultivation', 'stones', 'lifeNo', 'rngState', 'startYear', 'dryStreak'].every((k) => typeof s[k] === 'number')) return false;
+  if (!isObj(s.attrs) || !ATTR_KEYS.every((k) => num(s.attrs[k]))) return false;
+  if (!['age', 'turn', 'lifespan', 'cultivation', 'stones', 'lifeNo', 'rngState', 'startYear', 'dryStreak'].every((k) => num(s[k]))) return false;
+  if (!str(s.name) || s.name.length > 20 || !['m', 'f'].includes(s.gender)) return false;
+  if (!(s.origin === null || str(s.origin)) || typeof s.bigLuck !== 'boolean') return false;
   if (![s.items, s.talents, s.queue, s.history].every(Array.isArray)) return false;
-  if (![s.flags, s.relations, s.seen].every(isObj)) return false;
-  if (typeof s.name !== 'string' || !['m', 'f'].includes(s.gender)) return false;
+  if (!s.items.every(str) || !s.talents.every(str)) return false;
+  if (!s.queue.every((q) => isObj(q) && str(q.event) && num(q.due))) return false;
+  if (!s.history.every((h) => isObj(h) && num(h.turn) && num(h.age) && str(h.event) && str(h.option) && str(h.result))) return false;
+  if (!mapOf(s.flags, (v) => typeof v === 'boolean' || num(v))) return false;
+  if (!mapOf(s.relations, num) || !mapOf(s.seen, num)) return false;
+  if (!(s.pendingDeath == null || str(s.pendingDeath)) || !(s.death == null || str(s.death))) return false;
+  if (s.current != null && !(isObj(s.current) && str(s.current.event))) return false;
   if (s.phase === 'event' || s.phase === 'result') {
-    if (!isObj(s.current) || !content.eventById.has(s.current.event)) return false;
+    if (!s.current || !content.eventById.has(s.current.event)) return false;
+    if (s.phase === 'result' && !str(s.current.resultText)) return false;
   }
-  if (s.phase === 'dead' && typeof s.death !== 'string') return false;
+  if (s.phase === 'dead' && !str(s.death)) return false;
   return true;
 }
 
@@ -45,8 +57,12 @@ export function createGame({ content, storage, seed }) {
   let state = read(LIFE_KEY);
   if (!isValidLife(state, content)) { state = null; safe(() => storage.remove(LIFE_KEY)); }
   let rng = state ? createRng(0, state.rngState) : null;
+  let setupRng = null;
   let drawn = null;
   let phase = state ? state.phase : 'title';
+  // The seed is fixed per save, so reloading or backing out cannot reroll a talent draw.
+  const pinSeed = () => { if (!Number.isInteger(meta.seed)) meta.seed = seed >>> 0; };
+  pinSeed();
 
   const ctx = () => ({ state, meta, content, realms: content.realms, rng });
   function persist() {
@@ -55,11 +71,15 @@ export function createGame({ content, storage, seed }) {
     if (state) safe(() => storage.set(LIFE_KEY, JSON.stringify(state)));
     else safe(() => storage.remove(LIFE_KEY));
   }
+  // Runs one engine step; any error rolls memory back to how it was.
   function step(fn) {
     if (!state) return false;
-    const ok = fn(ctx());
-    if (ok) { phase = state.phase; persist(); }
-    return ok;
+    const before = { state: structuredClone(state), meta: structuredClone(meta), rng: rng.getState() };
+    let ok = false;
+    try { ok = fn(ctx()); } catch { ok = false; }
+    if (ok) { phase = state.phase; persist(); return true; }
+    state = before.state; meta = before.meta; rng = createRng(0, before.rng);
+    return false;
   }
 
   return {
@@ -69,12 +89,12 @@ export function createGame({ content, storage, seed }) {
     get content() { return content; },
     hasSave: () => state !== null,
     resume() { if (state) phase = state.phase; return state !== null; },
-    toTitle() { phase = 'title'; drawn = null; },
+    toTitle() { phase = 'title'; drawn = null; setupRng = null; },
     startSetup() {
-      rng = createRng(seed + meta.lives);
-      state = null;
-      drawn = drawTalents(content, rng);
+      setupRng = createRng(meta.seed + meta.lives);
+      drawn = drawTalents(content, setupRng);
       phase = 'setup';
+      safe(() => storage.set(META_KEY, JSON.stringify(meta)));
       return [...drawn];
     },
     begin(choice) {
@@ -82,8 +102,8 @@ export function createGame({ content, storage, seed }) {
       if (!Array.isArray(choice.talents) || !choice.talents.every((t) => drawn.includes(t))) {
         throw new Error('talents must be 3 of the drawn 10');
       }
-      state = newLife(content, meta, rng, choice);
-      drawn = null;
+      state = newLife(content, meta, setupRng, choice);
+      rng = setupRng; setupRng = null; drawn = null;
       phase = state.phase;
       persist();
     },
@@ -109,9 +129,10 @@ export function createGame({ content, storage, seed }) {
       if (!isObj(data) || !isValidMeta(data.meta)) return false;
       if (data.life !== null && data.life !== undefined && !isValidLife(data.life, content)) return false;
       meta = data.meta;
+      pinSeed();
       state = data.life ?? null;
       rng = state ? createRng(0, state.rngState) : null;
-      drawn = null;
+      drawn = null; setupRng = null;
       phase = state ? state.phase : 'title';
       persist();
       return true;

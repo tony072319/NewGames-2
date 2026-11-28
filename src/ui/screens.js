@@ -13,14 +13,18 @@ function zhNum(n) {
   return String(n);
 }
 
-export function titleScreen({ lives, hasSave, panel, exportText, importFailed }) {
+export function titleScreen({ lives, hasSave, panel, exportText, importFailed, confirmAbandon }) {
   return `
     <h1>凡骨</h1>
     <p class="note center">一世凡骨，百世求仙</p>
     <div class="stack" style="margin-top: var(--gap-8)">
-      <p class="center">第 ${lives + 1} 世</p>
+      <p class="center">第 ${esc(lives + 1)} 世</p>
       ${hasSave ? `<button class="primary" data-action="continue">继续这一世</button>` : ''}
-      <button class="${hasSave ? 'choice' : 'primary'}" data-action="new-life">${hasSave ? '舍弃此生，重新投胎' : '开始新的一世'}</button>
+      ${hasSave
+        ? (confirmAbandon
+          ? `<p class="note" role="alert">这一世的进度会被新的一世取代，见闻仍会保留。</p><button class="choice" data-action="new-life">确认舍弃，重新投胎</button>`
+          : `<button class="choice" data-action="abandon">舍弃此生，重新投胎</button>`)
+        : `<button class="primary" data-action="new-life">开始新的一世</button>`}
       <button class="choice" data-action="codex">图鉴</button>
       <div class="pair">
         <button class="link" data-action="export">导出存档</button>
@@ -58,7 +62,7 @@ export function setupScreen({ drawn, talents, picked, gender, attrs, left, ready
           <span>${ATTR_NAMES[k]}</span>
           <span class="stepper">
             <button data-action="attr-minus" data-attr="${k}" aria-label="${ATTR_NAMES[k]}减一" ${attrs[k] <= 0 ? 'disabled' : ''}>−</button>
-            <output>${attrs[k]}</output>
+            <output>${esc(attrs[k])}</output>
             <button data-action="attr-plus" data-attr="${k}" aria-label="${ATTR_NAMES[k]}加一" ${attrs[k] >= 10 || left <= 0 ? 'disabled' : ''}>＋</button>
           </span>
         </div>`).join('')}
@@ -73,9 +77,9 @@ function statusBar({ state, realmName }) {
   const left = Math.max(0, state.lifespan - state.age);
   return `
     <div class="status">
-      <div><strong>第${zhNum(state.lifeNo)}世 · ${esc(state.name)}</strong>　${state.age} 岁　${esc(realmName)}</div>
-      <div>${Object.keys(ATTR_NAMES).map((k) => `${ATTR_NAMES[k]} ${state.attrs[k]}`).join('　')}</div>
-      <div>寿元约余 ${left} 载　灵石 ${state.stones}　修为 ${state.cultivation}${state.need != null ? ` / ${state.need}` : ''}</div>
+      <div><strong>第${esc(zhNum(state.lifeNo))}世 · ${esc(state.name)}</strong>　${esc(state.age)} 岁　${esc(realmName)}</div>
+      <div>${Object.keys(ATTR_NAMES).map((k) => `${ATTR_NAMES[k]} ${esc(state.attrs[k])}`).join('　')}</div>
+      <div>寿元约余 ${esc(left)} 载　灵石 ${esc(state.stones)}　修为 ${esc(state.cultivation)}${state.need != null ? ` / ${esc(state.need)}` : ''}</div>
     </div>`;
 }
 
@@ -105,12 +109,12 @@ export function turnScreen(vm) {
 
 export function endingScreen({ ending, state, realmName }) {
   return `
-    <p class="note center">第${zhNum(state.lifeNo)}世 · ${esc(state.name)} · 享年 ${state.age} 岁 · ${esc(realmName)}</p>
+    <p class="note center">第${esc(zhNum(state.lifeNo))}世 · ${esc(state.name)} · 享年 ${esc(state.age)} 岁 · ${esc(realmName)}</p>
     <h2 class="center" style="padding-top: var(--gap-4)">${esc(ending.name)}</h2>
     <div class="prose">${paras(ending.text)}</div>
     <p class="epitaph" style="margin-top: var(--gap-6)">${esc(ending.epitaph)}</p>
     <h3>一生回顾</h3>
-    <ul class="recap">${ending.recap.map((r) => `<li><span>${r.age} 岁</span><span>${esc(r.text)}</span></li>`).join('')}</ul>
+    <ul class="recap">${ending.recap.map((r) => `<li><span>${esc(r.age)} 岁</span><span>${esc(r.text)}</span></li>`).join('')}</ul>
     <div class="stack" style="margin-top: var(--gap-6)"><button class="primary" data-action="to-reincarnate">入轮回</button></div>`;
 }
 
@@ -119,7 +123,7 @@ export function reincarnateScreen({ ending }) {
     <h2>轮回</h2>
     <div class="prose"><p>这一世的见闻，你都会记得。除此之外，还能带走一样东西，只管下一世。</p></div>
     <div class="stack" style="margin-top: var(--gap-6)">
-      ${ending.inheritables.map((i) => `<button class="choice" data-action="carry" data-type="${i.type}" data-id="${esc(i.id)}">${esc(i.name)}<span class="tag chance">${i.type === 'talent' ? '天赋' : '器物'}</span></button>`).join('')}
+      ${ending.inheritables.map((i) => `<button class="choice" data-action="carry" data-type="${esc(i.type)}" data-id="${esc(i.id)}">${esc(i.name)}<span class="tag chance">${i.type === 'talent' ? '天赋' : '器物'}</span></button>`).join('')}
       <button class="choice" data-action="carry-none">什么都不带</button>
     </div>`;
 }

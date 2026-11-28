@@ -14,7 +14,7 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 export function isValidMeta(m) {
   return isObj(m) && m.version === 1 && Number.isInteger(m.lives) && m.lives >= 0 &&
-    isObj(m.lore) && isObj(m.everSeen) && isObj(m.codex) && CODEX_KEYS.every((k) => isObj(m.codex[k])) &&
+    isObj(m.lore) && Object.values(m.lore).every((v) => v === true) && isObj(m.everSeen) && isObj(m.codex) && CODEX_KEYS.every((k) => isObj(m.codex[k])) &&
     (m.carry === null || (isObj(m.carry) && ['talent', 'item'].includes(m.carry.type) && typeof m.carry.id === 'string'));
 }
 

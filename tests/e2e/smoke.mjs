@@ -39,6 +39,20 @@ try {
   const after = await page.locator('[data-action="option"]').allInnerTexts();
   if (JSON.stringify(before) !== JSON.stringify(after)) fail(`options changed after reload: ${before} -> ${after}`);
 
+  // Abandoning a life takes two taps, and backing out keeps the life.
+  await click('[data-action="to-title"]');
+  await waitScreen('title');
+  await click('[data-action="abandon"]');
+  if (!(await has('[data-action="new-life"]'))) fail('abandon should ask for confirmation');
+  await click('[data-action="new-life"]');
+  await waitScreen('setup');
+  await click('[data-action="back"]');
+  await waitScreen('title');
+  await click('[data-action="continue"]');
+  await waitScreen('turn');
+  const kept = await page.locator('[data-action="option"]').allInnerTexts();
+  if (JSON.stringify(kept) !== JSON.stringify(before)) fail('life was lost after backing out of setup');
+
   let steps = 0;
   while ((await screen()) !== 'ending') {
     if (++steps > 500) fail('life did not end within 500 steps');

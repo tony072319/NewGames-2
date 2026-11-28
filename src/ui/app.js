@@ -8,7 +8,8 @@ import * as screens from './screens.js';
 
 const app = document.getElementById('app');
 let game;
-let ui = { sub: null, panel: null, exportText: '', importFailed: false, setup: null, lastText: '', intro: '' };
+const freshUi = () => ({ sub: null, panel: null, exportText: '', importFailed: false, confirmAbandon: false, setup: null, lastText: '', intro: '' });
+let ui = freshUi();
 
 function show(screen, html) {
   app.dataset.screen = screen;
@@ -34,7 +35,7 @@ function render() {
     }));
   }
   if (phase === 'title') {
-    return show('title', screens.titleScreen({ lives: meta.lives, hasSave: game.hasSave(), panel: ui.panel, exportText: ui.exportText, importFailed: ui.importFailed }));
+    return show('title', screens.titleScreen({ lives: meta.lives, hasSave: game.hasSave(), panel: ui.panel, exportText: ui.exportText, importFailed: ui.importFailed, confirmAbandon: ui.confirmAbandon }));
   }
   if (phase === 'setup') {
     const s = ui.setup;
@@ -53,9 +54,19 @@ function render() {
   }));
 }
 
+// A save that cannot be drawn must never strand the player: fall back to the title.
+function safeRender() {
+  try { render(); } catch {
+    ui = freshUi();
+    game.toTitle();
+    render();
+  }
+}
+
 const handlers = {
-  'new-life'() { ui.setup = { drawn: game.startSetup(), picked: [], gender: null, attrs: Object.fromEntries(ATTR_KEYS.map((k) => [k, 0])) }; ui.panel = null; },
-  'continue'() { game.resume(); },
+  'abandon'() { ui.confirmAbandon = true; },
+  'new-life'() { ui.confirmAbandon = false; ui.setup = { drawn: game.startSetup(), picked: [], gender: null, attrs: Object.fromEntries(ATTR_KEYS.map((k) => [k, 0])) }; ui.panel = null; },
+  'continue'() { ui.confirmAbandon = false; game.resume(); },
   'to-title'() { game.toTitle(); },
   'codex'() { ui.sub = 'codex'; },
   'back'() { if (ui.sub) ui.sub = null; else game.toTitle(); },
@@ -96,8 +107,8 @@ const handlers = {
 app.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el || el.disabled || !game) return;
-  handlers[el.dataset.action]?.(el);
-  render();
+  try { handlers[el.dataset.action]?.(el); } catch { /* engine refused; redraw current state */ }
+  safeRender();
 });
 
 async function boot() {
@@ -111,7 +122,7 @@ async function boot() {
     try { storage = browserStorage(); storage.get('fangu.meta.v1'); } catch { storage = memoryStorage(); }
     const seed = (crypto.getRandomValues(new Uint32Array(1))[0]) >>> 0;
     game = createGame({ content, storage, seed });
-    render();
+    safeRender();
   } catch (e) {
     show('error', screens.errorScreen());
   }
