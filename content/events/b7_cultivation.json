@@ -184,9 +184,21 @@
       {
        "flag": "x_seek",
        "add": 1
+      },
+      {
+       "flag": "x_seek_guessed",
+       "set": true
       }
      ]
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "t_zhou_tip"
+    },
+    "text": "周秀才喝了酒提过一回：教他按青石别憋气的，是个过路的道人，说得晚了二十年。"
    }
   ]
  },
@@ -226,6 +238,10 @@
       {
        "codex": "npcs",
        "id": "zhou_xiucai"
+      },
+      {
+       "flag": "x_daoist_zhou",
+       "set": true
       }
      ]
     }
@@ -239,9 +255,21 @@
       {
        "flag": "x_heard_half",
        "set": true
+      },
+      {
+       "flag": "x_daoist_temple",
+       "set": true
       }
      ]
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "m_book_declined"
+    },
+    "text": "那本没皮的书，周秀才从箱底翻出来给你看过。你谢过他，没有收。"
    }
   ]
  },
@@ -341,6 +369,10 @@
       {
        "codex": "npcs",
        "id": "chen_tuhu"
+      },
+      {
+       "flag": "x_fake_walked",
+       "set": true
       }
      ]
     }
@@ -433,12 +465,25 @@
        {
         "stat": "stones",
         "add": 2
+       },
+       {
+        "flag": "x_fake_exposed",
+        "set": true
+       },
+       {
+        "queue": "x_kid_grown",
+        "after": 4
        }
       ]
      },
      "fail": {
       "text": "你抽过书来翻，手抖，翻了三遍没翻到那一页。外乡人先嚷了起来，说你抢书。围上来的人看看你，又看看他，谁也没动。孩子的娘过来把孩子拽走了，铜板没花出去。外乡人收了摊，临走凑到你耳边：“{g:小兄弟|小姑娘}，你那本我没多收。真东西什么价，你去打听打听。”",
-      "effects": []
+      "effects": [
+       {
+        "flag": "x_fake_failed",
+        "set": true
+       }
+      ]
      }
     }
    },
@@ -451,6 +496,14 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "x_fake_kid",
+       "set": true
+      },
+      {
+       "queue": "x_kid_grown",
+       "after": 4
       }
      ]
     }
@@ -460,7 +513,184 @@
     "text": "转身走开",
     "outcome": {
      "text": "你从蓝布旁边走过去，没有停。走出十几步，听见身后铜板落在布上的声音，一串，哗啦一下。你站了一会儿，没有回头。那孩子后来在镇上碰见过你两回，都低着头走过去了。你不知道他练到了第几页，也不知道他有没有对着火照过那几张白纸。",
-     "effects": []
+     "effects": [
+      {
+       "flag": "x_fake_left",
+       "set": true
+      },
+      {
+       "queue": "x_kid_grave",
+       "after": 4
+      }
+     ]
+    }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_gossip_asked"
+    },
+    "text": "卖豆腐的婶子说过，镇西头那个十九岁就没了的，书也是大集上买的。"
+   }
+  ]
+ },
+ {
+  "id": "x_kid_grown",
+  "kind": "chain",
+  "text": "有一回你进沈掌柜的药铺抓药，柜台后头站着个学徒，十四五岁，碾药碾得很匀。他抬头看了你一眼，药碾子停了。\n“是你。”他说，“那年大集上，蓝布上那本书。”\n他把碾子推到一边，从柜台底下摸出一只油纸包推过来。“我娘后来拿那串铜板送我来学了手艺。沈掌柜说，认得药，比认得假书强。”\n纸包里是一把晒干的黄精，根须剪得干干净净，是他自己上山挖的。",
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_fake_kid"
+    },
+    "text": "那天你蹲在他旁边，只说了一句：后五页是白的。他记了这些年。"
+   },
+   {
+    "when": {
+     "flag": "x_fake_exposed"
+    },
+    "text": "那天你当众把书翻到抄黄历的那一页。他站在人堆里，看得清清楚楚。"
+   }
+  ],
+  "options": [
+   {
+    "id": "take",
+    "text": "收下，道一声谢",
+    "outcome": {
+     "text": "黄精你拿回去，蒸了晒，晒了蒸，夜里打坐前嚼一块，肚子里实在。往后你再去药铺，他总要多抓一钱，沈掌柜在柜台那头拨着算盘，装作没看见。有一回他问你，那个到底练成了没有。你说还在练。他点点头，像是替那串铜板松了口气。",
+     "effects": [
+      {
+       "stat": "cultivation",
+       "add": 5
+      },
+      {
+       "flag": "x_kid_friend",
+       "set": true
+      },
+      {
+       "rel": "shen_zhanggui",
+       "add": 3
+      },
+      {
+       "codex": "npcs",
+       "id": "shen_zhanggui"
+      }
+     ]
+    }
+   },
+   {
+    "id": "pay",
+    "text": "照药价把钱付了",
+    "outcome": {
+     "text": "你把钱放在柜台上。他不肯收，推了两回，你按住了没让。“学手艺的人，头一样要算清账。”\n沈掌柜在里间咳了一声，他才把钱收进抽屉，记了一笔。你走到门口，听见沈掌柜在里头说：“这个人情你记着。比钱值。”",
+     "effects": [
+      {
+       "stat": "stones",
+       "add": -1
+      },
+      {
+       "flag": "x_kid_friend",
+       "set": true
+      },
+      {
+       "rel": "shen_zhanggui",
+       "add": 5
+      },
+      {
+       "codex": "npcs",
+       "id": "shen_zhanggui"
+      }
+     ]
+    }
+   },
+   {
+    "id": "ask",
+    "text": "问他还想不想练那个",
+    "outcome": {
+     "text": "他想了想，摇头。“想过。后来跟沈掌柜上山收药，见过山上下来的人。他们看人的样子，我学不来。”\n他低下头接着碾药。“药碾子我推得匀。这个我会。”\n你看着他碾了一会儿。铺子里很香，是当归。",
+     "effects": [
+      {
+       "attr": "xinxing",
+       "add": 1
+      },
+      {
+       "flag": "x_kid_friend",
+       "set": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "x_kid_grave",
+  "kind": "chain",
+  "text": "这天你在青石镇的街口碰上一场出殡。棺材很薄，抬棺的只有四个人，后头跟着一个女人，扶着棺材边，一路没出声。你认得她，是那年大集上在隔壁摊子挑顶针的那个。\n卖豆腐的婶子在你身后叹气：“她家小子。夜里一个人在屋里喘，早上叫不醒，盘着腿。才十四。床头压着一本书，叫什么秘要。”\n送葬的人从你面前过去。那女人抬头看了你一眼，不认得你。",
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_gossip_asked"
+    },
+    "text": "镇西头那个十九岁的，你问过。这一个，十四。"
+   },
+   {
+    "when": {
+     "flag": "x_gossip_bought"
+    },
+    "text": "卖豆腐的婶子又说：“婶子早说了，瞎练的，镇上埋了不止一个。”"
+   }
+  ],
+  "options": [
+   {
+    "id": "follow",
+    "text": "跟着队伍，送到坟上",
+    "outcome": {
+     "text": "你跟在最后头，一直走到后山脚下。坟坑挖得浅，土是黄的。那女人往坑里放了一本书，蓝布包着，包了三层。没有人去拦。\n你站在人后头，等土填平了才走。下山的路上，你想起那天蓝布前头，铜板落在布上的声音，一串，哗啦一下。",
+     "effects": [
+      {
+       "attr": "xinxing",
+       "add": 1
+      },
+      {
+       "flag": "x_kid_dead",
+       "set": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "burn",
+    "text": "去他家，讨那本书烧了",
+    "outcome": {
+     "text": "你等送葬的人散了，去敲那家的门。女人听你说完，进屋拿出那本书，没有问你是谁。你翻到后头，后五页是白的，白纸上透着当票的底子。\n你当着她的面把书填进了灶膛。她看着火，说了一句：“他照着练了两年，说就差几页了。”",
+     "effects": [
+      {
+       "flag": "x_kid_dead",
+       "set": true
+      },
+      {
+       "flag": "x_kid_book",
+       "set": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "home",
+    "text": "低下头，从旁边走过去",
+    "outcome": {
+     "text": "你低下头，从送葬的队伍旁边走过去，走得很快。到家闩上门，盘腿坐下，气走到一半就乱了。\n你坐了一夜，没有走成一个周天。那串铜板落在蓝布上的声音，一串，哗啦一下，你听了一夜。",
+     "effects": [
+      {
+       "attr": "xinxing",
+       "add": -1
+      },
+      {
+       "flag": "x_kid_dead",
+       "set": true
+      }
+     ]
     }
    }
   ]
@@ -517,6 +747,10 @@
       {
        "stat": "stones",
        "add": 2
+      },
+      {
+       "flag": "x_quit_burned",
+       "set": true
       }
      ]
     }
@@ -539,6 +773,10 @@
        {
         "attr": "xinxing",
         "add": 1
+       },
+       {
+        "flag": "x_quit_more",
+        "set": true
        }
       ]
      },
@@ -552,6 +790,10 @@
        {
         "stat": "cultivation",
         "add": 2
+       },
+       {
+        "flag": "x_quit_more",
+        "set": true
        }
       ]
      }
@@ -599,6 +841,26 @@
      ]
     }
    }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "beggar_kind"
+    },
+    "text": "你想起镇口破庙里那个老乞丐。你分过他半块饼，他吃饼的时候，也是这么盘着腿。"
+   },
+   {
+    "when": {
+     "flag": "x_daoist_temple"
+    },
+    "text": "那个游方道人临走说过：镇口那座破庙，没处去就进去坐坐，坐不出什么来，也不亏。"
+   },
+   {
+    "when": {
+     "flag": "x_daoist_zhou"
+    },
+    "text": "道人叫你去听周秀才的课，等他自己提那本书。你听了两年，他一回也没提。"
+   }
   ]
  },
  {
@@ -645,6 +907,24 @@
      "lore": "knows_breathing"
     },
     "text": "这副身子是新的。上辈子走熟的路，它一步也不认得。"
+   },
+   {
+    "when": {
+     "flag": "x_quit_burned"
+    },
+    "text": "当年那只麻袋蒲团，你亲手填了灶膛。如今屁股底下这一只，是重新缝的。"
+   },
+   {
+    "when": {
+     "flag": "x_quit_more"
+    },
+    "text": "没有法门的时候，你咬着牙多坐过一阵。那些后半夜没有白坐，腿是现成的。"
+   },
+   {
+    "when": {
+     "flag": "m_book_borrowed"
+    },
+    "text": "周秀才把书借给你的时候说过，他看了二十年，没看懂。你看懂了几句，还差这一句。"
    }
   ],
   "options": [
@@ -657,6 +937,10 @@
       {
        "stat": "cultivation",
        "add": 2
+      },
+      {
+       "flag": "x_feel_kept",
+       "set": true
       }
      ],
      "then": "x_feel_2"
@@ -671,6 +955,10 @@
       {
        "stat": "cultivation",
        "add": 2
+      },
+      {
+       "flag": "x_feel_doubted",
+       "set": true
       }
      ],
      "then": "x_feel_2"
@@ -689,6 +977,10 @@
       {
        "stat": "cultivation",
        "add": 6
+      },
+      {
+       "flag": "x_feel_past",
+       "set": true
       }
      ],
      "then": "x_feel_3"
@@ -733,6 +1025,10 @@
       {
        "stat": "cultivation",
        "add": 3
+      },
+      {
+       "flag": "x_feel_listen",
+       "set": true
       }
      ],
      "then": "x_feel_3"
@@ -747,6 +1043,10 @@
       {
        "stat": "cultivation",
        "add": 3
+      },
+      {
+       "flag": "x_feel_grit",
+       "set": true
       }
      ],
      "then": "x_feel_3"
@@ -778,10 +1078,34 @@
       {
        "stat": "cultivation",
        "add": 3
+      },
+      {
+       "flag": "x_feel_rest",
+       "set": true
       }
      ],
      "then": "x_feel_3"
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_feel_kept"
+    },
+    "text": "那一夜你数到三千七百多。往后每一夜都从一数起，数到鸡叫。"
+   },
+   {
+    "when": {
+     "flag": "x_feel_doubted"
+    },
+    "text": "法门你从头对过一遍，没有错。没有错的地方，你就不再去翻了。"
+   },
+   {
+    "when": {
+     "flag": "x_seek_guessed"
+    },
+    "text": "早年你自己琢磨出一句“呼要长”，练得夜里睡得沉。原来连这一句也不全对。"
    }
   ]
  },
@@ -879,6 +1203,14 @@
      ]
     }
    }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_feel_past"
+    },
+    "text": "上辈子你在这一步等了两个冬天。这一回，只等到了天亮。"
+   }
   ]
  },
  {
@@ -914,6 +1246,18 @@
      "lore": "knows_breathing"
     },
     "text": "上辈子你在这里吐过血。是哪一口气走急了，你记得。"
+   },
+   {
+    "when": {
+     "flag": "x_mer_burn"
+    },
+    "text": "左手背上那块浅色的疤还在。这一回，你没有去烧水。"
+   },
+   {
+    "when": {
+     "flag": "x_kid_friend"
+    },
+    "text": "药铺那个学徒见你按着肋下进门，没等你开口，先去抓了一包活血的药。"
    }
   ],
   "options": [
@@ -926,6 +1270,10 @@
       {
        "stat": "cultivation",
        "add": 2
+      },
+      {
+       "flag": "x_mer_pushed",
+       "set": true
       }
      ],
      "then": "x_mer_2"
@@ -940,6 +1288,10 @@
       {
        "stat": "cultivation",
        "add": 3
+      },
+      {
+       "flag": "x_mer_waited",
+       "set": true
       }
      ]
     }
@@ -961,6 +1313,10 @@
       {
        "stat": "cultivation",
        "add": 2
+      },
+      {
+       "flag": "x_mer_shop",
+       "set": true
       }
      ],
      "then": "x_mer_2"
@@ -1002,6 +1358,10 @@
        {
         "stat": "cultivation",
         "add": 10
+       },
+       {
+        "flag": "x_mer_fast",
+        "set": true
        }
       ],
       "then": "x_mer_3"
@@ -1020,6 +1380,10 @@
        {
         "codex": "npcs",
         "id": "shen_zhanggui"
+       },
+       {
+        "flag": "x_mer_scar",
+        "set": true
        }
       ]
      },
@@ -1046,6 +1410,10 @@
       {
        "stat": "cultivation",
        "add": 6
+      },
+      {
+       "flag": "x_mer_slow",
+       "set": true
       }
      ],
      "then": "x_mer_3"
@@ -1064,6 +1432,10 @@
       {
        "stat": "cultivation",
        "add": 10
+      },
+      {
+       "flag": "x_mer_past",
+       "set": true
       }
      ],
      "then": "x_mer_3"
@@ -1083,6 +1455,10 @@
        {
         "stat": "cultivation",
         "add": 8
+       },
+       {
+        "flag": "x_mer_heat",
+        "set": true
        }
       ],
       "then": "x_mer_3"
@@ -1097,10 +1473,40 @@
        {
         "stat": "cultivation",
         "add": -3
+       },
+       {
+        "flag": "x_mer_burn",
+        "set": true
        }
       ]
      }
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_mer_waited"
+    },
+    "text": "那几夜你没有去顶它，只是一夜一夜领着气去看它。它认得你了。"
+   },
+   {
+    "when": {
+     "flag": "x_mer_pushed"
+    },
+    "text": "头一夜锥子尖上透过去的那一丝凉意，你记着。管子不是实心的。"
+   },
+   {
+    "when": {
+     "flag": "x_mer_shop"
+    },
+    "text": "沈掌柜那包活血的药渣，你喝了三天，一点没管用。他说过，药够不着。"
+   },
+   {
+    "when": {
+     "flag": "x_feel_grit"
+    },
+    "text": "等气感那年，你一夜加坐一个时辰，磕青过额角。你这个人，向来是先使劲的。"
    }
   ]
  },
@@ -1213,6 +1619,14 @@
      ]
     }
    }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_aheng_raced"
+    },
+    "text": "阿蘅说过：喘气的事你会，山我比你熟。她要是在，会先把吃的塞给你。"
+   }
   ]
  },
  {
@@ -1252,6 +1666,10 @@
       {
        "stat": "cultivation",
        "add": 2
+      },
+      {
+       "flag": "x_chaqi",
+       "add": 1
       }
      ]
     }
@@ -1270,6 +1688,10 @@
        {
         "stat": "cultivation",
         "add": 8
+       },
+       {
+        "flag": "x_chaqi",
+        "add": 1
        }
       ]
      },
@@ -1283,6 +1705,10 @@
        {
         "stat": "cultivation",
         "add": -5
+       },
+       {
+        "flag": "x_chaqi",
+        "add": 1
        }
       ]
      }
@@ -1305,6 +1731,10 @@
       {
        "rel": "shen_zhanggui",
        "add": 3
+      },
+      {
+       "flag": "x_chaqi",
+       "add": 1
       }
      ]
     }
@@ -1322,6 +1752,10 @@
       {
        "stat": "cultivation",
        "add": 6
+      },
+      {
+       "flag": "x_chaqi",
+       "add": 1
       }
      ]
     }
@@ -1382,6 +1816,10 @@
       {
        "queue": "x_night_after",
        "after": 2
+      },
+      {
+       "flag": "x_dad_knows",
+       "set": true
       }
      ]
     }
@@ -1399,6 +1837,10 @@
       {
        "queue": "x_night_after",
        "after": 2
+      },
+      {
+       "flag": "x_dad_lied",
+       "set": true
       }
      ]
     }
@@ -1421,6 +1863,10 @@
        {
         "queue": "x_night_after",
         "after": 2
+       },
+       {
+        "flag": "x_dad_saw",
+        "set": true
        }
       ]
      },
@@ -1434,10 +1880,22 @@
        {
         "queue": "x_night_after",
         "after": 2
+       },
+       {
+        "flag": "x_dad_saw",
+        "set": true
        }
       ]
      }
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_quit_burned"
+    },
+    "text": "旧的那只蒲团早烧了。这一只是你又拿麻袋缝的，针脚比头一只密。"
    }
   ]
  },
@@ -1459,6 +1917,10 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "x_dad_sit",
+       "set": true
       }
      ]
     }
@@ -1472,6 +1934,10 @@
       {
        "stat": "cultivation",
        "add": 5
+      },
+      {
+       "flag": "x_dad_asked",
+       "set": true
       }
      ]
     }
@@ -1485,9 +1951,33 @@
       {
        "stat": "cultivation",
        "add": 6
+      },
+      {
+       "flag": "x_dad_old",
+       "set": true
       }
      ]
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_dad_knows"
+    },
+    "text": "那夜你说了实话。他说起太爷那辈叫山上收走的那个人，说那人的娘，到死都在镇口坐着。"
+   },
+   {
+    "when": {
+     "flag": "x_dad_lied"
+    },
+    "text": "那夜你说是睡不着。他叫你去挑水，你挑到了天亮。他没信，你知道他没信。"
+   },
+   {
+    "when": {
+     "flag": "x_dad_saw"
+    },
+    "text": "那夜你没有睁眼。他在门口站了很久，一句也没问。"
    }
   ]
  },
@@ -1557,6 +2047,10 @@
       {
        "stat": "cultivation",
        "add": 8
+      },
+      {
+       "flag": "x_winter_wash",
+       "set": true
       }
      ]
     }
@@ -1570,6 +2064,10 @@
       {
        "stat": "cultivation",
        "add": 2
+      },
+      {
+       "flag": "x_winter_back",
+       "set": true
       }
      ]
     }
@@ -1591,6 +2089,10 @@
       {
        "stat": "cultivation",
        "add": 5
+      },
+      {
+       "flag": "x_fisher_ask",
+       "set": true
       }
      ]
     }
@@ -1608,6 +2110,10 @@
       {
        "stat": "stones",
        "add": 1
+      },
+      {
+       "flag": "x_fisher_friend",
+       "set": true
       }
      ]
     }
@@ -1626,6 +2132,10 @@
        {
         "stat": "cultivation",
         "add": 10
+       },
+       {
+        "flag": "x_winter_shut",
+        "set": true
        }
       ]
      },
@@ -1639,10 +2149,22 @@
        {
         "stat": "lifespan",
         "add": -1
+       },
+       {
+        "flag": "x_winter_shut",
+        "set": true
        }
       ]
      }
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_feel_rest"
+    },
+    "text": "你劈柴时就摸出来了：喘气同斧头起落是一个数。凿冰也一样。"
    }
   ]
  },
@@ -1671,7 +2193,19 @@
        "lte": 1003
       },
       {
-       "flag": "saved_chen"
+       "all": [
+        {
+         "flag": "saved_chen"
+        },
+        {
+         "not": {
+          "flag": "j_chen_fled"
+         }
+        }
+       ]
+      },
+      {
+       "flag": "j_chen_back"
       }
      ]
     },
@@ -1755,6 +2289,26 @@
      ]
     }
    }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "hoarded_grain"
+    },
+    "text": "地窖里囤着陈粮，是留给大旱那一年的，一粒也动不得。"
+   },
+   {
+    "when": {
+     "flag": "t_wu_caught"
+    },
+    "text": "吴里正家那三口窖，你当着一街人报过。他见了你，账本翻得格外慢。"
+   },
+   {
+    "when": {
+     "flag": "x_fisher_friend"
+    },
+    "text": "青石河上那个打鱼的老汉说过，河湾回水的地方，夜里好下篓子。"
+   }
   ]
  },
  {
@@ -1804,6 +2358,10 @@
       {
        "stat": "stones",
        "add": 1
+      },
+      {
+       "flag": "x_gossip_bought",
+       "set": true
       }
      ]
     }
@@ -1817,6 +2375,10 @@
       {
        "attr": "wuxing",
        "add": 1
+      },
+      {
+       "flag": "x_gossip_asked",
+       "set": true
       }
      ]
     }
@@ -1839,6 +2401,10 @@
        {
         "attr": "xinxing",
         "add": 1
+       },
+       {
+        "flag": "x_gossip_steady",
+        "set": true
        }
       ]
      },
@@ -1848,10 +2414,34 @@
        {
         "codex": "npcs",
         "id": "wu_boyong"
+       },
+       {
+        "flag": "x_gossip_laughed",
+        "set": true
        }
       ]
      }
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_fake_walked"
+    },
+    "text": "那年大集上蓝布上那本书，你只看了一眼，转身去了肉铺。"
+   },
+   {
+    "when": {
+     "flag": "x_fake_failed"
+    },
+    "text": "那回你在大集上当众翻那本假书，翻了三遍没翻着，镇上还有人记得。"
+   },
+   {
+    "when": {
+     "flag": "x_aheng_hushed"
+    },
+    "text": "说的是你。没有人说起阿蘅。你叫她藏着，她藏得住。"
    }
   ]
  },
@@ -1877,7 +2467,19 @@
        "lte": 1003
       },
       {
-       "flag": "saved_chen"
+       "all": [
+        {
+         "flag": "saved_chen"
+        },
+        {
+         "not": {
+          "flag": "j_chen_fled"
+         }
+        }
+       ]
+      },
+      {
+       "flag": "j_chen_back"
       }
      ]
     }
@@ -1891,6 +2493,24 @@
      "lore": "chen_is_duanshui"
     },
     "text": "断水刀搭过的脉，比县城的郎中多。"
+   },
+   {
+    "when": {
+     "flag": "chen_student"
+    },
+    "text": "你跟他学过刀。他搭脉的三根指头，同当年按你握刀的手腕一样轻。"
+   },
+   {
+    "when": {
+     "flag": "j_chen_warned"
+    },
+    "text": "那年是你到铺子里给他报的信。他一直没提，搭脉的手却没有防你。"
+   },
+   {
+    "when": {
+     "flag": "j_chen_back"
+    },
+    "text": "他眉骨上那道疤，是回老家刻碑那一趟落下的，如今褪成了白的。"
    }
   ],
   "options": [
@@ -1903,6 +2523,10 @@
       {
        "codex": "npcs",
        "id": "chen_tuhu"
+      },
+      {
+       "flag": "x_chen_told",
+       "set": true
       }
      ],
      "then": "x_body_chen_2"
@@ -1917,6 +2541,10 @@
       {
        "codex": "npcs",
        "id": "chen_tuhu"
+      },
+      {
+       "flag": "x_chen_dumb",
+       "set": true
       }
      ],
      "then": "x_body_chen_2"
@@ -1931,6 +2559,10 @@
       {
        "codex": "npcs",
        "id": "chen_tuhu"
+      },
+      {
+       "flag": "x_chen_silent",
+       "set": true
       }
      ],
      "then": "x_body_chen_2"
@@ -1957,6 +2589,10 @@
       {
        "stat": "cultivation",
        "add": 4
+      },
+      {
+       "flag": "x_chen_hid",
+       "set": true
       }
      ]
     }
@@ -1974,6 +2610,10 @@
       {
        "stat": "cultivation",
        "add": 3
+      },
+      {
+       "flag": "x_chen_who",
+       "set": true
       }
      ]
     }
@@ -1995,6 +2635,10 @@
       {
        "stat": "cultivation",
        "add": 8
+      },
+      {
+       "flag": "x_chen_hid",
+       "set": true
       }
      ]
     }
@@ -2012,6 +2656,199 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "x_chen_refused",
+       "set": true
+      }
+     ]
+    }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_chen_told"
+    },
+    "text": "你说是自己练的。他信了一半。"
+   },
+   {
+    "when": {
+     "flag": "x_chen_dumb"
+    },
+    "text": "你装了傻。他没有拆穿，刀背那一眼也收了回去。"
+   },
+   {
+    "when": {
+     "flag": "x_chen_silent"
+    },
+    "text": "你一句没答。他看了你一下午扛猪，看够了。"
+   }
+  ]
+ },
+ {
+  "id": "x_chen_passer",
+  "stage": [
+   "mortal"
+  ],
+  "actions": [
+   "work",
+   "socialize"
+  ],
+  "at": ["fair"],
+  "when": {
+   "all": [
+    {
+     "any": [
+      {
+       "flag": "x_chen_hid"
+      },
+      {
+       "flag": "x_chen_refused"
+      },
+      {
+       "flag": "x_chen_who"
+      }
+     ]
+    },
+    {
+     "any": [
+      {
+       "stat": "year",
+       "lte": 1003
+      },
+      {
+       "all": [
+        {
+         "flag": "saved_chen"
+        },
+        {
+         "not": {
+          "flag": "j_chen_fled"
+         }
+        }
+       ]
+      },
+      {
+       "flag": "j_chen_back"
+      }
+     ]
+    }
+   ]
+  },
+  "weight": 12,
+  "text": "逢五的大集上来了个过路人，青布衫，背一只长条包袱，在茶摊上坐了一上午，茶续了四回，一口没喝。他看人。挑担的、杀价的、抱孩子的，一个一个看过去，看得不快。\n你在摊子后头搬货。他的眼睛扫过来，停住了。\n他放下茶碗，朝你这边走过来，脚跟落地没有声音。",
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_chen_hid"
+    },
+    "text": "陈屠户教过你：扛东西要哼出声，累了扶腰。会喘气的人装不会，比不会的人装会，难。"
+   },
+   {
+    "when": {
+     "flag": "x_chen_refused"
+    },
+    "text": "陈屠户说过：镇子小，过路的人眼睛毒。你那时说，藏不住就不藏。"
+   },
+   {
+    "when": {
+     "flag": "x_chen_who"
+    },
+    "text": "陈屠户说过，他在北边见过一种人，从两拨拼命的人当中走过去，没人敢动。"
+   },
+   {
+    "when": {
+     "flag": "x_gossip_steady"
+    },
+    "text": "镇上如今说你“稳当”。这两个字，过路的人在茶摊上大概也听见了。"
+   },
+   {
+    "when": {
+     "flag": "x_gossip_laughed"
+    },
+    "text": "镇上都知道你当街“走过火”。他在茶摊上坐了一上午，大概也听了一耳朵。"
+   }
+  ],
+  "options": [
+   {
+    "id": "hide",
+    "text": "照旧搬货，喘得同旁人一样",
+    "check": {
+     "attr": "xinxing",
+     "base": 20,
+     "bonus": [
+      {
+       "when": {
+        "flag": "x_chen_hid"
+       },
+       "add": 45
+      }
+     ]
+    },
+    "outcomes": {
+     "success": {
+      "text": "你扛起一袋豆子，哼了一声，走到半路换了一回肩，放下时扶了扶腰。过路人在你摊前站了一会儿，拿起一把干枣看了看，又放下了。“什么价？”你报了价。他没有买，转身去看下一个摊子。散集时他出了镇，往北去了。肉铺门口，陈屠户剁骨头，一刀一刀，没有朝街上看。",
+      "effects": [
+       {
+        "flag": "x_passer_missed",
+        "set": true
+       },
+       {
+        "rel": "chen_tuhu",
+        "add": 5
+       }
+      ]
+     },
+     "fail": {
+      "text": "你扛起一袋豆子，忘了哼，肩一沉就上去了。过路人在你摊前站住，看了你很久。“几岁了？”你说了。他从袖里摸出一枚铜钱放在摊上，什么也没买。“底子不坏，路子野。有人教，就跟着学。没人教，少在人多的地方出气力。”他走了。那枚铜钱比寻常的沉。",
+      "effects": [
+       {
+        "flag": "x_passer_seen",
+        "set": true
+       },
+       {
+        "stat": "stones",
+        "add": 1
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "face",
+    "text": "迎上去，问他看什么",
+    "outcome": {
+     "text": "“看你。”他答得很直，“你这口气不是庄稼人的气。谁教的？”\n你没答。他也不恼，拿指头在你腕上一搭，三息就松开。“自己摸的。摸得不坏。”\n他说安平县城有家药铺缺个识字的药童，东家手黑，可他肯教。“去不去在你。”说完他背起包袱出了镇。",
+     "effects": [
+      {
+       "flag": "x_passer_seen",
+       "set": true
+      },
+      {
+       "attr": "wuxing",
+       "add": 1
+      }
+     ]
+    }
+   },
+   {
+    "id": "duck",
+    "text": "躲进肉铺后头",
+    "outcome": {
+     "text": "你把豆子一扔，钻进了肉铺。陈屠户在剁骨头，看了你一眼，没问，拿下巴指了指后院。你在水缸后头蹲了半个时辰。\n他出来倒骨头渣，说了一句：“走了。”过了一会儿又说：“下回别跑。跑的人，才叫人记住。”",
+     "effects": [
+      {
+       "flag": "x_passer_ducked",
+       "set": true
+      },
+      {
+       "rel": "chen_tuhu",
+       "add": 5
+      },
+      {
+       "codex": "npcs",
+       "id": "chen_tuhu"
       }
      ]
     }
@@ -2050,6 +2887,18 @@
      "lore": "aheng_talent"
     },
     "text": "她的鼻子比测灵根的青石还准。你早该想到。"
+   },
+   {
+    "when": {
+     "flag": "t_aheng_cut"
+    },
+    "text": "那年她拿刀割断背篓带子，一个人进了木牌后头。这件事，你们谁也没再提。"
+   },
+   {
+    "when": {
+     "flag": "t_aheng_hollow"
+    },
+    "text": "山坳里那粒三叶草的籽，她吃了说有点甜，你吃了出一身汗。她那时就该知道。"
    }
   ],
   "options": [
@@ -2069,6 +2918,10 @@
       },
       {
        "lore": "aheng_talent"
+      },
+      {
+       "flag": "x_aheng_told",
+       "set": true
       }
      ]
     }
@@ -2086,6 +2939,10 @@
       {
        "codex": "npcs",
        "id": "aheng"
+      },
+      {
+       "flag": "x_aheng_hid",
+       "set": true
       }
      ]
     }
@@ -2111,6 +2968,10 @@
       {
        "stat": "cultivation",
        "add": 4
+      },
+      {
+       "flag": "x_aheng_taught",
+       "set": true
       }
      ]
     }
@@ -2132,6 +2993,115 @@
       {
        "stat": "cultivation",
        "add": 2
+      },
+      {
+       "flag": "x_aheng_raced",
+       "set": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "x_aheng_breath",
+  "stage": [
+   "mortal"
+  ],
+  "actions": [
+   "socialize",
+   "venture"
+  ],
+  "at": ["hill"],
+  "when": {
+   "all": [
+    {
+     "any": [
+      {
+       "flag": "x_aheng_told"
+      },
+      {
+       "flag": "x_aheng_taught"
+      }
+     ]
+    },
+    {
+     "flag": "aheng_friend"
+    },
+    {
+     "stat": "year",
+     "lte": 1011
+    }
+   ]
+  },
+  "weight": 14,
+  "text": "阿蘅在半坡上等你，背篓搁在脚边，没有挖药。\n“你说的那个，我照着坐了。”她说，“一个月。”\n她伸出手来给你看。手心朝上，指肚上那层采药磨出的茧还在，掌心却是温的，比你的温。你等了几十个寅时才等来黄豆大的一点，她那里已经有了一捧。\n“夜里它自己转，转得我睡不着。我娘问我是不是发热。”她把手收回去，攥起来，“这东西，往后会怎么样？”",
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_aheng_taught"
+    },
+    "text": "你上辈子就知道她会这样。知道归知道，看着那只手，你还是愣了一下。"
+   },
+   {
+    "when": {
+     "flag": "t_aheng_knows"
+    },
+    "text": "你同她说过，她会亮。她那时盯着你，看你是不是在取笑她。"
+   }
+  ],
+  "options": [
+   {
+    "id": "urge",
+    "text": "「青云门来收人时，去按青石」",
+    "outcome": {
+     "text": "阿蘅朝青云山那边看了一会儿。晴天只看得见一个尖。\n“我娘的咳离不得人。”她说，过了一会儿又问，“下回是哪一年？”\n你告诉了她。她把那个年份念了两遍，弯腰背起背篓。“到时候再说。”下山的路上她走得比平日慢，走几步，回头看一眼那座山。",
+     "effects": [
+      {
+       "rel": "aheng",
+       "add": 10
+      },
+      {
+       "flag": "x_aheng_urged",
+       "set": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "hush",
+    "text": "「别同旁人说，夜里少坐」",
+    "outcome": {
+     "text": "“为什么？”\n“镇上的人嘴碎。坐久了，要叫人说成撞客。”\n她想了想，点头。“那我白天挖药的时候坐。蹲着也能坐。”她真这么做了。往后你上山，常看见她蹲在药丛里半天不动，背篓里的药比旁人少一半。沈掌柜问她是不是偷懒，她说是。",
+     "effects": [
+      {
+       "rel": "aheng",
+       "add": 5
+      },
+      {
+       "flag": "x_aheng_hushed",
+       "set": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "sit",
+    "text": "「往后寅时，咱们一处坐」",
+    "outcome": {
+     "text": "那一冬，寅时你上后山，她已经在鹰嘴岩上等着，裹着她娘的旧袄。两个人背靠一块石头，各坐各的。天亮时她的手总比你的暖。\n有一回她说：“你喘气的声音，我闭着眼也认得。”你没有接话。\n开春以后，镇口的人说，那两个孩子天不亮就往山上跑，不知道搞什么名堂。",
+     "effects": [
+      {
+       "rel": "aheng",
+       "add": 15
+      },
+      {
+       "stat": "cultivation",
+       "add": 4
+      },
+      {
+       "flag": "x_aheng_sat",
+       "set": true
       }
      ]
     }
@@ -2153,7 +3123,7 @@
     "id": "down",
     "text": "顺着枯枝往下看",
     "outcome": {
-     "text": "你顺着最粗的一根往下走。它比你想的窄得多，有的地方细得像要断，有的地方鼓出一个结。走过左胸时，你看见一圈旧疤，颜色比别处深，是当年头一回通脉留下的。那时候疼成那样，原来只开了这么窄的一道口子。",
+     "text": "你顺着最粗的一根往下走。它比你想的窄得多，有的地方细得像要断，有的地方鼓出一个结。走过左胸时，有一段颜色比别处深，弯得也别扭。你还是凡人的时候，气头一回走通的就是这一段。那时候疼成那样，原来只开了这么窄的一道口子。",
      "effects": [
       {
        "stat": "cultivation",
@@ -2190,10 +3160,46 @@
       {
        "attr": "wuxing",
        "add": 1
+      },
+      {
+       "flag": "x_inner_up",
+       "set": true
       }
      ],
      "then": "x_inner_2"
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_mer_scar"
+    },
+    "text": "左胸有一处发乌的旧伤，是当年喷在墙上的那口血留下的。"
+   },
+   {
+    "when": {
+     "flag": "x_mer_slow"
+    },
+    "text": "左胸那条脉的口子磨得很圆，是一个冬天里，一夜一丝磨出来的。"
+   },
+   {
+    "when": {
+     "flag": "x_mer_fast"
+    },
+    "text": "左胸那条脉的口子参差不齐，是一口气撞开的。"
+   },
+   {
+    "when": {
+     "flag": "x_mer_past"
+    },
+    "text": "左胸那条脉是从背后绕进去通的，口子朝里开。旁人的不是这样。"
+   },
+   {
+    "when": {
+     "flag": "x_mer_heat"
+    },
+    "text": "左胸外头的皮肉上，还留着一串燎泡的印子，是那锅热水烫的。"
    }
   ]
  },
@@ -2216,6 +3222,10 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "x_leak_count",
+       "set": true
       }
      ]
     }
@@ -2229,6 +3239,10 @@
       {
        "stat": "cultivation",
        "add": 30
+      },
+      {
+       "flag": "x_leak_keep",
+       "set": true
       }
      ]
     }
@@ -2247,6 +3261,10 @@
        {
         "stat": "cultivation",
         "add": 35
+       },
+       {
+        "flag": "x_purged",
+        "set": true
        }
       ]
      },
@@ -2260,6 +3278,10 @@
        {
         "stat": "lifespan",
         "add": -1
+       },
+       {
+        "flag": "x_purge_failed",
+        "set": true
        }
       ]
      }
@@ -2283,6 +3305,18 @@
      "lore": "yabo_secret"
     },
     "text": "藏经阁里那把扫帚的主人，眼力比满阁的书都值钱。"
+   },
+   {
+    "when": {
+     "flag": "q_slip_breathed"
+    },
+    "text": "那枚玉简上的半篇吐纳法你练过，路数是真的，只有半篇。"
+   },
+   {
+    "when": {
+     "flag": "o_senior_taught"
+    },
+    "text": "丙字三号那位师兄讲过他头三个月卡在哪里。内门的心法他没传，路子你听出了个大概。"
    }
   ],
   "options": [
@@ -2371,6 +3405,10 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "x_method_wait",
+       "set": true
       }
      ]
     }
@@ -2615,6 +3653,10 @@
       {
        "stat": "lifespan",
        "add": -1
+      },
+      {
+       "flag": "x_broken_hold",
+       "set": true
       }
      ]
     }
@@ -2684,6 +3726,10 @@
       {
        "stat": "lifespan",
        "add": -1
+      },
+      {
+       "flag": "x_stuck_double",
+       "set": true
       }
      ]
     }
@@ -2705,9 +3751,33 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "x_stuck_walk",
+       "set": true
       }
      ]
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_leak_count"
+    },
+    "text": "枕头底下那个本子上记着：大漏三个，小漏十一个。你翻开本子，把这一页又看了一遍。"
+   },
+   {
+    "when": {
+     "flag": "x_leak_keep"
+    },
+    "text": "你一向只看存下的。如今存下的，同漏掉的一样多了。"
+   },
+   {
+    "when": {
+     "flag": "x_method_wait"
+    },
+    "text": "你一直磨的是入门心法。心法上的字，到这里就没有了。"
    }
   ]
  },
@@ -2741,6 +3811,43 @@
      "lore": "lu_pill_poison"
     },
     "text": "陆掌炉的丹里掺了什么，你上辈子拿经脉验过。"
+   },
+   {
+    "when": {
+     "flag": "x_stuck_double"
+    },
+    "text": "那年加倍苦坐，膝盖里坐出的那包水，到今天阴天还胀。"
+   },
+   {
+    "when": {
+     "flag": "x_stuck_walk"
+    },
+    "text": "出门那一个月碰见的同道，背着铺盖回家种地去了。他如今大概收了好几季麦子。"
+   },
+   {
+    "when": {
+     "flag": "q_pill_bought"
+    },
+    "text": "丹房的聚气丹你吃过一粒。那回修为涨得快，舌根也苦了好几天。"
+   },
+   {
+    "when": {
+     "flag": "o_lu_took"
+    },
+    "text": "陆掌炉的食盒你收过。他记得你，报丹价的时候格外和气。"
+   },
+   {
+    "when": {
+     "all": [
+      {
+       "flag": "x_peer_pill"
+      },
+      {
+       "item": "juqi_pill"
+      }
+     ]
+    },
+    "text": "抽屉里还躺着一粒内门那位给的聚气丹。他说过，不掺东西，你别多心。"
    }
   ],
   "options": [
@@ -2786,6 +3893,10 @@
        {
         "queue": "x_dandu_flare",
         "after": 3
+       },
+       {
+        "flag": "x_stuck_done",
+        "set": true
        }
       ]
      },
@@ -2874,6 +3985,10 @@
       {
        "codex": "npcs",
        "id": "lu_qingfu"
+      },
+      {
+       "flag": "x_stuck_done",
+       "set": true
       }
      ]
     }
@@ -2976,6 +4091,10 @@
       {
        "stat": "cultivation",
        "add": 30
+      },
+      {
+       "queue": "x_old31_after",
+       "after": 5
       }
      ]
     }
@@ -3004,6 +4123,68 @@
   ]
  },
  {
+  "id": "x_old31_after",
+  "kind": "chain",
+  "text": "廊下晒药的那个老修士托人来叫你。你去了，他还在廊下，药匾摆了一排，手里拿的是那把新扫帚，竹枝已经磨顺了。\n“没过去。”他先说，“扫了这些日子，没扫过去。”\n他把扫帚靠在柱子上，掀开最边上的一只药匾，底下压着一只布包。“晒了三十几年的药，有几味晒成了。我寿元就剩这么些，冲不动了。给你。”\n他说这话时脸上是笑的。",
+  "options": [
+   {
+    "id": "take",
+    "text": "收下，替他把院子扫一遍",
+    "outcome": {
+     "text": "你收下布包，拿过那把扫帚，把廊下、院里、台阶扫了一遍。他坐在药匾边上看你扫，看得很认真，像在看别人练剑。你扫到院角，他说：“慢点。”你慢了些。“对。”他点点头，“我那三十一年，是扫快了。”布包里的药，你吃了一年。",
+     "effects": [
+      {
+       "stat": "cultivation",
+       "add": 25
+      },
+      {
+       "flag": "x_old31_gift",
+       "set": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "sit",
+    "text": "不收，坐下陪他晒药",
+    "outcome": {
+     "text": "你把布包推了回去，在药匾边上坐下，帮他翻药。翻一面，晒一会儿，再翻一面。他讲他卡住的头一年怎么急，第十年怎么恨，讲着讲着自己笑了，说像在讲旁人。\n日头落山，他把布包塞进你怀里，没让你再推。“晒药的人送药，不收，是嫌药不好。”",
+     "effects": [
+      {
+       "stat": "cultivation",
+       "add": 20
+      },
+      {
+       "attr": "xinxing",
+       "add": 1
+      },
+      {
+       "flag": "x_old31_gift",
+       "set": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "ask",
+    "text": "问他：这些年后悔不后悔",
+    "outcome": {
+     "text": "“后悔。”他答得很快，“后悔头十年没好好吃饭。”\n他把布包放在你手里。“坐不出来，饭总吃得出来。那十年我瘦脱了相，坐得也不好。往后卡住了，先把饭吃好。”\n他送你到院门口，扫帚还拿在手里，竹枝上挂着一片叶子。",
+     "effects": [
+      {
+       "stat": "cultivation",
+       "add": 20
+      },
+      {
+       "flag": "x_old31_gift",
+       "set": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
   "id": "x_dandu_flare",
   "kind": "chain",
   "text": "丹毒是在一个阴天发出来的。先是舌根的苦味漫到了整张嘴，喝水是苦的，咽唾沫也是苦的。然后是经脉。气走到两臂，像车轮碾进了沙地，涩，沉，每走一寸都听得见磨的声音。指甲根上的青线爬到了一半。你内视进去，看见经脉壁上挂着一层灰绿的东西，薄薄的，像隔夜茶碗里的垢。那是三粒聚气丹留下的。药力早散了，它没有走。",
@@ -3013,6 +4194,18 @@
      "lore": "lu_pill_poison"
     },
     "text": "丹房的丹里掺着三成废渣。压秤，也蚀经脉。"
+   },
+   {
+    "when": {
+     "flag": "o_lu_learned"
+    },
+    "text": "你在丹房后院看过他守炉。灰缸里那些东西进了哪一炉，你心里有数。"
+   },
+   {
+    "when": {
+     "flag": "o_lu_pact"
+    },
+    "text": "你当面同陆掌炉说破过压秤的料。他说过，往后买丹走后门。这三粒，你是从前门买的。"
    }
   ],
   "options": [
@@ -3029,6 +4222,10 @@
       {
        "stat": "lifespan",
        "add": -1
+      },
+      {
+       "flag": "x_dandu_scraped",
+       "set": true
       }
      ]
     }
@@ -3050,6 +4247,10 @@
       {
        "stat": "cultivation",
        "add": 10
+      },
+      {
+       "flag": "x_dandu_argued",
+       "set": true
       }
      ]
     }
@@ -3139,6 +4340,10 @@
        {
         "stat": "cultivation",
         "add": 30
+       },
+       {
+        "flag": "x_root_known",
+        "set": true
        }
       ]
      },
@@ -3152,6 +4357,10 @@
        {
         "stat": "cultivation",
         "add": 10
+       },
+       {
+        "flag": "x_root_known",
+        "set": true
        }
       ]
      }
@@ -3170,6 +4379,10 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "x_root_known",
+       "set": true
       }
      ]
     }
@@ -3191,6 +4404,10 @@
       {
        "stat": "cultivation",
        "add": 25
+      },
+      {
+       "flag": "x_root_known",
+       "set": true
       }
      ]
     }
@@ -3208,9 +4425,27 @@
       {
        "attr": "wuxing",
        "add": 1
+      },
+      {
+       "flag": "x_root_known",
+       "set": true
       }
      ]
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_purged"
+    },
+    "text": "你推出去过一缕最淡的杂色，打了个响喷嚏。剩下几缕颜色深的，推不动。"
+   },
+   {
+    "when": {
+     "flag": "x_purge_failed"
+    },
+    "text": "你推过一回，没推动，倒趴在蒲团边上干呕了半天。"
    }
   ]
  },
@@ -3234,6 +4469,102 @@
      "lore": "sect_massacre"
     },
     "text": "那张脸身后是火。冬至夜山门前的火，这一世还没有烧起来。"
+   },
+   {
+    "when": {
+     "flag": "j_zhao_dead"
+    },
+    "text": "那张脸黑，胡子拉碴，枕头底下压着半块豆饼。黑松岭上那一夜，你以为早忘了。"
+   },
+   {
+    "when": {
+     "all": [
+      {
+       "flag": "k_sold_names"
+      },
+      {
+       "not": {
+        "flag": "j_zhao_dead"
+       }
+      }
+     ]
+    },
+    "text": "那张脸的眼窝是空的，对你对得很准。坊市口那张破桌后头，从前坐着一个算命的。"
+   },
+   {
+    "when": {
+     "all": [
+      {
+       "flag": "k_youth_lost"
+      },
+      {
+       "not": {
+        "any": [
+         {
+          "flag": "j_zhao_dead"
+         },
+         {
+          "flag": "k_sold_names"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "text": "是茶摊上那个年轻散修，眼睛很亮，挨个儿同人对视，问谁肯搭个伴。"
+   },
+   {
+    "when": {
+     "all": [
+      {
+       "flag": "x_kid_dead"
+      },
+      {
+       "not": {
+        "any": [
+         {
+          "flag": "j_zhao_dead"
+         },
+         {
+          "flag": "k_sold_names"
+         },
+         {
+          "flag": "k_youth_lost"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "text": "是个十来岁的孩子，手里攥着一串铜板，攥得指节发白。"
+   },
+   {
+    "when": {
+     "all": [
+      {
+       "flag": "o_qian_signed"
+      },
+      {
+       "not": {
+        "any": [
+         {
+          "flag": "j_zhao_dead"
+         },
+         {
+          "flag": "k_sold_names"
+         },
+         {
+          "flag": "k_youth_lost"
+         },
+         {
+          "flag": "x_kid_dead"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "text": "那张脸你没见过。杂役名册上有他的名字，你替他画过押，那时他已经死了半年。"
    }
   ],
   "options": [
@@ -3267,6 +4598,50 @@
       }
      ],
      "then": "x_zouhuo_2"
+    }
+   },
+   {
+    "id": "own",
+    "text": "「是我欠你的」",
+    "when": {
+     "any": [
+      {
+       "flag": "j_zhao_dead"
+      },
+      {
+       "flag": "k_sold_names"
+      },
+      {
+       "flag": "k_youth_lost"
+      },
+      {
+       "flag": "x_kid_dead"
+      },
+      {
+       "flag": "o_qian_signed"
+      }
+     ]
+    },
+    "outcome": {
+     "text": "你没有绕开它，也没有咬舌头。你看着那张脸，把那件事从头认了一遍：哪一年，哪一个时辰，你在哪里，做了什么，没做什么。\n认完了，那张脸没有走，也没有再说话。气在心口转了一个旋，慢慢落了下去。\n往后它每隔些日子还来，来了就坐一会儿。你不再赶它。",
+     "effects": [
+      {
+       "attr": "xinxing",
+       "add": 1
+      },
+      {
+       "stat": "cultivation",
+       "add": 10
+      },
+      {
+       "stat": "lifespan",
+       "add": -1
+      },
+      {
+       "flag": "x_owned_up",
+       "set": true
+      }
+     ]
     }
    }
   ]
@@ -3323,6 +4698,10 @@
        {
         "attr": "xinxing",
         "add": 1
+       },
+       {
+        "flag": "x_zouhuo_survived",
+        "set": true
        }
       ]
      },
@@ -3336,6 +4715,10 @@
        {
         "stat": "cultivation",
         "add": -30
+       },
+       {
+        "flag": "x_zouhuo_survived",
+        "set": true
        }
       ]
      },
@@ -3362,6 +4745,10 @@
       {
        "stat": "lifespan",
        "add": -1
+      },
+      {
+       "flag": "x_zouhuo_survived",
+       "set": true
       }
      ]
     }
@@ -3383,9 +4770,28 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "x_zouhuo_survived",
+       "set": true
       }
      ]
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_chaqi",
+     "gte": 2
+    },
+    "text": "岔气你岔过不止一回。那是一口气走错了路。这一回，是满身的气都不认路了。"
+   },
+   {
+    "when": {
+     "flag": "x_winter_shut"
+    },
+    "text": "你在冰河边闭眼坐过，人声一样一样同你隔着一层。今夜那一层没有了。"
    }
   ]
  },
@@ -3418,6 +4824,10 @@
       {
        "stat": "cultivation",
        "add": 15
+      },
+      {
+       "flag": "x_epi_missed",
+       "set": true
       }
      ]
     }
@@ -3435,6 +4845,20 @@
      ],
      "then": "x_epiphany_2"
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_feel_listen"
+    },
+    "text": "等气感那年冬天，你也这样听过一夜，听雪落在窗纸上。"
+   },
+   {
+    "when": {
+     "flag": "x_winter_wash"
+    },
+    "text": "那年腊月，你在青石河边拿脸接过水气。水往哪里落，它自己知道。"
    }
   ]
  },
@@ -3457,6 +4881,10 @@
       {
        "attr": "wuxing",
        "add": 1
+      },
+      {
+       "flag": "x_epi_seen",
+       "set": true
       }
      ]
     }
@@ -3495,9 +4923,21 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "x_epi_seen",
+       "set": true
       }
      ]
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_inner_up"
+    },
+    "text": "气拐进去的那两条，是你头一回内视时往上看过的、最细的那几根枝子。"
    }
   ]
  },
@@ -3531,13 +4971,49 @@
     }
    ]
   },
-  "text": "外门的通铺来了个穿内门青袍的人，是回来取旧物的。你认了一会儿才认出来：入门那年同你抢过靠窗铺位的那个黑脸少年。如今不黑了，脸上有一层养出来的光，走路脚不沾尘。他从铺底下拖出一只落灰的木箱，翻出半截旧腰带，一双小了的布鞋，拿在手里看。一抬头，看见了你。\n“{名}？”他倒先笑了，“你还在这间屋？”\n他是前年筑基的。你们同一天按的青石。",
+  "text": "外门的通铺来了个穿内门青袍的人，是回来取旧物的。你认了一会儿才认出来：入门那年同屋的那个黑脸少年，夜里总嚼炒豆的那个。如今不黑了，脸上有一层养出来的光，走路脚不沾尘。他从铺底下拖出一只落灰的木箱，翻出半截旧腰带，一双小了的布鞋，拿在手里看。一抬头，看见了你。\n“{名}？”他倒先笑了，“你还在这间屋？”\n他是前年筑基的。你们同一天按的青石。",
   "loreText": [
    {
     "when": {
      "lore": "aheng_talent"
     },
     "text": "阿蘅走得比他还快。这你早就知道，知道归知道。"
+   },
+   {
+    "when": {
+     "flag": "o_door_bed"
+    },
+    "text": "你那年挑了门边那张潮铺，靠窗那张是他抢去的。"
+   },
+   {
+    "when": {
+     "flag": "o_su_quilt"
+    },
+    "text": "你那年替同屋扛箱子，落了茅房边上那张铺，靠窗那张归了他。"
+   },
+   {
+    "when": {
+     "flag": "x_root_known"
+    },
+    "text": "你内视着数过自己的灵根：五股，都细。他那一股，是胎里带来的。"
+   },
+   {
+    "when": {
+     "flag": "x_aheng_hid"
+    },
+    "text": "阿蘅当年问你练的什么，你说是饭吃得多。她要是知道，大概也是坐下去气就来的人。"
+   },
+   {
+    "when": {
+     "flag": "x_aheng_sat"
+    },
+    "text": "当年后山的寅时，你同阿蘅背靠一块石头坐过一冬。天亮时，她的手总比你的暖。"
+   },
+   {
+    "when": {
+     "flag": "x_aheng_urged"
+    },
+    "text": "当年是你劝阿蘅去等青云门收人的。你记得她把那个年份念了两遍。"
    }
   ],
   "options": [
@@ -3546,7 +5022,12 @@
     "text": "道一声恭喜",
     "outcome": {
      "text": "“恭喜师兄。”你说。按规矩，筑基的要叫师兄，不论先后。他摆手摆得很急，像被烫了一下。“别，别这么叫。”他把木箱推到一边，在你的铺沿上坐下来，坐的还是从前他常坐的那个角。铺板响了一声，同从前一样。",
-     "effects": [],
+     "effects": [
+      {
+       "flag": "x_peer_congrats",
+       "set": true
+      }
+     ],
      "then": "x_peer_2"
     }
    },
@@ -3555,7 +5036,12 @@
     "text": "问他是怎么练的",
     "outcome": {
      "text": "他想了想，想得很认真，眉头都皱起来了。“我也说不上来。就是坐下去，气就来了。到了关口，推一推，就过去了。”他看着你，像是怕你不信。“真的。我一直以为人人都这样。上了内门，听他们说外门有人一个关口卡十年，我才，”他停住了，没有往下说，在你的铺沿上坐了下来。",
-     "effects": [],
+     "effects": [
+      {
+       "flag": "x_peer_how",
+       "set": true
+      }
+     ],
      "then": "x_peer_2"
     }
    },
@@ -3568,6 +5054,10 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "x_peer_fold",
+       "set": true
       }
      ],
      "then": "x_peer_2"
@@ -3579,7 +5069,7 @@
   "id": "x_peer_2",
   "kind": "scene",
   "limit": "repeat",
-  "text": "他问你到哪一步了。你说了。他点点头，点得很慢，没有说“快了”，也没有说“不急”。你有些感激他没有说。\n“头一年咱们抢过那个铺位。”他说，“窗缝里漏的那一线灵气，谁睡那儿谁多吸一口。我后来常想这件事。”\n你说一个铺位算不了什么。\n“是算不了什么。可我总得找出一样东西来，说是它的缘故。要不然，凭什么是我呢。”\n他从袖里摸出一只小瓷瓶，放在铺上，手指头按着，没有松开。“聚气丹。内门发的，不掺东西。你别多心。”",
+  "text": "他问你到哪一步了。你说了。他点点头，点得很慢，没有说“快了”，也没有说“不急”。你有些感激他没有说。\n“头一年，屋里靠窗那张铺。”他说，“窗缝里漏的那一线灵气，谁睡那儿谁多吸一口。我后来常想这件事。”\n你说一个铺位算不了什么。\n“是算不了什么。可我总得找出一样东西来，说是它的缘故。要不然，凭什么是我呢。”\n他从袖里摸出一只小瓷瓶，放在铺上，手指头按着，没有松开。“聚气丹。内门发的，不掺东西。你别多心。”",
   "options": [
    {
     "id": "take",
@@ -3598,6 +5088,10 @@
       {
        "stat": "cultivation",
        "add": 20
+      },
+      {
+       "flag": "x_peer_pill",
+       "set": true
       }
      ]
     }
@@ -3615,6 +5109,10 @@
       {
        "stat": "cultivation",
        "add": 25
+      },
+      {
+       "flag": "x_peer_refused",
+       "set": true
       }
      ]
     }
@@ -3636,9 +5134,33 @@
       {
        "stat": "cultivation",
        "add": 15
+      },
+      {
+       "flag": "x_peer_pill",
+       "set": true
       }
      ]
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_peer_congrats"
+    },
+    "text": "你叫的那一声师兄，他到这会儿还不大自在。"
+   },
+   {
+    "when": {
+     "flag": "x_peer_how"
+    },
+    "text": "他说他一直以为人人都这样。这话出口他就后悔了，你看得出。"
+   },
+   {
+    "when": {
+     "flag": "x_peer_fold"
+    },
+    "text": "你叠好的被子他没有碰，坐的是铺沿最外头那一角。"
    }
   ]
  },
@@ -3679,6 +5201,18 @@
      ]
     },
     "text": "你把日子算了又算。离那个冬至夜还远，够闭这一回。"
+   },
+   {
+    "when": {
+     "flag": "x_dad_sit"
+    },
+    "text": "你想起你爹在院里劈柴时说的话：要是真叫山上收走了，逢年过节，托人捎个话。"
+   },
+   {
+    "when": {
+     "flag": "x_winter_back"
+    },
+    "text": "那年冬天在青石河边，你嫌冷，回了炕上。石屋里没有炕。"
    }
   ],
   "options": [
@@ -3695,6 +5229,10 @@
       {
        "queue": "x_seclusion_out",
        "after": 2
+      },
+      {
+       "flag": "x_sec_long",
+       "set": true
       }
      ]
     }
@@ -3708,6 +5246,10 @@
       {
        "stat": "cultivation",
        "add": 20
+      },
+      {
+       "flag": "x_sec_short",
+       "set": true
       }
      ]
     }
@@ -3721,6 +5263,10 @@
       {
        "stat": "cultivation",
        "add": 10
+      },
+      {
+       "flag": "x_sec_none",
+       "set": true
       }
      ]
     }
@@ -3745,6 +5291,10 @@
       {
        "stat": "cultivation",
        "add": 10
+      },
+      {
+       "flag": "x_grave_swept",
+       "set": true
       }
      ]
     }
@@ -3758,6 +5308,10 @@
       {
        "stat": "cultivation",
        "add": 30
+      },
+      {
+       "flag": "x_notes_kept",
+       "set": true
       }
      ]
     }
@@ -3771,9 +5325,33 @@
       {
        "stat": "cultivation",
        "add": 10
+      },
+      {
+       "flag": "x_who_asked",
+       "set": true
       }
      ]
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_dad_sit"
+    },
+    "text": "逢年过节，托人捎个话。你爹当年是这么说的。三年里，家里托人捎来了七回。"
+   },
+   {
+    "when": {
+     "flag": "x_dad_asked"
+    },
+    "text": "你想起你爹那双缠着布条的手。他问过你：坐得住吗？你说坐得住。"
+   },
+   {
+    "when": {
+     "flag": "t_sunqi_asked"
+    },
+    "text": "头四张纸条的折法你认得。货郎孙七包针线就是这么折的，你小时候问过他走过哪些地方。"
    }
   ]
  },
@@ -3864,7 +5442,12 @@
     "text": "谁也不找，自己闩门",
     "outcome": {
      "text": "你想了一圈认得的人。信得过的，修为不够；修为够的，信不过。筑基的人在冲关那三天里同一个婴孩没有两样，谁推门进来都能要你的命，拿走你攒了半辈子的东西。你把门闩换了一根粗的，窗缝拿泥糊死。没有人护法的，十个里头有七个是这样冲的。",
-     "effects": [],
+     "effects": [
+      {
+       "flag": "x_prep_alone",
+       "set": true
+      }
+     ],
      "then": "x_prep_2"
     }
    },
@@ -3885,6 +5468,28 @@
      ],
      "then": "x_prep_2"
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "all": [
+      {
+       "flag": "o_su_promise"
+      },
+      {
+       "rel": "su_wanqing",
+       "gte": 15
+      }
+     ]
+    },
+    "text": "苏师姐说过：谁先筑基，谁带另一个去云海边上看。看不成的那个，下辈子接着欠。"
+   },
+   {
+    "when": {
+     "flag": "x_broken_hold"
+    },
+    "text": "《小周天引》那三页你始终没有走过去。气满在第九页末尾，满了好些年。"
    }
   ]
  },
@@ -3918,11 +5523,7 @@
    },
    {
     "id": "brew",
-    "text": "只买阵旗，辅药自己熬",
-    "when": {
-     "stat": "stones",
-     "gte": 5
-    },
+    "text": "阵旗不买，辅药自己熬",
     "check": {
      "attr": "wuxing",
      "base": 25,
@@ -3938,30 +5539,32 @@
         "item": "kuchan_notes"
        },
        "add": 10
+      },
+      {
+       "when": {
+        "flag": "o_lu_learned"
+       },
+       "add": 10
       }
      ]
     },
     "outcomes": {
      "success": {
-      "text": "阵旗五块灵石。辅药的方子不是秘密，秘密在火候。你上后山采齐了三味主药，守着一只借来的小炉熬了九天，熬废了四锅，第五锅出了半瓶褐色的药膏，气味同丹房卖的差不离，颜色深些。你拿指尖蘸了一点尝，舌头麻了半个时辰，经脉里一阵发紧。是这个药性。",
+      "text": "阵旗你没有买。辅药的方子不是秘密，秘密在火候。你上后山采齐了三味主药，守着一只借来的小炉熬了九天，熬废了四锅，第五锅出了半瓶褐色的药膏，颜色比丹房卖的深些。你拿指尖蘸了一点尝，舌头麻了半个时辰，经脉里一阵发紧。是这个药性，也没有丹房那股呛鼻的甜味。屋角是空的，冲关时灵气跟不跟得上，只能看那几天的天时。",
       "effects": [
        {
-        "stat": "stones",
-        "add": -5
-       },
-       {
-        "flag": "x_prepared",
+        "flag": "x_clean_med",
         "set": true
        }
       ],
       "then": "x_prep_3"
      },
      "fail": {
-      "text": "阵旗五块灵石。辅药你熬了九天，熬废了七锅，药材用尽了，罐底只刮出一层焦黑的渣。你对着那层渣看了很久。阵旗是有了。经脉到时候稳不稳得住，只能看它自己的造化。你把药罐洗干净，还给了人家，罐底那股焦糊味洗了三遍也没洗掉。",
+      "text": "阵旗你没有买。辅药你熬了九天，熬废了七锅，药材用尽了，罐底只刮出一层焦黑的渣。你对着那层渣看了很久。经脉到时候稳不稳得住，屋里的灵气跟不跟得上，都只能看它自己的造化。你把药罐洗干净，还给了人家，罐底那股焦糊味洗了三遍也没洗掉。",
       "effects": [
        {
-        "stat": "stones",
-        "add": -5
+        "flag": "x_prep_bare",
+        "set": true
        }
       ],
       "then": "x_prep_3"
@@ -3973,7 +5576,12 @@
     "text": "什么也不买，凭身子硬冲",
     "outcome": {
      "text": "你把灵石收回了抽屉。从前没有坊市的时候，古人筑基靠的是什么？这句话你拿来问自己，问完了也知道是壮胆的话：古人十个里头死九个。可你的灵石，买了阵旗就买不了药，买了药就雇不了人，样样都差着一截。差一截的东西，有没有，也就差那么一截。",
-     "effects": [],
+     "effects": [
+      {
+       "flag": "x_prep_bare",
+       "set": true
+      }
+     ],
      "then": "x_prep_3"
     }
    },
@@ -4014,6 +5622,38 @@
      ],
      "then": "x_prep_3"
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "o_lu_learned"
+    },
+    "text": "你在丹房后院看过一个月的火候。辅药的火候，同丹差不了多少。"
+   },
+   {
+    "when": {
+     "flag": "x_dandu_scraped"
+    },
+    "text": "经脉壁上还贴着薄薄一层丹垢，刮不动了。冲关的时候，它要同你算账。"
+   },
+   {
+    "when": {
+     "flag": "x_dandu_argued"
+    },
+    "text": "丹房那里你去讨过说法。辅药要从那里买，你得先把那口气咽下去。"
+   },
+   {
+    "when": {
+     "flag": "x_peer_refused"
+    },
+    "text": "那年你把内门的丹推了回去。这一回，丹药也得你自己挣。"
+   },
+   {
+    "when": {
+     "flag": "x_old31_gift"
+    },
+    "text": "廊下那个老修士给的药，你留了一味没吃，压在箱底，等的就是这一天。"
    }
   ]
  },
@@ -4058,8 +5698,66 @@
     "text": "什么也不留，添一行小字",
     "outcome": {
      "text": "你把墨研好了，一个字也没有写在自己的纸上。你在那张传了不知多少手的单子最底下，挨着那行小字，添了一行更小的：“寅时冲关。我也怕。”吹干，叠好，放回人人都拿得到的地方。然后把笔洗了，墨倒了。没有什么可交代的，这本身也是一种交代。往后哪一个寅时去闩那扇门，只看你自己了。",
-     "effects": []
+     "effects": [
+      {
+       "flag": "x_list_line",
+       "set": true
+      }
+     ]
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_dad_old"
+    },
+    "text": "柴房那只蒲草编的蒲团，你一直带在身边。坑坐出来了，又坐平了。"
+   },
+   {
+    "when": {
+     "flag": "x_sec_none"
+    },
+    "text": "闭关簿子上那第三栏，你当年空着没填。这一回躲不过去了。"
+   },
+   {
+    "when": {
+     "flag": "x_notes_kept"
+    },
+    "text": "那七张纸条还在贴身的衣袋里。第七张是空白的。"
+   },
+   {
+    "when": {
+     "flag": "x_who_asked"
+    },
+    "text": "看屋的人说过，有个后生对着墙洞说过一句“不怪你”。你一直没有回他。"
+   },
+   {
+    "when": {
+     "flag": "x_owned_up"
+    },
+    "text": "心口那张脸隔些日子还来坐一坐。后事的单子上，你替它也留了一行。"
+   },
+   {
+    "when": {
+     "all": [
+      {
+       "flag": "x_zouhuo_survived"
+      },
+      {
+       "not": {
+        "flag": "x_owned_up"
+       }
+      }
+     ]
+    },
+    "text": "你走过一回火。那夜在心口说话的那张脸，后来再没来过。冲关那三天，它多半要来。"
+   },
+   {
+    "when": {
+     "flag": "saved_shitou"
+    },
+    "text": "山下村的石头叔还硬朗。那年妖兽潮，是你抢下了他的药篓。信交给他，他会收着。"
    }
   ]
  },
@@ -4087,6 +5785,10 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "x_f_out",
+       "set": true
       }
      ]
     }
@@ -4100,6 +5802,10 @@
       {
        "stat": "cultivation",
        "add": 90
+      },
+      {
+       "flag": "x_f_on",
+       "set": true
       }
      ]
     }
@@ -4113,9 +5819,39 @@
       {
        "stat": "cultivation",
        "add": 60
+      },
+      {
+       "flag": "x_f_tally",
+       "set": true
       }
      ]
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_fisher_ask"
+    },
+    "text": "青石河上那个打鱼的老汉说过：有一个下来过，头发还是黑的，问他家的老屋怎么没了。"
+   },
+   {
+    "when": {
+     "flag": "x_epi_seen"
+    },
+    "text": "檐下那一夜，你见过气自己走的样子。如今它不走了，它停着，停得很稳。"
+   },
+   {
+    "when": {
+     "flag": "x_epi_missed"
+    },
+    "text": "那年檐下嘴边的那样东西，叫你伸手碰掉了。如今一坐四个月，它也没有回来。"
+   },
+   {
+    "when": {
+     "flag": "x_sec_short"
+    },
+    "text": "那回闭三个月，出来菜价涨了两文。如今一坐四个月，你连菜价也懒得问了。"
    }
   ]
  },
@@ -4140,6 +5876,18 @@
      "lore": "saw_world_end"
     },
     "text": "他等不到一二四〇年。没看见那一天算不算福气，你说不好。"
+   },
+   {
+    "when": {
+     "flag": "x_f_on"
+    },
+    "text": "你一坐就是一年半，托话的人在你门口来过两回。"
+   },
+   {
+    "when": {
+     "flag": "x_f_out"
+    },
+    "text": "出定那回门口积的十几张条子，你如今一张一张都收着。托话的这一张，你看见就动了身。"
    }
   ],
   "options": [
@@ -4170,6 +5918,10 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "x_friend_wine",
+       "set": true
       }
      ],
      "then": "x_f_peers_2"
@@ -4196,6 +5948,10 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "x_friend_gone",
+       "set": true
       }
      ]
     }
@@ -4209,6 +5965,10 @@
       {
        "stat": "cultivation",
        "add": 40
+      },
+      {
+       "flag": "x_friend_gone",
+       "set": true
       }
      ]
     }
@@ -4222,6 +5982,10 @@
       {
        "stat": "cultivation",
        "add": 50
+      },
+      {
+       "flag": "x_friend_gone",
+       "set": true
       }
      ]
     }
@@ -4316,6 +6080,50 @@
       }
      ]
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_list_line"
+    },
+    "text": "这一张是你后来照着抄的。原件你放回了人人拿得到的地方，最底下那行“我也怕”是你添的。"
+   },
+   {
+    "when": {
+     "flag": "x_f_tally"
+    },
+    "text": "门后那块记日子的木牌，已经换到第三块了。"
+   },
+   {
+    "when": {
+     "flag": "x_prep_alone"
+    },
+    "text": "护法之人那一栏，你当年什么也没掐。门闩换了一根粗的，就算数了。"
+   },
+   {
+    "when": {
+     "flag": "x_prep_bare"
+    },
+    "text": "阵旗、丹药那两栏，你当年空着，就那么冲了过去。"
+   },
+   {
+    "when": {
+     "flag": "x_friend_gone"
+    },
+    "text": "当年在炼气里同你一道熬的那一个，也送走了。认得你的人，又少了一个。"
+   },
+   {
+    "when": {
+     "flag": "x_friend_wine"
+    },
+    "text": "箱子里还有一只空酒壶，是坊市口那家烧刀子的。"
+   },
+   {
+    "when": {
+     "flag": "x_grave_swept"
+    },
+    "text": "后山朝东坡上那座坟，你每回出关都去拔一回草。"
    }
   ]
  }
