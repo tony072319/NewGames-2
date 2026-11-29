@@ -152,17 +152,35 @@
     "text": "引气入体",
     "check": {
      "attr": "gengu",
-     "base": 25,
+     "base": 0,
      "bonus": [
       {
        "when": {
-        "flag": "sect_disciple"
+        "flag": "x_felt_qi"
+       },
+       "add": 15
+      },
+      {
+       "when": {
+        "flag": "x_meridian"
        },
        "add": 20
       },
       {
        "when": {
+        "flag": "sect_disciple"
+       },
+       "add": 15
+      },
+      {
+       "when": {
         "item": "copper_charm"
+       },
+       "add": 10
+      },
+      {
+       "when": {
+        "lore": "knows_breathing"
        },
        "add": 10
       }

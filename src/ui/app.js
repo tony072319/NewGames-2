@@ -8,7 +8,7 @@ import * as screens from './screens.js';
 
 const app = document.getElementById('app');
 let game;
-const freshUi = () => ({ sub: null, panel: null, exportText: '', importFailed: false, confirmAbandon: false, setup: null, lastText: '', intro: '' });
+const freshUi = () => ({ sub: null, panel: null, exportText: '', importFailed: false, confirmAbandon: false, setup: null, lastText: '', lastOption: '', intro: '' });
 let ui = freshUi();
 
 function show(screen, html) {
@@ -50,7 +50,8 @@ function render() {
   const need = content.realms.find((r) => r.id === state.realm)?.need;
   show('turn', screens.turnScreen({
     phase, state: { ...state, need }, realmName: realmName(), intro: ui.intro,
-    actions: game.actions(), view: game.view(), result: game.result(), lastText: ui.lastText,
+    actions: game.actions(), view: game.view(), result: game.result(), lastText: ui.lastText, lastOption: ui.lastOption,
+    actionChanges: state.current?.actionChanges,
   }));
 }
 
@@ -97,8 +98,11 @@ const handlers = {
     ui.intro = origin?.text ?? ''; ui.lastText = ''; ui.setup = null;
   },
   'act'(el) { if (game.act(el.dataset.id)) ui.intro = ''; },
-  'option'(el) { const text = game.view()?.text ?? ''; if (game.choose(el.dataset.id)) ui.lastText = text; },
-  'next'() { if (game.next()) ui.lastText = ''; },
+  'option'(el) {
+    const view = game.view();
+    if (game.choose(el.dataset.id)) { ui.lastText = view?.text ?? ''; ui.lastOption = view?.options.find((o) => o.id === el.dataset.id)?.text ?? ''; }
+  },
+  'next'() { if (game.next()) { ui.lastText = ''; ui.lastOption = ''; } },
   'to-reincarnate'() { ui.sub = 'reincarnate'; },
   'carry'(el) { game.reincarnate({ type: el.dataset.type, id: el.dataset.id }); ui.sub = null; },
   'carry-none'() { game.reincarnate(null); ui.sub = null; },
@@ -121,6 +125,9 @@ async function boot() {
     let storage;
     try { storage = browserStorage(); storage.get('fangu.meta.v1'); } catch { storage = memoryStorage(); }
     const seed = (crypto.getRandomValues(new Uint32Array(1))[0]) >>> 0;
+    const labels = (list, cls) => (list ?? []).flatMap((x) => [x.name, ...(x.aliases ?? [])].filter(Boolean).map((label) => ({ label, cls })));
+    screens.setGlossary([...labels(content.npcs, 'npc'), ...labels(content.places, 'place'), ...labels(content.items, 'item'),
+      ...content.realms.filter((r) => r.id !== 'mortal').map((r) => ({ label: r.name, cls: 'realm' }))]);
     game = createGame({ content, storage, seed });
     safeRender();
   } catch (e) {

@@ -147,3 +147,49 @@ test('the real pack: no dead ends and a full simulated run still completes', () 
   const r = simulate(content, { lives: 150, seed: 2 });
   assert.equal(r.lives, 150);
 });
+
+// ---- presentation ----
+import { rich, paragraphs, turnScreen, setupScreen } from '../src/ui/screens.js';
+const glossary = [{ label: '阿蘅', cls: 'npc' }, { label: '青石镇', cls: 'place' }, { label: '青石', cls: 'place' }, { label: '木簪', cls: 'item' }];
+
+test('rich: names, places and items are marked, longest match first, speech is set apart', () => {
+  const html = rich('阿蘅在青石镇口说：“木簪你留着。”', glossary);
+  assert.ok(html.includes('<span class="hl npc">阿蘅</span>'));
+  assert.ok(html.includes('<span class="hl place">青石镇</span>'));
+  assert.ok(!html.includes('<span class="hl place">青石</span>镇'));
+  assert.ok(html.includes('<span class="say">“<span class="hl item">木簪</span>你留着。”</span>'));
+  assert.ok(rich('他说「走」。', []).includes('<span class="say">「走」</span>'));
+  assert.ok(rich('玄黄历一千零四十六年，冬至夜。', []).includes('<span class="hl time">玄黄历一千零四十六年</span>'));
+});
+test('rich: markup in the text is escaped before anything is highlighted', () => {
+  const html = rich('<img src=x onerror=1>阿蘅', glossary);
+  assert.ok(!html.includes('<img')); assert.ok(html.includes('<span class="hl npc">阿蘅</span>'));
+});
+test('paragraphs: long blocks are broken into short ones, speech starts its own', () => {
+  const long = '你走进镇子。街上没有人。风吹过空荡荡的集市，卷起几片枯叶。“谁在那里？”有人在暗处问。你没有回答。远处传来一声狗叫，然后又静了。';
+  const ps = paragraphs(long);
+  assert.ok(ps.length >= 3);
+  assert.equal(ps.join(''), long);
+  assert.ok(ps.some((p) => p.startsWith('“谁在那里？”')));
+  for (const p of ps) assert.ok([...p].length <= 90);
+  assert.deepEqual(paragraphs('短短一句。'), ['短短一句。']);
+  assert.deepEqual(paragraphs('甲。\n乙。'), ['甲。', '乙。']);
+});
+test('turn screen shows what changed after a choice and after an action', () => {
+  const state = { lifeNo: 1, name: 'n', age: 12, lifespan: 75, stones: 0, cultivation: 10, need: 100, startYear: 1000, attrs: { gengu: 1, wuxing: 1, xinxing: 1, qiyun: 1, jiashi: 1 } };
+  const res = turnScreen({ phase: 'result', state, realmName: '凡人', result: { text: 'r', changes: [{ text: '悟性 +1', tone: 'up' }, { text: '灵石 −3', tone: 'down' }] }, lastText: '' });
+  assert.ok(res.includes('悟性 +1') && res.includes('灵石 −3') && res.includes('chip up') && res.includes('chip down'));
+  const evt = turnScreen({ phase: 'event', state, realmName: '凡人', view: { text: 't', options: [] }, actionChanges: [{ text: '修为 +9', tone: 'up' }] });
+  assert.ok(evt.includes('修为 +9'));
+});
+test('status shows the stage within a realm and the year', () => {
+  const mk = (cultivation) => turnScreen({ phase: 'action', actions: [], realmName: '炼气', state: { lifeNo: 1, name: 'n', age: 20, lifespan: 120, stones: 0, cultivation, need: 200, startYear: 1000, attrs: { gengu: 1, wuxing: 1, xinxing: 1, qiyun: 1, jiashi: 1 } } });
+  assert.ok(mk(10).includes('炼气初入')); assert.ok(mk(100).includes('炼气小成')); assert.ok(mk(200).includes('炼气圆满'));
+  assert.ok(mk(10).includes('玄黄历 1008 年'));
+});
+test('talent cards carry their rarity class', () => {
+  const talents = [1, 2, 3, 4].map((r) => ({ id: 't' + r, name: 'n' + r, desc: 'd', rarity: r, negative: r === 1 }));
+  const html = setupScreen({ drawn: talents.map((t) => t.id), talents, picked: [], gender: null, attrs: { gengu: 0, wuxing: 0, xinxing: 0, qiyun: 0, jiashi: 0 }, left: 20, ready: false });
+  for (const r of [1, 2, 3, 4]) assert.ok(html.includes(`rarity-${r}`));
+  assert.ok(html.includes('negative'));
+});
