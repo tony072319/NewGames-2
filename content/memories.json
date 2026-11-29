@@ -47,5 +47,13 @@
   {"id":"mem_old","priority":22,"when":{"stat":"age","gte":150},"text":"你活过了一百五十岁。认得的人，一个一个都走在了你前头。"},
   {"id":"mem_mortal_old","priority":18,"when":{"all":[{"realm":"mortal"},{"stat":"age","gte":60}]},"text":"你在青石镇过完了一辈子。逢五逢十的大集，一场没落下。"},
   {"id":"mem_many","priority":12,"when":{"stat":"lifeNo","gte":10},"text":"十回往上了。镇上的石板路哪几块是松的，你闭着眼也数得出。"},
-  {"id":"mem_knows_sect","priority":10,"when":{"flag":"knows_sect"},"text":"你自小就知道山上有人会飞。知道归知道，够不着。"}
+  {"id":"mem_knows_sect","priority":10,"when":{"flag":"knows_sect"},"text":"你自小就知道山上有人会飞。知道归知道，够不着。"},
+  {"id":"mem_family_saved","priority":62,"when":{"flag":"f_family_saved"},"text":"血河渡外那座红墙庄子，你翻进去过。四口人上了船，船离岸时谁也没回头。"},
+  {"id":"mem_su_promise","priority":59,"when":{"all":[{"flag":"f_su_promise"},{"not":{"flag":"saved_su"}}]},"text":"苏晚晴答应过你，那一夜不站最前头。她说话一向算数。"},
+  {"id":"mem_grain_free","priority":54,"when":{"flag":"t_grain_free"},"text":"大旱那年你开了地窖，十二石谷子一上午分完。没有人抢。"},
+  {"id":"mem_drought_averted","priority":57,"when":{"flag":"f_drought_averted"},"text":"青石河源头那面旗，你在大旱之前就拔了。那一年河没有干，镇上谁也不知道为什么。"},
+  {"id":"mem_zhao_dead","priority":45,"when":{"flag":"j_zhao_dead"},"text":"黑松岭那颗人头换了二十两。他枕头底下只有半块豆饼，你记了一辈子。"},
+  {"id":"mem_aheng_promise","priority":47,"when":{"flag":"t_aheng_promise"},"text":"阿蘅她娘临走前拍过你的手背。你答应的事，你一直记着。"},
+  {"id":"mem_shoe","priority":40,"when":{"flag":"m_shoe_returned"},"text":"那只虎头鞋你还给了赵黑子。鞋头的虎眼，他拿拇指抹了很久。"},
+  {"id":"mem_xu_carried","priority":38,"when":{"flag":"o_xu_carried"},"text":"你替许不凡挑过一回粪担。坡不长，他却记了很多年。"}
 ]
