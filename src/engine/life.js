@@ -3,7 +3,7 @@ import { evalCond } from './conditions.js';
 import { applyEffects } from './effects.js';
 import { checkChance, rollCheck, chanceLabel } from './checks.js';
 import { renderText } from './text.js';
-import { LABELS } from './labels.js';
+import { LABELS, ATTR_NAMES } from './labels.js';
 import { availableActions, pickEvent, realmOf } from './select.js';
 import { summarize } from './changes.js';
 import { noteMentions } from './mentions.js';
@@ -46,7 +46,9 @@ export function act(ctx, actionId) {
   const found = noteMentions(ctx, event.text);
   if (found.places.length) state.here = found.places[0];
   // A chronicle or a follow-up can cut in front of what the player set out to do.
-  state.current = { event: event.id, actionChanges, action: actionId, forced: event.kind !== 'random' && event.kind !== 'fallback' };
+  // So can an event that may happen anywhere (no place, no activity): it found you.
+  const anywhere = event.kind === 'random' && !event.at && !event.actions;
+  state.current = { event: event.id, actionChanges, action: actionId, forced: (event.kind !== 'random' && event.kind !== 'fallback') || anywhere };
   state.phase = 'event';
   return true;
 }
@@ -73,7 +75,7 @@ export function eventView(ctx) {
     text: renderText(o.text, state),
     risk: isRisky(o),
     lore: Boolean(o.lore),
-    chanceLabel: o.check ? chanceLabel(checkChance(o.check, ctx)) : null,
+    chanceLabel: o.check ? `${chanceLabel(checkChance(o.check, ctx))} · 看${ATTR_NAMES[o.check.attr] ?? ''}` : null,
   }));
   if (options.length === 0) options.push({ id: CONTINUE, text: LABELS.continue, risk: false, lore: false, chanceLabel: null });
   return { text: parts.join('\n'), body, echoes, options };
@@ -93,6 +95,7 @@ export function choose(ctx, optionId) {
     if (option.check) {
       key = rollCheck(option.check, option.outcomes, ctx, rng);
       outcome = option.outcomes[key];
+      state.current.check = { attr: option.check.attr, key };
     } else {
       outcome = option.outcome;
     }

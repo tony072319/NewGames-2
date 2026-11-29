@@ -1,9 +1,12 @@
-// All sound is made in code with the Web Audio API: no audio files.
-// Background: slow plucked notes on a pentatonic scale over a soft drone.
+// Background music: free tracks in audio/ (see audio/CREDITS.md), played in turn.
+// If they cannot be loaded, slow plucked notes made in code take their place.
+// Effects are made in code with the Web Audio API.
 // Effects: a wood tap for buttons, a chime for results, a gong for breakthroughs, a low bell for death.
 
 const KEY = 'fangu.settings.v1';
 const DEFAULTS = { music: 0.5, sfx: 0.6 };
+// The short guzheng loop comes back between the longer pieces.
+const PLAYLIST = ['audio/lotus-pond.mp3', 'audio/east-1.mp3', 'audio/lotus-pond.mp3', 'audio/east-2.mp3', 'audio/lotus-pond.mp3', 'audio/east-3.mp3'];
 // D pentatonic (宫商角徵羽) over two octaves.
 const SCALE = [146.83, 164.81, 185.0, 220.0, 246.94, 293.66, 329.63, 369.99, 440.0, 493.88];
 
@@ -13,7 +16,9 @@ function load(storage) {
 
 export function createSound(storage = globalThis.localStorage) {
   const settings = load(storage);
+  let trackBus = null;
   let ctx = null, musicBus = null, sfxBus = null, timer = null, drone = null;
+  let player = null, track = Math.floor(Math.random() * PLAYLIST.length), failed = 0;
   const save = () => { try { storage?.setItem(KEY, JSON.stringify(settings)); } catch { /* private mode */ } };
 
   function init() {
@@ -29,6 +34,8 @@ export function createSound(storage = globalThis.localStorage) {
     const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 2200;
     delay.connect(feedback); feedback.connect(tone); tone.connect(delay); delay.connect(master);
     musicBus = ctx.createGain(); musicBus.connect(master); musicBus.connect(delay);
+    // Recorded music goes straight out, not through the echo meant for the plucks.
+    trackBus = ctx.createGain(); trackBus.connect(master);
     sfxBus = ctx.createGain(); sfxBus.connect(master);
     apply();
     return true;
@@ -38,6 +45,7 @@ export function createSound(storage = globalThis.localStorage) {
     if (!ctx) return;
     const t = ctx.currentTime;
     musicBus.gain.setTargetAtTime(settings.music * 0.5, t, 0.1);
+    trackBus.gain.setTargetAtTime(settings.music * 0.9, t, 0.1);
     sfxBus.gain.setTargetAtTime(settings.sfx * 0.6, t, 0.05);
     if (settings.music > 0) startMusic(); else stopMusic();
   }
@@ -59,6 +67,27 @@ export function createSound(storage = globalThis.localStorage) {
   }
 
   function startMusic() {
+    if (!ctx) return;
+    if (failed < PLAYLIST.length && typeof Audio !== 'undefined') return startTracks();
+    startPlucks();
+  }
+
+  function startTracks() {
+    if (player) { if (player.paused) player.play().catch(() => {}); return; }
+    player = new Audio();
+    player.preload = 'auto';
+    ctx.createMediaElementSource(player).connect(trackBus);
+    const next = () => { track = (track + 1) % PLAYLIST.length; player.src = PLAYLIST[track]; player.play().catch(() => {}); };
+    player.addEventListener('ended', next);
+    player.addEventListener('error', () => {
+      failed += 1;
+      if (failed >= PLAYLIST.length) { player.pause(); startPlucks(); } else next();
+    });
+    player.src = PLAYLIST[track];
+    player.play().catch(() => {});
+  }
+
+  function startPlucks() {
     if (timer || !ctx) return;
     drone = [73.42, 110.0].map((f, i) => {
       const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
@@ -80,6 +109,7 @@ export function createSound(storage = globalThis.localStorage) {
   }
 
   function stopMusic() {
+    player?.pause();
     clearTimeout(timer); timer = null;
     for (const d of drone ?? []) { d.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.3); d.o.stop(ctx.currentTime + 2); }
     drone = null;

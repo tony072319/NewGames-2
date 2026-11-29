@@ -123,7 +123,7 @@ export function createGame({ content, storage, seed }) {
     actions: () => (state && phase === 'action' ? availableActions(ctx()) : []),
     act: (id) => phase === 'action' && step((c) => life.act(c, id)),
     view: () => (state && phase === 'event' ? life.eventView(ctx()) : null),
-    result: () => (state && phase === 'result' ? { text: state.current.resultText, key: state.current.resultKey, changes: state.current.changes ?? [] } : null),
+    result: () => (state && phase === 'result' ? { text: state.current.resultText, key: state.current.resultKey, check: state.current.check ?? null, changes: state.current.changes ?? [] } : null),
     choose: (id) => phase === 'event' && step((c) => life.choose(c, id)),
     next: () => phase === 'result' && step((c) => life.next(c)),
     ending: () => (state && phase === 'dead' ? endingOf(ctx()) : null),

@@ -145,6 +145,7 @@
   "x_clean_med",
   "z_end_break",
   "z_end_seize",
-  "z_end_help"
+  "z_end_help",
+  "no_parents"
  ]
 }

@@ -1,5 +1,5 @@
 // Pure render functions: (view model) -> HTML string. No game logic here.
-import { LABELS, ATTR_NAMES } from '../engine/labels.js';
+import { LABELS, ATTR_NAMES, ATTR_HELP, RESULT_NAMES } from '../engine/labels.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let GLOSSARY = [];
@@ -126,8 +126,8 @@ export function setupScreen({ drawn, talents, picked, gender, name, nameOk, attr
       <h3>属性（剩余 ${left} 点）</h3>
       <div class="stack">
         ${Object.keys(ATTR_NAMES).map((k) => `
-          <div class="row">
-            <span>${ATTR_NAMES[k]}</span>
+          <div class="row attr-row">
+            <span class="attr-name">${ATTR_NAMES[k]}<small>${ATTR_HELP[k]}</small></span>
             <span class="stepper">
               <button data-action="attr-minus" data-attr="${k}" aria-label="${ATTR_NAMES[k]}减一" ${attrs[k] <= 0 ? 'disabled' : ''}>−</button>
               <output>${esc(attrs[k])}</output>
@@ -194,6 +194,7 @@ export function turnScreen(vm) {
     body = `
       ${vm.lastText ? `<details class="recall"><summary>前文</summary><div class="prose dim">${paras(vm.lastText)}</div></details>` : ''}
       ${vm.lastOption ? `<p class="picked">▸ ${esc(vm.lastOption)}</p>` : ''}
+      ${vm.result.check ? `<p class="verdict ${esc(vm.result.check.key)}">${esc(ATTR_NAMES[vm.result.check.attr] ?? '')}判定 · <b>${RESULT_NAMES[vm.result.check.key] ?? ''}</b></p>` : ''}
       <section class="result-card"><div class="prose story">${paras(vm.result.text) || '<p>日子就这样过去了。</p>'}</div>${chips(vm.result.changes)}</section>
       <div class="stack" style="margin-top: var(--gap-6)"><button class="primary" data-action="next">继续</button></div>`;
   }
@@ -334,6 +335,7 @@ export function menuPanel({ music, sfx, inLife, canWipe, confirm }) {
         <button class="primary" data-action="menu-close">继续</button>
         ${inLife ? '<button class="choice" data-action="menu-title">返回标题</button>' : ''}
         ${inLife ? (confirm === 'restart' ? ask('restart', '这一世的进度会被舍弃，直接重新投胎。前世的见闻、图鉴都会保留。', 'menu-restart-yes') : '<button class="choice" data-action="menu-restart">重开这一世</button>') : ''}
+        <details class="credits"><summary>音乐来源</summary><p class="note">Lotus Pond — BiteMe Games（CC0）<br>Mugen no Yama、Michi no Tankyū、Michi naru Umi — RUSTED MUSIC STUDIO（CC BY 4.0，rustedstudio.itch.io）</p></details>
         ${canWipe ? (confirm === 'wipe' ? ask('wipe', '所有轮回、前世见闻、图鉴都会清空，从第一世重新开始。这一步不能撤回。', 'menu-wipe-yes') : '<button class="choice" data-action="menu-wipe">从头再来（清空一切）</button>') : ''}
       </div>
     </section>`;

@@ -95,3 +95,30 @@ test('starting over wipes every life, past-life memories and the codex', async (
   const again = createGame({ content, storage, seed: 9 });
   assert.equal(again.meta.lives, 0); assert.equal(again.hasSave(), false);
 });
+
+test('{亲:…|…} picks the wording for a life with or without parents', async () => {
+  const { renderText } = await import('../src/engine/text.js');
+  const t = '{亲:你爹在地里|你一个人}干活。';
+  assert.equal(renderText(t, { name: 'x', gender: 'm', flags: {} }), '你爹在地里干活。');
+  assert.equal(renderText(t, { name: 'x', gender: 'm', flags: { no_parents: true } }), '你一个人干活。');
+});
+
+test('a foundling or an orphan talent has no parents', () => {
+  const orphan = newLife(content, newMeta(), createRng(1), { ...choice(), talents: ['t_orphan', 't_sturdy', 't_calm'] });
+  assert.equal(orphan.flags.no_parents, true);
+});
+
+test('a checked choice records which attribute was tested and how it went', () => {
+  const c = miniContent([{ id: 'e', text: 't', options: [{ id: 'c', text: 'c', check: { attr: 'xinxing', base: 200 }, outcomes: { success: { text: 'ok', effects: [] }, fail: { text: 'no', effects: [] } } }] }]);
+  const ctx = makeCtx(1, c);
+  act(ctx, 'a1'); choose(ctx, 'c');
+  assert.deepEqual(ctx.state.current.check, { attr: 'xinxing', key: 'success' });
+});
+
+test('an event that can happen anywhere is shown as having found you', () => {
+  const c = miniContent([{ id: 'e', text: 't', options: [opt()] }]);
+  c.actions[1].at = ['field'];
+  const ctx = makeCtx(1, c);
+  act(ctx, 'a1');
+  assert.equal(ctx.state.current.forced, true);
+});

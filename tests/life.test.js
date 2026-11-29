@@ -61,7 +61,7 @@ test('view: text templating, lore text, option filtering and markers', () => {
   assert.equal(v.text, ctx.state.name + '来了。');
   assert.deepEqual(v.options.map((o) => o.id), ['safe', 'risky', 'flagged']);
   assert.deepEqual(v.options[0], { id: 'safe', text: 'safe', risk: false, lore: false, chanceLabel: null });
-  assert.equal(v.options[1].risk, true); assert.match(v.options[1].chanceLabel, /^把握：.成$/);
+  assert.equal(v.options[1].risk, true); assert.match(v.options[1].chanceLabel, /^把握：.成 · 看根骨$/);
   assert.equal(v.options[2].risk, true);
   ctx.meta.lore.k = true;
   v = eventView(ctx);

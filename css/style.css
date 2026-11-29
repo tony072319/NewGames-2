@@ -323,3 +323,16 @@ textarea { width: 100%; min-height: 6rem; font: 0.9375rem/1.5 ui-monospace, mono
 .slider output { flex: 0 0 2.5em; text-align: right; color: var(--muted); }
 .danger { background: var(--accent); border-color: var(--accent); color: var(--on-accent); text-align: center; }
 .pair .danger, .pair button { text-align: center; }
+
+/* ---- attribute help, check verdicts ---- */
+.attr-row { align-items: flex-start; }
+.attr-name { display: flex; flex-direction: column; }
+.attr-name small { font-family: var(--font-ui); font-size: var(--size-xs); color: var(--muted); line-height: 1.5; max-width: 15em; }
+.attr-row .stepper { flex: 0 0 auto; padding-top: var(--gap-1); }
+.verdict { margin-top: var(--gap-4); font-family: var(--font-ui); font-size: var(--size-s); text-align: center; padding: var(--gap-2); border-radius: var(--radius); border: 1px solid currentColor; }
+.verdict b { font-family: var(--font-title); font-size: 1.15rem; font-weight: normal; letter-spacing: 0.2em; margin-left: var(--gap-2); }
+.verdict.crit { color: var(--r5); background: color-mix(in srgb, var(--r5) 10%, transparent); }
+.verdict.success { color: var(--up); background: color-mix(in srgb, var(--up) 8%, transparent); }
+.verdict.fail { color: var(--down); background: color-mix(in srgb, var(--down) 8%, transparent); }
+.verdict.fumble { color: #fff; background: var(--down); border-color: var(--down); }
+.credits summary { font-family: var(--font-ui); font-size: var(--size-s); color: var(--muted); min-height: var(--tap); display: flex; align-items: center; cursor: pointer; }

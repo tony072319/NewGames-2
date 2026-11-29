@@ -6,7 +6,7 @@
   {"id":"t_heir","name":"薄有家底","desc":"家里还剩几亩好田。家世+2，灵石+5。","rarity":1,"negative":false,"effects":[{"attr":"jiashi","add":2},{"stat":"stones","add":5}]},
   {"id":"t_lame","name":"先天跛足","desc":"一条腿使不上力。根骨-2。","rarity":1,"negative":true,"effects":[{"attr":"gengu","add":-2}]},
   {"id":"t_jinx","name":"命犯太岁","desc":"喝凉水都塞牙。气运-2。","rarity":1,"negative":true,"effects":[{"attr":"qiyun","add":-2}]},
-  {"id":"t_orphan","name":"无亲无故","desc":"没人管你，也没人帮你。家世-2，心性+1。","rarity":2,"negative":true,"effects":[{"attr":"jiashi","add":-2},{"attr":"xinxing","add":1}]},
+  {"id":"t_orphan","name":"无亲无故","desc":"没人管你，也没人帮你。家世-2，心性+1。","rarity":2,"negative":true,"effects":[{"attr":"jiashi","add":-2},{"attr":"xinxing","add":1},{"flag":"no_parents","set":true}]},
   {"id":"t_longlife","name":"龟息之相","desc":"呼吸绵长，天生耐活。寿元+15。","rarity":2,"negative":false,"effects":[{"stat":"lifespan","add":15}]},
   {"id":"t_sword_heart","name":"剑心通明","desc":"握剑便知剑意。根骨+2，悟性+2。","rarity":4,"negative":false,"effects":[{"attr":"gengu","add":2},{"attr":"wuxing","add":2}]},
   {"id":"t_old_soul","name":"宿慧未泯","desc":"梦里总有不属于这一世的事。悟性+3，心性+1。","rarity":4,"negative":false,"effects":[{"attr":"wuxing","add":3},{"attr":"xinxing","add":1}]},
