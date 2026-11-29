@@ -20,6 +20,7 @@ test('phases from title through a turn', () => {
   assert.equal(g.act(g.actions()[0].id), true); assert.equal(g.phase, 'event');
   assert.equal(g.choose(g.view().options[0].id), true); assert.equal(g.phase, 'result');
   assert.equal(g.next(), true);
+  while (g.phase === 'event') { g.choose(g.view().options[0].id); g.next(); }   // later beats of the same scene
   assert.ok(['action', 'dead'].includes(g.phase));
 });
 test('calls in the wrong phase are harmless', () => {

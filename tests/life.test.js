@@ -26,6 +26,8 @@ test('full turn on the placeholder pack with wrong-phase calls ignored', () => {
   assert.equal(choose(ctx, v.options[0].id), false); assert.deepEqual(ctx.state, snap);
   assert.equal(act(ctx, a[0].id), false); assert.deepEqual(ctx.state, snap);
   assert.equal(next(ctx), true);
+  while (ctx.state.phase === 'event') { choose(ctx, eventView(ctx).options[0].id); next(ctx); }   // later beats of the same scene
+  if (ctx.state.phase === 'dead') return;
   assert.equal(ctx.state.turn, 1); assert.equal(ctx.state.age, 13); assert.equal(ctx.state.phase, 'action');
   assert.equal(ctx.state.current, null);
 });

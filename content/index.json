@@ -9,7 +9,8 @@
     "events/b3_outer.json",
     "events/b4_market.json",
     "events/b5_fall.json",
-    "events/b6_late.json"
+    "events/b6_late.json",
+    "events/b7_cultivation.json"
   ],
   "files": {
     "realms": "realms.json",

@@ -251,6 +251,42 @@
         "gte": 7
        },
        "add": 10
+      },
+      {
+       "when": {
+        "flag": "x_guardian"
+       },
+       "add": 10
+      },
+      {
+       "when": {
+        "flag": "x_prepared"
+       },
+       "add": 10
+      },
+      {
+       "when": {
+        "flag": "x_settled"
+       },
+       "add": 5
+      },
+      {
+       "when": {
+        "flag": "x_clean_med"
+       },
+       "add": 8
+      },
+      {
+       "when": {
+        "flag": "x_dandu"
+       },
+       "add": -12
+      },
+      {
+       "when": {
+        "item": "foundation_pill"
+       },
+       "add": 25
       }
      ]
     },
