@@ -4,7 +4,7 @@ import { applyEffects } from './effects.js';
 import { checkChance, rollCheck, chanceLabel } from './checks.js';
 import { renderText } from './text.js';
 import { LABELS, ATTR_NAMES } from './labels.js';
-import { availableActions, pickEvent, realmOf } from './select.js';
+import { availableActions, pickEvent, realmOf, sameYearChronicle } from './select.js';
 import { summarize } from './changes.js';
 import { noteMentions } from './mentions.js';
 
@@ -48,7 +48,8 @@ export function act(ctx, actionId) {
   // A chronicle or a follow-up can cut in front of what the player set out to do.
   // So can an event that may happen anywhere (no place, no activity): it found you.
   const anywhere = event.kind === 'random' && !event.at && !event.actions;
-  state.current = { event: event.id, actionChanges, action: actionId, forced: (event.kind !== 'random' && event.kind !== 'fallback') || anywhere };
+  state.current = { event: event.id, actionChanges, action: actionId, forced: (event.kind !== 'random' && event.kind !== 'fallback') || anywhere,
+    ...(event.kind === 'chronicle' ? { chronicleYear: event.year } : {}) };
   state.phase = 'event';
   return true;
 }
@@ -118,10 +119,18 @@ export function next(ctx) {
   const { state } = ctx;
   if (state.phase !== 'result') return false;
   // A scene continues in the same moment: no time passes between its beats.
+  const year = state.current.chronicleYear;
   if (state.current.then && !state.pendingDeath) {
     const event = ctx.content.eventById.get(state.current.then);
     enter(ctx, event);
-    state.current = { event: event.id };
+    state.current = { event: event.id, ...(year != null ? { chronicleYear: year } : {}) };
+    state.phase = 'event';
+    return true;
+  }
+  const twin = year != null && !state.pendingDeath ? sameYearChronicle(ctx, year) : null;
+  if (twin) {
+    enter(ctx, twin);
+    state.current = { event: twin.id, chronicleYear: year };
     state.phase = 'event';
     return true;
   }

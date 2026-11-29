@@ -23,7 +23,8 @@ export function paragraphs(text) {
   for (const block of String(text ?? '').split('\n').filter(Boolean)) {
     const units = [];
     for (const seg of block.match(/“[^”]*”|「[^」]*」|[^“「]+/g) ?? []) {
-      if (/^[“「]/.test(seg)) units.push({ t: seg, speech: true });
+      // A quoted word or two (“勤”字) stays in the sentence; only real speech gets its own paragraph.
+      if (/^[“「]/.test(seg) && [...seg].length > 6) units.push({ t: seg, speech: true });
       else for (const sentence of seg.match(/[^。！？…]*[。！？…]+|[^。！？…]+$/g) ?? [seg]) units.push({ t: sentence, speech: false });
     }
     let cur = '', hasSpeech = false, tail = false;

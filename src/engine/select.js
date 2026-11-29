@@ -94,3 +94,10 @@ export function pickEvent(ctx, actionId) {
     (!e.actions || e.actions.includes(base)) && fitsPlace(e, action) && allowedByLimit(e, ctx) && evalCond(e.when, ctx));
   return rng.weighted(candidates, (e) => weightOf(e, state) * (preferred(e, action?.prefer) ? PREFER_BOOST : 1)) ?? content.fallbackEvent;
 }
+
+// Another chronicle set in the same year, still waiting: it happens the same day, not years later.
+export function sameYearChronicle(ctx, year) {
+  const { state, content } = ctx;
+  return content.events.find((e) => e.kind === 'chronicle' && e.year === year && !state.seen[e.id] &&
+    inStage(e, state.realm) && evalCond(e.when, ctx)) ?? null;
+}

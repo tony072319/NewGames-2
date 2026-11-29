@@ -129,3 +129,27 @@ test('an orphan is always the foundling of the temple', () => {
     assert.equal(life.origin, 'foundling');
   }
 });
+
+test('a sect disciple living on the mountain is not offered town errands', async () => {
+  const { availableActions } = await import('../src/engine/select.js');
+  const ctx = makeCtx(5);
+  ctx.state.flags.sect_disciple = true;
+  for (let i = 0; i < 20; i++) {
+    ctx.state.offered = null;
+    for (const a of availableActions(ctx)) assert.ok(!['m_butcher', 'm_farm', 'm_school', 'm_market'].includes(a.id), a.id);
+  }
+});
+
+test('two chronicles of the same year happen the same day', async () => {
+  const { next } = await import('../src/engine/life.js');
+  const c = miniContent([
+    { id: 'c1', kind: 'chronicle', year: 1000, text: 't', options: [opt()] },
+    { id: 'c2', kind: 'chronicle', year: 1000, text: 't', options: [opt()] },
+  ]);
+  const ctx = makeCtx(1, c);
+  act(ctx, 'a1'); assert.equal(ctx.state.current.event, 'c1');
+  choose(ctx, 'o1'); next(ctx);
+  assert.equal(ctx.state.phase, 'event'); assert.equal(ctx.state.current.event, 'c2'); assert.equal(ctx.state.turn, 0);
+  choose(ctx, 'o1'); next(ctx);
+  assert.equal(ctx.state.phase, 'action'); assert.equal(ctx.state.turn, 1);
+});

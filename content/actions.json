@@ -158,7 +158,25 @@
   "desc": "镇口那座破庙，墙根底下总蹲着个摆弄铜钱的老乞丐。",
   "base": "socialize",
   "when": {
-   "realm": "mortal"
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "flag": "sect_disciple"
+       },
+       {
+        "not": {
+         "flag": "left_sect"
+        }
+       }
+      ]
+     }
+    }
+   ]
   },
   "prefer": {
    "npc": "sanqian"
@@ -183,6 +201,20 @@
     {
      "stat": "year",
      "lte": 1028
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "flag": "sect_disciple"
+       },
+       {
+        "not": {
+         "flag": "left_sect"
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -201,7 +233,25 @@
   "desc": "背上竹篓进山。好东西旁边，总有东西守着。",
   "base": "venture",
   "when": {
-   "realm": "mortal"
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "flag": "sect_disciple"
+       },
+       {
+        "not": {
+         "flag": "left_sect"
+        }
+       }
+      ]
+     }
+    }
+   ]
   },
   "weight": 10,
   "effects": [
@@ -232,6 +282,20 @@
      "not": {
       "met": "aheng"
      }
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "flag": "sect_disciple"
+       },
+       {
+        "not": {
+         "flag": "left_sect"
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -261,6 +325,20 @@
     },
     {
      "met": "aheng"
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "flag": "sect_disciple"
+       },
+       {
+        "not": {
+         "flag": "left_sect"
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -295,6 +373,20 @@
        "flag": "saved_chen"
       }
      ]
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "flag": "sect_disciple"
+       },
+       {
+        "not": {
+         "flag": "left_sect"
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -319,7 +411,25 @@
   "desc": "逢五逢十，街角支个摊，卖些山货。",
   "base": "work",
   "when": {
-   "realm": "mortal"
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "flag": "sect_disciple"
+       },
+       {
+        "not": {
+         "flag": "left_sect"
+        }
+       }
+      ]
+     }
+    }
+   ]
   },
   "weight": 10,
   "effects": [
@@ -339,7 +449,25 @@
   "desc": "沈掌柜收药，也放钱，消息比谁都灵通。",
   "base": "work",
   "when": {
-   "realm": "mortal"
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "flag": "sect_disciple"
+       },
+       {
+        "not": {
+         "flag": "left_sect"
+        }
+       }
+      ]
+     }
+    }
+   ]
   },
   "prefer": {
    "npc": "shen_zhanggui"
@@ -362,7 +490,25 @@
   "desc": "春种秋收，一天接着一天。",
   "base": "work",
   "when": {
-   "realm": "mortal"
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "flag": "sect_disciple"
+       },
+       {
+        "not": {
+         "flag": "left_sect"
+        }
+       }
+      ]
+     }
+    }
+   ]
   },
   "weight": 6,
   "effects": [
@@ -390,6 +536,20 @@
     {
      "stat": "age",
      "gte": 14
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "flag": "sect_disciple"
+       },
+       {
+        "not": {
+         "flag": "left_sect"
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -416,6 +576,20 @@
     {
      "stat": "age",
      "gte": 15
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "flag": "sect_disciple"
+       },
+       {
+        "not": {
+         "flag": "left_sect"
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -441,6 +615,20 @@
     },
     {
      "flag": "j_biao_hand"
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "flag": "sect_disciple"
+       },
+       {
+        "not": {
+         "flag": "left_sect"
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -471,6 +659,20 @@
     },
     {
      "flag": "j_zhao_met"
+    },
+    {
+     "not": {
+      "all": [
+       {
+        "flag": "sect_disciple"
+       },
+       {
+        "not": {
+         "flag": "left_sect"
+        }
+       }
+      ]
+     }
     }
    ]
   },
