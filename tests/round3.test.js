@@ -122,3 +122,10 @@ test('an event that can happen anywhere is shown as having found you', () => {
   act(ctx, 'a1');
   assert.equal(ctx.state.current.forced, true);
 });
+
+test('an orphan is always the foundling of the temple', () => {
+  for (let s = 1; s < 30; s++) {
+    const life = newLife(content, newMeta(), createRng(s), { ...choice(), talents: ['t_orphan', 't_sturdy', 't_calm'] });
+    assert.equal(life.origin, 'foundling');
+  }
+});
