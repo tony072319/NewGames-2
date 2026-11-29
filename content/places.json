@@ -1,0 +1,108 @@
+[
+ {
+  "id": "p0",
+  "name": "青石镇",
+  "aliases": []
+ },
+ {
+  "id": "p1",
+  "name": "青石河",
+  "aliases": []
+ },
+ {
+  "id": "p2",
+  "name": "后山",
+  "aliases": []
+ },
+ {
+  "id": "p3",
+  "name": "安平县城",
+  "aliases": [
+   "县城"
+  ]
+ },
+ {
+  "id": "p4",
+  "name": "青云山",
+  "aliases": []
+ },
+ {
+  "id": "p5",
+  "name": "青云门",
+  "aliases": []
+ },
+ {
+  "id": "p6",
+  "name": "青石坊市",
+  "aliases": [
+   "坊市"
+  ]
+ },
+ {
+  "id": "p7",
+  "name": "黑风谷",
+  "aliases": []
+ },
+ {
+  "id": "p8",
+  "name": "玄水泽",
+  "aliases": []
+ },
+ {
+  "id": "p9",
+  "name": "玄水宫",
+  "aliases": []
+ },
+ {
+  "id": "p10",
+  "name": "血河宗",
+  "aliases": []
+ },
+ {
+  "id": "p11",
+  "name": "血河渡",
+  "aliases": []
+ },
+ {
+  "id": "p12",
+  "name": "黑松岭",
+  "aliases": []
+ },
+ {
+  "id": "p13",
+  "name": "破庙",
+  "aliases": []
+ },
+ {
+  "id": "p14",
+  "name": "藏经阁",
+  "aliases": []
+ },
+ {
+  "id": "p15",
+  "name": "万宝楼",
+  "aliases": []
+ },
+ {
+  "id": "p16",
+  "name": "山下村",
+  "aliases": []
+ },
+ {
+  "id": "p17",
+  "name": "安平镖局",
+  "aliases": [
+   "镖局"
+  ]
+ },
+ {
+  "id": "p18",
+  "name": "丹房",
+  "aliases": []
+ },
+ {
+  "id": "p19",
+  "name": "演武场",
+  "aliases": []
+ }
+]

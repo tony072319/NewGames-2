@@ -13,6 +13,13 @@ export async function loadContent(readJson) {
     if (content.eventById.has(e.id)) throw new Error(`duplicate event id: ${e.id}`);
     content.eventById.set(e.id, e);
   }
+  // Work out who each event is about from the names that appear in its text.
+  const names = (content.npcs ?? []).flatMap((n) => [n.name, ...(n.aliases ?? [])].filter(Boolean).map((label) => [label, n.id]));
+  for (const e of content.events) {
+    if (Array.isArray(e.about)) continue;
+    const blob = JSON.stringify(e);
+    e.about = [...new Set(names.filter(([label]) => blob.includes(label)).map(([, id]) => id))];
+  }
   const fallbacks = content.events.filter((e) => e.kind === 'fallback');
   if (fallbacks.length !== 1) throw new Error('need exactly one fallback event');
   content.fallbackEvent = fallbacks[0];

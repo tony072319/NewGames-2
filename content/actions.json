@@ -1,7 +1,887 @@
 [
-  {"id": "breakthrough", "name": "尝试突破", "desc": "修为已满，冲击下一境。成则脱胎换骨，败则折损寿元。", "priority": 100, "effects": []},
-  {"id": "cultivate", "name": "闭门修炼", "desc": "打坐吐纳，积攒修为。", "priority": 40, "effects": [{"stat": "cultivation", "add": 20}]},
-  {"id": "venture", "name": "外出历练", "desc": "走出去，机缘与凶险都在路上。", "priority": 30, "effects": [{"stat": "cultivation", "add": 5}]},
-  {"id": "socialize", "name": "结交同道", "desc": "多个朋友多条路，也多一分牵扯。", "priority": 20, "effects": []},
-  {"id": "work", "name": "经营营生", "desc": "挣些灵石银钱，修行处处要用。", "priority": 10, "effects": [{"stat": "stones", "add": 3}]}
+ {
+  "id": "breakthrough",
+  "name": "尝试突破",
+  "desc": "修为已满，冲击下一境。成则脱胎换骨，败则折损寿元。",
+  "effects": []
+ },
+ {
+  "id": "m_sit_blind",
+  "name": "学着打坐",
+  "desc": "没有法门，只是照听来的样子盘腿闭眼，几乎练不出什么。",
+  "base": "cultivate",
+  "when": {
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "not": {
+      "item": "old_book"
+     }
+    },
+    {
+     "not": {
+      "lore": "knows_breathing"
+     }
+    },
+    {
+     "not": {
+      "flag": "sect_disciple"
+     }
+    },
+    {
+     "not": {
+      "item": "copper_charm"
+     }
+    }
+   ]
+  },
+  "weight": 14,
+  "effects": [
+   {
+    "stat": "cultivation",
+    "add": 2
+   }
+  ]
+ },
+ {
+  "id": "m_sit_book",
+  "name": "照残书吐纳",
+  "desc": "翻开那本没有封皮的旧书，一口气一口气地照着喘。",
+  "base": "cultivate",
+  "when": {
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "item": "old_book"
+    }
+   ]
+  },
+  "weight": 14,
+  "effects": [
+   {
+    "stat": "cultivation",
+    "add": 9
+   }
+  ]
+ },
+ {
+  "id": "m_sit_past",
+  "name": "用前世的吐纳法",
+  "desc": "这套呼吸的快慢，你上辈子就会了。",
+  "base": "cultivate",
+  "when": {
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "lore": "knows_breathing"
+    }
+   ]
+  },
+  "weight": 14,
+  "effects": [
+   {
+    "stat": "cultivation",
+    "add": 10
+   }
+  ]
+ },
+ {
+  "id": "m_sit_charm",
+  "name": "握着铜钱打坐",
+  "desc": "三枚铜钱贴在掌心，温温的，气息跟着稳下来。",
+  "base": "cultivate",
+  "when": {
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "item": "copper_charm"
+    }
+   ]
+  },
+  "weight": 10,
+  "effects": [
+   {
+    "stat": "cultivation",
+    "add": 8
+   }
+  ]
+ },
+ {
+  "id": "m_sit_sect",
+  "name": "按入门心法打坐",
+  "desc": "山上发的入门心法只有三页，每一页都要坐上很久。",
+  "base": "cultivate",
+  "when": {
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "flag": "sect_disciple"
+    }
+   ]
+  },
+  "weight": 14,
+  "effects": [
+   {
+    "stat": "cultivation",
+    "add": 12
+   }
+  ]
+ },
+ {
+  "id": "m_temple",
+  "name": "去破庙坐坐",
+  "desc": "镇口那座破庙，墙根底下总蹲着个摆弄铜钱的老乞丐。",
+  "base": "socialize",
+  "when": {
+   "realm": "mortal"
+  },
+  "prefer": {
+   "npc": "sanqian"
+  },
+  "weight": 10,
+  "effects": []
+ },
+ {
+  "id": "m_school",
+  "name": "去私塾听讲",
+  "desc": "周秀才讲完正课，总爱说些山野怪谈。",
+  "base": "work",
+  "when": {
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "stat": "year",
+     "lte": 1028
+    }
+   ]
+  },
+  "prefer": {
+   "npc": "zhou_xiucai"
+  },
+  "weight": 10,
+  "effects": []
+ },
+ {
+  "id": "m_herb",
+  "name": "上后山采药",
+  "desc": "背上竹篓进山。好东西旁边，总有东西守着。",
+  "base": "venture",
+  "when": {
+   "realm": "mortal"
+  },
+  "weight": 10,
+  "effects": [
+   {
+    "stat": "stones",
+    "add": 1
+   }
+  ]
+ },
+ {
+  "id": "m_aheng",
+  "name": "找阿蘅上山",
+  "desc": "她认得后山每一条小路。",
+  "base": "socialize",
+  "when": {
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "stat": "year",
+     "lte": 1011
+    }
+   ]
+  },
+  "prefer": {
+   "npc": "aheng"
+  },
+  "weight": 12,
+  "effects": []
+ },
+ {
+  "id": "m_butcher",
+  "name": "到肉铺帮工",
+  "desc": "陈屠户话少，下刀极准。帮一天工，管一顿肉。",
+  "base": "work",
+  "when": {
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "any": [
+      {
+       "stat": "year",
+       "lte": 1003
+      },
+      {
+       "flag": "saved_chen"
+      }
+     ]
+    }
+   ]
+  },
+  "prefer": {
+   "npc": "chen_tuhu"
+  },
+  "weight": 10,
+  "effects": [
+   {
+    "stat": "stones",
+    "add": 1
+   }
+  ]
+ },
+ {
+  "id": "m_market",
+  "name": "赶大集摆摊",
+  "desc": "逢五逢十，街角支个摊，卖些山货。",
+  "base": "work",
+  "when": {
+   "realm": "mortal"
+  },
+  "weight": 10,
+  "effects": [
+   {
+    "stat": "stones",
+    "add": 2
+   }
+  ]
+ },
+ {
+  "id": "m_pharmacy",
+  "name": "去药铺走一趟",
+  "desc": "沈掌柜收药，也放钱，消息比谁都灵通。",
+  "base": "work",
+  "when": {
+   "realm": "mortal"
+  },
+  "prefer": {
+   "npc": "shen_zhanggui"
+  },
+  "weight": 8,
+  "effects": [
+   {
+    "stat": "stones",
+    "add": 1
+   }
+  ]
+ },
+ {
+  "id": "m_farm",
+  "name": "下地干活",
+  "desc": "春种秋收，一天接着一天。",
+  "base": "work",
+  "when": {
+   "realm": "mortal"
+  },
+  "weight": 6,
+  "effects": [
+   {
+    "stat": "stones",
+    "add": 1
+   }
+  ]
+ },
+ {
+  "id": "m_county",
+  "name": "进县城走走",
+  "desc": "三十里山道，走到头是安平县城。",
+  "base": "venture",
+  "when": {
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "stat": "age",
+     "gte": 14
+    }
+   ]
+  },
+  "prefer": {
+   "prefix": "j_"
+  },
+  "weight": 10,
+  "effects": []
+ },
+ {
+  "id": "m_teahouse",
+  "name": "去茶馆听书",
+  "desc": "县城茶馆里的柳先生，讲的旧事细得不像编的。",
+  "base": "socialize",
+  "when": {
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "stat": "age",
+     "gte": 15
+    }
+   ]
+  },
+  "prefer": {
+   "npc": "liu_xiansheng"
+  },
+  "weight": 8,
+  "effects": []
+ },
+ {
+  "id": "m_biao",
+  "name": "跟镖局走一趟镖",
+  "desc": "押货上路，挣的是卖命钱。",
+  "base": "venture",
+  "when": {
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "flag": "j_biao_hand"
+    }
+   ]
+  },
+  "prefer": {
+   "prefix": "j_biao"
+  },
+  "weight": 12,
+  "effects": [
+   {
+    "stat": "stones",
+    "add": 3
+   }
+  ]
+ },
+ {
+  "id": "m_heisong",
+  "name": "上黑松岭",
+  "desc": "山贼的寨子在岭上。你认得路。",
+  "base": "venture",
+  "when": {
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "flag": "j_zhao_met"
+    }
+   ]
+  },
+  "prefer": {
+   "npc": "zhao_heizi"
+  },
+  "weight": 7,
+  "effects": []
+ },
+ {
+  "id": "q_sit",
+  "name": "寻处僻静地打坐",
+  "desc": "没有洞府，没有阵法，只有一块干净的石头。",
+  "base": "cultivate",
+  "when": {
+   "all": [
+    {
+     "realm": "qi"
+    },
+    {
+     "any": [
+      {
+       "not": {
+        "flag": "sect_disciple"
+       }
+      },
+      {
+       "flag": "left_sect"
+      }
+     ]
+    }
+   ]
+  },
+  "weight": 14,
+  "effects": [
+   {
+    "stat": "cultivation",
+    "add": 8
+   }
+  ]
+ },
+ {
+  "id": "s_sit",
+  "name": "回屋打坐",
+  "desc": "外门的屋子四人一间，夜里轮着用蒲团。",
+  "base": "cultivate",
+  "when": {
+   "all": [
+    {
+     "realm": "qi"
+    },
+    {
+     "all": [
+      {
+       "flag": "sect_disciple"
+      },
+      {
+       "not": {
+        "flag": "left_sect"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "weight": 14,
+  "effects": [
+   {
+    "stat": "cultivation",
+    "add": 10
+   }
+  ]
+ },
+ {
+  "id": "s_lecture",
+  "name": "去听讲经",
+  "desc": "每旬一次，执事在讲经堂讲半个时辰，来晚了只能站着。",
+  "base": "cultivate",
+  "when": {
+   "all": [
+    {
+     "all": [
+      {
+       "flag": "sect_disciple"
+      },
+      {
+       "not": {
+        "flag": "left_sect"
+       }
+      }
+     ]
+    },
+    {
+     "realmGte": "qi"
+    }
+   ]
+  },
+  "weight": 8,
+  "effects": [
+   {
+    "stat": "cultivation",
+    "add": 7
+   }
+  ]
+ },
+ {
+  "id": "s_library",
+  "name": "去藏经阁",
+  "desc": "守阁的哑伯又聋又哑，扫帚却总停在你要找的那一架前头。",
+  "base": "cultivate",
+  "when": {
+   "all": [
+    {
+     "all": [
+      {
+       "flag": "sect_disciple"
+      },
+      {
+       "not": {
+        "flag": "left_sect"
+       }
+      }
+     ]
+    },
+    {
+     "realmGte": "qi"
+    }
+   ]
+  },
+  "prefer": {
+   "npc": "yabo"
+  },
+  "weight": 8,
+  "effects": [
+   {
+    "stat": "cultivation",
+    "add": 5
+   }
+  ]
+ },
+ {
+  "id": "s_job",
+  "name": "去执事堂接差事",
+  "desc": "采药、巡山、清剿妖兽。差事换贡献，贡献换资源。",
+  "base": "venture",
+  "when": {
+   "all": [
+    {
+     "flag": "sect_disciple"
+    },
+    {
+     "not": {
+      "flag": "left_sect"
+     }
+    }
+   ]
+  },
+  "prefer": {
+   "prefix": "o_job"
+  },
+  "weight": 12,
+  "effects": [
+   {
+    "stat": "stones",
+    "add": 2
+   }
+  ]
+ },
+ {
+  "id": "s_field",
+  "name": "看守药田",
+  "desc": "守一夜药田，领一份辛苦钱。",
+  "base": "work",
+  "when": {
+   "all": [
+    {
+     "flag": "sect_disciple"
+    },
+    {
+     "not": {
+      "flag": "left_sect"
+     }
+    }
+   ]
+  },
+  "weight": 8,
+  "effects": [
+   {
+    "stat": "stones",
+    "add": 3
+   }
+  ]
+ },
+ {
+  "id": "s_su",
+  "name": "去找苏师姐",
+  "desc": "她骂人很凶，带新人却最上心。",
+  "base": "socialize",
+  "when": {
+   "all": [
+    {
+     "all": [
+      {
+       "flag": "sect_disciple"
+      },
+      {
+       "not": {
+        "flag": "left_sect"
+       }
+      }
+     ]
+    },
+    {
+     "stat": "year",
+     "lte": 1045
+    }
+   ]
+  },
+  "prefer": {
+   "npc": "su_wanqing"
+  },
+  "weight": 10,
+  "effects": []
+ },
+ {
+  "id": "s_arena",
+  "name": "上演武场",
+  "desc": "输了的人，下个月的份例归赢家。",
+  "base": "venture",
+  "when": {
+   "all": [
+    {
+     "all": [
+      {
+       "flag": "sect_disciple"
+      },
+      {
+       "not": {
+        "flag": "left_sect"
+       }
+      }
+     ]
+    },
+    {
+     "realm": "qi"
+    }
+   ]
+  },
+  "prefer": {
+   "npc": "xu_bufan"
+  },
+  "weight": 8,
+  "effects": []
+ },
+ {
+  "id": "s_pill",
+  "name": "去丹房看看",
+  "desc": "陆掌炉的丹便宜，药效猛，别的不好说。",
+  "base": "work",
+  "when": {
+   "all": [
+    {
+     "realmGte": "qi"
+    }
+   ]
+  },
+  "prefer": {
+   "npc": "lu_qingfu"
+  },
+  "weight": 7,
+  "effects": []
+ },
+ {
+  "id": "s_shitou",
+  "name": "跟石头叔进后山",
+  "desc": "老杂役爱带新人采药，一路絮絮叨叨。",
+  "base": "venture",
+  "when": {
+   "all": [
+    {
+     "all": [
+      {
+       "flag": "sect_disciple"
+      },
+      {
+       "not": {
+        "flag": "left_sect"
+       }
+      }
+     ]
+    },
+    {
+     "any": [
+      {
+       "stat": "year",
+       "lte": 1017
+      },
+      {
+       "flag": "saved_shitou"
+      }
+     ]
+    }
+   ]
+  },
+  "prefer": {
+   "npc": "shitou_shu"
+  },
+  "weight": 8,
+  "effects": [
+   {
+    "stat": "stones",
+    "add": 1
+   }
+  ]
+ },
+ {
+  "id": "s_lin",
+  "name": "去见林长老",
+  "desc": "外门执事话少，眼毒。",
+  "base": "socialize",
+  "when": {
+   "all": [
+    {
+     "all": [
+      {
+       "flag": "sect_disciple"
+      },
+      {
+       "not": {
+        "flag": "left_sect"
+       }
+      }
+     ]
+    },
+    {
+     "stat": "year",
+     "lte": 1045
+    }
+   ]
+  },
+  "prefer": {
+   "npc": "elder_lin"
+  },
+  "weight": 6,
+  "effects": []
+ },
+ {
+  "id": "k_market",
+  "name": "逛青石坊市",
+  "desc": "药铺、丹房、万宝楼，还有后巷的黑摊。",
+  "base": "socialize",
+  "when": {
+   "realmGte": "qi"
+  },
+  "prefer": {
+   "prefix": "k_"
+  },
+  "weight": 10,
+  "effects": []
+ },
+ {
+  "id": "k_alley",
+  "name": "去坊市后巷转转",
+  "desc": "来路不明的东西，都在后巷出手。",
+  "base": "venture",
+  "when": {
+   "realmGte": "qi"
+  },
+  "prefer": {
+   "npc": "old_qu"
+  },
+  "weight": 7,
+  "effects": []
+ },
+ {
+  "id": "k_wanbao",
+  "name": "去万宝楼",
+  "desc": "沈知微卖货，也卖消息，样样都要价。",
+  "base": "work",
+  "when": {
+   "realmGte": "qi"
+  },
+  "prefer": {
+   "npc": "shen_zhiwei"
+  },
+  "weight": 7,
+  "effects": []
+ },
+ {
+  "id": "k_stall",
+  "name": "在坊市摆摊",
+  "desc": "把用不上的东西摆出来，换几块灵石。",
+  "base": "work",
+  "when": {
+   "realmGte": "qi"
+  },
+  "weight": 8,
+  "effects": [
+   {
+    "stat": "stones",
+    "add": 4
+   }
+  ]
+ },
+ {
+  "id": "k_bounty",
+  "name": "接一桩悬赏",
+  "desc": "坊市口的木牌上，总钉着几张带血的悬赏。",
+  "base": "venture",
+  "when": {
+   "realmGte": "qi"
+  },
+  "weight": 9,
+  "effects": [
+   {
+    "stat": "stones",
+    "add": 3
+   }
+  ]
+ },
+ {
+  "id": "k_valley",
+  "name": "往黑风谷方向去",
+  "desc": "坊市以北三百里，终年刮着黑风。",
+  "base": "venture",
+  "when": {
+   "all": [
+    {
+     "realmGte": "qi"
+    },
+    {
+     "any": [
+      {
+       "item": "jade_slip"
+      },
+      {
+       "lore": "heifeng_trap"
+      }
+     ]
+    }
+   ]
+  },
+  "prefer": {
+   "prefix": "k_valley"
+  },
+  "weight": 9,
+  "effects": []
+ },
+ {
+  "id": "k_home",
+  "name": "回青石镇看看",
+  "desc": "离家越久，越想回去看一眼。",
+  "base": "socialize",
+  "when": {
+   "realmGte": "qi"
+  },
+  "prefer": {
+   "npc": "sanqian"
+  },
+  "weight": 5,
+  "effects": []
+ },
+ {
+  "id": "z_seclude",
+  "name": "闭关",
+  "desc": "封了洞府，不问岁月。",
+  "base": "cultivate",
+  "when": {
+   "realmGte": "foundation"
+  },
+  "weight": 16,
+  "effects": [
+   {
+    "stat": "cultivation",
+    "add": 16
+   }
+  ]
+ },
+ {
+  "id": "z_travel",
+  "name": "出门云游",
+  "desc": "走得动的时候，多看几处山水。",
+  "base": "venture",
+  "when": {
+   "realmGte": "foundation"
+  },
+  "prefer": {
+   "prefix": "z_"
+  },
+  "weight": 10,
+  "effects": []
+ },
+ {
+  "id": "z_visit",
+  "name": "访一访故人",
+  "desc": "同辈的人，见一面少一面。",
+  "base": "socialize",
+  "when": {
+   "realmGte": "foundation"
+  },
+  "prefer": {
+   "npc": "aheng"
+  },
+  "weight": 8,
+  "effects": []
+ }
 ]

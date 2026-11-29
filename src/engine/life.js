@@ -5,6 +5,7 @@ import { checkChance, rollCheck, chanceLabel } from './checks.js';
 import { renderText } from './text.js';
 import { LABELS } from './labels.js';
 import { availableActions, pickEvent, realmOf } from './select.js';
+import { summarize } from './changes.js';
 
 export const ADULT_AGE = 18;
 const CONTINUE = '_continue';
@@ -25,7 +26,10 @@ export function act(ctx, actionId) {
   if (state.phase !== 'action') return false;
   const action = availableActions(ctx).find((a) => a.id === actionId);
   if (!action) return false;
+  const before = structuredClone(state);
+  const metaBefore = structuredClone(meta);
   applyEffects(action.effects, ctx);
+  const actionChanges = summarize(before, state, metaBefore, meta, ctx.content);
   const event = pickEvent(ctx, actionId);
   state.seen[event.id] = (state.seen[event.id] ?? 0) + 1;
   meta.everSeen[event.id] = true;
@@ -33,9 +37,16 @@ export function act(ctx, actionId) {
   const lucky = hasTag(event, '机缘') || hasTag(event, '大机缘');
   state.dryStreak = lucky ? 0 : state.dryStreak + 1;
   if (hasTag(event, '大机缘')) state.bigLuck = true;
-  state.current = { event: event.id };
+  state.current = { event: event.id, actionChanges };
   state.phase = 'event';
   return true;
+}
+
+function enter(ctx, event) {
+  const { state, meta } = ctx;
+  state.seen[event.id] = (state.seen[event.id] ?? 0) + 1;
+  meta.everSeen[event.id] = true;
+  meta.codex.events[event.id] = true;
 }
 
 export function eventView(ctx) {
@@ -72,7 +83,11 @@ export function choose(ctx, optionId) {
       outcome = option.outcome;
     }
   }
+  const before = structuredClone(state);
+  const metaBefore = structuredClone(ctx.meta);
   applyEffects(outcome.effects, ctx);
+  state.current.changes = summarize(before, state, metaBefore, ctx.meta, ctx.content);
+  state.current.then = outcome.then && ctx.content.eventById.has(outcome.then) ? outcome.then : null;
   state.current.option = optionId;
   state.current.resultKey = key;
   state.current.resultText = renderText(outcome.text, state);
@@ -84,6 +99,14 @@ export function choose(ctx, optionId) {
 export function next(ctx) {
   const { state } = ctx;
   if (state.phase !== 'result') return false;
+  // A scene continues in the same moment: no time passes between its beats.
+  if (state.current.then && !state.pendingDeath) {
+    const event = ctx.content.eventById.get(state.current.then);
+    enter(ctx, event);
+    state.current = { event: event.id };
+    state.phase = 'event';
+    return true;
+  }
   state.turn += 1;
   state.age += state.age < ADULT_AGE ? 1 : realmOf(ctx).yearsPerTurn;
   const cause = state.pendingDeath ?? (state.age >= state.lifespan ? 'oldage' : null);
@@ -92,6 +115,7 @@ export function next(ctx) {
     state.phase = 'dead';
   } else {
     state.current = null;
+    state.offered = null;
     state.phase = 'action';
   }
   return true;

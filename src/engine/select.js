@@ -4,17 +4,50 @@ export const MAX_ACTIONS = 4;
 export const DRY_STREAK = 4;
 export const BIG_LUCK_TURN = 15;
 export const CHRONICLE_WINDOW = 10;
+export const REPEAT_PENALTY = 0.3;
+export const PREFER_BOOST = 8;
 const hasTag = (e, tag) => (e.tags ?? []).includes(tag);
 
 export function realmOf(ctx) { return ctx.content.realms.find((r) => r.id === ctx.state.realm); }
 
+const ready = (ctx) => { const need = realmOf(ctx).need; return need != null && ctx.state.cultivation >= need; };
+const baseOf = (action) => action.base ?? action.id;
+
+// Chooses this turn's actions: breakthrough when ready, otherwise a rotating
+// selection of what the situation allows, always with a way to cultivate.
+function offerActions(ctx) {
+  const { state, content, rng } = ctx;
+  const last = state.lastOffered ?? [];
+  const must = content.actions.filter((a) => a.id === 'breakthrough' && ready(ctx));
+  const pool = content.actions.filter((a) => a.id !== 'breakthrough' && evalCond(a.when, ctx));
+  const weight = (a) => (a.weight ?? 10) * (last.includes(a.id) ? REPEAT_PENALTY : 1);
+  const picks = [];
+  const room = MAX_ACTIONS - must.length;
+  const rest = [...pool];
+  while (picks.length < room && rest.length) {
+    const a = rng.weighted(rest, weight) ?? rest[0];
+    picks.push(a);
+    rest.splice(rest.indexOf(a), 1);
+  }
+  const sits = pool.filter((a) => baseOf(a) === 'cultivate');
+  if (sits.length && !picks.some((a) => baseOf(a) === 'cultivate')) {
+    picks[picks.length - 1] = rng.weighted(sits, weight) ?? sits[0];
+  }
+  const order = (a) => content.actions.indexOf(a);
+  state.offered = [...must, ...picks.sort((x, y) => order(x) - order(y))].map((a) => a.id);
+  state.lastOffered = state.offered;
+}
+
 export function availableActions(ctx) {
   const { state, content } = ctx;
-  const need = realmOf(ctx).need;
-  return content.actions
-    .filter((a) => (a.id === 'breakthrough' ? need != null && state.cultivation >= need : evalCond(a.when, ctx)))
-    .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0))
-    .slice(0, MAX_ACTIONS);
+  if (!state.offered) offerActions(ctx);
+  return state.offered.map((id) => content.actions.find((a) => a.id === id)).filter(Boolean);
+}
+
+function preferred(e, prefer) {
+  if (!prefer) return false;
+  return (prefer.npc && (e.about ?? []).includes(prefer.npc)) || (prefer.prefix && e.id.startsWith(prefer.prefix)) ||
+    (prefer.tag && hasTag(e, prefer.tag)) || false;
 }
 
 const inStage = (e, realm) => !e.stage || e.stage.includes(realm);
@@ -53,7 +86,9 @@ export function pickEvent(ctx, actionId) {
     return content.eventById.get(due.event);
   }
 
+  const action = content.actions.find((a) => a.id === actionId);
+  const base = action ? baseOf(action) : actionId;
   const candidates = content.events.filter((e) => e.kind === 'random' && inStage(e, state.realm) &&
-    (!e.actions || e.actions.includes(actionId)) && allowedByLimit(e, ctx) && evalCond(e.when, ctx));
-  return rng.weighted(candidates, (e) => weightOf(e, state)) ?? content.fallbackEvent;
+    (!e.actions || e.actions.includes(base)) && allowedByLimit(e, ctx) && evalCond(e.when, ctx));
+  return rng.weighted(candidates, (e) => weightOf(e, state) * (preferred(e, action?.prefer) ? PREFER_BOOST : 1)) ?? content.fallbackEvent;
 }

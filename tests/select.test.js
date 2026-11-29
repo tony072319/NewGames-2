@@ -77,21 +77,13 @@ test('late life without big luck boosts 大机缘 events', () => {
   for (let i = 0; i < 2000; i++) if (pickEvent(ctx, 'a1').id === 'big') n++;
   assert.ok(n / 2000 < 0.6);
 });
-test('available actions: conditions, priority order, max 4, breakthrough gating', () => {
-  const c = miniContent([], { actions: [
-    { id: 'breakthrough', name: 'b', priority: 100, effects: [] },
-    { id: 'p1', name: '', priority: 1, effects: [] }, { id: 'p5', name: '', priority: 5, effects: [] },
-    { id: 'p3', name: '', priority: 3, effects: [] }, { id: 'p4', name: '', priority: 4, effects: [] },
-    { id: 'p2', name: '', priority: 2, effects: [] }, { id: 'gated', name: '', priority: 50, when: { flag: 'g' }, effects: [] },
-  ] });
-  const ctx = makeCtx(1, c);
-  assert.deepEqual(availableActions(ctx).map((a) => a.id), ['p5', 'p4', 'p3', 'p2']);
-  ctx.state.flags.g = true;
-  assert.deepEqual(availableActions(ctx).map((a) => a.id), ['gated', 'p5', 'p4', 'p3']);
-  ctx.state.cultivation = 100;
-  assert.equal(availableActions(ctx)[0].id, 'breakthrough');
-  ctx.state.cultivation = 99;
+test('breakthrough is offered only when cultivation is full and a next realm exists', () => {
+  const ctx = makeCtx(1, miniContent([]));
   assert.ok(!availableActions(ctx).some((a) => a.id === 'breakthrough'));
-  ctx.state.realm = 'spirit'; ctx.state.cultivation = 99999;
+  ctx.state.cultivation = 100; ctx.state.offered = null;
+  assert.equal(availableActions(ctx)[0].id, 'breakthrough');
+  ctx.state.cultivation = 99; ctx.state.offered = null;
+  assert.ok(!availableActions(ctx).some((a) => a.id === 'breakthrough'));
+  ctx.state.realm = 'spirit'; ctx.state.cultivation = 99999; ctx.state.offered = null;
   assert.ok(!availableActions(ctx).some((a) => a.id === 'breakthrough'));
 });

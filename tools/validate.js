@@ -2,12 +2,13 @@
 import { REALM_ORDER, ATTR_KEYS, STAT_KEYS, COND_KINDS } from '../src/engine/conditions.js';
 import { EFFECT_KINDS, EFFECT_STATS } from '../src/engine/effects.js';
 
-const KINDS = ['random', 'chronicle', 'chain', 'breakthrough', 'fallback'];
+const KINDS = ['random', 'chronicle', 'chain', 'breakthrough', 'fallback', 'scene'];
+const BASES = ['cultivate', 'venture', 'socialize', 'work'];
 const LIMITS = ['life', 'ever', 'repeat'];
 const CODEX_CATS = ['npcs', 'items'];
-const LONG_KINDS = new Set(['chronicle', 'breakthrough']);
+const LONG_KINDS = new Set(['chronicle', 'breakthrough', 'scene']);
 export const LIMITS_LEN = {
-  body: [60, 220], option: [1, 20], result: [40, 160], long: 400, ending: [100, 400], loreText: [1, 60], memory: [1, 80],
+  body: [60, 300], option: [1, 20], result: [40, 220], long: 400, ending: [100, 400], loreText: [1, 60], memory: [1, 80],
 };
 export const textLength = (s) => [...String(s ?? '').replace(/\{[^{}]*\}/g, '')].length;
 
@@ -33,6 +34,8 @@ export function validateContent(content, { assumeSet } = {}) {
   const read = { flag: new Map(), lore: new Map() };
   const written = { flag: new Set(assumeSet?.flag ?? []), lore: new Set(assumeSet?.lore ?? []) };
   const queued = new Set();
+  const thens = new Set();
+  const links = new Map();
   const texts = [];
   const refCheck = (set, id, where, what) => { if (!set.has(id)) err('ref', where, `unknown ${what}: ${id}`); };
 
@@ -98,7 +101,7 @@ export function validateContent(content, { assumeSet } = {}) {
     if (e.limit !== undefined && !LIMITS.includes(e.limit)) err('schema', where, `unknown limit: ${e.limit}`);
     if (e.kind === 'chronicle' && typeof e.year !== 'number') err('schema', where, 'chronicle needs a year');
     for (const s of e.stage ?? []) if (!REALM_ORDER.includes(s)) err('ref', where, `unknown realm: ${s}`);
-    for (const a of e.actions ?? []) refCheck(known.action, a, where, 'action');
+    for (const a of e.actions ?? []) if (!BASES.includes(a)) refCheck(known.action, a, where, 'action');
     cond(e.when, where);
     const long = LONG_KINDS.has(e.kind);
     if (typeof e.text !== 'string') err('schema', where, 'missing text');
@@ -129,6 +132,11 @@ export function validateContent(content, { assumeSet } = {}) {
         if (typeof oc?.text !== 'string') { err('schema', `${ow}:${k}`, 'outcome missing text'); continue; }
         len(oc.text, [LIMITS_LEN.result[0], long ? LIMITS_LEN.long : LIMITS_LEN.result[1]], `${ow}:${k}`, 'result');
         effects(oc.effects, `${ow}:${k}`);
+        if (oc.then !== undefined) {
+          const target = content.eventById?.get(oc.then) ?? (content.events ?? []).find((x) => x.id === oc.then);
+          if (!target || target.kind !== 'scene') err('ref', `${ow}:${k}`, `then must point at a scene event: ${oc.then}`);
+          else { thens.add(oc.then); (links.get(e.id) ?? links.set(e.id, new Set()).get(e.id)).add(oc.then); }
+        }
       }
     }
   }
@@ -146,6 +154,20 @@ export function validateContent(content, { assumeSet } = {}) {
   }
   for (const e of content.events ?? []) {
     if (e.kind === 'chain' && !queued.has(e.id)) err('orphan-chain', `event ${e.id}`, 'no effect queues this chain event');
+  }
+  for (const e of content.events ?? []) {
+    if (e.kind === 'scene' && !thens.has(e.id)) err('orphan-scene', `event ${e.id}`, 'no outcome leads to this scene');
+  }
+  const looping = new Set();
+  const walk = (id, path) => {
+    if (path.includes(id)) { looping.add(id); return; }
+    for (const n of links.get(id) ?? []) walk(n, [...path, id]);
+  };
+  for (const id of links.keys()) walk(id, []);
+  for (const id of looping) err('scene-loop', `event ${id}`, 'scene beats loop back on themselves');
+  for (const a of content.actions ?? []) {
+    if (a.base !== undefined && !BASES.includes(a.base)) err('ref', `action ${a.id}`, `unknown base: ${a.base}`);
+    if (a.prefer?.npc) refCheck(known.npc, a.prefer.npc, `action ${a.id}`, 'npc');
   }
   const unconditional = (x) => x.when == null || Object.keys(x.when).length === 0;
   if (!(content.endings ?? []).some(unconditional)) err('fallbacks', 'endings', 'needs an unconditional ending');

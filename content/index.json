@@ -22,6 +22,7 @@
     "lexicon": "lexicon.json",
     "npcs": "npcs.json",
     "items": "items.json",
-    "memories": "memories.json"
+    "memories": "memories.json",
+    "places": "places.json"
   }
 }

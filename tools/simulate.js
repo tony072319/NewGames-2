@@ -29,9 +29,10 @@ export function simulate(content, { lives = 1000, seed = 1 } = {}) {
     const talents = [];
     while (talents.length < 3) { const t = rng.pick(drawn); if (!talents.includes(t)) talents.push(t); }
     game.begin({ gender: rng.pick(['m', 'f']), talents, attrs: randomAttrs(rng) });
+    let steps = 0;
     while (game.phase !== 'dead') {
-      if (game.state.turn >= MAX_TURNS) throw new Error('life did not end');
-      game.act(rng.pick(game.actions()).id);
+      if (game.state.turn >= MAX_TURNS || ++steps > MAX_TURNS * 20) throw new Error('life did not end');
+      if (game.phase === 'action') game.act(rng.pick(game.actions()).id);
       const id = game.state.current.event;
       eventCounts[id] = (eventCounts[id] ?? 0) + 1;
       events += 1;

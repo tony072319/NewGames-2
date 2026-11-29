@@ -70,16 +70,16 @@ test('ref', () => {
 });
 test('length', () => {
   assert.deepEqual(broken((c) => { r1(c).text = zh(59); }), ['length']);
-  assert.deepEqual(broken((c) => { r1(c).text = zh(221); }), ['length']);
+  assert.deepEqual(broken((c) => { r1(c).text = zh(301); }), ['length']);
   assert.deepEqual(broken((c) => { r1(c).options[0].text = zh(21); }), ['length']);
   assert.deepEqual(broken((c) => { r1(c).options[0].outcome.text = zh(39); }), ['length']);
-  assert.deepEqual(broken((c) => { r1(c).options[0].outcome.text = zh(161); }), ['length']);
+  assert.deepEqual(broken((c) => { r1(c).options[0].outcome.text = zh(221); }), ['length']);
   assert.deepEqual(broken((c) => { c.endings[0].text = zh(401); }), ['length']);
   assert.deepEqual(broken((c) => { c.events[1].text = zh(400, '乙'); c.events[1].options[0].outcomes.fail.text = zh(400); }), []);
   assert.deepEqual(broken((c) => { c.events[1].text = zh(401, '乙'); }), ['length']);
 });
 test('placeholders do not count toward length', () => {
-  assert.deepEqual(broken((c) => { r1(c).text = zh(215, '丙') + '{g:师弟师弟师弟|师妹师妹师妹}{名}'; }), []);
+  assert.deepEqual(broken((c) => { r1(c).text = zh(295, '丙') + '{g:师弟师弟师弟|师妹师妹师妹}{名}'; }), []);
 });
 test('lexicon', () => {
   assert.deepEqual(broken((c) => { r1(c).text = zh(70, '丙') + '练气'; }), ['lexicon']);
