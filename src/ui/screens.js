@@ -184,7 +184,8 @@ export function turnScreen(vm) {
     body = `
       ${vm.detour ? `<p class="detour">本想${esc(vm.detour)}，事情却先找上了门。</p>` : ''}
       ${(vm.actionChanges ?? []).length ? `<div class="aside">${chips(vm.actionChanges)}</div>` : ''}
-      <section class="story-card"><div class="prose story">${paras(vm.view.text)}</div></section>
+      <section class="story-card"><div class="prose story">${paras(vm.view.body ?? vm.view.text)}</div>
+        ${(vm.view.echoes ?? []).map((x) => `<div class="echo ${x.past ? 'past' : ''}"><span class="echo-tag">${x.past ? '前世' : '前因'}</span><div class="prose story">${paras(x.text)}</div></div>`).join('')}</section>
       <h3 class="section-label">抉　择</h3>
       <div class="stack options">
         ${vm.view.options.map((o) => `<button class="choice${o.lore ? ' past-choice' : ''}${o.risk ? ' risk-choice' : ''}" data-action="option" data-id="${esc(o.id)}">${esc(o.text)}${optionTags(o)}</button>`).join('')}

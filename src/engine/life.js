@@ -19,6 +19,11 @@ export function isRisky(option) {
   return Boolean(option.risk) || outcomesOf(option).some((o) => (o?.effects ?? []).some((e) => 'die' in e));
 }
 
+function mentionsLore(c) {
+  if (!c || typeof c !== 'object') return false;
+  return 'lore' in c || ['all', 'any'].some((k) => (c[k] ?? []).some(mentionsLore)) || mentionsLore(c.not);
+}
+
 function currentEvent(ctx) { return ctx.content.eventById.get(ctx.state.current.event); }
 function visibleOptions(ctx, event) { return event.options.filter((o) => evalCond(o.when, ctx)); }
 
@@ -58,8 +63,11 @@ function enter(ctx, event) {
 export function eventView(ctx) {
   const { state } = ctx;
   const event = currentEvent(ctx);
-  const parts = [renderText(event.text, state)];
-  for (const l of event.loreText ?? []) if (evalCond(l.when, ctx)) parts.push(renderText(l.text, state));
+  const body = renderText(event.text, state);
+  // Paragraphs that only appear because of an earlier life (前世) or an earlier choice (前因).
+  const echoes = (event.loreText ?? []).filter((l) => evalCond(l.when, ctx))
+    .map((l) => ({ text: renderText(l.text, state), past: mentionsLore(l.when) }));
+  const parts = [body, ...echoes.map((x) => x.text)];
   const options = visibleOptions(ctx, event).map((o) => ({
     id: o.id,
     text: renderText(o.text, state),
@@ -68,7 +76,7 @@ export function eventView(ctx) {
     chanceLabel: o.check ? chanceLabel(checkChance(o.check, ctx)) : null,
   }));
   if (options.length === 0) options.push({ id: CONTINUE, text: LABELS.continue, risk: false, lore: false, chanceLabel: null });
-  return { text: parts.join('\n'), options };
+  return { text: parts.join('\n'), body, echoes, options };
 }
 
 export function choose(ctx, optionId) {

@@ -304,3 +304,10 @@ section.card { margin-top: var(--gap-4); }
 .recap li span:first-child { font-family: var(--font-ui); font-size: var(--size-s); color: var(--muted); flex: 0 0 4em; padding-top: 0.3em; white-space: nowrap; }
 .epitaph { border-left: 3px solid var(--accent); padding-left: var(--gap-4); color: var(--muted); font-family: var(--font-say); }
 textarea { width: 100%; min-height: 6rem; font: 0.9375rem/1.5 ui-monospace, monospace; color: var(--fg); background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--gap-2); }
+
+/* ---- echoes: a paragraph that is there because of an earlier choice or life ---- */
+.echo { position: relative; margin-top: var(--gap-4); padding: var(--gap-3) var(--gap-3) var(--gap-3) var(--gap-4); border-left: 3px solid var(--time); background: color-mix(in srgb, var(--time) 7%, transparent); border-radius: 0 var(--radius) var(--radius) 0; }
+.echo.past { border-left-color: var(--past); background: color-mix(in srgb, var(--past) 8%, transparent); }
+.echo-tag { display: inline-block; font-family: var(--font-ui); font-size: var(--size-xs); color: var(--on-accent); background: var(--time); border-radius: 999px; padding: 0 var(--gap-2); margin-bottom: var(--gap-1); }
+.echo.past .echo-tag { background: var(--past); }
+.echo .story p { text-indent: 0; }

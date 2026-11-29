@@ -65,3 +65,19 @@ test('the history remembers which action a turn began with', () => {
   act(ctx, 'a1'); choose(ctx, 'o1');
   assert.equal(ctx.state.history[0].action, 'a1');
 });
+
+test('conditional paragraphs come back as echoes, marked by whether a past life or a choice caused them', async () => {
+  const { eventView } = await import('../src/engine/life.js');
+  const c = miniContent([{ id: 'e', text: '正文。', loreText: [
+    { when: { flag: 'helped' }, text: '他记得你帮过他。' },
+    { when: { lore: 'k' }, text: '你上辈子见过他。' },
+    { when: { flag: 'never' }, text: '不会出现。' },
+  ], options: [opt()] }]);
+  const ctx = makeCtx(1, c);
+  ctx.state.flags.helped = true; ctx.meta.lore.k = true;
+  act(ctx, 'a1');
+  const v = eventView(ctx);
+  assert.equal(v.body, '正文。');
+  assert.deepEqual(v.echoes, [{ text: '他记得你帮过他。', past: false }, { text: '你上辈子见过他。', past: true }]);
+  assert.equal(v.text, '正文。\n他记得你帮过他。\n你上辈子见过他。');
+});

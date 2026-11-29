@@ -8,7 +8,7 @@ const LIMITS = ['life', 'ever', 'repeat'];
 const CODEX_CATS = ['npcs', 'items'];
 const LONG_KINDS = new Set(['chronicle', 'breakthrough', 'scene']);
 export const LIMITS_LEN = {
-  body: [60, 300], option: [1, 20], result: [40, 220], long: 400, ending: [100, 400], loreText: [1, 60], memory: [1, 80],
+  body: [60, 300], option: [1, 20], result: [40, 220], long: 400, ending: [100, 400], loreText: [1, 150], memory: [1, 80],
 };
 export const textLength = (s) => [...String(s ?? '').replace(/\{[^{}]*\}/g, '')].length;
 
