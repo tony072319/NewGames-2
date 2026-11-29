@@ -50,7 +50,7 @@ function stageOf(state) {
   const r = state.cultivation / state.need;
   return r >= 1 ? '圆满' : r >= 1 / 3 ? '小成' : '初入';
 }
-const RARITY = { 1: '寻常', 2: '少见', 3: '罕有', 4: '万中无一' };
+const RARITY = { 1: '寻常', 2: '少见', 3: '罕有', 4: '稀世', 5: '万中无一' };
 const NUM = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
 function zhNum(n) {
   if (n < 10) return NUM[n];
@@ -58,13 +58,24 @@ function zhNum(n) {
   if (n < 100) return NUM[Math.floor(n / 10)] + '十' + (n % 10 ? NUM[n % 10] : '');
   return String(n);
 }
+// Ink mountains for the title, drawn in code.
+const MOUNTAINS = `<svg class="ink-hills" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+  <path class="far" d="M0 120 L0 70 Q40 40 80 62 T150 48 Q190 20 230 52 T310 40 Q350 26 400 58 L400 120 Z"/>
+  <path class="near" d="M0 120 L0 92 Q30 70 70 88 T140 80 Q180 58 220 86 T300 76 Q340 66 400 90 L400 120 Z"/>
+</svg>`;
+const SEAL = (t) => `<span class="seal" aria-hidden="true">${esc(t)}</span>`;
+const RULE = '<div class="cloud-rule" aria-hidden="true"><span></span><i>◆</i><span></span></div>';
 
 export function titleScreen({ lives, hasSave, panel, exportText, importFailed, confirmAbandon }) {
   return `
-    <h1>凡骨</h1>
-    <p class="note center">一世凡骨，百世求仙</p>
-    <div class="stack" style="margin-top: var(--gap-8)">
-      <p class="center">第 ${esc(lives + 1)} 世</p>
+    <div class="title-art">
+      <h1>凡骨</h1>
+      ${SEAL('百世')}
+      <p class="motto">一世凡骨　百世求仙</p>
+      ${MOUNTAINS}
+    </div>
+    <div class="stack title-menu">
+      <p class="center life-count">第 ${esc(lives + 1)} 世</p>
       ${hasSave ? `<button class="primary" data-action="continue">继续这一世</button>` : ''}
       ${hasSave
         ? (confirmAbandon
@@ -76,43 +87,55 @@ export function titleScreen({ lives, hasSave, panel, exportText, importFailed, c
         <button class="link" data-action="export">导出存档</button>
         <button class="link" data-action="import">导入存档</button>
       </div>
-      ${panel === 'export' ? `<p class="note">复制下面这段文字保存好，换设备时可以导入。</p><textarea readonly data-field="export">${esc(exportText)}</textarea>` : ''}
+      ${panel === 'export' ? `<p class="note">复制下面这段文字保存好，换设备时可以导入。</p><textarea readonly data-field="export">${esc(exportText)}</textarea>
+        <button class="choice center-text" data-action="copy-export">复制存档文字</button>` : ''}
       ${panel === 'import' ? `<p class="note">把导出的存档文字粘贴到这里。导入会覆盖当前进度。</p><textarea data-field="import"></textarea>
         ${importFailed ? `<p class="note" role="alert">这段文字不是有效的存档，当前进度没有变化。</p>` : ''}
         <button class="choice" data-action="import-confirm">确认导入</button>` : ''}
     </div>`;
 }
 
-export function setupScreen({ drawn, talents, picked, gender, attrs, left, ready }) {
+export function setupScreen({ drawn, talents, picked, gender, name, nameOk, attrs, left, ready }) {
   const byId = new Map(talents.map((t) => [t.id, t]));
   return `
-    <h2>投胎</h2>
-    <p class="note">选定性别、三个天赋，并把二十点分给五项属性。</p>
-    <h3>性别</h3>
-    <div class="pair">
-      <button class="${gender === 'm' ? 'on' : ''}" data-action="gender-m" aria-pressed="${gender === 'm'}">男</button>
-      <button class="${gender === 'f' ? 'on' : ''}" data-action="gender-f" aria-pressed="${gender === 'f'}">女</button>
-    </div>
-    <h3>天赋（已选 ${picked.length} / 3）</h3>
-    <div class="stack">
-      ${drawn.map((id) => { const t = byId.get(id); const on = picked.includes(id); return `
-        <button class="talent rarity-${t.rarity} ${t.negative ? 'negative' : ''} ${on ? 'on' : ''}" data-action="talent" data-id="${esc(id)}" aria-pressed="${on}">
-          <b>${esc(t.name)}</b><span class="tag rarity">${RARITY[t.rarity] ?? ''}</span>${t.negative ? '<span class="tag flaw">缺憾</span>' : ''}
-          <small>${esc(t.desc)}</small>
-        </button>`; }).join('')}
-    </div>
-    <h3>属性（剩余 ${left} 点）</h3>
-    <div class="stack">
-      ${Object.keys(ATTR_NAMES).map((k) => `
-        <div class="row">
-          <span>${ATTR_NAMES[k]}</span>
-          <span class="stepper">
-            <button data-action="attr-minus" data-attr="${k}" aria-label="${ATTR_NAMES[k]}减一" ${attrs[k] <= 0 ? 'disabled' : ''}>−</button>
-            <output>${esc(attrs[k])}</output>
-            <button data-action="attr-plus" data-attr="${k}" aria-label="${ATTR_NAMES[k]}加一" ${attrs[k] >= 10 || left <= 0 ? 'disabled' : ''}>＋</button>
-          </span>
-        </div>`).join('')}
-    </div>
+    <h2 class="screen-title">投胎</h2>
+    <p class="note">定下姓名、性别、三个天赋，再把二十点分给五项属性。</p>
+    <section class="card">
+      <h3>姓名与性别</h3>
+      <div class="pair">
+        <button class="${gender === 'm' ? 'on' : ''}" data-action="gender-m" aria-pressed="${gender === 'm'}">男</button>
+        <button class="${gender === 'f' ? 'on' : ''}" data-action="gender-f" aria-pressed="${gender === 'f'}">女</button>
+      </div>
+      <div class="name-row">
+        <input data-field="name" maxlength="6" placeholder="${gender ? '你的名字' : '先选性别'}" value="${esc(name)}" aria-label="姓名" autocomplete="off">
+        <button data-action="reroll-name" ${gender ? '' : 'disabled'}>换一个</button>
+      </div>
+      <p class="note" data-hint="name" ${nameOk ? 'hidden' : ''}>名字一到六个字，可以自己改。</p>
+    </section>
+    <section class="card">
+      <h3>天赋（已选 ${picked.length} / 3）</h3>
+      <div class="stack">
+        ${drawn.map((id) => { const t = byId.get(id); const on = picked.includes(id); return `
+          <button class="talent rarity-${t.rarity} ${t.negative ? 'negative' : ''} ${on ? 'on' : ''}" data-action="talent" data-id="${esc(id)}" aria-pressed="${on}">
+            <span class="talent-head"><b>${esc(t.name)}</b><span class="tier">${RARITY[t.rarity] ?? ''}</span>${t.negative ? '<span class="tag flaw">缺憾</span>' : ''}${on ? '<span class="picked-mark">已选</span>' : ''}</span>
+            <small>${esc(t.desc)}</small>
+          </button>`; }).join('')}
+      </div>
+    </section>
+    <section class="card">
+      <h3>属性（剩余 ${left} 点）</h3>
+      <div class="stack">
+        ${Object.keys(ATTR_NAMES).map((k) => `
+          <div class="row">
+            <span>${ATTR_NAMES[k]}</span>
+            <span class="stepper">
+              <button data-action="attr-minus" data-attr="${k}" aria-label="${ATTR_NAMES[k]}减一" ${attrs[k] <= 0 ? 'disabled' : ''}>−</button>
+              <output>${esc(attrs[k])}</output>
+              <button data-action="attr-plus" data-attr="${k}" aria-label="${ATTR_NAMES[k]}加一" ${attrs[k] >= 10 || left <= 0 ? 'disabled' : ''}>＋</button>
+            </span>
+          </div>`).join('')}
+      </div>
+    </section>
     <div class="stack" style="margin-top: var(--gap-6)">
       <button class="primary" data-action="begin" ${ready ? '' : 'disabled'}>入世</button>
       <button class="link" data-action="back">返回</button>
@@ -123,47 +146,136 @@ function statusBar({ state, realmName }) {
   const left = Math.max(0, state.lifespan - state.age);
   const pct = state.need ? Math.max(0, Math.min(100, Math.round((100 * state.cultivation) / state.need))) : 100;
   return `
-    <div class="status">
-      <div class="row"><strong>第${esc(zhNum(state.lifeNo))}世 · ${esc(state.name)}</strong><span>玄黄历 ${esc(state.startYear + state.age - 12)} 年</span></div>
+    <header class="status">
+      <div class="row"><strong>第${esc(zhNum(state.lifeNo))}世 · ${esc(state.name)}</strong><span class="year">玄黄历 ${esc(state.startYear + state.age - 12)} 年</span></div>
       <div class="row"><span>${esc(state.age)} 岁 · <b class="realm">${esc(realmName)}${stageOf(state)}</b></span><span>寿元约余 ${esc(left)} 载</span></div>
       <div class="bar" role="img" aria-label="修为 ${esc(state.cultivation)}${state.need != null ? ` / ${esc(state.need)}` : ''}"><i style="width:${pct}%"></i></div>
-      <div class="row"><span>修为 ${esc(state.cultivation)}${state.need != null ? ` / ${esc(state.need)}` : ''}</span><span>灵石 ${esc(state.stones)}</span></div>
+      <div class="row"><span>修为 ${esc(state.cultivation)}${state.need != null ? ` / ${esc(state.need)}` : ''}</span><span class="stones">灵石 ${esc(state.stones)}</span></div>
       <div class="attrs">${Object.keys(ATTR_NAMES).map((k) => `<span>${ATTR_NAMES[k]} <b>${esc(state.attrs[k])}</b></span>`).join('')}</div>
-    </div>`;
+    </header>`;
 }
+
+const NAV = [['story', '事', '眼前'], ['bag', '囊', '行囊'], ['journal', '记', '日记'], ['people', '人', '人物'], ['map', '图', '舆图']];
+function navBar(tab) {
+  const cur = tab ?? 'story';
+  return `<nav class="nav" aria-label="分页">${NAV.map(([id, glyph, label]) =>
+    `<button class="${cur === id ? 'on' : ''}" data-action="tab" data-tab="${id}" aria-pressed="${cur === id}"><i>${glyph}</i><span>${label}</span></button>`).join('')}</nav>`;
+}
+
+// Any page shown during a life: status on top, page, tabs at the bottom.
+export function withNav(vm, body) {
+  return `${statusBar(vm)}<div class="page">${body}</div>
+    <p class="center" style="margin-top: var(--gap-8)"><button class="link" data-action="to-title">返回标题</button></p>
+    ${navBar(vm.tab)}`;
+}
+
+const optionTags = (o) => `${o.chanceLabel ? `<span class="tag chance">${esc(o.chanceLabel)}</span>` : ''}${o.risk ? `<span class="tag risk">${LABELS.risk}</span>` : ''}${o.lore ? `<span class="tag past">${LABELS.lore}</span>` : ''}`;
 
 export function turnScreen(vm) {
   let body = '';
   if (vm.phase === 'action') {
     body = `
-      <div class="prose story">${vm.intro ? paras(vm.intro) : '<p>这段日子，你打算怎么过？</p>'}</div>
-      <div class="stack" style="margin-top: var(--gap-6)">
-        ${vm.actions.map((a) => `<button class="choice" data-action="act" data-id="${esc(a.id)}">${esc(a.name)}<small>${esc(a.desc ?? '')}</small></button>`).join('')}
+      <section class="story-card">${vm.intro ? `<div class="prose story">${paras(vm.intro)}</div>` : '<p class="ask">这段日子，你打算怎么过？</p>'}</section>
+      <h3 class="section-label">行　止</h3>
+      <div class="stack actions">
+        ${vm.actions.map((a) => `<button class="choice act" data-action="act" data-id="${esc(a.id)}">${esc(a.name)}<small>${esc(a.desc ?? '')}</small></button>`).join('')}
       </div>`;
   } else if (vm.phase === 'event') {
     body = `
+      ${vm.detour ? `<p class="detour">本想${esc(vm.detour)}，事情却先找上了门。</p>` : ''}
       ${(vm.actionChanges ?? []).length ? `<div class="aside">${chips(vm.actionChanges)}</div>` : ''}
-      <div class="prose story">${paras(vm.view.text)}</div>
-      <div class="stack" style="margin-top: var(--gap-6)">
-        ${vm.view.options.map((o) => `<button class="choice" data-action="option" data-id="${esc(o.id)}">${esc(o.text)}${o.chanceLabel ? `<span class="tag chance">${esc(o.chanceLabel)}</span>` : ''}${o.risk ? `<span class="tag risk">${LABELS.risk}</span>` : ''}${o.lore ? `<span class="tag past">${LABELS.lore}</span>` : ''}</button>`).join('')}
+      <section class="story-card"><div class="prose story">${paras(vm.view.text)}</div></section>
+      <h3 class="section-label">抉　择</h3>
+      <div class="stack options">
+        ${vm.view.options.map((o) => `<button class="choice${o.lore ? ' past-choice' : ''}${o.risk ? ' risk-choice' : ''}" data-action="option" data-id="${esc(o.id)}">${esc(o.text)}${optionTags(o)}</button>`).join('')}
       </div>`;
   } else {
     body = `
-      ${vm.lastText ? `<div class="prose dim">${paras(vm.lastText)}</div>` : ''}
+      ${vm.lastText ? `<details class="recall"><summary>前文</summary><div class="prose dim">${paras(vm.lastText)}</div></details>` : ''}
       ${vm.lastOption ? `<p class="picked">▸ ${esc(vm.lastOption)}</p>` : ''}
-      <div class="prose story" style="margin-top: var(--gap-4)">${paras(vm.result.text) || '<p>日子就这样过去了。</p>'}</div>
-      ${chips(vm.result.changes)}
+      <section class="result-card"><div class="prose story">${paras(vm.result.text) || '<p>日子就这样过去了。</p>'}</div>${chips(vm.result.changes)}</section>
       <div class="stack" style="margin-top: var(--gap-6)"><button class="primary" data-action="next">继续</button></div>`;
   }
-  return `${statusBar(vm)}${body}
-    <p class="center" style="margin-top: var(--gap-8)"><button class="link" data-action="to-title">返回标题</button></p>`;
+  return withNav(vm, body);
+}
+
+const REL = [[60, '莫逆'], [30, '交好'], [10, '熟络'], [0, '相识'], [-29, '不睦'], [-1000, '仇怨']];
+const relWord = (n) => REL.find(([min]) => n >= min)[1];
+const empty = (t) => `<p class="note empty">${esc(t)}</p>`;
+
+export function bagScreen({ stones, items, talents }) {
+  return `
+    <h2 class="screen-title">行囊</h2>
+    <section class="card purse"><span>灵石</span><b>${esc(stones)}</b></section>
+    <h3>随身之物</h3>
+    ${items.length ? `<ul class="stack">${items.map((i) => `<li class="card item"><b class="hl item">${esc(i.name)}</b><p class="note">${esc(i.desc)}</p></li>`).join('')}</ul>` : empty('身上除了几件旧衣裳，什么都没有。')}
+    <h3>天赋</h3>
+    <ul class="stack">${talents.map((t) => `<li class="card talent-line rarity-${t.rarity}"><span class="talent-head"><b>${esc(t.name)}</b><span class="tier">${RARITY[t.rarity] ?? ''}</span></span><p class="note">${esc(t.desc)}</p></li>`).join('')}</ul>`;
+}
+
+export function journalScreen(entries) {
+  return `
+    <h2 class="screen-title">日记</h2>
+    <p class="note">这一世经过的事，近的在前。<span class="seal small">要</span> 是要紧的事。</p>
+    ${entries.length ? `<ol class="journal">${entries.map((e) => `
+      <li class="${e.major ? 'major' : ''} ${e.beat ? 'beat' : ''}">
+        <div class="when">${esc(e.age)} 岁<span>玄黄历${esc(e.year)}年</span></div>
+        <div class="what">
+          ${e.action && !e.beat ? `<span class="did">${esc(e.action)}</span>` : ''}${e.major ? '<span class="seal small">要</span>' : ''}
+          <p>${rich(e.summary)}</p>
+          ${e.choice ? `<p class="chose">▸ ${esc(e.choice)}</p>` : ''}
+        </div>
+      </li>`).join('')}</ol>` : empty('还没有记下什么。')}`;
+}
+
+export function peopleScreen(people) {
+  return `
+    <h2 class="screen-title">人物</h2>
+    <p class="note">这一世见过、听过的人。</p>
+    ${people.length ? `<ul class="stack">${people.map((p) => `
+      <li class="card person">
+        <div class="row"><b class="hl npc">${esc(p.name)}</b>${p.alias ? `<span class="note">人称${esc(p.alias)}</span>` : ''}<span class="rel ${p.rel < 0 ? 'bad' : p.rel >= 30 ? 'good' : ''}">${relWord(p.rel)}${p.rel ? ` ${p.rel > 0 ? '+' : '−'}${Math.abs(p.rel)}` : ''}</span></div>
+        <p class="note">${esc(p.desc)}</p>
+      </li>`).join('')}</ul>` : empty('还没有遇到什么人。')}`;
+}
+
+export function mapScreen({ regions, roads, selected, places }) {
+  const at = Object.fromEntries(regions.map((r) => [r.id, r]));
+  const sel = at[selected];
+  const roadLines = roads.map(([a, b]) => {
+    const p = at[a], q = at[b];
+    return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" class="${p.known && q.known ? 'known' : ''}"/>`;
+  }).join('');
+  const nodes = regions.map((r) => `
+    <g class="region ${r.known ? 'known' : 'fog'} ${r.here ? 'here' : ''} ${r.id === selected ? 'sel' : ''}" data-action="region" data-id="${esc(r.id)}" role="button" tabindex="0" aria-label="${r.known ? esc(r.name) : '未至之地'}">
+      <circle cx="${r.x}" cy="${r.y}" r="${r.here ? 7 : 5.5}"/>
+      <text x="${r.x}" y="${r.y + (r.y > 100 ? -10 : 13)}">${r.known ? esc(r.name) : '？'}</text>
+    </g>`).join('');
+  return `
+    <h2 class="screen-title">舆图</h2>
+    <p class="note">走过、听说过的地方会显出来。点一处看看。</p>
+    <div class="map-wrap">
+      <svg class="map" viewBox="0 0 100 130" role="group" aria-label="地图">
+        <path class="river" d="M30 0 Q34 30 40 60 T64 96 Q74 110 86 130"/>
+        ${roadLines}${nodes}
+        <text class="compass" x="92" y="8">北</text>
+      </svg>
+    </div>
+    ${sel ? `<section class="card region-card">
+      <h3>${sel.known ? esc(sel.name) : '未至之地'}${sel.here ? '<span class="here-tag">你在此处</span>' : ''}</h3>
+      ${sel.known ? `<p class="note">${esc(sel.desc)}</p>
+      <ul class="places">${sel.places.map((id) => places[id]).map((p) => p.known
+        ? `<li><b class="hl place">${esc(p.name)}</b><span class="note">${esc(p.desc ?? '')}</span></li>`
+        : '<li class="unknown"><b>？？</b><span class="note">还没去过</span></li>').join('')}</ul>` : '<p class="note">这一世还没有走到那里，也没听人说起过。</p>'}
+    </section>` : ''}`;
 }
 
 export function endingScreen({ ending, state, realmName }) {
   return `
     <p class="note center">第${esc(zhNum(state.lifeNo))}世 · ${esc(state.name)} · 享年 ${esc(state.age)} 岁 · ${esc(realmName)}</p>
-    <h2 class="center" style="padding-top: var(--gap-4)">${esc(ending.name)}</h2>
-    <div class="prose story">${paras(ending.text)}</div>
+    <h2 class="center ending-name">${esc(ending.name)}</h2>
+    ${RULE}
+    <section class="story-card"><div class="prose story">${paras(ending.text)}</div></section>
     ${(ending.memories ?? []).length ? `<h3>这一世</h3><div class="prose">${ending.memories.map((m) => `<p>${rich(m)}</p>`).join('')}</div>` : ''}
     <p class="epitaph" style="margin-top: var(--gap-6)">${esc(ending.epitaph)}</p>
     <h3>一生回顾</h3>
@@ -173,7 +285,7 @@ export function endingScreen({ ending, state, realmName }) {
 
 export function reincarnateScreen({ ending }) {
   return `
-    <h2>轮回</h2>
+    <h2 class="screen-title">轮回</h2>
     <div class="prose"><p>这一世的见闻，你都会记得。除此之外，还能带走一样东西，只管下一世。</p></div>
     <div class="stack" style="margin-top: var(--gap-6)">
       ${ending.inheritables.map((i) => `<button class="choice" data-action="carry" data-type="${esc(i.type)}" data-id="${esc(i.id)}">${esc(i.name)}<span class="tag chance">${i.type === 'talent' ? '天赋' : '器物'}</span></button>`).join('')}
@@ -184,7 +296,7 @@ export function reincarnateScreen({ ending }) {
 export function codexScreen({ seenEvents, totalEvents, endings, talents, npcs, items, lives, loreCount }) {
   const list = (rows) => rows.length ? `<ul class="stack">${rows.map((r) => `<li><b>${esc(r.name)}</b><div class="note">${esc(r.desc ?? '')}</div></li>`).join('')}</ul>` : `<p class="note">还没有记录。</p>`;
   return `
-    <h2>图鉴</h2>
+    <h2 class="screen-title">图鉴</h2>
     <p class="note">已历 ${lives} 世　前世见闻 ${loreCount} 条　经历过的事 ${seenEvents} / ${totalEvents}</p>
     <h3>结局（${endings.got.length} / ${endings.total}）</h3>${list(endings.got)}
     <h3>天赋（${talents.got.length} / ${talents.total}）</h3>${list(talents.got)}

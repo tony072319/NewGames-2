@@ -43,6 +43,9 @@
     "stat": "cultivation",
     "add": 2
    }
+  ],
+  "at": [
+   "home"
   ]
  },
  {
@@ -66,6 +69,9 @@
     "stat": "cultivation",
     "add": 9
    }
+  ],
+  "at": [
+   "home"
   ]
  },
  {
@@ -89,6 +95,9 @@
     "stat": "cultivation",
     "add": 10
    }
+  ],
+  "at": [
+   "home"
   ]
  },
  {
@@ -112,6 +121,9 @@
     "stat": "cultivation",
     "add": 8
    }
+  ],
+  "at": [
+   "home"
   ]
  },
  {
@@ -135,6 +147,9 @@
     "stat": "cultivation",
     "add": 12
    }
+  ],
+  "at": [
+   "home"
   ]
  },
  {
@@ -149,7 +164,11 @@
    "npc": "sanqian"
   },
   "weight": 10,
-  "effects": []
+  "effects": [],
+  "at": [
+   "temple",
+   "town"
+  ]
  },
  {
   "id": "m_school",
@@ -171,7 +190,10 @@
    "npc": "zhou_xiucai"
   },
   "weight": 10,
-  "effects": []
+  "effects": [],
+  "at": [
+   "school"
+  ]
  },
  {
   "id": "m_herb",
@@ -187,6 +209,40 @@
     "stat": "stones",
     "add": 1
    }
+  ],
+  "at": [
+   "hill"
+  ]
+ },
+ {
+  "id": "m_hill",
+  "name": "去后山逛逛",
+  "desc": "不为采药，也不为砍柴，就是想往山里走走。",
+  "base": "venture",
+  "when": {
+   "all": [
+    {
+     "realm": "mortal"
+    },
+    {
+     "stat": "year",
+     "lte": 1011
+    },
+    {
+     "not": {
+      "met": "aheng"
+     }
+    }
+   ]
+  },
+  "prefer": {
+   "npc": "aheng"
+  },
+  "weight": 12,
+  "effects": [],
+  "at": [
+   "hill",
+   "river"
   ]
  },
  {
@@ -202,6 +258,9 @@
     {
      "stat": "year",
      "lte": 1011
+    },
+    {
+     "met": "aheng"
     }
    ]
   },
@@ -209,7 +268,12 @@
    "npc": "aheng"
   },
   "weight": 12,
-  "effects": []
+  "effects": [],
+  "at": [
+   "hill",
+   "river",
+   "town"
+  ]
  },
  {
   "id": "m_butcher",
@@ -243,6 +307,10 @@
     "stat": "stones",
     "add": 1
    }
+  ],
+  "at": [
+   "butcher",
+   "town"
   ]
  },
  {
@@ -259,6 +327,10 @@
     "stat": "stones",
     "add": 2
    }
+  ],
+  "at": [
+   "fair",
+   "town"
   ]
  },
  {
@@ -278,6 +350,10 @@
     "stat": "stones",
     "add": 1
    }
+  ],
+  "at": [
+   "pharmacy",
+   "town"
   ]
  },
  {
@@ -294,6 +370,11 @@
     "stat": "stones",
     "add": 1
    }
+  ],
+  "at": [
+   "field",
+   "home",
+   "river"
   ]
  },
  {
@@ -316,7 +397,11 @@
    "prefix": "j_"
   },
   "weight": 10,
-  "effects": []
+  "effects": [],
+  "at": [
+   "county",
+   "road"
+  ]
  },
  {
   "id": "m_teahouse",
@@ -338,7 +423,11 @@
    "npc": "liu_xiansheng"
   },
   "weight": 8,
-  "effects": []
+  "effects": [],
+  "at": [
+   "teahouse",
+   "county"
+  ]
  },
  {
   "id": "m_biao",
@@ -364,6 +453,10 @@
     "stat": "stones",
     "add": 3
    }
+  ],
+  "at": [
+   "biao",
+   "road"
   ]
  },
  {
@@ -385,7 +478,11 @@
    "npc": "zhao_heizi"
   },
   "weight": 7,
-  "effects": []
+  "effects": [],
+  "at": [
+   "heisong",
+   "road"
+  ]
  },
  {
   "id": "q_sit",
@@ -417,6 +514,10 @@
     "stat": "cultivation",
     "add": 8
    }
+  ],
+  "at": [
+   "wild",
+   "cave"
   ]
  },
  {
@@ -449,6 +550,9 @@
     "stat": "cultivation",
     "add": 10
    }
+  ],
+  "at": [
+   "dorm"
   ]
  },
  {
@@ -481,6 +585,10 @@
     "stat": "cultivation",
     "add": 7
    }
+  ],
+  "at": [
+   "lecture",
+   "dorm"
   ]
  },
  {
@@ -516,6 +624,9 @@
     "stat": "cultivation",
     "add": 5
    }
+  ],
+  "at": [
+   "library"
   ]
  },
  {
@@ -544,6 +655,11 @@
     "stat": "stones",
     "add": 2
    }
+  ],
+  "at": [
+   "hall",
+   "sect_hill",
+   "village"
   ]
  },
  {
@@ -569,6 +685,9 @@
     "stat": "stones",
     "add": 3
    }
+  ],
+  "at": [
+   "herbfield"
   ]
  },
  {
@@ -593,6 +712,9 @@
     {
      "stat": "year",
      "lte": 1045
+    },
+    {
+     "met": "su_wanqing"
     }
    ]
   },
@@ -600,13 +722,18 @@
    "npc": "su_wanqing"
   },
   "weight": 10,
-  "effects": []
+  "effects": [],
+  "at": [
+   "arena",
+   "dorm",
+   "sect_hill"
+  ]
  },
  {
   "id": "s_arena",
   "name": "上演武场",
   "desc": "输了的人，下个月的份例归赢家。",
-  "base": "venture",
+  "base": "socialize",
   "when": {
    "all": [
     {
@@ -630,7 +757,10 @@
    "npc": "xu_bufan"
   },
   "weight": 8,
-  "effects": []
+  "effects": [],
+  "at": [
+   "arena"
+  ]
  },
  {
   "id": "s_pill",
@@ -648,7 +778,11 @@
    "npc": "lu_qingfu"
   },
   "weight": 7,
-  "effects": []
+  "effects": [],
+  "at": [
+   "pill",
+   "market"
+  ]
  },
  {
   "id": "s_shitou",
@@ -679,6 +813,9 @@
        "flag": "saved_shitou"
       }
      ]
+    },
+    {
+     "met": "shitou_shu"
     }
    ]
   },
@@ -691,6 +828,10 @@
     "stat": "stones",
     "add": 1
    }
+  ],
+  "at": [
+   "sect_hill",
+   "village"
   ]
  },
  {
@@ -722,7 +863,10 @@
    "npc": "elder_lin"
   },
   "weight": 6,
-  "effects": []
+  "effects": [],
+  "at": [
+   "hall"
+  ]
  },
  {
   "id": "k_market",
@@ -736,7 +880,12 @@
    "prefix": "k_"
   },
   "weight": 10,
-  "effects": []
+  "effects": [],
+  "at": [
+   "market",
+   "wanbao",
+   "pill"
+  ]
  },
  {
   "id": "k_alley",
@@ -750,7 +899,11 @@
    "npc": "old_qu"
   },
   "weight": 7,
-  "effects": []
+  "effects": [],
+  "at": [
+   "alley",
+   "market"
+  ]
  },
  {
   "id": "k_wanbao",
@@ -764,7 +917,10 @@
    "npc": "shen_zhiwei"
   },
   "weight": 7,
-  "effects": []
+  "effects": [],
+  "at": [
+   "wanbao"
+  ]
  },
  {
   "id": "k_stall",
@@ -780,6 +936,10 @@
     "stat": "stones",
     "add": 4
    }
+  ],
+  "at": [
+   "market",
+   "alley"
   ]
  },
  {
@@ -796,6 +956,11 @@
     "stat": "stones",
     "add": 3
    }
+  ],
+  "at": [
+   "wild",
+   "market",
+   "sect_hill"
   ]
  },
  {
@@ -824,7 +989,10 @@
    "prefix": "k_valley"
   },
   "weight": 9,
-  "effects": []
+  "effects": [],
+  "at": [
+   "heifeng"
+  ]
  },
  {
   "id": "k_home",
@@ -838,7 +1006,14 @@
    "npc": "sanqian"
   },
   "weight": 5,
-  "effects": []
+  "effects": [],
+  "at": [
+   "town",
+   "temple",
+   "home",
+   "river",
+   "county"
+  ]
  },
  {
   "id": "z_seclude",
@@ -854,6 +1029,9 @@
     "stat": "cultivation",
     "add": 16
    }
+  ],
+  "at": [
+   "cave"
   ]
  },
  {
@@ -868,7 +1046,14 @@
    "prefix": "z_"
   },
   "weight": 10,
-  "effects": []
+  "effects": [],
+  "at": [
+   "wild",
+   "county",
+   "road",
+   "river",
+   "heifeng"
+  ]
  },
  {
   "id": "z_visit",
@@ -882,6 +1067,12 @@
    "npc": "aheng"
   },
   "weight": 8,
-  "effects": []
+  "effects": [],
+  "at": [
+   "town",
+   "dorm",
+   "market",
+   "village"
+  ]
  }
 ]

@@ -84,7 +84,7 @@ test('check outcomes: result key recorded, crit/fumble collapse when absent', ()
   choose(ctx, 'c');
   assert.equal(ctx.state.current.resultKey, 'success'); assert.equal(ctx.state.current.resultText, 'won');
   assert.equal(ctx.state.flags.w, true);
-  assert.deepEqual(ctx.state.history[0], { turn: 0, age: 12, event: 'e', option: 'c', result: 'success' });
+  assert.deepEqual(ctx.state.history[0], { turn: 0, age: 12, event: 'e', option: 'c', result: 'success', action: 'a1' });
 });
 test('death by old age at lifespan', () => {
   const ctx = one({ id: 'e', text: 't', options: [opt()] });

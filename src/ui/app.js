@@ -1,24 +1,87 @@
 // Boots the game, maps engine phases to screens, routes clicks back to the engine.
 import { createGame } from '../engine/game.js';
 import { ATTR_KEYS } from '../engine/conditions.js';
-import { ATTR_POINTS, ATTR_MAX, PICK_COUNT } from '../engine/setup.js';
+import { ATTR_POINTS, ATTR_MAX, PICK_COUNT, cleanName } from '../engine/setup.js';
+import { renderText } from '../engine/text.js';
 import { browserStorage, memoryStorage } from '../platform/storage.js';
 import { loadContent } from '../platform/loader.js';
 import * as screens from './screens.js';
 
 const app = document.getElementById('app');
 let game;
-const freshUi = () => ({ sub: null, panel: null, exportText: '', importFailed: false, confirmAbandon: false, setup: null, lastText: '', lastOption: '', intro: '' });
+const freshUi = () => ({ sub: null, panel: null, exportText: '', importFailed: false, confirmAbandon: false, setup: null, lastText: '', lastOption: '', intro: '', region: null });
 let ui = freshUi();
+const TABS = ['bag', 'journal', 'people', 'map'];
 
-function show(screen, html) {
+// Redrawing the same view (adding a point, picking a talent) keeps the scroll position;
+// only a new view starts at the top.
+let lastKey = '';
+let shownAt = 0;
+function show(screen, html, key = screen) {
+  const y = window.scrollY;
   app.dataset.screen = screen;
   app.innerHTML = html;
-  window.scrollTo(0, 0);
+  if (key !== lastKey) { window.scrollTo(0, 0); shownAt = performance.now(); } else window.scrollTo(0, y);
+  lastKey = key;
 }
 
 function realmName() {
   return game.content.realms.find((r) => r.id === game.state.realm)?.name ?? '';
+}
+
+function randomName(gender) {
+  const n = game.content.names;
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  return pick(n.surnames) + pick(gender === 'f' ? n.female : n.male);
+}
+
+const byId = (list, id) => (list ?? []).find((x) => x.id === id);
+
+function journalOf() {
+  const { content, state } = game;
+  const entries = state.history.map((h) => {
+    const e = content.eventById.get(h.event);
+    const option = e?.options.find((o) => o.id === h.option);
+    const first = (renderText(e?.text ?? '', state).split('\n')[0].match(/^[^。！？]*[。！？]?/) ?? [''])[0];
+    return {
+      age: h.age, year: state.startYear + h.age - 12,
+      action: h.action ? byId(content.actions, h.action)?.name : null,
+      summary: [...first].length > 40 ? [...first].slice(0, 40).join('') + '……' : first,
+      choice: option ? renderText(option.text, state) : '',
+      beat: e?.kind === 'scene',
+      major: e && (['chronicle', 'chain'].includes(e.kind) || (e.tags ?? []).some((t) => t === '机缘' || t === '大机缘')),
+    };
+  });
+  return entries.reverse();
+}
+
+function peopleOf() {
+  const { content, state } = game;
+  return content.npcs.filter((n) => state.met?.[n.id]).map((n) => ({
+    name: n.name, alias: (n.aliases ?? [])[0], desc: n.desc, rel: state.relations[n.id] ?? 0,
+  }));
+}
+
+function bagOf() {
+  const { content, state } = game;
+  return {
+    stones: state.stones,
+    items: state.items.map((id) => byId(content.items, id)).filter(Boolean),
+    talents: state.talents.map((id) => byId(content.talents, id)).filter(Boolean),
+  };
+}
+
+function mapOf() {
+  const { content, state } = game;
+  const { regions, roads } = content.regions;
+  const known = state.places ?? {};
+  const here = regions.find((r) => r.places.includes(state.here ?? 'p0'))?.id;
+  return {
+    roads,
+    regions: regions.map((r) => ({ ...r, known: r.places.some((p) => known[p]), here: r.id === here })),
+    selected: ui.region ?? here,
+    places: Object.fromEntries(content.places.map((p) => [p.id, { ...p, known: Boolean(known[p.id]) }])),
+  };
 }
 
 function render() {
@@ -40,7 +103,8 @@ function render() {
   if (phase === 'setup') {
     const s = ui.setup;
     const left = ATTR_POINTS - ATTR_KEYS.reduce((n, k) => n + s.attrs[k], 0);
-    return show('setup', screens.setupScreen({ ...s, talents: content.talents, left, ready: Boolean(s.gender) && s.picked.length === PICK_COUNT && left === 0 }));
+    const nameOk = Boolean(cleanName(s.name));
+    return show('setup', screens.setupScreen({ ...s, nameOk, talents: content.talents, left, ready: Boolean(s.gender) && nameOk && s.picked.length === PICK_COUNT && left === 0 }));
   }
   if (phase === 'dead') {
     const ending = game.ending();
@@ -48,11 +112,17 @@ function render() {
     return show('ending', screens.endingScreen({ ending, state, realmName: realmName() }));
   }
   const need = content.realms.find((r) => r.id === state.realm)?.need;
+  const top = { state: { ...state, need }, realmName: realmName(), tab: ui.sub };
+  if (TABS.includes(ui.sub)) {
+    const views = { bag: () => screens.bagScreen(bagOf()), journal: () => screens.journalScreen(journalOf()), people: () => screens.peopleScreen(peopleOf()), map: () => screens.mapScreen(mapOf()) };
+    return show('turn', screens.withNav(top, views[ui.sub]()), `tab-${ui.sub}`);
+  }
+  const detour = state.current?.forced && state.current.action ? byId(content.actions, state.current.action)?.name : null;
   show('turn', screens.turnScreen({
-    phase, state: { ...state, need }, realmName: realmName(), intro: ui.intro,
+    ...top, phase, intro: ui.intro,
     actions: game.actions(), view: game.view(), result: game.result(), lastText: ui.lastText, lastOption: ui.lastOption,
-    actionChanges: state.current?.actionChanges,
-  }));
+    actionChanges: state.current?.actionChanges, detour,
+  }), `turn-${state.turn}-${phase}-${state.current?.event ?? ''}`);
 }
 
 // A save that cannot be drawn must never strand the player: fall back to the title.
@@ -66,20 +136,24 @@ function safeRender() {
 
 const handlers = {
   'abandon'() { ui.confirmAbandon = true; },
-  'new-life'() { ui.confirmAbandon = false; ui.setup = { drawn: game.startSetup(), picked: [], gender: null, attrs: Object.fromEntries(ATTR_KEYS.map((k) => [k, 0])) }; ui.panel = null; },
-  'continue'() { ui.confirmAbandon = false; game.resume(); },
-  'to-title'() { game.toTitle(); },
+  'new-life'() { ui.confirmAbandon = false; ui.setup = { drawn: game.startSetup(), picked: [], gender: null, name: '', attrs: Object.fromEntries(ATTR_KEYS.map((k) => [k, 0])) }; ui.panel = null; },
+  'continue'() { ui.confirmAbandon = false; ui.sub = null; game.resume(); },
+  'to-title'() { ui.sub = null; game.toTitle(); },
   'codex'() { ui.sub = 'codex'; },
   'back'() { if (ui.sub) ui.sub = null; else game.toTitle(); },
+  'tab'(el) { const t = el.dataset.tab; ui.sub = ui.sub === t || t === 'story' ? null : t; ui.region = null; },
+  'region'(el) { ui.region = el.dataset.id; },
   'export'() { ui.panel = ui.panel === 'export' ? null : 'export'; ui.exportText = game.exportSave(); },
   'import'() { ui.panel = ui.panel === 'import' ? null : 'import'; ui.importFailed = false; },
+  'copy-export'() { navigator.clipboard?.writeText(ui.exportText).catch(() => {}); },
   'import-confirm'() {
     const ok = game.importSave(app.querySelector('[data-field="import"]').value);
     ui.importFailed = !ok;
     if (ok) { ui.panel = null; ui.lastText = ''; ui.intro = ''; game.toTitle(); }
   },
-  'gender-m'() { ui.setup.gender = 'm'; },
-  'gender-f'() { ui.setup.gender = 'f'; },
+  'gender-m'() { ui.setup.gender = 'm'; if (!ui.setup.name) ui.setup.name = randomName('m'); },
+  'gender-f'() { ui.setup.gender = 'f'; if (!ui.setup.name) ui.setup.name = randomName('f'); },
+  'reroll-name'() { ui.setup.name = randomName(ui.setup.gender); },
   'talent'(el) {
     const p = ui.setup.picked, id = el.dataset.id;
     if (p.includes(id)) p.splice(p.indexOf(id), 1);
@@ -93,7 +167,7 @@ const handlers = {
   'attr-minus'(el) { const a = ui.setup.attrs, k = el.dataset.attr; if (a[k] > 0) a[k] -= 1; },
   'begin'() {
     const s = ui.setup;
-    game.begin({ gender: s.gender, talents: [...s.picked], attrs: { ...s.attrs } });
+    game.begin({ gender: s.gender, name: cleanName(s.name), talents: [...s.picked], attrs: { ...s.attrs } });
     const origin = game.content.origins.find((o) => o.id === game.state.origin);
     ui.intro = origin?.text ?? ''; ui.lastText = ''; ui.setup = null;
   },
@@ -108,11 +182,24 @@ const handlers = {
   'carry-none'() { game.reincarnate(null); ui.sub = null; },
 };
 
+// Taps that land within a moment of a new view are the tail of a double tap on the old one.
+const SETTLE_MS = 250;
 app.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el || el.disabled || !game) return;
+  if (performance.now() - shownAt < SETTLE_MS) return;
   try { handlers[el.dataset.action]?.(el); } catch { /* engine refused; redraw current state */ }
   safeRender();
+});
+// Typing the name must not redraw the page (that would drop the keyboard).
+app.addEventListener('input', (ev) => {
+  if (ev.target.dataset.field !== 'name' || !ui.setup) return;
+  ui.setup.name = ev.target.value;
+  const begin = app.querySelector('[data-action="begin"]');
+  const left = ATTR_POINTS - ATTR_KEYS.reduce((n, k) => n + ui.setup.attrs[k], 0);
+  const ok = Boolean(cleanName(ui.setup.name));
+  if (begin) begin.disabled = !(ui.setup.gender && ok && ui.setup.picked.length === PICK_COUNT && left === 0);
+  app.querySelector('[data-hint="name"]')?.toggleAttribute('hidden', ok);
 });
 
 async function boot() {

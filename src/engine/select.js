@@ -51,6 +51,8 @@ function preferred(e, prefer) {
 }
 
 const inStage = (e, realm) => !e.stage || e.stage.includes(realm);
+// An event set in a particular place only happens when the action takes you there.
+const fitsPlace = (e, action) => !e.at || Boolean(action?.at?.some((p) => e.at.includes(p)));
 
 function allowedByLimit(e, ctx) {
   const limit = e.limit ?? 'life';
@@ -89,6 +91,6 @@ export function pickEvent(ctx, actionId) {
   const action = content.actions.find((a) => a.id === actionId);
   const base = action ? baseOf(action) : actionId;
   const candidates = content.events.filter((e) => e.kind === 'random' && inStage(e, state.realm) &&
-    (!e.actions || e.actions.includes(base)) && allowedByLimit(e, ctx) && evalCond(e.when, ctx));
+    (!e.actions || e.actions.includes(base)) && fitsPlace(e, action) && allowedByLimit(e, ctx) && evalCond(e.when, ctx));
   return rng.weighted(candidates, (e) => weightOf(e, state) * (preferred(e, action?.prefer) ? PREFER_BOOST : 1)) ?? content.fallbackEvent;
 }

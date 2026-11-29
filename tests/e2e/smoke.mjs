@@ -14,7 +14,8 @@ try {
   page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
   const screen = () => page.getAttribute('#app', 'data-screen');
   const has = async (sel) => (await page.locator(sel).count()) > 0;
-  const click = (sel) => page.locator(sel).first().click();
+  // The page ignores taps in the first moment of a new view (double-tap guard), so pause like a person would.
+  const click = async (sel) => { await page.waitForTimeout(280); await page.locator(sel).first().click(); };
   const waitScreen = (name) => page.waitForSelector(`#app[data-screen="${name}"]`, { timeout: 5000 });
 
   await page.goto(server.url);
@@ -23,12 +24,24 @@ try {
   await waitScreen('setup');
   if (!(await page.locator('[data-action="begin"]').isDisabled())) fail('begin should be disabled before choices are made');
   await click('[data-action="gender-f"]');
+  if (!(await page.inputValue('[data-field="name"]'))) fail('choosing a gender should suggest a name');
+  await page.fill('[data-field="name"]', '林小七');
   for (let i = 0; i < 3; i++) await page.locator('[data-action="talent"]').nth(i).click();
+  // Adding points must not scroll the page back to the top.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const yBefore = await page.evaluate(() => window.scrollY);
   for (const attr of ['gengu', 'wuxing', 'xinxing', 'qiyun', 'jiashi']) {
     for (let i = 0; i < 4; i++) await click(`[data-action="attr-plus"][data-attr="${attr}"]`);
   }
+  if (await page.evaluate(() => window.scrollY) < yBefore - 5) fail('page jumped while adding attribute points');
   await click('[data-action="begin"]');
   await waitScreen('turn');
+  if (!(await page.innerText('.status')).includes('林小七')) fail('typed name was not used');
+  for (const tab of ['bag', 'journal', 'people', 'map']) {
+    await click(`[data-action="tab"][data-tab="${tab}"]`);
+    await page.waitForSelector('.screen-title');
+  }
+  await click('[data-action="tab"][data-tab="story"]');
 
   // Reload in the middle of an event: same screen, same options.
   await click('[data-action="act"]');

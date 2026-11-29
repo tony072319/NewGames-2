@@ -37,6 +37,7 @@ export function validateContent(content, { assumeSet } = {}) {
   const thens = new Set();
   const links = new Map();
   const texts = [];
+  const places = new Set((content.actions ?? []).flatMap((a) => a.at ?? []));
   const refCheck = (set, id, where, what) => { if (!set.has(id)) err('ref', where, `unknown ${what}: ${id}`); };
 
   function cond(c, where) {
@@ -55,7 +56,7 @@ export function validateContent(content, { assumeSet } = {}) {
     else if (kind === 'item') refCheck(known.item, v, where, 'item');
     else if (kind === 'talent') refCheck(known.talent, v, where, 'talent');
     else if (kind === 'origin') refCheck(known.origin, v, where, 'origin');
-    else if (kind === 'rel') refCheck(known.npc, v, where, 'npc');
+    else if (kind === 'rel' || kind === 'met') refCheck(known.npc, v, where, kind === 'met' ? 'npc (met)' : 'npc');
     else if (kind === 'gender') { if (!['m', 'f'].includes(v)) err('ref', where, `unknown gender: ${v}`); }
   }
   function effects(list, where) {
@@ -70,7 +71,7 @@ export function validateContent(content, { assumeSet } = {}) {
       else if (kind === 'flag' || kind === 'lore') written[kind].add(v);
       else if (kind === 'item') refCheck(known.item, v, where, 'item');
       else if (kind === 'talent') refCheck(known.talent, v, where, 'talent');
-      else if (kind === 'rel') refCheck(known.npc, v, where, 'npc');
+      else if (kind === 'rel' || kind === 'met') refCheck(known.npc, v, where, kind === 'met' ? 'npc (met)' : 'npc');
       else if (kind === 'queue') { refCheck(known.event, v, where, 'event'); queued.add(v); }
       else if (kind === 'realm') { if (v !== 'up') err('schema', where, `realm effect must be "up"`); }
       else if (kind === 'codex') {
@@ -102,6 +103,14 @@ export function validateContent(content, { assumeSet } = {}) {
     if (e.kind === 'chronicle' && typeof e.year !== 'number') err('schema', where, 'chronicle needs a year');
     for (const s of e.stage ?? []) if (!REALM_ORDER.includes(s)) err('ref', where, `unknown realm: ${s}`);
     for (const a of e.actions ?? []) if (!BASES.includes(a)) refCheck(known.action, a, where, 'action');
+    if (e.at !== undefined) {
+      if (!Array.isArray(e.at) || !e.at.length) err('schema', where, 'at must be a non-empty list');
+      else {
+        for (const p of e.at) if (!places.has(p)) err('ref', where, `no action goes to place: ${p}`);
+        const reach = (content.actions ?? []).some((a) => (a.at ?? []).some((p) => e.at.includes(p)) && (!e.actions || e.actions.includes(a.base ?? a.id)));
+        if (!reach) err('unreachable', where, 'no action both goes to its place and matches its actions');
+      }
+    }
     cond(e.when, where);
     const long = LONG_KINDS.has(e.kind);
     if (typeof e.text !== 'string') err('schema', where, 'missing text');

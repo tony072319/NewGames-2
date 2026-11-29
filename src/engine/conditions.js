@@ -3,7 +3,7 @@ export const REALM_ORDER = ['mortal', 'qi', 'foundation', 'core', 'nascent', 'sp
 export const ATTR_KEYS = ['gengu', 'wuxing', 'xinxing', 'qiyun', 'jiashi'];
 export const STAT_KEYS = ['age', 'turn', 'stones', 'cultivation', 'lifespan', 'lifeNo', 'year'];
 export const COND_KINDS = ['all', 'any', 'not', 'attr', 'stat', 'realm', 'realmGte', 'flag', 'lore',
-  'item', 'talent', 'origin', 'gender', 'rel', 'death'];
+  'item', 'talent', 'origin', 'gender', 'rel', 'death', 'met'];
 
 export const worldYear = (state) => state.startYear + (state.age - 12);
 
@@ -35,6 +35,7 @@ export function evalCond(cond, ctx) {
   if ('gender' in cond) return state.gender === cond.gender;
   if ('rel' in cond) return cmp(state.relations[cond.rel] ?? 0, cond);
   if ('death' in cond) return ctx.death === cond.death;
+  if ('met' in cond) return Boolean(state.met?.[cond.met]);
   const keys = Object.keys(cond);
   if (keys.length === 0) return true;
   throw new Error(`unknown condition: ${keys[0]}`);

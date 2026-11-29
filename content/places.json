@@ -2,107 +2,127 @@
  {
   "id": "p0",
   "name": "青石镇",
-  "aliases": []
+  "aliases": [],
+  "desc": "开局之地。三百来户，靠山吃山，逢五逢十赶大集。"
  },
  {
   "id": "p1",
   "name": "青石河",
-  "aliases": []
+  "aliases": [],
+  "desc": "穿镇而过，下游通县城。"
  },
  {
   "id": "p2",
   "name": "后山",
-  "aliases": []
+  "aliases": [],
+  "desc": "镇后的大山。外围采药打猎，深处有妖兽。"
  },
  {
   "id": "p3",
   "name": "安平县城",
   "aliases": [
    "县城"
-  ]
+  ],
+  "desc": "距镇三十里山道，有衙门、当铺、茶馆。"
  },
  {
   "id": "p4",
   "name": "青云山",
-  "aliases": []
+  "aliases": [],
+  "desc": "青云门所在，距青石镇百余里。"
  },
  {
   "id": "p5",
   "name": "青云门",
-  "aliases": []
+  "aliases": [],
+  "desc": "本地唯一的正经宗门。外门苦，内门傲。"
  },
  {
   "id": "p6",
   "name": "青石坊市",
   "aliases": [
    "坊市"
-  ]
+  ],
+  "desc": "青云山脚下的修士集市，散修讨生活的地方。"
  },
  {
   "id": "p7",
   "name": "黑风谷",
-  "aliases": []
+  "aliases": [],
+  "desc": "坊市以北三百里的荒谷，终年刮黑风。"
  },
  {
   "id": "p8",
   "name": "玄水泽",
-  "aliases": []
+  "aliases": [],
+  "desc": "东南方的大泽。"
  },
  {
   "id": "p9",
   "name": "玄水宫",
-  "aliases": []
+  "aliases": [],
+  "desc": "东南大派，与青云门争一条水脉。"
  },
  {
   "id": "p10",
   "name": "血河宗",
-  "aliases": []
+  "aliases": [],
+  "desc": "西北魔宗，修血炼之法。"
  },
  {
   "id": "p11",
   "name": "血河渡",
-  "aliases": []
+  "aliases": [],
+  "desc": "西北边地，血河宗的地盘。"
  },
  {
   "id": "p12",
   "name": "黑松岭",
-  "aliases": []
+  "aliases": [],
+  "desc": "县城外的山岭，岭上有山贼的寨子。"
  },
  {
   "id": "p13",
   "name": "破庙",
-  "aliases": []
+  "aliases": [],
+  "desc": "镇口的破庙，墙根下蹲着个老乞丐。"
  },
  {
   "id": "p14",
   "name": "藏经阁",
-  "aliases": []
+  "aliases": [],
+  "desc": "青云门的藏书处，守阁的是个哑巴老人。"
  },
  {
   "id": "p15",
   "name": "万宝楼",
-  "aliases": []
+  "aliases": [],
+  "desc": "青石坊市最高的一座楼，卖货，也卖消息。"
  },
  {
   "id": "p16",
   "name": "山下村",
-  "aliases": []
+  "aliases": [],
+  "desc": "青云山脚，杂役们住的村子。"
  },
  {
   "id": "p17",
   "name": "安平镖局",
   "aliases": [
    "镖局"
-  ]
+  ],
+  "desc": "安平县城的镖局，门口竖着一杆褪色的镖旗。"
  },
  {
   "id": "p18",
   "name": "丹房",
-  "aliases": []
+  "aliases": [],
+  "desc": "炼丹的地方，药香里带着一股焦味。"
  },
  {
   "id": "p19",
   "name": "演武场",
-  "aliases": []
+  "aliases": [],
+  "desc": "外门弟子比武的地方，输的人交出份例。"
  }
 ]

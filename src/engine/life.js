@@ -6,6 +6,7 @@ import { renderText } from './text.js';
 import { LABELS } from './labels.js';
 import { availableActions, pickEvent, realmOf } from './select.js';
 import { summarize } from './changes.js';
+import { noteMentions } from './mentions.js';
 
 export const ADULT_AGE = 18;
 const CONTINUE = '_continue';
@@ -37,7 +38,10 @@ export function act(ctx, actionId) {
   const lucky = hasTag(event, '机缘') || hasTag(event, '大机缘');
   state.dryStreak = lucky ? 0 : state.dryStreak + 1;
   if (hasTag(event, '大机缘')) state.bigLuck = true;
-  state.current = { event: event.id, actionChanges };
+  const found = noteMentions(ctx, event.text);
+  if (found.places.length) state.here = found.places[0];
+  // A chronicle or a follow-up can cut in front of what the player set out to do.
+  state.current = { event: event.id, actionChanges, action: actionId, forced: event.kind !== 'random' && event.kind !== 'fallback' };
   state.phase = 'event';
   return true;
 }
@@ -47,6 +51,8 @@ function enter(ctx, event) {
   state.seen[event.id] = (state.seen[event.id] ?? 0) + 1;
   meta.everSeen[event.id] = true;
   meta.codex.events[event.id] = true;
+  const found = noteMentions(ctx, event.text);
+  if (found.places.length) state.here = found.places[0];
 }
 
 export function eventView(ctx) {
@@ -86,12 +92,13 @@ export function choose(ctx, optionId) {
   const before = structuredClone(state);
   const metaBefore = structuredClone(ctx.meta);
   applyEffects(outcome.effects, ctx);
+  noteMentions(ctx, outcome.text);
   state.current.changes = summarize(before, state, metaBefore, ctx.meta, ctx.content);
   state.current.then = outcome.then && ctx.content.eventById.has(outcome.then) ? outcome.then : null;
   state.current.option = optionId;
   state.current.resultKey = key;
   state.current.resultText = renderText(outcome.text, state);
-  state.history.push({ turn: state.turn, age: state.age, event: state.current.event, option: optionId, result: key });
+  state.history.push({ turn: state.turn, age: state.age, event: state.current.event, option: optionId, result: key, ...(state.current.action ? { action: state.current.action } : {}) });
   state.phase = 'result';
   return true;
 }

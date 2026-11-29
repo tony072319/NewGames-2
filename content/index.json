@@ -24,6 +24,7 @@
     "npcs": "npcs.json",
     "items": "items.json",
     "memories": "memories.json",
-    "places": "places.json"
+    "places": "places.json",
+    "regions": "regions.json"
   }
 }

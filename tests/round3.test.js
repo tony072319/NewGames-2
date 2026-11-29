@@ -1,0 +1,67 @@
+// Third round: names, people and places met, place-bound events, rarity tiers.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { content, miniContent, opt, makeCtx } from './helpers.js';
+import { createRng } from '../src/engine/rng.js';
+import { newMeta } from '../src/engine/meta.js';
+import { newLife, cleanName, drawTalents } from '../src/engine/setup.js';
+import { act, choose } from '../src/engine/life.js';
+import { pickEvent } from '../src/engine/select.js';
+import { evalCond } from '../src/engine/conditions.js';
+import { mentions } from '../src/engine/mentions.js';
+
+const choice = (extra = {}) => ({ gender: 'm', talents: ['t_sturdy', 't_bookish', 't_calm'], attrs: { gengu: 4, wuxing: 4, xinxing: 4, qiyun: 4, jiashi: 4 }, ...extra });
+
+test('a typed name is used; markup is stripped; bad names are refused', () => {
+  assert.equal(newLife(content, newMeta(), createRng(1), choice({ name: ' 林 <b>七 ' })).name, '林b七');
+  assert.equal(cleanName(''), null);
+  assert.equal(cleanName('一二三四五六七'), null);
+  assert.throws(() => newLife(content, newMeta(), createRng(1), choice({ name: '   ' })), /bad name/);
+});
+
+test('typing a name does not change what else the life rolls', () => {
+  const a = newLife(content, newMeta(), createRng(7), choice());
+  const b = newLife(content, newMeta(), createRng(7), choice({ name: '张三' }));
+  assert.equal(a.origin, b.origin);
+});
+
+test('mentions finds people by name or alias, and places', () => {
+  const m = mentions(content, '周秀才在青石镇的私塾里，阿蘅从后山回来。');
+  assert.ok(m.npcs.includes('zhou_xiucai') && m.npcs.includes('aheng'));
+  assert.ok(m.places.includes('p0') && m.places.includes('p2'));
+});
+
+test('people named in an event become met, and the met condition sees them', () => {
+  const c = miniContent([{ id: 'e', text: '陈屠户抬头看了你一眼。', options: [opt()] }], { npcs: content.npcs, places: content.places });
+  const ctx = makeCtx(1, c);
+  assert.equal(evalCond({ met: 'chen_tuhu' }, ctx), false);
+  act(ctx, 'a1');
+  assert.equal(evalCond({ met: 'chen_tuhu' }, ctx), true);
+});
+
+test('an event set somewhere only comes from an action that goes there', () => {
+  const c = miniContent([
+    { id: 'school', text: 't', at: ['school'], options: [opt()] },
+    { id: 'any', text: 't', options: [opt()] },
+  ]);
+  c.actions = [{ id: 'farm', name: 'f', at: ['field'] }, { id: 'study', name: 's', at: ['school'] }];
+  const ctx = makeCtx(1, c);
+  for (let i = 0; i < 30; i++) assert.notEqual(pickEvent(ctx, 'farm').id, 'school');
+  const seen = new Set(); for (let i = 0; i < 30; i++) seen.add(pickEvent(ctx, 'study').id);
+  assert.ok(seen.has('school'));
+});
+
+test('every talent has a rarity from 1 to 5 and the top tiers are well stocked', () => {
+  for (const t of content.talents) assert.ok([1, 2, 3, 4, 5].includes(t.rarity), t.id);
+  assert.ok(content.talents.filter((t) => t.rarity >= 3).length >= 20);
+  let high = 0;
+  for (let s = 0; s < 200; s++) if (drawTalents(content, createRng(s)).some((id) => content.talents.find((t) => t.id === id).rarity >= 4)) high++;
+  assert.ok(high > 100, `a draw of ten should usually show a rare talent (${high}/200)`);
+});
+
+test('the history remembers which action a turn began with', () => {
+  const c = miniContent([{ id: 'e', text: 't', options: [opt()] }]);
+  const ctx = makeCtx(1, c);
+  act(ctx, 'a1'); choose(ctx, 'o1');
+  assert.equal(ctx.state.history[0].action, 'a1');
+});

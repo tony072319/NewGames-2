@@ -3,6 +3,7 @@ import { createRng } from './rng.js';
 import { REALM_ORDER, ATTR_KEYS } from './conditions.js';
 import { drawTalents, newLife } from './setup.js';
 import { availableActions } from './select.js';
+import { noteMentions } from './mentions.js';
 import * as life from './life.js';
 import { newMeta, isValidMeta, ending as endingOf, reincarnate as reincarnateOf } from './meta.js';
 
@@ -25,6 +26,9 @@ function isValidLife(s, content) {
   if (!s.items.every(str) || !s.talents.every(str)) return false;
   if (!s.queue.every((q) => isObj(q) && str(q.event) && num(q.due))) return false;
   if (!s.history.every((h) => isObj(h) && num(h.turn) && num(h.age) && str(h.event) && str(h.option) && str(h.result))) return false;
+  if (s.met != null && !mapOf(s.met, (v) => v === true)) return false;
+  if (s.places != null && !mapOf(s.places, (v) => v === true)) return false;
+  if (s.here != null && !str(s.here)) return false;
   if (!mapOf(s.flags, (v) => typeof v === 'boolean' || num(v))) return false;
   if (!mapOf(s.relations, num) || !mapOf(s.seen, num)) return false;
   if (!(s.pendingDeath == null || str(s.pendingDeath)) || !(s.death == null || str(s.death))) return false;
@@ -48,6 +52,14 @@ function decode(text) {
   return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
 }
 
+// Saves from before people and places were tracked: rebuild both from what this life has seen.
+function backfill(s, content) {
+  if (s.met && s.places) return;
+  s.met = {}; s.places = { p0: true };
+  const c = { state: s, content };
+  for (const id of Object.keys(s.seen)) noteMentions(c, content.eventById.get(id)?.text);
+}
+
 export function createGame({ content, storage, seed }) {
   const safe = (fn, fallback = null) => { try { return fn(); } catch { return fallback; } };
   const read = (key) => safe(() => JSON.parse(storage.get(key)));
@@ -56,6 +68,7 @@ export function createGame({ content, storage, seed }) {
   if (!isValidMeta(meta)) meta = newMeta();
   let state = read(LIFE_KEY);
   if (!isValidLife(state, content)) { state = null; safe(() => storage.remove(LIFE_KEY)); }
+  if (state) backfill(state, content);
   let rng = state ? createRng(0, state.rngState) : null;
   let setupRng = null;
   let drawn = null;
@@ -131,6 +144,7 @@ export function createGame({ content, storage, seed }) {
       meta = data.meta;
       pinSeed();
       state = data.life ?? null;
+      if (state) backfill(state, content);
       rng = state ? createRng(0, state.rngState) : null;
       drawn = null; setupRng = null;
       phase = state ? state.phase : 'title';

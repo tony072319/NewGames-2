@@ -1,7 +1,18 @@
 import { evalCond, ATTR_KEYS } from './conditions.js';
 import { applyEffects } from './effects.js';
+import { noteMentions } from './mentions.js';
 
-const RARITY_WEIGHT = { 1: 60, 2: 30, 3: 9, 4: 1 };
+const RARITY_WEIGHT = { 1: 50, 2: 28, 3: 20, 4: 14, 5: 6 };
+export const NAME_MAX = 6;
+// A player-typed name: trimmed, no markup characters, one to six characters long.
+export function cleanName(raw) {
+  const s = String(raw ?? '').replace(/[\s<>&"'{}|\\]/g, '');
+  const n = [...s].length;
+  return n >= 1 && n <= NAME_MAX ? s : null;
+}
+export function randomName(names, gender, rng) {
+  return rng.pick(names.surnames) + rng.pick(gender === 'f' ? names.female : names.male);
+}
 export const DRAW_COUNT = 10;
 export const PICK_COUNT = 3;
 export const ATTR_POINTS = 20;
@@ -32,19 +43,21 @@ function validate(content, choice) {
     total += v;
   }
   if (total !== ATTR_POINTS) throw new Error('attrs must total 20');
+  if (choice.name != null && !cleanName(choice.name)) throw new Error('bad name');
 }
 
 export function newLife(content, meta, rng, choice) {
   validate(content, choice);
   const names = content.names;
+  const rolled = randomName(names, choice.gender, rng);
   const state = {
     lifeNo: meta.lives + 1,
-    name: rng.pick(names.surnames) + rng.pick(choice.gender === 'f' ? names.female : names.male),
+    name: choice.name != null ? cleanName(choice.name) : rolled,
     gender: choice.gender, origin: null, startYear: content.startYear, age: START_AGE, turn: 0,
     realm: 'mortal', attrs: Object.fromEntries(ATTR_KEYS.map((k) => [k, choice.attrs[k]])),
     cultivation: 0, lifespan: content.realms[0].lifespan, stones: 0,
     items: [], talents: [], flags: {}, relations: {}, queue: [], seen: {},
-    dryStreak: 0, bigLuck: false, pendingDeath: null, death: null, history: [],
+    dryStreak: 0, bigLuck: false, pendingDeath: null, death: null, history: [], met: {}, places: { p0: true },
     phase: 'action', current: null,
   };
   const ctx = { state, meta, realms: content.realms };
@@ -63,5 +76,6 @@ export function newLife(content, meta, rng, choice) {
   const origin = rng.weighted(content.origins.filter((o) => evalCond(o.when, ctx)), (o) => o.weight ?? 10);
   state.origin = origin.id;
   applyEffects(origin.effects, ctx);
+  noteMentions({ state, content }, origin.text);
   return state;
 }

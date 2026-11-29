@@ -9,4 +9,4 @@
 - 写或改事件前必读 `docs/setting/authoring-guide.md` 和 `docs/setting/setting-bible.md`。
 - 改完跑 `npm test`、`npm run validate`、`npm run simulate -- 3000`、`node tests/e2e/smoke.mjs`。
 - 同时派出的写作助手不要超过三四个，否则会耗光作者的用量额度。
-- 开发分支是 `claude/modest-noether-ely455`；改动后要重新发布试玩页面才会生效。
+- 开发分支是 `claude/wonderful-cerf-w5f9lk`；改动后要重新发布试玩页面才会生效。
