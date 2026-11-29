@@ -81,3 +81,17 @@ test('conditional paragraphs come back as echoes, marked by whether a past life 
   assert.deepEqual(v.echoes, [{ text: '他记得你帮过他。', past: false }, { text: '你上辈子见过他。', past: true }]);
   assert.equal(v.text, '正文。\n他记得你帮过他。\n你上辈子见过他。');
 });
+
+test('starting over wipes every life, past-life memories and the codex', async () => {
+  const { createGame } = await import('../src/engine/game.js');
+  const { memoryStorage } = await import('../src/platform/storage.js');
+  const storage = memoryStorage();
+  const g = createGame({ content, storage, seed: 3 });
+  const d = g.startSetup(); g.begin({ gender: 'f', talents: d.slice(0, 3), attrs: { gengu: 4, wuxing: 4, xinxing: 4, qiyun: 4, jiashi: 4 } });
+  g.meta.lore.k = true; g.meta.lives = 4;
+  g.resetAll();
+  assert.equal(g.phase, 'title'); assert.equal(g.hasSave(), false);
+  assert.equal(g.meta.lives, 0); assert.deepEqual(g.meta.lore, {});
+  const again = createGame({ content, storage, seed: 9 });
+  assert.equal(again.meta.lives, 0); assert.equal(again.hasSave(), false);
+});

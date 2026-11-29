@@ -42,6 +42,14 @@ try {
     await page.waitForSelector('.screen-title');
   }
   await click('[data-action="tab"][data-tab="story"]');
+  // The menu: volume is kept, and closing it returns to the same page.
+  await click('[data-action="menu-open"]');
+  await page.waitForSelector('.menu');
+  await page.locator('[data-field="vol-music"]').fill('30');
+  await click('.menu [data-action="menu-close"]');
+  if (await has('.menu')) fail('menu did not close');
+  const vol = await page.evaluate(() => JSON.parse(localStorage.getItem('fangu.settings.v1') ?? '{}').music);
+  if (vol !== 0.3) fail('music volume was not saved: ' + vol);
 
   // Reload in the middle of an event: same screen, same options.
   await click('[data-action="act"]');
@@ -76,6 +84,12 @@ try {
   }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   if (overflow) fail('horizontal overflow on the ending screen');
+  // Restarting from the menu asks first, then goes straight to a new birth.
+  await click('[data-action="menu-open"]');
+  await click('[data-action="menu-wipe"]');
+  if (!(await has('[data-action="menu-wipe-yes"]'))) fail('wiping everything should ask for confirmation');
+  await click('[data-action="menu-cancel"]');
+  await click('.menu [data-action="menu-close"]');
   await click('[data-action="to-reincarnate"]');
   await waitScreen('reincarnate');
   await click('[data-action="carry-none"]');

@@ -311,3 +311,15 @@ textarea { width: 100%; min-height: 6rem; font: 0.9375rem/1.5 ui-monospace, mono
 .echo-tag { display: inline-block; font-family: var(--font-ui); font-size: var(--size-xs); color: var(--on-accent); background: var(--time); border-radius: 999px; padding: 0 var(--gap-2); margin-bottom: var(--gap-1); }
 .echo.past .echo-tag { background: var(--past); }
 .echo .story p { text-indent: 0; }
+
+/* ---- menu ---- */
+.menu-btn { position: fixed; top: var(--gap-3); right: max(var(--gap-3), calc(50% - var(--width) / 2 + var(--gap-3))); z-index: 6; width: var(--tap); height: var(--tap); padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 50%; background: var(--paper); box-shadow: var(--shadow); }
+.menu-btn i { display: block; width: 1rem; height: 2px; background: var(--fg); border-radius: 1px; }
+.menu-backdrop { position: fixed; inset: 0; z-index: 20; background: rgb(20 14 10 / 0.55); }
+.menu { position: fixed; z-index: 21; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 26rem); max-height: 90vh; overflow-y: auto; background: var(--paper); border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--rule)); border-radius: var(--radius); padding: var(--gap-4) var(--gap-4) var(--gap-6); box-shadow: 0 10px 40px rgb(0 0 0 / 0.35); }
+.slider { display: flex; align-items: center; gap: var(--gap-3); min-height: var(--tap); font-family: var(--font-ui); font-size: var(--size-s); }
+.slider span { flex: 0 0 4.5em; }
+.slider input { flex: 1; accent-color: var(--accent); height: var(--tap); }
+.slider output { flex: 0 0 2.5em; text-align: right; color: var(--muted); }
+.danger { background: var(--accent); border-color: var(--accent); color: var(--on-accent); text-align: center; }
+.pair .danger, .pair button { text-align: center; }

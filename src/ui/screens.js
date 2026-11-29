@@ -159,7 +159,7 @@ const NAV = [['story', '事', '眼前'], ['bag', '囊', '行囊'], ['journal', '
 function navBar(tab) {
   const cur = tab ?? 'story';
   return `<nav class="nav" aria-label="分页">${NAV.map(([id, glyph, label]) =>
-    `<button class="${cur === id ? 'on' : ''}" data-action="tab" data-tab="${id}" aria-pressed="${cur === id}"><i>${glyph}</i><span>${label}</span></button>`).join('')}</nav>`;
+    `<button class="${cur === id ? 'on' : ''}" data-action="tab" data-tab="${id}" aria-pressed="${cur === id}"><i>${glyph}</i><span>${label}</span></button>`).join('')}<button data-action="menu-open"><i>☰</i><span>菜单</span></button></nav>`;
 }
 
 // Any page shown during a life: status on top, page, tabs at the bottom.
@@ -308,4 +308,33 @@ export function codexScreen({ seenEvents, totalEvents, endings, talents, npcs, i
 
 export function errorScreen() {
   return `<p class="note" role="alert">内容加载失败，请刷新重试。</p>`;
+}
+
+export const menuButton = () => `<button class="menu-btn" data-action="menu-open" aria-label="菜单"><i></i><i></i><i></i></button>`;
+
+// The menu: volume, and ways to leave or restart. Destructive choices ask twice.
+export function menuPanel({ music, sfx, inLife, canWipe, confirm }) {
+  const pct = (v) => Math.round(v * 100);
+  const slider = (field, label, v) => `
+    <label class="slider"><span>${label}</span>
+      <input type="range" min="0" max="100" step="5" value="${pct(v)}" data-field="${field}" aria-label="${label}">
+      <output data-out="${field}">${pct(v)}</output></label>`;
+  const ask = (key, text, yes) => confirm === key
+    ? `<p class="note" role="alert">${text}</p><div class="pair"><button class="danger" data-action="${yes}">确定</button><button data-action="menu-cancel">算了</button></div>`
+    : '';
+  return `
+    <div class="menu-backdrop" data-action="menu-close"></div>
+    <section class="menu" role="dialog" aria-label="菜单">
+      <h2 class="screen-title">菜单</h2>
+      <h3>声音</h3>
+      ${slider('vol-music', '背景音乐', music)}
+      ${slider('vol-sfx', '音效', sfx)}
+      <h3>游戏</h3>
+      <div class="stack">
+        <button class="primary" data-action="menu-close">继续</button>
+        ${inLife ? '<button class="choice" data-action="menu-title">返回标题</button>' : ''}
+        ${inLife ? (confirm === 'restart' ? ask('restart', '这一世的进度会被舍弃，直接重新投胎。前世的见闻、图鉴都会保留。', 'menu-restart-yes') : '<button class="choice" data-action="menu-restart">重开这一世</button>') : ''}
+        ${canWipe ? (confirm === 'wipe' ? ask('wipe', '所有轮回、前世见闻、图鉴都会清空，从第一世重新开始。这一步不能撤回。', 'menu-wipe-yes') : '<button class="choice" data-action="menu-wipe">从头再来（清空一切）</button>') : ''}
+      </div>
+    </section>`;
 }

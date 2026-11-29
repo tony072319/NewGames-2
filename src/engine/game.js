@@ -133,6 +133,12 @@ export function createGame({ content, storage, seed }) {
       state = null; rng = null; phase = 'title';
       persist();
     },
+    // Start over completely: every past life, all memories from past lives and the codex are wiped.
+    resetAll() {
+      meta = newMeta(); pinSeed();
+      state = null; rng = null; drawn = null; setupRng = null; phase = 'title';
+      persist();
+    },
     exportSave() {
       if (state) state.rngState = rng.getState();
       return encode({ meta, life: state });

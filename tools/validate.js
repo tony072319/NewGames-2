@@ -5,6 +5,7 @@ import { EFFECT_KINDS, EFFECT_STATS } from '../src/engine/effects.js';
 const KINDS = ['random', 'chronicle', 'chain', 'breakthrough', 'fallback', 'scene'];
 const BASES = ['cultivate', 'venture', 'socialize', 'work'];
 const LIMITS = ['life', 'ever', 'repeat'];
+export const MAX_OPTIONS = 5;
 const CODEX_CATS = ['npcs', 'items'];
 const LONG_KINDS = new Set(['chronicle', 'breakthrough', 'scene']);
 export const LIMITS_LEN = {
@@ -117,6 +118,7 @@ export function validateContent(content, { assumeSet } = {}) {
     else len(e.text, [LIMITS_LEN.body[0], long ? LIMITS_LEN.long : LIMITS_LEN.body[1]], where, 'body');
     for (const l of e.loreText ?? []) { cond(l.when, where); len(l.text, LIMITS_LEN.loreText, `${where} loreText`, 'lore text'); }
     if (!Array.isArray(e.options) || e.options.length === 0) { err('schema', where, 'needs at least one option'); continue; }
+    if (e.options.length > MAX_OPTIONS) err('schema', where, `at most ${MAX_OPTIONS} options`);
     const seenOpt = new Set();
     for (const o of e.options) {
       const ow = `${where}/${o.id}`;

@@ -6,10 +6,12 @@ import { renderText } from '../engine/text.js';
 import { browserStorage, memoryStorage } from '../platform/storage.js';
 import { loadContent } from '../platform/loader.js';
 import * as screens from './screens.js';
+import { createSound } from './sound.js';
 
 const app = document.getElementById('app');
 let game;
-const freshUi = () => ({ sub: null, panel: null, exportText: '', importFailed: false, confirmAbandon: false, setup: null, lastText: '', lastOption: '', intro: '', region: null });
+const sound = createSound();
+const freshUi = () => ({ menu: false, confirm: null, sub: null, panel: null, exportText: '', importFailed: false, confirmAbandon: false, setup: null, lastText: '', lastOption: '', intro: '', region: null });
 let ui = freshUi();
 const TABS = ['bag', 'journal', 'people', 'map'];
 
@@ -20,7 +22,12 @@ let shownAt = 0;
 function show(screen, html, key = screen) {
   const y = window.scrollY;
   app.dataset.screen = screen;
-  app.innerHTML = html;
+  const menu = game && screen !== 'error' ? (screen === 'turn' ? '' : screens.menuButton()) + (ui.menu ? screens.menuPanel({
+    ...sound.settings, confirm: ui.confirm,
+    inLife: game.hasSave() && game.phase !== 'title' && game.phase !== 'setup',
+    canWipe: game.meta.lives > 0 || game.hasSave(),
+  }) : '') : '';
+  app.innerHTML = html + menu;
   if (key !== lastKey) { window.scrollTo(0, 0); shownAt = performance.now(); } else window.scrollTo(0, y);
   lastKey = key;
 }
@@ -135,6 +142,14 @@ function safeRender() {
 }
 
 const handlers = {
+  'menu-open'() { ui.menu = true; ui.confirm = null; },
+  'menu-close'() { ui.menu = false; ui.confirm = null; },
+  'menu-cancel'() { ui.confirm = null; },
+  'menu-title'() { ui = freshUi(); game.toTitle(); },
+  'menu-restart'() { ui.confirm = 'restart'; },
+  'menu-restart-yes'() { ui = freshUi(); game.toTitle(); handlers['new-life'](); },
+  'menu-wipe'() { ui.confirm = 'wipe'; },
+  'menu-wipe-yes'() { ui = freshUi(); game.resetAll(); },
   'abandon'() { ui.confirmAbandon = true; },
   'new-life'() { ui.confirmAbandon = false; ui.setup = { drawn: game.startSetup(), picked: [], gender: null, name: '', attrs: Object.fromEntries(ATTR_KEYS.map((k) => [k, 0])) }; ui.panel = null; },
   'continue'() { ui.confirmAbandon = false; ui.sub = null; game.resume(); },
@@ -188,12 +203,27 @@ app.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-action]');
   if (!el || el.disabled || !game) return;
   if (performance.now() - shownAt < SETTLE_MS) return;
+  sound.wake();
+  const before = { realm: game.state?.realm, phase: game.phase };
   try { handlers[el.dataset.action]?.(el); } catch { /* engine refused; redraw current state */ }
   safeRender();
+  const action = el.dataset.action;
+  if (game.phase === 'dead' && before.phase !== 'dead') sound.play('bell');
+  else if (game.state && before.realm && game.state.realm !== before.realm) sound.play('gong');
+  else if (action === 'option') sound.play('chime');
+  else sound.play('tap');
 });
 // Typing the name must not redraw the page (that would drop the keyboard).
 app.addEventListener('input', (ev) => {
-  if (ev.target.dataset.field !== 'name' || !ui.setup) return;
+  const field = ev.target.dataset.field;
+  if (field === 'vol-music' || field === 'vol-sfx') {
+    sound.wake();
+    sound.set(field === 'vol-music' ? 'music' : 'sfx', ev.target.value / 100);
+    const out = app.querySelector(`[data-out="${field}"]`);
+    if (out) out.textContent = ev.target.value;
+    return;
+  }
+  if (field !== 'name' || !ui.setup) return;
   ui.setup.name = ev.target.value;
   const begin = app.querySelector('[data-action="begin"]');
   const left = ATTR_POINTS - ATTR_KEYS.reduce((n, k) => n + ui.setup.attrs[k], 0);
