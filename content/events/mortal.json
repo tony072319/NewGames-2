@@ -27,6 +27,10 @@
        {
         "stat": "stones",
         "add": 4
+       },
+       {
+        "flag": "m_herb_purple",
+        "set": true
        }
       ]
      },
@@ -46,7 +50,12 @@
     "text": "记下位置，改日再来",
     "outcome": {
      "text": "你退后几步，在旁边的松树上刻了个记号。下山路上碰见阿蘅背着篓子往上走，你同她点了点头，没提那株草。\n隔天你带着雄黄再上山，石缝里只剩一个新挖的坑，坑边的土还是湿的。松树上你刻的记号底下，多了一道更浅的，刻的是个笑脸。",
-     "effects": []
+     "effects": [
+      {
+       "flag": "m_herb_smile",
+       "set": true
+      }
+     ]
     }
    },
    {
@@ -63,6 +72,10 @@
        {
         "stat": "stones",
         "add": 3
+       },
+       {
+        "flag": "m_herb_purple",
+        "set": true
        }
       ]
      },
@@ -129,7 +142,12 @@
     "text": "绕开走",
     "outcome": {
      "text": "你加快脚步走了过去。他没有再喊你，也没有骂。\n身后传来铜钱落地的轻响，一声，两声，第三声迟迟没有来。你忍不住回头，墙根底下已经空了，只剩地上三个浅浅的圆印。从庙门到大路只有一条道，你一直站在这条道上，没有人从你身边过去。",
-     "effects": []
+     "effects": [
+      {
+       "flag": "m_beggar_passed",
+       "set": true
+      }
+     ]
     }
    },
    {
@@ -145,6 +163,10 @@
       {
        "codex": "npcs",
        "id": "sanqian"
+      },
+      {
+       "flag": "m_beggar_knelt",
+       "set": true
       }
      ],
      "then": "m_old_beggar_k"
@@ -324,6 +346,12 @@
      "lore": "bandit_ambush"
     },
     "text": "又是这片林子。上一世你就是在这里吃的亏。"
+   },
+   {
+    "when": {
+     "flag": "j_zhao_friend"
+    },
+    "text": "为首那人的眼睛在你脸上停了一下。他认得你，可当着两个生手，没有出声，只把柴刀往下压了压。"
    }
   ],
   "options": [
@@ -399,7 +427,11 @@
     "lore": true,
     "outcome": {
      "text": "林子还没安静下来，你已经拐上了猎户踩出的小路。上一世肩膀上挨的那一下，这会儿还在骨头里记着。\n绕到坡顶往下看，三个人影果然蹲在老地方，柴刀横在膝上，等一个走山道的人。\n那个人今天不会来了。",
-     "effects": [],
+     "effects": [
+      {
+       "lore": "bandit_ambush"
+      }
+     ],
      "then": "m_bandits_3"
     }
    },
@@ -433,7 +465,12 @@
      }
     }
    }
-  ]
+  ],
+  "when": {
+   "not": {
+    "flag": "j_zhao_dead"
+   }
+  }
  },
  {
   "id": "m_bandits_2",
@@ -450,6 +487,10 @@
       {
        "stat": "stones",
        "add": 1
+      },
+      {
+       "flag": "m_bandit_deaf",
+       "set": true
       }
      ]
     }
@@ -471,6 +512,10 @@
       {
        "rel": "zhao_heizi",
        "add": 5
+      },
+      {
+       "flag": "m_bandit_asked",
+       "set": true
       }
      ]
     }
@@ -488,6 +533,14 @@
       {
        "attr": "qiyun",
        "add": 1
+      },
+      {
+       "flag": "m_bandit_beg",
+       "set": true
+      },
+      {
+       "rel": "zhao_heizi",
+       "add": 3
       }
      ]
     }
@@ -509,6 +562,14 @@
       {
        "stat": "stones",
        "add": 6
+      },
+      {
+       "flag": "m_shoe_taken",
+       "set": true
+      },
+      {
+       "queue": "m_tiger_shoe",
+       "after": 4
       }
      ]
     }
@@ -526,6 +587,10 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "m_bandit_half",
+       "set": true
       }
      ]
     }
@@ -543,6 +608,84 @@
       {
        "codex": "npcs",
        "id": "zhao_heizi"
+      },
+      {
+       "flag": "m_bandit_count",
+       "set": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "m_tiger_shoe",
+  "kind": "chain",
+  "at": ["fair", "town"],
+  "stage": [
+   "mortal"
+  ],
+  "text": "逢十的大集上，一个膀大腰圆的汉子挨着摊子问话。他不买东西，只从怀里掏出一块蓝布，托在掌心里给人看，布上什么也没有。\n“见过一只虎头鞋没有？小孩穿的，只一只，鞋底是新的。”\n卖针线的摇头，卖炊饼的也摇头。他把布揣回去，走两步，捶一下后腰。\n你认得这个捶腰的手势。那年在黑松岭的坡后头，你牵走的那只褡裢里，蓝布包底下压着的，就是这样一只鞋。它如今还在你家箱底。\n他已经问到了你跟前。",
+  "options": [
+   {
+    "id": "give",
+    "text": "回家取鞋，还给他",
+    "outcome": {
+     "text": "你叫他等着，跑回家翻出那只鞋。他接过去，拿拇指抹了抹鞋头的虎眼，抹了很久。\n“我闺女的。她娘做的，没来得及穿。”\n他没有问鞋是从哪来的。他看了你一眼，就什么都知道了。\n“褡裢里那几块碎银，算我买回这只鞋的钱。”他把鞋揣进怀里，贴着心口。“往后过岭，喊一声赵黑子。”",
+     "effects": [
+      {
+       "flag": "m_shoe_returned",
+       "set": true
+      },
+      {
+       "codex": "npcs",
+       "id": "zhao_heizi"
+      },
+      {
+       "rel": "zhao_heizi",
+       "add": 15
+      },
+      {
+       "attr": "xinxing",
+       "add": 1
+      }
+     ]
+    }
+   },
+   {
+    "id": "deny",
+    "text": "摇头，说没见过",
+    "outcome": {
+     "text": "你摇了头。他点点头，也不多问，去问下一个摊子。\n集散的时候他还在问，问到了牲口市后头，嗓子已经哑了。你远远看着他蹲在路边，拿那块蓝布擦了擦脸。\n夜里你把箱底那只鞋拿出来看了一回，又放了回去，压在最底下，上头压了两件冬衣。",
+     "effects": [
+      {
+       "flag": "m_shoe_kept",
+       "set": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "silver",
+    "text": "「鞋在我这儿，银子也还你」",
+    "outcome": {
+     "text": "你把他领到家门口，鞋和攒下的碎银一起递过去。\n他接了鞋，银子只拿了一半，另一半推回你手里。\n“这一半，是你那年给我留着这只鞋的工钱。换个人，早扔了。”他把鞋揣进怀里。“当年是我们先拦的你，账算不清。不算了。往后过岭，喊一声赵黑子，没有人动你。”",
+     "effects": [
+      {
+       "stat": "stones",
+       "add": -3
+      },
+      {
+       "flag": "m_shoe_returned",
+       "set": true
+      },
+      {
+       "codex": "npcs",
+       "id": "zhao_heizi"
+      },
+      {
+       "rel": "zhao_heizi",
+       "add": 20
       }
      ]
     }
@@ -581,6 +724,10 @@
        {
         "stat": "cultivation",
         "add": 10
+       },
+       {
+        "flag": "m_book_borrowed",
+        "set": true
        }
       ]
      },
@@ -590,6 +737,10 @@
        {
         "stat": "cultivation",
         "add": 3
+       },
+       {
+        "flag": "m_book_borrowed",
+        "set": true
        }
       ]
      }
@@ -600,7 +751,12 @@
     "text": "谢过先生，没有收",
     "outcome": {
      "text": "周秀才也不勉强，把书又压回了箱底。“也是，”他叹了口气，“这东西误人。我要是当年没换它，那半吊钱够买三斗米。”\n你走出私塾，回头看见他站在门口，望着远处的青云山。那座山离镇子一百多里，晴天才看得见一个尖。他站了很久，站到师娘出来喊他吃饭。",
-     "effects": []
+     "effects": [
+      {
+       "flag": "m_book_declined",
+       "set": true
+      }
+     ]
     }
    },
    {
@@ -655,6 +811,10 @@
       {
        "codex": "npcs",
        "id": "elder_lin"
+      },
+      {
+       "flag": "m_test_watched",
+       "set": true
       }
      ]
     }
@@ -668,9 +828,25 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "m_lame_helped",
+       "set": true
+      },
+      {
+       "queue": "m_lame_carpenter",
+       "after": 3
       }
      ]
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "chen_student"
+    },
+    "text": "陈屠户教刀的时候说过一句：手上的东西，按下去就别抖。"
    }
   ]
  },
@@ -698,6 +874,12 @@
         "talent": "t_heaven_root"
        },
        "add": 60
+      },
+      {
+       "when": {
+        "flag": "t_zhou_tip"
+       },
+       "add": 10
       }
      ]
     },
@@ -734,6 +916,10 @@
        {
         "attr": "xinxing",
         "add": 1
+       },
+       {
+        "flag": "m_test_failed",
+        "set": true
        }
       ],
       "then": "m_sect_test_4"
@@ -749,6 +935,10 @@
       {
        "codex": "npcs",
        "id": "elder_lin"
+      },
+      {
+       "flag": "m_test_turned",
+       "set": true
       }
      ]
     }
@@ -771,6 +961,12 @@
         "talent": "t_heaven_root"
        },
        "add": 60
+      },
+      {
+       "when": {
+        "flag": "t_zhou_tip"
+       },
+       "add": 10
       }
      ]
     },
@@ -807,11 +1003,23 @@
        {
         "attr": "xinxing",
         "add": 1
+       },
+       {
+        "flag": "m_test_failed",
+        "set": true
        }
       ],
       "then": "m_sect_test_4"
      }
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "t_zhou_tip"
+    },
+    "text": "你想起周秀才拿酒在桌上画的那个小人，小腹那一点。别憋气，气沉下去，手心放松。"
    }
   ]
  },
@@ -830,6 +1038,10 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "m_left_looked",
+       "set": true
       }
      ]
     }
@@ -839,7 +1051,12 @@
     "text": "不回头，一直往前走",
     "outcome": {
      "text": "你没有回头。镇上的老人说过，上山的人回了头，心就留一半在山下。\n第三天傍晚到了山下村。山道在这里分了岔。一条往上，进云里去了；一条往下，通到一片矮屋，杂役们正排着队领粥。带路的人指了指矮屋：“外门的先住这儿。往上那条路，等你们炼气了再走。”\n你抬头看了看。云很厚，看不见上头有什么。",
-     "effects": []
+     "effects": [
+      {
+       "flag": "m_left_straight",
+       "set": true
+      }
+     ]
     }
    },
    {
@@ -851,6 +1068,10 @@
       {
        "attr": "wuxing",
        "add": 1
+      },
+      {
+       "flag": "m_peers_known",
+       "set": true
       }
      ]
     }
@@ -914,6 +1135,84 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "m_lame_helped",
+       "set": true
+      },
+      {
+       "queue": "m_lame_carpenter",
+       "after": 3
+      }
+     ]
+    }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "t_zhou_heard"
+    },
+    "text": "私塾的窗子还亮着。他当年在这台上亮过三息，这件事他只跟你一个人说过。"
+   }
+  ]
+ },
+ {
+  "id": "m_lame_carpenter",
+  "kind": "chain",
+  "at": ["home", "town"],
+  "stage": [
+   "mortal"
+  ],
+  "text": "一辆牛车停在你家门口，车上码着刨好的木料。赶车的是那个瘸腿汉子，测灵根那天排在队里的那个。\n“打听了半条街才找着。”他从车上下来，落地时那条腿顿了一下。“那天在台底下，就你一个肯替我站着。”\n他是邻县的木匠，这回来青石镇给吴里正家打一口寿材，顺路。车上还捎着一篮枣糕，是他媳妇蒸的。\n“我这人没别的，有一把刨子。你家有什么要修的，说一声。”",
+  "options": [
+   {
+    "id": "roof",
+    "text": "请他看看家里的屋顶",
+    "outcome": {
+     "text": "他爬上房，拿刨子背在檩子上敲了一遍，敲到灶台上头那一根，停住了。\n“这根朽了芯，撑不过两冬。哪天夜里下大雪，半间房要砸在锅上。”\n他从车上抽了一根余料，当天就换了，只收了一顿饭。你爹在底下扶梯子，扶了一下午，下来时说：“这是个实在人。”",
+     "effects": [
+      {
+       "flag": "m_roof_fixed",
+       "set": true
+      },
+      {
+       "attr": "jiashi",
+       "add": 1
+      }
+     ]
+    }
+   },
+   {
+    "id": "cake",
+    "text": "收下枣糕，什么也不要",
+    "outcome": {
+     "text": "“家里没什么要修的。枣糕我收了。”\n他不大肯，在你家院里转了一圈，把吱呀响的门轴拆下来上了油，又把缺了腿的板凳补上，才赶车走。\n“邻县东关，问瘸子木匠，都知道。”他在车上回头说。“有活叫我。不收钱，管饭就行。”",
+     "effects": [
+      {
+       "flag": "m_lame_friend",
+       "set": true
+      },
+      {
+       "attr": "xinxing",
+       "add": 1
+      }
+     ]
+    }
+   },
+   {
+    "id": "again",
+    "text": "问他十年后还排不排",
+    "outcome": {
+     "text": "他笑了，拿鞭杆挠了挠头。\n“我媳妇说了，再去排一回，就打断我另一条腿。”他想了想。“可我还是要去。石头还是那块石头，我想看看它十年里变没变。”\n他把枣糕塞给你，赶着车走了。车上的木料一路响，像有人在数数。",
+     "effects": [
+      {
+       "flag": "m_lame_again",
+       "set": true
+      },
+      {
+       "flag": "m_lame_friend",
+       "set": true
       }
      ]
     }
@@ -943,6 +1242,10 @@
       {
        "stat": "stones",
        "add": 1
+      },
+      {
+       "flag": "m_ore_sold",
+       "set": true
       }
      ]
     }
@@ -979,6 +1282,10 @@
       {
        "stat": "stones",
        "add": 1
+      },
+      {
+       "flag": "m_ore_kept",
+       "set": true
       }
      ]
     }

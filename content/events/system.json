@@ -31,6 +31,64 @@
      "lore": "drought_coming"
     },
     "text": "你早就知道会有这场大旱。"
+   },
+   {
+    "when": {
+     "flag": "t_grain_saw"
+    },
+    "text": "你见过里正后院那盘旧磨底下的窖口。今年那盘磨，夜里有人守着。"
+   },
+   {
+    "when": {
+     "flag": "j_zhao_friend"
+    },
+    "text": "黑松岭上捎下话来：寨里收人，一人一天一碗稀的。赵黑子的粮账，如今是一天一天往下划的。"
+   },
+   {
+    "when": {
+     "all": [
+      {
+       "any": [
+        {
+         "flag": "m_bandit_beg"
+        },
+        {
+         "flag": "m_bandit_half"
+        },
+        {
+         "flag": "m_bandit_asked"
+        },
+        {
+         "flag": "m_bandit_deaf"
+        }
+       ]
+      },
+      {
+       "not": {
+        "flag": "j_zhao_friend"
+       }
+      }
+     ]
+    },
+    "text": "城外的流民往黑松岭去了一拨。你想起岭上那几个蒙脸的人，口音也不是本地的。"
+   },
+   {
+    "when": {
+     "flag": "chen_student"
+    },
+    "text": "陈屠户教你的刀，这一年拿来剥树皮。一刀下去，皮是整张的。"
+   },
+   {
+    "when": {
+     "flag": "m_left_straight"
+    },
+    "text": "你上山那天没有回头。镇上大旱的消息，隔了半年才传到山上，传到的时候只剩一句话。"
+   },
+   {
+    "when": {
+     "flag": "m_left_looked"
+    },
+    "text": "上山那天你回头看过的那片炊烟，今年断了大半。"
    }
   ],
   "options": [
@@ -70,7 +128,7 @@
     "id": "hoard",
     "text": "开春就囤的粮，如今正好",
     "when": {
-     "lore": "drought_coming"
+     "flag": "hoarded_grain"
     },
     "lore": true,
     "outcome": {
@@ -83,6 +141,10 @@
       {
        "attr": "jiashi",
        "add": 1
+      },
+      {
+       "flag": "sys_hoard_shop",
+       "set": true
       }
      ]
     }
@@ -233,6 +295,18 @@
         "lore": "knows_breathing"
        },
        "add": 10
+      },
+      {
+       "when": {
+        "flag": "m_ore_kept"
+       },
+       "add": 5
+      },
+      {
+       "when": {
+        "flag": "t_after_hollow"
+       },
+       "add": 5
       }
      ]
     },
@@ -270,6 +344,20 @@
       ]
      }
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "m_ore_kept"
+    },
+    "text": "大集上那块压秤的黑石头，你一直揣着。这会儿它在怀里，是温的。"
+   },
+   {
+    "when": {
+     "flag": "t_after_hollow"
+    },
+    "text": "山坳里那粒籽的暖意，到今天还沉在脐下，没有散。"
    }
   ]
  },
@@ -337,6 +425,19 @@
         "item": "foundation_pill"
        },
        "add": 25
+      },
+      {
+       "when": {
+        "flag": "q_cave_rubbing"
+       },
+       "add": 8
+      },
+      {
+       "when": {
+        "flag": "q_pill_bought",
+        "gte": 2
+       },
+       "add": -8
       }
      ]
     },
@@ -371,6 +472,45 @@
       ]
      }
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "q_cave_rubbing"
+    },
+    "text": "那几块拓布摊在你膝前。瀑布后头那位前辈走岔的地方，你都绕开了。"
+   },
+   {
+    "when": {
+     "flag": "q_cave_dawn"
+    },
+    "text": "你想起水帘烧着的那个早晨，替他添的那一道。"
+   },
+   {
+    "when": {
+     "flag": "q_pill_bought",
+     "gte": 2
+    },
+    "text": "丹房的丹你吃过不止一回。经脉里那层涩，这时候全翻了上来。"
+   },
+   {
+    "when": {
+     "flag": "q_pill_skipped"
+    },
+    "text": "丹房台阶上那个老修士说过，筑基这道关他冲了四回。你一粒丹也没多吃。"
+   },
+   {
+    "when": {
+     "flag": "saved_shitou"
+    },
+    "text": "石头叔托人送来一罐山下村的腌菜，说冲关的人要吃咸的，有力气。罐子就搁在禁制外头。"
+   },
+   {
+    "when": {
+     "flag": "q_fox_watch"
+    },
+    "text": "闭关的头一夜，禁制外头有东西在刨土，刨几下，停一停。"
    }
   ]
  },

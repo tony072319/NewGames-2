@@ -14,8 +14,17 @@
    "机缘"
   ],
   "when": {
-   "stat": "stones",
-   "gte": 5
+   "all": [
+    {
+     "stat": "stones",
+     "gte": 5
+    },
+    {
+     "not": {
+      "flag": "k_gang_gone"
+     }
+    }
+   ]
   },
   "weight": 10,
   "text": "青石坊市的药铺后巷又窄又潮，两边墙上糊着十年的旧告示。你抄近路从这里过，一个瘸腿老修士从墙影里挪出来，拦住了你。\n他左右看了看，从袖中露出半截泛黄的玉简，压低声音：“小友，五块灵石，换一场造化。黑风谷里有位前辈的洞府，地图在这里头。老夫腿脚不便，取不了啦。”\n他的手很稳。那条瘸腿在地上拖出的印子，一路从巷口拖到你跟前。",
@@ -25,6 +34,13 @@
      "lore": "heifeng_trap"
     },
     "text": "你认得这张脸。上一世，正是他把你领进了黑风谷。"
+   },
+   {
+    "when": {
+     "rel": "mo_wen",
+     "gte": 5
+    },
+    "text": "坊市口的瞎子莫问摸过你的手，摸到袖口，说过一句：往北三百里，别去。"
    }
   ],
   "options": [
@@ -49,6 +65,10 @@
       {
        "codex": "npcs",
        "id": "old_qu"
+      },
+      {
+       "queue": "q_qu_again",
+       "after": 3
       }
      ],
      "then": "q_alley_2"
@@ -80,6 +100,10 @@
        {
         "codex": "npcs",
         "id": "old_qu"
+       },
+       {
+        "queue": "q_qu_again",
+        "after": 3
        }
       ],
       "then": "q_alley_2"
@@ -195,6 +219,10 @@
       {
        "stat": "cultivation",
        "add": 20
+      },
+      {
+       "flag": "q_slip_breathed",
+       "set": true
       }
      ]
     }
@@ -216,6 +244,10 @@
       {
        "attr": "wuxing",
        "add": 1
+      },
+      {
+       "flag": "q_mo_warned",
+       "set": true
       }
      ]
     }
@@ -233,6 +265,10 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "q_zhiwei_told",
+       "set": true
       }
      ]
     }
@@ -254,6 +290,14 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "q_kiln_seen",
+       "set": true
+      },
+      {
+       "queue": "q_qu_again",
+       "after": 2
       }
      ]
     }
@@ -276,6 +320,14 @@
        {
         "stat": "cultivation",
         "add": 10
+       },
+       {
+        "flag": "q_kiln_seen",
+        "set": true
+       },
+       {
+        "queue": "q_qu_again",
+        "after": 2
        }
       ]
      },
@@ -285,6 +337,14 @@
        {
         "stat": "lifespan",
         "add": -5
+       },
+       {
+        "flag": "q_kiln_seen",
+        "set": true
+       },
+       {
+        "queue": "q_qu_again",
+        "after": 2
        }
       ]
      }
@@ -299,6 +359,145 @@
       {
        "attr": "wuxing",
        "add": 1
+      },
+      {
+       "flag": "q_kiln_seen",
+       "set": true
+      },
+      {
+       "queue": "q_qu_again",
+       "after": 2
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "q_qu_again",
+  "kind": "chain",
+  "at": ["alley", "market"],
+  "stage": [
+   "qi",
+   "foundation"
+  ],
+  "text": "你又从药铺后巷过。屈九蹲在老地方，正拉着一个刚下山的外门小弟子说话，袖子里露出半截泛黄的玉简。小弟子的腰牌还是新的，穗子都没压平，手已经伸进了储物袋。\n“五块灵石，换一场造化。”屈九的声音压得很低，一个字一个字，同当初说给你听的一样。\n他抬眼看见了你，眼神闪了一下，瘸腿往墙影里挪了半步。",
+  "loreText": [
+   {
+    "when": {
+     "flag": "q_kiln_seen"
+    },
+    "text": "破窑火堆边摊着的那七八枚玉简，你一枚一枚都还记得。"
+   },
+   {
+    "when": {
+     "item": "jade_slip"
+    },
+    "text": "你怀里也揣着一枚。他大概以为你早进了谷，没想到你还在坊市里走。"
+   },
+   {
+    "when": {
+     "flag": "q_zhiwei_told"
+    },
+    "text": "沈知微说过：这个月第四枚了。"
+   },
+   {
+    "when": {
+     "flag": "q_mo_warned"
+    },
+    "text": "莫问把灵石推回来的时候说过：进去的时候七个人。"
+   },
+   {
+    "when": {
+     "flag": "q_slip_breathed"
+    },
+    "text": "那半篇吐纳法你照着练过，句句是真的。他拿真东西做饵。"
+   }
+  ],
+  "options": [
+   {
+    "id": "expose",
+    "text": "上前当街拆穿他",
+    "check": {
+     "attr": "wuxing",
+     "base": 25,
+     "bonus": [
+      {
+       "when": {
+        "flag": "q_kiln_seen"
+       },
+       "add": 20
+      },
+      {
+       "when": {
+        "lore": "heifeng_trap"
+       },
+       "add": 10
+      }
+     ]
+    },
+    "outcomes": {
+     "success": {
+      "text": "你没跟屈九说话，对着小弟子说的：北门外，过坟岗，烧塌半边的破窑；进谷走东边那条沟，沟口有人等着。\n说得很响，半条巷子都听见了。屈九的腿不瘸了，退进墙影里，转眼就没了人。\n小弟子攥着储物袋，脸是白的。巷口卖符纸的老头朝你看了一眼，低下头去。",
+      "effects": [
+       {
+        "flag": "q_qu_exposed",
+        "set": true
+       },
+       {
+        "lore": "heifeng_trap"
+       },
+       {
+        "codex": "npcs",
+        "id": "old_qu"
+       }
+      ]
+     },
+     "fail": {
+      "text": "你刚开口，屈九就叫起来：“这位{g:师兄|师姐}眼红老夫的买卖，要截胡。”\n小弟子看看他，又看看你，把储物袋攥得更紧了。屈九拉着他往巷子深处走，走出几步回头看了你一眼。\n那天夜里，你住处的窗纸上多了一个指头捅的洞。",
+      "effects": [
+       {
+        "flag": "q_qu_exposed",
+        "set": true
+       },
+       {
+        "stat": "lifespan",
+        "add": -2
+       },
+       {
+        "codex": "npcs",
+        "id": "old_qu"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "pull",
+    "text": "把小弟子拉走，不理屈九",
+    "outcome": {
+     "text": "你一把拽住小弟子的后领，说执事堂找他，拖着就走。屈九在后头喊了一声“小友”，没有跟上来。\n出了巷口，小弟子还在挣。你把他按在墙上，问他身上有几块灵石。他说六块。\n“留着买米。”你说。他不懂，你也没解释。他走出去老远，还回头看你，像看一个疯子。",
+     "effects": [
+      {
+       "flag": "q_saved_newbie",
+       "set": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "pass",
+    "text": "低下头，从旁边走过去",
+    "outcome": {
+     "text": "你低着头从他们身边过去。屈九的声音在你背后接着往下说：“进谷走东边那条沟，西边风大。”\n这句话你听他说过。你没有回头。\n走出巷口，日头很亮。你在药铺门口站了一会儿，进去买了一包止血散，揣在怀里，不知道是给谁买的。",
+     "effects": [
+      {
+       "flag": "q_walked_past",
+       "set": true
+      },
+      {
+       "attr": "xinxing",
+       "add": -1
       }
      ]
     }
@@ -339,6 +538,10 @@
        {
         "attr": "wuxing",
         "add": 1
+       },
+       {
+        "flag": "q_cave_read",
+        "set": true
        }
       ],
       "then": "q_cave_2"
@@ -349,6 +552,10 @@
        {
         "stat": "cultivation",
         "add": 10
+       },
+       {
+        "flag": "q_cave_read",
+        "set": true
        }
       ]
      }
@@ -363,6 +570,10 @@
       {
        "stat": "stones",
        "add": 4
+      },
+      {
+       "flag": "q_cave_took",
+       "set": true
       }
      ],
      "then": "q_cave_2"
@@ -377,10 +588,22 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "q_cave_bowed",
+       "set": true
       }
      ],
      "then": "q_cave_2"
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "q_demon_saw"
+    },
+    "text": "进山以后你一直留着神。那双灯笼似的眼睛，就是在这一带的山坳里看见的。"
    }
   ]
  },
@@ -403,6 +626,10 @@
       {
        "stat": "cultivation",
        "add": 15
+      },
+      {
+       "flag": "q_cave_dawn",
+       "set": true
       }
      ]
     }
@@ -416,6 +643,10 @@
       {
        "stat": "cultivation",
        "add": 20
+      },
+      {
+       "flag": "q_cave_rubbing",
+       "set": true
       }
      ]
     }
@@ -433,6 +664,93 @@
       {
        "stat": "cultivation",
        "add": 10
+      },
+      {
+       "flag": "q_cave_buried",
+       "set": true
+      },
+      {
+       "queue": "q_fox_return",
+       "after": 3
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "q_fox_return",
+  "kind": "chain",
+  "at": ["wild", "sect_hill"],
+  "stage": [
+   "qi",
+   "foundation"
+  ],
+  "text": "你在山里寻了块僻静地方打坐。坐到半夜，听见外头有东西在刨土，刨几下，停一停。\n你睁开眼。月亮底下蹲着一只灵狐，后腿上一道旧疤，毛已经长齐了。它嘴里叼着一截草根，见你看过来，把草根放在地上，往后退了两步，又蹲下了。\n是瀑布洞口那只。你埋那捧灰的时候，它在溪对岸看过你。",
+  "loreText": [
+   {
+    "when": {
+     "flag": "q_cave_bowed"
+    },
+    "text": "你在那位前辈的蒲团前磕过三个头。它那时候大概也在水帘外头听着。"
+   }
+  ],
+  "options": [
+   {
+    "id": "follow",
+    "text": "起身跟它走",
+    "outcome": {
+     "text": "它不走快，走一段就回头看你一眼。翻过两道梁，它停在一处石缝前头，缝里渗着水，水边长着一片青白的小草，叶尖挂着露。\n你认得这是聚灵草，长了总有二三十年。你采了三株，留下了根。灵狐蹲在一旁看着，等你采完，它转身进了林子。",
+     "effects": [
+      {
+       "stat": "cultivation",
+       "add": 20
+      },
+      {
+       "flag": "q_fox_led",
+       "set": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "feed",
+    "text": "掰一块干粮放在地上",
+    "outcome": {
+     "text": "你把干粮掰了一半，放在它刚才放草根的地方。它看了一会儿，叼起来，没吃，跑进林子里去了。\n过了一顿饭的工夫，林子里出来三只小狐狸，一只跟着一只，排着队从你面前走过去。走在最后的那只停下来，朝你看了一眼。\n你把那截草根捡起来闻了闻，是一截老参须。",
+     "effects": [
+      {
+       "stat": "stones",
+       "add": 3
+      },
+      {
+       "attr": "qiyun",
+       "add": 1
+      },
+      {
+       "flag": "q_fox_fed",
+       "set": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "sit",
+    "text": "不理它，接着打坐",
+    "outcome": {
+     "text": "你闭上眼，接着运功。它没有走，也没有再刨，就在月亮底下蹲着。\n天快亮的时候你收了功，它已经不见了。地上那截草根还在，旁边多了一圈刨过的土，把你坐的地方围了起来，像是替你守了一夜。\n那一夜你的心定得出奇。",
+     "effects": [
+      {
+       "stat": "cultivation",
+       "add": 10
+      },
+      {
+       "attr": "xinxing",
+       "add": 1
+      },
+      {
+       "flag": "q_fox_watch",
+       "set": true
       }
      ]
     }
@@ -471,6 +789,10 @@
        {
         "attr": "gengu",
         "add": 1
+       },
+       {
+        "flag": "q_spar_won",
+        "set": true
        }
       ]
      },
@@ -484,6 +806,10 @@
        {
         "attr": "xinxing",
         "add": 1
+       },
+       {
+        "flag": "q_spar_lost",
+        "set": true
        }
       ]
      }
@@ -498,6 +824,14 @@
       {
        "attr": "xinxing",
        "add": 1
+      },
+      {
+       "flag": "q_spar_refused",
+       "set": true
+      },
+      {
+       "queue": "q_spar_wrist",
+       "after": 3
       }
      ]
     }
@@ -515,6 +849,122 @@
       {
        "rel": "su_wanqing",
        "add": 5
+      }
+     ]
+    }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "o_xu_exposed"
+    },
+    "text": "许不凡袖口的牛毛针抖落在演武场以后，拿份例切磋的人少了一半。眼前这位，是剩下的那一半。"
+   },
+   {
+    "when": {
+     "flag": "m_peers_known"
+    },
+    "text": "围观的人里有个扎红头绳的，当年一息就亮的那个。她如今穿的是内门的衣裳，从圈外走过，没有停。"
+   },
+   {
+    "when": {
+     "flag": "q_saved_newbie"
+    },
+    "text": "人群里有个面熟的小弟子，是后巷里你从屈九跟前拉走的那个。他看见你，把押注的手缩了回去。"
+   },
+   {
+    "when": {
+     "flag": "q_demon_ran"
+    },
+    "text": "有人在人群里学你那回从后山跑回来的样子，跑得比兔子还快。旁边的人笑成一片。"
+   }
+  ]
+ },
+ {
+  "id": "q_spar_wrist",
+  "kind": "chain",
+  "at": ["arena"],
+  "stage": [
+   "qi"
+  ],
+  "text": "演武场边上，上回拦你的那位同门又拦住了你。这回他没说切磋，先朝四周拱了拱手，围上来的人比上回多一倍。\n“上回{g:师弟|师妹}旧伤未愈。这都一个月了，伤总该好了。”\n有人开始押注，押的还是你能撑几招。\n他活动手腕的时候，右腕转到一半，顿了一下。同上回一样。",
+  "options": [
+   {
+    "id": "wrist",
+    "text": "应下，专攻他右腕",
+    "check": {
+     "attr": "gengu",
+     "base": 30,
+     "bonus": [
+      {
+       "when": {
+        "attr": "wuxing",
+        "gte": 5
+       },
+       "add": 10
+      }
+     ]
+    },
+    "outcomes": {
+     "success": {
+      "text": "头三招你都让过去，第四招贴进去，掌沿切在他右腕上。\n他的拳头散了，整条胳膊垂下来，脸一下子白了。他没喊疼，退出圈外，从袋里数出灵石扔在地上。\n“你记性不坏。”他说。押你撑不过十招的人又骂了一回娘。",
+      "effects": [
+       {
+        "stat": "stones",
+        "add": 4
+       },
+       {
+        "flag": "q_wrist_won",
+        "set": true
+       }
+      ]
+     },
+     "fail": {
+      "text": "你盯着他的右腕打，他早防着。第三招他左拳从底下上来，正撞在你肋上。\n你坐在地上喘气。他蹲下来数灵石，这回多数了一块。\n“盯着一处打的人，旁的地方全是空的。”他把袋口替你系好。“这一块是学钱。”",
+      "effects": [
+       {
+        "stat": "stones",
+        "add": -4
+       },
+       {
+        "flag": "q_wrist_lost",
+        "set": true
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "quiet",
+    "text": "凑近低声：「右腕的伤还没好？」",
+    "outcome": {
+     "text": "你上前一步，声音只够他一个人听见。\n他活动手腕的动作停了。过了一会儿，他朝四周笑了一声：“{g:师弟|师妹}今天气色不好，改日。”人群骂骂咧咧地散了。\n他走在最后，经过你身边时说：“去年冬天替执事堂搬石头砸的。没敢报，报了要扣份例。”他看了你一眼。“这事你别往外说。”",
+     "effects": [
+      {
+       "flag": "q_wrist_spared",
+       "set": true
+      },
+      {
+       "attr": "wuxing",
+       "add": 1
+      }
+     ]
+    }
+   },
+   {
+    "id": "yield",
+    "text": "再认一回怂",
+    "outcome": {
+     "text": "你又拱了拱手，说旧伤又犯了。\n这回没人学鸡叫，嘘声也稀稀拉拉的。他看着你，像是没了兴致。\n“{g:师弟|师妹}这伤，倒是比我的还久。”他说完转身走了。\n你那句“比我的还久”琢磨了一夜。原来他自己也知道那只右腕瞒不住人。",
+     "effects": [
+      {
+       "flag": "q_wrist_yield",
+       "set": true
+      },
+      {
+       "attr": "xinxing",
+       "add": 1
       }
      ]
     }
@@ -553,6 +1003,10 @@
       {
        "stat": "cultivation",
        "add": 35
+      },
+      {
+       "flag": "q_pill_bought",
+       "add": 1
       }
      ]
     }
@@ -566,6 +1020,10 @@
       {
        "stat": "cultivation",
        "add": 10
+      },
+      {
+       "flag": "q_pill_skipped",
+       "set": true
       }
      ]
     }
@@ -596,10 +1054,34 @@
        {
         "codex": "npcs",
         "id": "lu_qingfu"
+       },
+       {
+        "flag": "q_pill_smelled",
+        "set": true
        }
       ]
      }
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "flag": "x_dandu"
+    },
+    "text": "你指甲根上那圈青线还没退。闻见丹房的药气，舌根先苦了一下。"
+   },
+   {
+    "when": {
+     "flag": "q_qu_exposed"
+    },
+    "text": "排队的人在议论：后巷那个卖玉简的瘸子，叫人当街拆穿了，这些天没出摊。说的人朝你这边看了两眼。"
+   },
+   {
+    "when": {
+     "flag": "q_walked_past"
+    },
+    "text": "排队的人里少了一张脸。后巷那个刚下山的小弟子，有半个月没在坊市露面了。"
    }
   ]
  },
@@ -634,6 +1116,10 @@
        {
         "stat": "cultivation",
         "add": 20
+       },
+       {
+        "flag": "q_demon_saw",
+        "set": true
        }
       ]
      },
@@ -643,6 +1129,10 @@
        {
         "stat": "lifespan",
         "add": -6
+       },
+       {
+        "flag": "q_demon_hurt",
+        "set": true
        }
       ]
      },
@@ -665,6 +1155,10 @@
       {
        "stat": "stones",
        "add": -2
+      },
+      {
+       "flag": "q_demon_ran",
+       "set": true
       }
      ]
     }
@@ -683,6 +1177,10 @@
        {
         "attr": "xinxing",
         "add": 1
+       },
+       {
+        "flag": "q_demon_saw",
+        "set": true
        }
       ]
      },
@@ -692,10 +1190,59 @@
        {
         "stat": "lifespan",
         "add": -4
+       },
+       {
+        "flag": "q_demon_saw",
+        "set": true
        }
       ]
      }
     }
+   }
+  ],
+  "loreText": [
+   {
+    "when": {
+     "rel": "shitou_shu",
+     "gte": 15
+    },
+    "text": "出门前石头叔拦过你一回，说今年后山的雾起得不对，叫你见了雾就回头。"
+   },
+   {
+    "when": {
+     "flag": "q_spar_won"
+    },
+    "text": "同行的两个同门里，有一个是演武场上叫你摔出圈外的那位。他一路都没跟你说话。"
+   },
+   {
+    "when": {
+     "all": [
+      {
+       "flag": "q_spar_lost"
+      },
+      {
+       "not": {
+        "flag": "q_spar_won"
+       }
+      }
+     ]
+    },
+    "text": "同行的两个同门里，有一个上个月刚在演武场上从你袋里数走了份例。分酬劳的时候，他说得最多。"
+   },
+   {
+    "when": {
+     "all": [
+      {
+       "flag": "q_wrist_spared"
+      },
+      {
+       "not": {
+        "flag": "q_spar_won"
+       }
+      }
+     ]
+    },
+    "text": "同行的人里有那位右腕带旧伤的师兄。他一路走在你前头，替你拨开荆条，到了山坳才不见的。"
    }
   ]
  }
