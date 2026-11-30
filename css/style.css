@@ -336,3 +336,23 @@ textarea { width: 100%; min-height: 6rem; font: 0.9375rem/1.5 ui-monospace, mono
 .verdict.fail { color: var(--down); background: color-mix(in srgb, var(--down) 8%, transparent); }
 .verdict.fumble { color: #fff; background: var(--down); border-color: var(--down); }
 .credits summary { font-family: var(--font-ui); font-size: var(--size-s); color: var(--muted); min-height: var(--tap); display: flex; align-items: center; cursor: pointer; }
+
+/* ---- tabletop checks and causes ---- */
+.rule { font-family: var(--font-ui); font-size: var(--size-xs); line-height: 1.6; color: var(--muted); background: var(--panel); border-radius: var(--radius); padding: var(--gap-2) var(--gap-3); margin-bottom: var(--gap-3); }
+.choice small.line { color: var(--muted); font-size: var(--size-xs); padding-left: 1.1em; }
+.choice small.because { color: var(--time); font-size: var(--size-xs); padding-left: 1.1em; }
+.choice.cause-choice { border-left: 3px solid var(--time); }
+.detour.cause { color: var(--time); border-left-color: var(--time); }
+.echo-src { font-family: var(--font-ui); font-size: var(--size-xs); color: var(--time); margin-left: var(--gap-2); }
+.echo.past .echo-src { color: var(--past); }
+.verdict { text-align: left; }
+.verdict-row { display: flex; align-items: center; gap: var(--gap-3); flex-wrap: wrap; justify-content: center; }
+.verdict small { display: block; text-align: center; font-size: var(--size-xs); opacity: 0.85; margin-top: var(--gap-1); }
+.verdict .vs { font-size: var(--size-xs); opacity: 0.8; }
+.dice { display: inline-flex; align-items: center; justify-content: center; min-width: 2.6rem; height: 2.6rem; padding: 0 var(--gap-2); border: 2px solid currentColor; border-radius: 0.5rem; font-family: var(--font-ui); font-weight: 700; font-size: 1.15rem; background: var(--paper); transform: rotate(-4deg); }
+.dice.rolling { animation: tumble 0.66s linear; }
+@keyframes tumble { 0% { transform: rotate(-30deg) scale(0.9); } 50% { transform: rotate(160deg) scale(1.1); } 100% { transform: rotate(356deg) scale(1); } }
+.verdict.fumble .dice { color: var(--down); }
+.hint { font-family: var(--font-ui); font-size: var(--size-s); color: var(--time); margin-top: var(--gap-3); font-style: italic; }
+.came-true { font-family: var(--font-ui); font-size: var(--size-xs); color: var(--time); margin-left: var(--gap-1); }
+.attr-card .row { justify-content: space-between; }

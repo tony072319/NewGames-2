@@ -1,5 +1,5 @@
 // Pure render functions: (view model) -> HTML string. No game logic here.
-import { LABELS, ATTR_NAMES, ATTR_HELP, RESULT_NAMES } from '../engine/labels.js';
+import { LABELS, ATTR_NAMES, ATTR_HELP, RESULT_NAMES, CHECK_RULE } from '../engine/labels.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let GLOSSARY = [];
@@ -125,10 +125,11 @@ export function setupScreen({ drawn, talents, picked, gender, name, nameOk, attr
     </section>
     <section class="card">
       <h3>属性（剩余 ${left} 点）</h3>
+      <p class="rule">${CHECK_RULE}</p>
       <div class="stack">
         ${Object.keys(ATTR_NAMES).map((k) => `
           <div class="row attr-row">
-            <span class="attr-name">${ATTR_NAMES[k]}<small>${ATTR_HELP[k]}</small></span>
+            <span class="attr-name">${ATTR_NAMES[k]}<small>${ATTR_HELP[k].short}${ATTR_HELP[k].checks}</small></span>
             <span class="stepper">
               <button data-action="attr-minus" data-attr="${k}" aria-label="${ATTR_NAMES[k]}减一" ${attrs[k] <= 0 ? 'disabled' : ''}>−</button>
               <output>${esc(attrs[k])}</output>
@@ -170,6 +171,9 @@ export function withNav(vm, body) {
     ${navBar(vm.tab)}`;
 }
 
+const signedNum = (n) => (n >= 0 ? `＋${n}` : `－${-n}`);
+const lineText = (b) => esc(`成功线 ${b.chance}：基础 ${b.base} ＋ ${ATTR_NAMES[b.attr]} ${b.value}×${b.per}${b.mods.map((m) => ` ${signedNum(m.add)}（${m.label}）`).join('')}`);
+const causeTag = (c) => (c ? ` · ${esc(c.age)} 岁「${esc(c.text)}」` : '');
 const optionTags = (o) => `${o.chanceLabel ? `<span class="tag chance">${esc(o.chanceLabel)}</span>` : ''}${o.risk ? `<span class="tag risk">${LABELS.risk}</span>` : ''}${o.lore ? `<span class="tag past">${LABELS.lore}</span>` : ''}`;
 
 export function turnScreen(vm) {
@@ -183,33 +187,46 @@ export function turnScreen(vm) {
       </div>`;
   } else if (vm.phase === 'event') {
     body = `
+      ${vm.view.cause ? `<p class="detour cause">前因：你 ${esc(vm.view.cause.age)} 岁时「${esc(vm.view.cause.text)}」</p>` : ''}
       ${vm.detour ? `<p class="detour">本想${esc(vm.detour)}，事情却先找上了门。</p>` : ''}
       ${(vm.actionChanges ?? []).length ? `<div class="aside">${chips(vm.actionChanges)}</div>` : ''}
       <section class="story-card"><div class="prose story">${paras(vm.view.body ?? vm.view.text)}</div>
-        ${(vm.view.echoes ?? []).map((x) => `<div class="echo ${x.past ? 'past' : ''}"><span class="echo-tag">${x.past ? '前世' : '前因'}</span><div class="prose story">${paras(x.text)}</div></div>`).join('')}</section>
+        ${(vm.view.echoes ?? []).map((x) => `<div class="echo ${x.past ? 'past' : ''}"><span class="echo-tag">${x.past ? '前世' : '前因'}</span>${x.cause ? `<span class="echo-src">${causeTag(x.cause).slice(3)}</span>` : ''}<div class="prose story">${paras(x.text)}</div></div>`).join('')}</section>
       <h3 class="section-label">抉　择</h3>
       <div class="stack options">
-        ${vm.view.options.map((o) => `<button class="choice${o.lore ? ' past-choice' : ''}${o.risk ? ' risk-choice' : ''}" data-action="option" data-id="${esc(o.id)}">${esc(o.text)}${optionTags(o)}</button>`).join('')}
+        ${vm.view.options.map((o) => `<button class="choice${o.lore ? ' past-choice' : ''}${o.risk ? ' risk-choice' : ''}${o.cause ? ' cause-choice' : ''}" data-action="option" data-id="${esc(o.id)}">${esc(o.text)}${optionTags(o)}${o.breakdown ? `<small class="line">${lineText(o.breakdown)}</small>` : ''}${o.cause ? `<small class="because">因你 ${esc(o.cause.age)} 岁时「${esc(o.cause.text)}」</small>` : ''}</button>`).join('')}
       </div>`;
   } else {
     body = `
       ${vm.lastText ? `<details class="recall"><summary>前文</summary><div class="prose dim">${paras(vm.lastText)}</div></details>` : ''}
       ${vm.lastOption ? `<p class="picked">▸ ${esc(vm.lastOption)}</p>` : ''}
-      ${vm.result.check ? `<p class="verdict ${esc(vm.result.check.key)}">${esc(ATTR_NAMES[vm.result.check.attr] ?? '')}判定 · <b>${RESULT_NAMES[vm.result.check.key] ?? ''}</b></p>` : ''}
-      <section class="result-card"><div class="prose story">${paras(vm.result.text) || '<p>日子就这样过去了。</p>'}</div>${chips(vm.result.changes)}</section>
+      ${vm.result.check ? verdict(vm.result.check) : ''}
+      <section class="result-card"><div class="prose story">${paras(vm.result.text) || '<p>日子就这样过去了。</p>'}</div>${chips(vm.result.changes)}${(vm.result.hints ?? []).map((h) => `<p class="hint">※ ${esc(h)}</p>`).join('')}</section>
       <div class="stack" style="margin-top: var(--gap-6)"><button class="primary" data-action="next">继续</button></div>`;
   }
   return withNav(vm, body);
+}
+
+function verdict(c) {
+  const name = RESULT_NAMES[c.key] ?? '';
+  const dice = c.roll != null ? `<span class="dice" data-roll="${esc(c.roll)}">${esc(c.roll)}</span>` : '';
+  return `<div class="verdict ${esc(c.key)}">
+    <div class="verdict-row"><span>${esc(ATTR_NAMES[c.attr] ?? '')}判定</span>${dice}${c.chance != null ? `<span class="vs">成功线 ${esc(c.chance)}</span>` : ''}<b>${name}</b></div>
+    ${c.roll != null ? `<small>${c.roll <= c.chance ? `掷出 ${esc(c.roll)}，不超过 ${esc(c.chance)}` : `掷出 ${esc(c.roll)}，超过了 ${esc(c.chance)}`}${(c.mods ?? []).length ? `　加成：${c.mods.map((m) => `${esc(m.label)}${signedNum(m.add)}`).join('、')}` : ''}</small>` : ''}
+  </div>`;
 }
 
 const REL = [[60, '莫逆'], [30, '交好'], [10, '熟络'], [0, '相识'], [-29, '不睦'], [-1000, '仇怨']];
 const relWord = (n) => REL.find(([min]) => n >= min)[1];
 const empty = (t) => `<p class="note empty">${esc(t)}</p>`;
 
-export function bagScreen({ stones, items, talents }) {
+export function bagScreen({ stones, items, talents, attrs }) {
   return `
     <h2 class="screen-title">行囊</h2>
     <section class="card purse"><span>灵石</span><b>${esc(stones)}</b></section>
+    <h3>属性</h3>
+    <p class="rule">${CHECK_RULE}</p>
+    <ul class="stack">${Object.keys(ATTR_NAMES).map((k) => `<li class="card attr-card"><div class="row"><b>${ATTR_NAMES[k]} ${esc(attrs?.[k] ?? '')}</b><span class="note">基础之外 ＋${esc((attrs?.[k] ?? 0) * 5)}%</span></div><p class="note">${ATTR_HELP[k].short}${ATTR_HELP[k].checks}</p></li>`).join('')}</ul>
     <h3>随身之物</h3>
     ${items.length ? `<ul class="stack">${items.map((i) => `<li class="card item"><b class="hl item">${esc(i.name)}</b><p class="note">${esc(i.desc)}</p></li>`).join('')}</ul>` : empty('身上除了几件旧衣裳，什么都没有。')}
     <h3>天赋</h3>
@@ -224,7 +241,7 @@ export function journalScreen(entries) {
       <li class="${e.major ? 'major' : ''} ${e.beat ? 'beat' : ''}">
         <div class="when">${esc(e.age)} 岁<span>玄黄历${esc(e.year)}年</span></div>
         <div class="what">
-          ${e.action && !e.beat ? `<span class="did">${esc(e.action)}</span>` : ''}${e.major ? '<span class="seal small">要</span>' : ''}
+          ${e.action && !e.beat ? `<span class="did">${esc(e.action)}</span>` : ''}${e.major ? '<span class="seal small">要</span>' : ''}${e.echoed ? '<span class="came-true">↻ 后来应验</span>' : ''}
           <p>${rich(e.summary)}</p>
           ${e.choice ? `<p class="chose">▸ ${esc(e.choice)}</p>` : ''}
         </div>

@@ -78,7 +78,7 @@ test('conditional paragraphs come back as echoes, marked by whether a past life 
   act(ctx, 'a1');
   const v = eventView(ctx);
   assert.equal(v.body, '正文。');
-  assert.deepEqual(v.echoes, [{ text: '他记得你帮过他。', past: false }, { text: '你上辈子见过他。', past: true }]);
+  assert.deepEqual(v.echoes, [{ text: '他记得你帮过他。', past: false, cause: null }, { text: '你上辈子见过他。', past: true, cause: null }]);
   assert.equal(v.text, '正文。\n他记得你帮过他。\n你上辈子见过他。');
 });
 
@@ -112,7 +112,9 @@ test('a checked choice records which attribute was tested and how it went', () =
   const c = miniContent([{ id: 'e', text: 't', options: [{ id: 'c', text: 'c', check: { attr: 'xinxing', base: 200 }, outcomes: { success: { text: 'ok', effects: [] }, fail: { text: 'no', effects: [] } } }] }]);
   const ctx = makeCtx(1, c);
   act(ctx, 'a1'); choose(ctx, 'c');
-  assert.deepEqual(ctx.state.current.check, { attr: 'xinxing', key: 'success' });
+  const k = ctx.state.current.check;
+  assert.equal(k.attr, 'xinxing'); assert.equal(k.key, 'success');
+  assert.ok(k.roll >= 1 && k.roll <= 100); assert.equal(k.chance, 95);
 });
 
 test('an event that can happen anywhere is shown as having found you', () => {
@@ -152,4 +154,30 @@ test('two chronicles of the same year happen the same day', async () => {
   assert.equal(ctx.state.phase, 'event'); assert.equal(ctx.state.current.event, 'c2'); assert.equal(ctx.state.turn, 0);
   choose(ctx, 'o1'); next(ctx);
   assert.equal(ctx.state.phase, 'action'); assert.equal(ctx.state.turn, 1);
+});
+
+test('a later paragraph names the choice that caused it, and the choice hinted it would matter', async () => {
+  const { eventView, next } = await import('../src/engine/life.js');
+  const c = miniContent([
+    { id: 'a', text: 't', limit: 'ever', options: [{ id: 'give', text: '把饼给他', outcome: { text: 'r', effects: [{ flag: 'gave', set: true }, { queue: 'b', after: 1 }] } }] },
+    { id: 'b', kind: 'chain', text: 't', loreText: [{ when: { flag: 'gave' }, text: '他记得那块饼。' }], options: [opt()] },
+  ]);
+  const ctx = makeCtx(1, c);
+  act(ctx, 'a1'); choose(ctx, 'give');
+  assert.ok(ctx.state.current.hints.includes('这个选择，日后会有回响。'));
+  assert.ok(ctx.state.current.hints.includes('这件事，还没完。'));
+  next(ctx); act(ctx, 'a1');
+  const v = eventView(ctx);
+  assert.equal(v.current, undefined);
+  assert.deepEqual(v.echoes[0].cause, { age: 12, text: '把饼给他' });
+  assert.deepEqual(v.cause, { age: 12, text: '把饼给他' });
+  assert.equal(ctx.state.marks['flag:gave'].echoed, true);
+});
+
+test('a check can be explained: attribute, base, and the named bonuses that apply', async () => {
+  const { checkBreakdown } = await import('../src/engine/checks.js');
+  const ctx = makeCtx(1);
+  ctx.state.attrs.gengu = 6; ctx.state.items.push('copper_charm');
+  const b = checkBreakdown({ attr: 'gengu', base: 20, bonus: [{ when: { item: 'copper_charm' }, add: 10 }, { when: { flag: 'nope' }, add: 30 }] }, ctx);
+  assert.deepEqual(b, { attr: 'gengu', value: 6, per: 5, base: 20, mods: [{ label: '铜钱护符', add: 10 }], chance: 60 });
 });

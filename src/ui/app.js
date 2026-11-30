@@ -30,6 +30,22 @@ function show(screen, html, key = screen) {
   app.innerHTML = html + menu;
   if (key !== lastKey) { window.scrollTo(0, 0); shownAt = performance.now(); } else window.scrollTo(0, y);
   lastKey = key;
+  rollDice();
+}
+
+// The dice tumble for a moment before landing on the real roll.
+function rollDice() {
+  const el = app.querySelector('.dice[data-roll]');
+  if (!el || el.dataset.done) return;
+  el.dataset.done = '1';
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const final = el.dataset.roll;
+  let n = 0;
+  el.classList.add('rolling');
+  const t = setInterval(() => {
+    el.textContent = String(1 + Math.floor(Math.random() * 100));
+    if (++n >= 12) { clearInterval(t); el.textContent = final; el.classList.remove('rolling'); }
+  }, 55);
 }
 
 function realmName() {
@@ -46,7 +62,8 @@ const byId = (list, id) => (list ?? []).find((x) => x.id === id);
 
 function journalOf() {
   const { content, state } = game;
-  const entries = state.history.map((h) => {
+  const echoed = new Set(Object.values(state.marks ?? {}).filter((m) => m.echoed).map((m) => m.h));
+  const entries = state.history.map((h, i) => {
     const e = content.eventById.get(h.event);
     const option = e?.options.find((o) => o.id === h.option);
     const first = (renderText(e?.text ?? '', state).split('\n')[0].match(/^[^。！？]*[。！？]?/) ?? [''])[0];
@@ -55,7 +72,7 @@ function journalOf() {
       action: h.action ? byId(content.actions, h.action)?.name : null,
       summary: [...first].length > 40 ? [...first].slice(0, 40).join('') + '……' : first,
       choice: option ? renderText(option.text, state) : '',
-      beat: e?.kind === 'scene',
+      beat: e?.kind === 'scene', echoed: echoed.has(i),
       major: e && (['chronicle', 'chain'].includes(e.kind) || (e.tags ?? []).some((t) => t === '机缘' || t === '大机缘')),
     };
   });
@@ -72,7 +89,7 @@ function peopleOf() {
 function bagOf() {
   const { content, state } = game;
   return {
-    stones: state.stones,
+    stones: state.stones, attrs: state.attrs,
     items: state.items.map((id) => byId(content.items, id)).filter(Boolean),
     talents: state.talents.map((id) => byId(content.talents, id)).filter(Boolean),
   };

@@ -29,6 +29,7 @@ function isValidLife(s, content) {
   if (s.met != null && !mapOf(s.met, (v) => v === true)) return false;
   if (s.places != null && !mapOf(s.places, (v) => v === true)) return false;
   if (s.here != null && !str(s.here)) return false;
+  if (s.marks != null && !mapOf(s.marks, (m) => isObj(m) && num(m.age) && str(m.text))) return false;
   if (!mapOf(s.flags, (v) => typeof v === 'boolean' || num(v))) return false;
   if (!mapOf(s.relations, num) || !mapOf(s.seen, num)) return false;
   if (!(s.pendingDeath == null || str(s.pendingDeath)) || !(s.death == null || str(s.death))) return false;
@@ -123,7 +124,7 @@ export function createGame({ content, storage, seed }) {
     actions: () => (state && phase === 'action' ? availableActions(ctx()) : []),
     act: (id) => phase === 'action' && step((c) => life.act(c, id)),
     view: () => (state && phase === 'event' ? life.eventView(ctx()) : null),
-    result: () => (state && phase === 'result' ? { text: state.current.resultText, key: state.current.resultKey, check: state.current.check ?? null, changes: state.current.changes ?? [] } : null),
+    result: () => (state && phase === 'result' ? { text: state.current.resultText, key: state.current.resultKey, check: state.current.check ?? null, hints: state.current.hints ?? [], changes: state.current.changes ?? [] } : null),
     choose: (id) => phase === 'event' && step((c) => life.choose(c, id)),
     next: () => phase === 'result' && step((c) => life.next(c)),
     ending: () => (state && phase === 'dead' ? endingOf(ctx()) : null),
