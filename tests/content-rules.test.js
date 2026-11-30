@@ -2,12 +2,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { applyEffects } from '../src/engine/effects.js';
-import { pickEvent } from '../src/engine/select.js';
+import { pickEvent, dueEvent } from '../src/engine/select.js';
 import { ending } from '../src/engine/meta.js';
 import { validateContent } from '../tools/validate.js';
 import { endingScreen } from '../src/ui/screens.js';
 import { makeCtx, miniContent, opt, content } from './helpers.js';
 
+// What a turn brings: anything due first, otherwise what the action finds.
+const pick = (ctx, a) => dueEvent(ctx) ?? pickEvent(ctx, a);
 const ev = (id, more = {}) => ({ id, text: id, options: [opt()], ...more });
 
 test('breakthrough adds the lifespan difference instead of resetting it', () => {
@@ -25,21 +27,21 @@ test('chronicle variants: stage and condition pick the right one for the same ye
     ev('gated', { kind: 'chronicle', year: 1000, when: { flag: 'x' } }),
   ]);
   const ctx = makeCtx(1, c);
-  assert.equal(pickEvent(ctx, 'a1').id, 'as_mortal');
+  assert.equal(pick(ctx, 'a1').id, 'as_mortal');
   ctx.state.seen.as_mortal = 1;
-  assert.equal(pickEvent(ctx, 'a1').id, 'fb');
+  assert.equal(pick(ctx, 'a1').id, 'fb');
   ctx.state.realm = 'qi';
-  assert.equal(pickEvent(ctx, 'a1').id, 'as_qi');
+  assert.equal(pick(ctx, 'a1').id, 'as_qi');
 });
 test('a chronicle event expires after its window', () => {
   const c = miniContent([ev('old', { kind: 'chronicle', year: 1000 }), ev('long', { kind: 'chronicle', year: 1000, until: 1030 })]);
   const ctx = makeCtx(1, c);
   ctx.state.age = 12 + 11;                     // year 1011, default window is 10 years
-  assert.equal(pickEvent(ctx, 'a1').id, 'long');
+  assert.equal(pick(ctx, 'a1').id, 'long');
   ctx.state.seen.long = 1;
-  assert.equal(pickEvent(ctx, 'a1').id, 'fb');
+  assert.equal(pick(ctx, 'a1').id, 'fb');
   ctx.state.age = 12 + 10;
-  assert.equal(pickEvent(ctx, 'a1').id, 'old');
+  assert.equal(pick(ctx, 'a1').id, 'old');
 });
 test('ending collects up to five matching memories by priority', () => {
   const memories = [

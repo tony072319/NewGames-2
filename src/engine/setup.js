@@ -68,6 +68,12 @@ export function newLife(content, meta, rng, choice) {
     applyEffects(content.talents.find((t) => t.id === id)?.effects, ctx);
   };
   choice.talents.forEach(grantTalent);
+  // A mark a talent or the family left: later scenes can say so instead of "you once chose".
+  const markFrom = (effects, say) => {
+    state.marks ??= {};
+    for (const e of effects ?? []) if ('flag' in e) state.marks['flag:' + e.flag] = { age: START_AGE, turn: 0, text: say, born: true, h: -1 };
+  };
+  for (const id of choice.talents) { const t = content.talents.find((x) => x.id === id); markFrom(t?.effects, `天赋「${t?.name}」`); }
   if (meta.carry) {
     if (meta.carry.type === 'talent') grantTalent(meta.carry.id);
     else if (!state.items.includes(meta.carry.id)) state.items.push(meta.carry.id);
@@ -76,6 +82,7 @@ export function newLife(content, meta, rng, choice) {
   const origin = rng.weighted(content.origins.filter((o) => evalCond(o.when, ctx)), (o) => o.weight ?? 10);
   state.origin = origin.id;
   applyEffects(origin.effects, ctx);
+  markFrom(origin.effects, `出身「${origin.name}」`);
   noteMentions({ state, content }, origin.text);
   return state;
 }

@@ -4,7 +4,7 @@ import { applyEffects } from './effects.js';
 import { checkChance, rollDetail, chanceLabel, checkBreakdown } from './checks.js';
 import { renderText } from './text.js';
 import { LABELS, ATTR_NAMES } from './labels.js';
-import { availableActions, pickEvent, realmOf, sameYearChronicle } from './select.js';
+import { availableActions, pickEvent, realmOf, sameYearChronicle, dueEvent } from './select.js';
 import { summarize } from './changes.js';
 import { noteMentions } from './mentions.js';
 import { recordChoice, noteEchoes, causeOf } from './causes.js';
@@ -20,11 +20,31 @@ export function isRisky(option) {
   return Boolean(option.risk) || outcomesOf(option).some((o) => (o?.effects ?? []).some((e) => 'die' in e));
 }
 
-const brief = (m) => (m ? { age: m.age, text: m.text } : null);
+// How a later scene names its cause: a choice at some age, or what you were born with.
+const brief = (m) => (m ? { age: m.age, text: m.text, say: m.born ? `你的${m.text}` : `你 ${m.age} 岁时「${m.text}」` } : null);
 
 function mentionsLore(c) {
   if (!c || typeof c !== 'object') return false;
   return 'lore' in c || ['all', 'any'].some((k) => (c[k] ?? []).some(mentionsLore)) || mentionsLore(c.not);
+}
+
+const RECENT_MAX = 6;
+// The people in the last few scenes: their stories are the ones to carry on.
+function rememberPeople(state, event) {
+  state.recent = [...(event.about ?? []), ...(state.recent ?? [])].filter((x, i, a) => a.indexOf(x) === i).slice(0, RECENT_MAX);
+}
+
+// Start of a turn: anything that has come due happens first; then the player chooses.
+export function startTurn(ctx) {
+  const { state } = ctx;
+  const event = dueEvent(ctx);
+  state.current = null;
+  state.offered = null;
+  if (!event) { state.phase = 'action'; return; }
+  enter(ctx, event);
+  rememberPeople(state, event);
+  state.current = { event: event.id, prelude: true, ...(event.kind === 'chronicle' ? { chronicleYear: event.year } : {}) };
+  state.phase = 'event';
 }
 
 function currentEvent(ctx) { return ctx.content.eventById.get(ctx.state.current.event); }
@@ -50,10 +70,8 @@ export function act(ctx, actionId) {
   if (found.places.length) state.here = found.places[0];
   noteEchoes(ctx, event);
   // A chronicle or a follow-up can cut in front of what the player set out to do.
-  // So can an event that may happen anywhere (no place, no activity): it found you.
-  const anywhere = event.kind === 'random' && !event.at && !event.actions;
-  state.current = { event: event.id, actionChanges, action: actionId, forced: (event.kind !== 'random' && event.kind !== 'fallback') || anywhere,
-    ...(event.kind === 'chronicle' ? { chronicleYear: event.year } : {}) };
+  rememberPeople(state, event);
+  state.current = { event: event.id, actionChanges, action: actionId };
   state.phase = 'event';
   return true;
 }
@@ -134,15 +152,20 @@ export function next(ctx) {
   if (state.current.then && !state.pendingDeath) {
     const event = ctx.content.eventById.get(state.current.then);
     enter(ctx, event);
-    state.current = { event: event.id, ...(year != null ? { chronicleYear: year } : {}) };
+    state.current = { event: event.id, prelude: state.current.prelude, ...(year != null ? { chronicleYear: year } : {}) };
     state.phase = 'event';
     return true;
   }
   const twin = year != null && !state.pendingDeath ? sameYearChronicle(ctx, year) : null;
   if (twin) {
     enter(ctx, twin);
-    state.current = { event: twin.id, chronicleYear: year };
+    state.current = { event: twin.id, prelude: state.current.prelude, chronicleYear: year };
     state.phase = 'event';
+    return true;
+  }
+  // What came looking for you has passed; now you choose what to do with this stretch of time.
+  if (state.current.prelude && !state.pendingDeath) {
+    startTurn(ctx);
     return true;
   }
   state.turn += 1;
@@ -152,9 +175,7 @@ export function next(ctx) {
     state.death = cause;
     state.phase = 'dead';
   } else {
-    state.current = null;
-    state.offered = null;
-    state.phase = 'action';
+    startTurn(ctx);
   }
   return true;
 }

@@ -117,12 +117,30 @@ test('a checked choice records which attribute was tested and how it went', () =
   assert.ok(k.roll >= 1 && k.roll <= 100); assert.equal(k.chance, 95);
 });
 
-test('an event that can happen anywhere is shown as having found you', () => {
-  const c = miniContent([{ id: 'e', text: 't', options: [opt()] }]);
-  c.actions[1].at = ['field'];
+test('what comes due happens at the start of a turn, before the player chooses', async () => {
+  const { next, startTurn } = await import('../src/engine/life.js');
+  const c = miniContent([{ id: 'r', text: 't', options: [opt()] }, { id: 'f', kind: 'chain', text: 't', options: [opt()] }]);
   const ctx = makeCtx(1, c);
-  act(ctx, 'a1');
-  assert.equal(ctx.state.current.forced, true);
+  ctx.state.queue.push({ event: 'f', due: 1 });
+  act(ctx, 'a1'); assert.equal(ctx.state.current.event, 'r');
+  choose(ctx, 'o1'); next(ctx);
+  assert.equal(ctx.state.phase, 'event'); assert.equal(ctx.state.current.event, 'f'); assert.equal(ctx.state.current.prelude, true);
+  const turn = ctx.state.turn;
+  choose(ctx, 'o1'); next(ctx);
+  assert.equal(ctx.state.phase, 'action'); assert.equal(ctx.state.turn, turn);
+  assert.equal(typeof startTurn, 'function');
+});
+
+test('the people of the last scenes make their next scene more likely', async () => {
+  const { pickEvent } = await import('../src/engine/select.js');
+  const c = miniContent([
+    { id: 'hers', text: 't', about: ['aheng'], limit: 'repeat', options: [opt()] },
+    { id: 'other', text: 't', about: ['zhou_xiucai'], limit: 'repeat', options: [opt()] },
+  ]);
+  const ctx = makeCtx(3, c);
+  ctx.state.recent = ['aheng'];
+  let hers = 0; for (let i = 0; i < 400; i++) if (pickEvent(ctx, 'a1').id === 'hers') hers++;
+  assert.ok(hers > 240, `expected the continuing story to dominate, got ${hers}/400`);
 });
 
 test('an orphan is always the foundling of the temple', () => {
@@ -143,17 +161,17 @@ test('a sect disciple living on the mountain is not offered town errands', async
 });
 
 test('two chronicles of the same year happen the same day', async () => {
-  const { next } = await import('../src/engine/life.js');
+  const { next, startTurn } = await import('../src/engine/life.js');
   const c = miniContent([
     { id: 'c1', kind: 'chronicle', year: 1000, text: 't', options: [opt()] },
     { id: 'c2', kind: 'chronicle', year: 1000, text: 't', options: [opt()] },
   ]);
   const ctx = makeCtx(1, c);
-  act(ctx, 'a1'); assert.equal(ctx.state.current.event, 'c1');
+  startTurn(ctx); assert.equal(ctx.state.current.event, 'c1');
   choose(ctx, 'o1'); next(ctx);
   assert.equal(ctx.state.phase, 'event'); assert.equal(ctx.state.current.event, 'c2'); assert.equal(ctx.state.turn, 0);
   choose(ctx, 'o1'); next(ctx);
-  assert.equal(ctx.state.phase, 'action'); assert.equal(ctx.state.turn, 1);
+  assert.equal(ctx.state.phase, 'action'); assert.equal(ctx.state.turn, 0);
 });
 
 test('a later paragraph names the choice that caused it, and the choice hinted it would matter', async () => {
@@ -166,11 +184,11 @@ test('a later paragraph names the choice that caused it, and the choice hinted i
   act(ctx, 'a1'); choose(ctx, 'give');
   assert.ok(ctx.state.current.hints.includes('这个选择，日后会有回响。'));
   assert.ok(ctx.state.current.hints.includes('这件事，还没完。'));
-  next(ctx); act(ctx, 'a1');
+  next(ctx);
+  assert.equal(ctx.state.current.event, 'b');
   const v = eventView(ctx);
-  assert.equal(v.current, undefined);
-  assert.deepEqual(v.echoes[0].cause, { age: 12, text: '把饼给他' });
-  assert.deepEqual(v.cause, { age: 12, text: '把饼给他' });
+  assert.equal(v.echoes[0].cause.say, '你 12 岁时「把饼给他」');
+  assert.equal(v.cause.say, '你 12 岁时「把饼给他」');
   assert.equal(ctx.state.marks['flag:gave'].echoed, true);
 });
 

@@ -68,31 +68,70 @@ function weightOf(e, state) {
   return w;
 }
 
-export function pickEvent(ctx, actionId) {
-  const { state, content, rng } = ctx;
-  if (actionId === 'breakthrough') {
-    const bt = content.events.find((e) => e.kind === 'breakthrough' && inStage(e, state.realm));
-    if (bt) return bt;
-  }
+// What has come due by itself this turn: the year's chronicle, or a follow-up whose time has come.
+// These happen at the start of a turn, before the player chooses what to do.
+export function dueEvent(ctx) {
+  const { state, content } = ctx;
   const year = worldYear(state);
   const chronicle = content.events
     .filter((e) => e.kind === 'chronicle' && e.year <= year && year <= (e.until ?? e.year + CHRONICLE_WINDOW) &&
       !state.seen[e.id] && inStage(e, state.realm) && evalCond(e.when, ctx))
     .sort((a, b) => a.year - b.year)[0];
   if (chronicle) return chronicle;
-
   const due = state.queue.filter((q) => q.due <= state.turn && content.eventById.has(q.event))
     .sort((a, b) => a.due - b.due)[0];
   if (due) {
     state.queue.splice(state.queue.indexOf(due), 1);
     return content.eventById.get(due.event);
   }
+  return null;
+}
 
+export const PLACE_BOOST = 2;
+export const ANYWHERE_DAMP = 0.4;
+export const THREAD_BOOST = 3;
+export const THREAD_TURNS = 4;
+const readsOf = new WeakMap();
+// The marks an event's own condition reads.
+function marksRead(e) {
+  if (readsOf.has(e)) return readsOf.get(e);
+  const out = [];
+  const walk = (c) => {
+    if (!c || typeof c !== 'object') return;
+    for (const k of ['all', 'any']) (c[k] ?? []).forEach(walk);
+    walk(c.not);
+    if (typeof c.flag === 'string') out.push('flag:' + c.flag);
+    if (typeof c.rel === 'string') out.push('rel:' + c.rel);
+  };
+  walk(e.when);
+  readsOf.set(e, out);
+  return out;
+}
+
+// Keep a story going: people met in the last few scenes, and choices made lately,
+// make the events that follow them up more likely than a stranger's.
+function threadWeight(e, state) {
+  let w = 1;
+  const recent = state.recent ?? [];
+  if ((e.about ?? []).some((id) => recent.includes(id))) w *= THREAD_BOOST;
+  const fresh = (k) => { const m = state.marks?.[k]; return m && m.turn != null && state.turn - m.turn <= THREAD_TURNS; };
+  if (marksRead(e).some(fresh)) w *= THREAD_BOOST;
+  return w;
+}
+
+export function pickEvent(ctx, actionId) {
+  const { state, content, rng } = ctx;
+  if (actionId === 'breakthrough') {
+    const bt = content.events.find((e) => e.kind === 'breakthrough' && inStage(e, state.realm));
+    if (bt) return bt;
+  }
   const action = content.actions.find((a) => a.id === actionId);
   const base = action ? baseOf(action) : actionId;
   const candidates = content.events.filter((e) => e.kind === 'random' && inStage(e, state.realm) &&
     (!e.actions || e.actions.includes(base)) && fitsPlace(e, action) && allowedByLimit(e, ctx) && evalCond(e.when, ctx));
-  return rng.weighted(candidates, (e) => weightOf(e, state) * (preferred(e, action?.prefer) ? PREFER_BOOST : 1)) ?? content.fallbackEvent;
+  const placeFit = (e) => (e.at && action?.at ? PLACE_BOOST : (!e.at && !e.actions && action?.at ? ANYWHERE_DAMP : 1));
+  return rng.weighted(candidates, (e) => weightOf(e, state) * placeFit(e) * threadWeight(e, state) *
+    (preferred(e, action?.prefer) ? PREFER_BOOST : 1)) ?? content.fallbackEvent;
 }
 
 // Another chronicle set in the same year, still waiting: it happens the same day, not years later.

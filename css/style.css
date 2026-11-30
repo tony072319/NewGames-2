@@ -357,3 +357,6 @@ textarea { width: 100%; min-height: 6rem; font: 0.9375rem/1.5 ui-monospace, mono
 .came-true { font-family: var(--font-ui); font-size: var(--size-xs); color: var(--time); margin-left: var(--gap-1); }
 .attr-card .row { justify-content: space-between; }
 .lead { font-family: var(--font-say); color: var(--muted); text-align: center; margin-bottom: var(--gap-3); padding-bottom: var(--gap-2); border-bottom: 1px dashed var(--rule); }
+.pending { margin-top: var(--gap-4); padding: var(--gap-2) var(--gap-3); border-left: 3px solid var(--time); background: color-mix(in srgb, var(--time) 7%, transparent); border-radius: 0 var(--radius) var(--radius) 0; font-size: 0.95em; }
+.pending span { font-family: var(--font-ui); font-size: var(--size-xs); color: var(--time); }
+.pending p { line-height: 1.7; }

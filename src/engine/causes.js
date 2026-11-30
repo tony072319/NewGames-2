@@ -47,7 +47,7 @@ export function recordChoice(ctx, option, effects) {
   const { state, content } = ctx;
   if (!option) return [];
   state.marks ??= {};
-  const src = { age: state.age, text: renderText(option.text, state), h: state.history.length };
+  const src = { age: state.age, turn: state.turn, text: renderText(option.text, state), h: state.history.length };
   const read = readIndex(content);
   const hints = [];
   const npcName = (id) => content.npcs?.find((n) => n.id === id)?.name;

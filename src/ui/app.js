@@ -142,13 +142,14 @@ function render() {
     return show('turn', screens.withNav(top, views[ui.sub]()), `tab-${ui.sub}`);
   }
   const act = state.current?.action ? byId(content.actions, state.current.action) : null;
-  const detour = state.current?.forced && act ? act.name : null;
-  // What you set out to do, as the first line of the scene (not for scenes that cut in).
-  const lead = phase === 'event' && act && !state.current.forced && game.content.eventById.get(state.current.event)?.kind !== 'scene' ? act.lead : null;
+  const ev = state.current ? game.content.eventById.get(state.current.event) : null;
+  const prelude = phase === 'event' && Boolean(state.current?.prelude) && ev?.kind !== 'scene';
+  // What you set out to do, as the first line of the scene it led to.
+  const lead = phase === 'event' && act && ev?.kind !== 'scene' ? act.lead : null;
   show('turn', screens.turnScreen({
     ...top, phase, intro: ui.intro,
     actions: game.actions(), view: game.view(), result: game.result(), lastText: ui.lastText, lastOption: ui.lastOption,
-    actionChanges: state.current?.actionChanges, detour, lead,
+    actionChanges: state.current?.actionChanges, lead, prelude, preludeKind: ev?.kind, pending: phase === 'action' ? game.pending() : [],
   }), `turn-${state.turn}-${phase}-${state.current?.event ?? ''}`);
 }
 

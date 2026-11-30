@@ -173,7 +173,7 @@ export function withNav(vm, body) {
 
 const signedNum = (n) => (n >= 0 ? `＋${n}` : `－${-n}`);
 const lineText = (b) => esc(`成功线 ${b.chance}：基础 ${b.base} ＋ ${ATTR_NAMES[b.attr]} ${b.value}×${b.per}${b.mods.map((m) => ` ${signedNum(m.add)}（${m.label}）`).join('')}`);
-const causeTag = (c) => (c ? ` · ${esc(c.age)} 岁「${esc(c.text)}」` : '');
+const causeTag = (c) => (c ? ` · 因${esc(c.say ?? `你 ${c.age} 岁时「${c.text}」`)}` : '');
 const optionTags = (o) => `${o.chanceLabel ? `<span class="tag chance">${esc(o.chanceLabel)}</span>` : ''}${o.risk ? `<span class="tag risk">${LABELS.risk}</span>` : ''}${o.lore ? `<span class="tag past">${LABELS.lore}</span>` : ''}`;
 
 export function turnScreen(vm) {
@@ -181,20 +181,21 @@ export function turnScreen(vm) {
   if (vm.phase === 'action') {
     body = `
       <section class="story-card">${vm.intro ? `<div class="prose story">${paras(vm.intro)}</div>` : '<p class="ask">这段日子，你打算怎么过？</p>'}</section>
+      ${(vm.pending ?? []).length ? `<div class="pending"><span>心里还挂着</span>${vm.pending.map((p) => `<p>你 ${esc(p.age)} 岁时「${esc(p.text)}」，这件事还没完。</p>`).join('')}</div>` : ''}
       <h3 class="section-label">行　止</h3>
       <div class="stack actions">
         ${vm.actions.map((a) => `<button class="choice act" data-action="act" data-id="${esc(a.id)}">${esc(a.name)}<small>${esc(a.desc ?? '')}</small></button>`).join('')}
       </div>`;
   } else if (vm.phase === 'event') {
     body = `
-      ${vm.view.cause ? `<p class="detour cause">前因：你 ${esc(vm.view.cause.age)} 岁时「${esc(vm.view.cause.text)}」</p>` : ''}
-      ${vm.detour ? `<p class="detour">本想${esc(vm.detour)}，事情却先找上了门。</p>` : ''}
+      ${vm.prelude ? `<p class="detour">${vm.preludeKind === 'chronicle' ? '这一年，出了一件大事。' : '还没等你拿定主意做什么，这件事先来了。'}</p>` : ''}
+      ${vm.view.cause ? `<p class="detour cause">接着前情：${esc(vm.view.cause.say ?? '')}</p>` : ''}
       ${(vm.actionChanges ?? []).length ? `<div class="aside">${chips(vm.actionChanges)}</div>` : ''}
       <section class="story-card">${vm.lead ? `<p class="lead">${esc(vm.lead)}</p>` : ''}<div class="prose story">${paras(vm.view.body ?? vm.view.text)}</div>
-        ${(vm.view.echoes ?? []).map((x) => `<div class="echo ${x.past ? 'past' : ''}"><span class="echo-tag">${x.past ? '前世' : '前因'}</span>${x.cause ? `<span class="echo-src">${causeTag(x.cause).slice(3)}</span>` : ''}<div class="prose story">${paras(x.text)}</div></div>`).join('')}</section>
+        ${(vm.view.echoes ?? []).map((x) => `<div class="echo ${x.past ? 'past' : ''}"><span class="echo-tag">${x.past ? '前世' : '前情'}</span>${x.cause ? `<span class="echo-src">${causeTag(x.cause).slice(3)}</span>` : ''}<div class="prose story">${paras(x.text)}</div></div>`).join('')}</section>
       <h3 class="section-label">抉　择</h3>
       <div class="stack options">
-        ${vm.view.options.map((o) => `<button class="choice${o.lore ? ' past-choice' : ''}${o.risk ? ' risk-choice' : ''}${o.cause ? ' cause-choice' : ''}" data-action="option" data-id="${esc(o.id)}">${esc(o.text)}${optionTags(o)}${o.breakdown ? `<small class="line">${lineText(o.breakdown)}</small>` : ''}${o.cause ? `<small class="because">因你 ${esc(o.cause.age)} 岁时「${esc(o.cause.text)}」</small>` : ''}</button>`).join('')}
+        ${vm.view.options.map((o) => `<button class="choice${o.lore ? ' past-choice' : ''}${o.risk ? ' risk-choice' : ''}${o.cause ? ' cause-choice' : ''}" data-action="option" data-id="${esc(o.id)}">${esc(o.text)}${optionTags(o)}${o.breakdown ? `<small class="line">${lineText(o.breakdown)}</small>` : ''}${o.cause ? `<small class="because">因${esc(o.cause.say ?? '')}</small>` : ''}</button>`).join('')}
       </div>`;
   } else {
     body = `
