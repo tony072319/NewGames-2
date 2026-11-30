@@ -149,7 +149,7 @@ function render() {
   show('turn', screens.turnScreen({
     ...top, phase, intro: ui.intro,
     actions: game.actions(), view: game.view(), result: game.result(), lastText: ui.lastText, lastOption: ui.lastOption,
-    actionChanges: state.current?.actionChanges, lead, prelude, preludeKind: ev?.kind, pending: phase === 'action' ? game.pending() : [],
+    actionChanges: state.current?.actionChanges, lead, prelude, preludeKind: ev?.kind, pending: phase === 'action' ? game.pending() : [], autoLog: game.autoLog(), stance: state.stance,
   }), `turn-${state.turn}-${phase}-${state.current?.event ?? ''}`);
 }
 

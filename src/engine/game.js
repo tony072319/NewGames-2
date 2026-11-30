@@ -119,17 +119,19 @@ export function createGame({ content, storage, seed }) {
       state = newLife(content, meta, setupRng, choice);
       rng = setupRng; setupRng = null; drawn = null;
       life.startTurn(ctx());
+      life.settleAfterStart(ctx());
       phase = state.phase;
       persist();
     },
     actions: () => (state && phase === 'action' ? availableActions(ctx()) : []),
-    act: (id) => phase === 'action' && step((c) => life.act(c, id)),
+    act: (id) => phase === 'action' && step((c) => life.pursue(c, id)),
     view: () => (state && phase === 'event' ? life.eventView(ctx()) : null),
     // Unfinished business: follow-ups still waiting, and the choice that set each going.
     pending: () => (state ? state.queue.map((q) => state.marks?.['queue:' + q.event]).filter(Boolean).map((m) => ({ age: m.age, text: m.text })) : []),
     result: () => (state && phase === 'result' ? { text: state.current.resultText, key: state.current.resultKey, check: state.current.check ?? null, hints: state.current.hints ?? [], changes: state.current.changes ?? [] } : null),
     choose: (id) => phase === 'event' && step((c) => life.choose(c, id)),
-    next: () => phase === 'result' && step((c) => life.next(c)),
+    next: () => phase === 'result' && step((c) => life.proceed(c)),
+    autoLog: () => state?.autoLog ?? [],
     ending: () => (state && phase === 'dead' ? endingOf(ctx()) : null),
     reincarnate(carry) {
       if (phase !== 'dead') throw new Error('not dead');

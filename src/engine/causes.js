@@ -43,11 +43,11 @@ export function causeOf(state, when) {
 }
 
 // After a choice: remember it as the source of every mark it left, and say what will come of it.
-export function recordChoice(ctx, option, effects) {
+export function recordChoice(ctx, option, effects, { auto = false } = {}) {
   const { state, content } = ctx;
   if (!option) return [];
   state.marks ??= {};
-  const src = { age: state.age, turn: state.turn, text: renderText(option.text, state), h: state.history.length };
+  const src = { age: state.age, turn: state.turn, text: renderText(option.text, state), h: state.history.length, ...(auto ? { auto: true } : {}) };
   const read = readIndex(content);
   const hints = [];
   const npcName = (id) => content.npcs?.find((n) => n.id === id)?.name;

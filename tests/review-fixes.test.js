@@ -87,7 +87,7 @@ test('I2: an engine error leaves state untouched and reports failure', () => {
   const keep = structuredClone(g.state), saved = st.get('fangu.life.v1');
   assert.equal(g.act('a1'), false);
   assert.deepEqual(g.state, keep); assert.equal(g.phase, 'action'); assert.equal(st.get('fangu.life.v1'), saved);
-  const c2 = miniContent([{ id: 'e', text: 't', options: [opt('o1', [{ stat: 'stones', add: 3 }, { lore: 'k' }, { bogus: 1 }])] }]);
+  const c2 = miniContent([{ id: 'e', stop: true, text: 't', options: [opt('o1', [{ stat: 'stones', add: 3 }, { lore: 'k' }, { bogus: 1 }])] }]);
   const g2 = started(5, memoryStorage(), c2); g2.act('a1');
   const keep2 = structuredClone(g2.state);
   assert.equal(g2.choose('o1'), false);

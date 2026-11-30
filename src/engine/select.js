@@ -18,8 +18,10 @@ const baseOf = (action) => action.base ?? action.id;
 function offerActions(ctx) {
   const { state, content, rng } = ctx;
   const last = state.lastOffered ?? [];
-  const must = content.actions.filter((a) => a.id === 'breakthrough' && ready(ctx));
-  const pool = content.actions.filter((a) => a.id !== 'breakthrough' && evalCond(a.when, ctx));
+  // What the player has been doing stays on offer, so carrying on is one tap.
+  const must = content.actions.filter((a) => (a.id === 'breakthrough' && ready(ctx)) ||
+    (a.id === state.stance && a.id !== 'breakthrough' && evalCond(a.when, ctx)));
+  const pool = content.actions.filter((a) => a.id !== 'breakthrough' && !must.includes(a) && evalCond(a.when, ctx));
   const weight = (a) => (a.weight ?? 10) * (last.includes(a.id) ? REPEAT_PENALTY : 1);
   const picks = [];
   const room = MAX_ACTIONS - must.length;

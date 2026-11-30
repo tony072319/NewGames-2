@@ -360,3 +360,18 @@ textarea { width: 100%; min-height: 6rem; font: 0.9375rem/1.5 ui-monospace, mono
 .pending { margin-top: var(--gap-4); padding: var(--gap-2) var(--gap-3); border-left: 3px solid var(--time); background: color-mix(in srgb, var(--time) 7%, transparent); border-radius: 0 var(--radius) var(--radius) 0; font-size: 0.95em; }
 .pending span { font-family: var(--font-ui); font-size: var(--size-xs); color: var(--time); }
 .pending p { line-height: 1.7; }
+
+/* ---- years that passed by themselves ---- */
+.years { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--gap-2) var(--gap-3); margin-bottom: var(--gap-4); }
+.years summary { font-family: var(--font-ui); font-size: var(--size-s); color: var(--muted); cursor: pointer; min-height: var(--tap); display: flex; align-items: center; }
+.years li { display: flex; gap: var(--gap-3); padding: var(--gap-2) 0; border-top: 1px dashed var(--rule); font-size: 0.92em; line-height: 1.7; }
+.years .age { flex: 0 0 3.2em; font-family: var(--font-ui); font-size: var(--size-xs); color: var(--muted); padding-top: 0.25em; }
+.years .did-this { color: var(--fg); }
+.years .chips { margin-top: var(--gap-1); }
+.mini { font-family: var(--font-ui); font-size: var(--size-xs); margin: 0 var(--gap-1); padding: 0 var(--gap-1); border-radius: 0.2rem; border: 1px solid currentColor; }
+.mini.success, .mini.crit { color: var(--up); }
+.mini.fail, .mini.fumble { color: var(--down); }
+.choice.keep { border-color: color-mix(in srgb, var(--past) 50%, var(--rule)); }
+.years li > div { flex: 1; min-width: 0; }
+.years .chips { gap: var(--gap-1); }
+.years .chip { font-size: var(--size-xs); padding: 0 var(--gap-2); }

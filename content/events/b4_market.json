@@ -1,6 +1,7 @@
 [
  {
   "id": "k_rumor_1015",
+  "stop": false,
   "kind": "chronicle",
   "year": 1015,
   "stage": [
@@ -3926,6 +3927,7 @@
  },
  {
   "id": "k_blood_market",
+  "stop": false,
   "kind": "chronicle",
   "year": 1047,
   "until": 1057,

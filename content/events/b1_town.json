@@ -110,6 +110,7 @@
   },
   {
     "id": "t_zhou_exam",
+    "stop": false,
     "kind": "chronicle",
     "year": 1006,
     "stage": ["mortal"],

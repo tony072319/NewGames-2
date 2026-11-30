@@ -896,6 +896,7 @@
  },
  {
   "id": "z_thin_air",
+  "stop": false,
   "kind": "chronicle",
   "year": 1200,
   "until": 1220,

@@ -5093,6 +5093,7 @@
  },
  {
   "id": "o_half_1038",
+  "stop": false,
   "kind": "chronicle",
   "year": 1038,
   "stage": [

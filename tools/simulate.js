@@ -22,6 +22,7 @@ export function simulate(content, { lives = 1000, seed = 1 } = {}) {
   const game = createGame({ content, storage: memoryStorage(), seed });
   const turns = [], realmReached = {}, deaths = {}, endings = {}, eventCounts = {};
   const chosen = new Set();
+  const stopCounts = [];
   let events = 0, fallbacks = 0;
 
   for (let i = 0; i < lives; i++) {
@@ -29,19 +30,25 @@ export function simulate(content, { lives = 1000, seed = 1 } = {}) {
     const talents = [];
     while (talents.length < 3) { const t = rng.pick(drawn); if (!talents.includes(t)) talents.push(t); }
     game.begin({ gender: rng.pick(['m', 'f']), talents, attrs: randomAttrs(rng) });
-    let steps = 0;
+    let steps = 0, stops = 0;
     while (game.phase !== 'dead') {
       if (game.state.turn >= MAX_TURNS || ++steps > MAX_TURNS * 20) throw new Error('life did not end');
-      if (game.phase === 'action') game.act(rng.pick(game.actions()).id);
-      const id = game.state.current.event;
-      eventCounts[id] = (eventCounts[id] ?? 0) + 1;
-      events += 1;
-      if (id === content.fallbackEvent.id) fallbacks += 1;
-      const option = rng.pick(game.view().options);
-      chosen.add(`${id}/${option.id}`);
-      game.choose(option.id);
-      game.next();
+      if (game.phase === 'action') { game.act(rng.pick(game.actions()).id); continue; }
+      if (game.phase === 'event') {
+        // A stop: the player decides.
+        stops += 1;
+        game.choose(rng.pick(game.view().options).id);
+      }
+      if (game.phase === 'result') game.next();
     }
+    // Everything that happened, by the player's hand or by itself, is in the history.
+    for (const h of game.state.history) {
+      eventCounts[h.event] = (eventCounts[h.event] ?? 0) + 1;
+      events += 1;
+      if (h.event === content.fallbackEvent.id) fallbacks += 1;
+      chosen.add(`${h.event}/${h.option}`);
+    }
+    stopCounts.push(stops);
     turns.push(game.state.turn);
     realmReached[game.state.realm] = (realmReached[game.state.realm] ?? 0) + 1;
     deaths[game.state.death] = (deaths[game.state.death] ?? 0) + 1;
@@ -62,6 +69,7 @@ export function simulate(content, { lives = 1000, seed = 1 } = {}) {
     neverSeen: tracked.filter((e) => !eventCounts[e.id]).map((e) => e.id),
     fallbackRate: events ? fallbacks / events : 0,
     unreachedOptions,
+    stops: (() => { const a = [...stopCounts].sort((x, y) => x - y); return { median: a[a.length >> 1] ?? 0, firstLife: stopCounts[0] ?? 0 }; })(),
   };
 }
 
@@ -74,6 +82,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log('died in realm: ' + Object.entries(r.realmReached).map(([k, v]) => `${k} ${pct(v)}`).join(', '));
   console.log('death causes:  ' + Object.entries(r.deaths).map(([k, v]) => `${k} ${pct(v)}`).join(', '));
   console.log('endings:       ' + Object.entries(r.endings).map(([k, v]) => `${k} ${pct(v)}`).join(', '));
+  console.log(`player decisions per life (median): ${r.stops.median}`);
   console.log(`fallback rate: ${(100 * r.fallbackRate).toFixed(1)}% of turns`);
   console.log(`never seen events (${r.neverSeen.length}): ${r.neverSeen.join(', ') || '-'}`);
   console.log(`never chosen options (${r.unreachedOptions.length}): ${r.unreachedOptions.join(', ') || '-'}`);

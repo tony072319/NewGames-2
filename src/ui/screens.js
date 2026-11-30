@@ -180,14 +180,16 @@ export function turnScreen(vm) {
   let body = '';
   if (vm.phase === 'action') {
     body = `
-      <section class="story-card">${vm.intro ? `<div class="prose story">${paras(vm.intro)}</div>` : '<p class="ask">这段日子，你打算怎么过？</p>'}</section>
+      ${yearsLog(vm.autoLog)}
+      <section class="story-card">${vm.intro ? `<div class="prose story">${paras(vm.intro)}</div>` : `<p class="ask">${(vm.autoLog ?? []).length ? '日子一年年过去。接下来，你打算怎么过？' : '这段日子，你打算怎么过？'}</p>`}</section>
       ${(vm.pending ?? []).length ? `<div class="pending"><span>心里还挂着</span>${vm.pending.map((p) => `<p>你 ${esc(p.age)} 岁时「${esc(p.text)}」，这件事还没完。</p>`).join('')}</div>` : ''}
       <h3 class="section-label">行　止</h3>
       <div class="stack actions">
-        ${vm.actions.map((a) => `<button class="choice act" data-action="act" data-id="${esc(a.id)}">${esc(a.name)}<small>${esc(a.desc ?? '')}</small></button>`).join('')}
+        ${vm.actions.map((a) => `<button class="choice act${a.id === vm.stance ? ' keep' : ''}" data-action="act" data-id="${esc(a.id)}">${a.id === vm.stance ? '<span class="tag past">照旧</span> ' : ''}${esc(a.name)}<small>${esc(a.desc ?? '')}</small></button>`).join('')}
       </div>`;
   } else if (vm.phase === 'event') {
     body = `
+      ${yearsLog(vm.autoLog)}
       ${vm.prelude ? `<p class="detour">${vm.preludeKind === 'chronicle' ? '这一年，出了一件大事。' : '还没等你拿定主意做什么，这件事先来了。'}</p>` : ''}
       ${vm.view.cause ? `<p class="detour cause">接着前情：${esc(vm.view.cause.say ?? '')}</p>` : ''}
       ${(vm.actionChanges ?? []).length ? `<div class="aside">${chips(vm.actionChanges)}</div>` : ''}
@@ -215,6 +217,13 @@ function verdict(c) {
     <div class="verdict-row"><span>${esc(ATTR_NAMES[c.attr] ?? '')}判定</span>${dice}${c.chance != null ? `<span class="vs">成功线 ${esc(c.chance)}</span>` : ''}<b>${name}</b></div>
     ${c.roll != null ? `<small>${c.roll <= c.chance ? `掷出 ${esc(c.roll)}，不超过 ${esc(c.chance)}` : `掷出 ${esc(c.roll)}，超过了 ${esc(c.chance)}`}${(c.mods ?? []).length ? `　加成：${c.mods.map((m) => `${esc(m.label)}${signedNum(m.add)}`).join('、')}` : ''}</small>` : ''}
   </div>`;
+}
+
+// The years that went by on their own: a line each.
+function yearsLog(log) {
+  if (!(log ?? []).length) return '';
+  return `<details class="years" open><summary>这几年（${log.length} 件小事）</summary><ol>${log.map((e) => `
+    <li><span class="age">${esc(e.age)} 岁</span><div><p>${rich(e.scene)}</p><p class="did-this">▸ ${esc(e.option)}${e.check ? `<span class="mini ${esc(e.check.key)}">${esc(ATTR_NAMES[e.check.attr] ?? '')}${RESULT_NAMES[e.check.key] ?? ''}</span>` : ''}　${rich(e.result)}</p>${chips(e.changes)}</div></li>`).join('')}</ol></details>`;
 }
 
 const REL = [[60, '莫逆'], [30, '交好'], [10, '熟络'], [0, '相识'], [-29, '不睦'], [-1000, '仇怨']];

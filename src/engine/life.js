@@ -43,23 +43,51 @@ export function startTurn(ctx) {
   if (!event) { state.phase = 'action'; return; }
   enter(ctx, event);
   rememberPeople(state, event);
-  state.current = { event: event.id, prelude: true, ...(event.kind === 'chronicle' ? { chronicleYear: event.year } : {}) };
+  state.current = { event: event.id, prelude: true, major: isMajor(ctx, event), ...(event.kind === 'chronicle' ? { chronicleYear: event.year } : {}) };
   state.phase = 'event';
 }
 
 function currentEvent(ctx) { return ctx.content.eventById.get(ctx.state.current.event); }
 function visibleOptions(ctx, event) { return event.options.filter((o) => evalCond(o.when, ctx)); }
 
+// The player picks how to spend the coming years. Everyday events then play out by
+// themselves (a line each in the log) until something that matters needs a decision.
 export function act(ctx, actionId) {
-  const { state, meta } = ctx;
+  const { state } = ctx;
   if (state.phase !== 'action') return false;
   const action = availableActions(ctx).find((a) => a.id === actionId);
   if (!action) return false;
+  doAct(ctx, action);
+  return true;
+}
+
+// The way the game is played: pick a pursuit, let everyday events run, stop where it matters.
+export function pursue(ctx, actionId) {
+  const { state } = ctx;
+  if (state.phase !== 'action') return false;
+  state.stance = actionId;
+  state.autoLog = [];
+  if (!act(ctx, actionId)) return false;
+  settle(ctx, { keepActing: true });
+  return true;
+}
+
+// After the player has read a result and moved on: anything everyday that came due plays out.
+export function proceed(ctx) {
+  const { state } = ctx;
+  state.autoLog = [];
+  if (!next(ctx)) return false;
+  settle(ctx, { keepActing: false });
+  return true;
+}
+
+function doAct(ctx, action) {
+  const { state, meta } = ctx;
   const before = structuredClone(state);
   const metaBefore = structuredClone(meta);
   applyEffects(action.effects, ctx);
   const actionChanges = summarize(before, state, metaBefore, meta, ctx.content);
-  const event = pickEvent(ctx, actionId);
+  const event = pickEvent(ctx, action.id);
   state.seen[event.id] = (state.seen[event.id] ?? 0) + 1;
   meta.everSeen[event.id] = true;
   meta.codex.events[event.id] = true;
@@ -69,11 +97,63 @@ export function act(ctx, actionId) {
   const found = noteMentions(ctx, event.text);
   if (found.places.length) state.here = found.places[0];
   noteEchoes(ctx, event);
-  // A chronicle or a follow-up can cut in front of what the player set out to do.
   rememberPeople(state, event);
-  state.current = { event: event.id, actionChanges, action: actionId };
+  state.current = { event: event.id, actionChanges, action: action.id, major: isMajor(ctx, event) };
   state.phase = 'event';
-  return true;
+}
+
+export const AUTO_MAX = 6;
+// Which events stop the clock for the player: the year's big events, breakthroughs,
+// great chances, a past life's knowledge to use, and the follow-ups of the player's own choices.
+export function isMajor(ctx, event) {
+  if (event.stop === true) return true;
+  if (event.stop === false) return false;
+  if (event.kind === 'chronicle' || event.kind === 'breakthrough' || hasTag(event, '大机缘')) return true;
+  if (event.kind === 'chain') { const m = ctx.state.marks?.['queue:' + event.id]; return Boolean(m && !m.auto); }
+  return visibleOptions(ctx, event).some((o) => o.lore);
+}
+
+// Everyday choices made for the player: any of the ones that do not risk your life.
+function autoOption(ctx, event) {
+  const options = visibleOptions(ctx, event);
+  if (!options.length) return CONTINUE;
+  const safe = options.filter((o) => !isRisky(o));
+  const pool = safe.length ? safe : options;
+  return (ctx.rng.pick(pool) ?? pool[0]).id;
+}
+
+const firstSentence = (t) => (String(t ?? '').replace(/\s+/g, '').match(/^[^。！？]*[。！？]?/) ?? [''])[0];
+
+// Play out everyday events by themselves; stop at anything that needs the player.
+function settle(ctx, { keepActing }) {
+  const { state, content } = ctx;
+  state.autoLog ??= [];
+  for (let guard = 0; guard < 300; guard++) {
+    if (state.phase === 'dead') return;
+    if (state.phase === 'event') {
+      if (state.current.major) return;
+      const event = currentEvent(ctx);
+      const optionId = autoOption(ctx, event);
+      const option = visibleOptions(ctx, event).find((o) => o.id === optionId);
+      choose(ctx, optionId, { auto: true });
+      const entry = { age: state.age, scene: firstSentence(renderText(event.text, state)).slice(0, 40),
+        option: option ? renderText(option.text, state) : '', result: firstSentence(state.current.resultText).slice(0, 60),
+        check: state.current.check ? { attr: state.current.check.attr, key: state.current.check.key } : null,
+        changes: state.current.changes ?? [] };
+      const last = state.autoLog[state.autoLog.length - 1];
+      if (event.kind === 'scene' && last) last.changes = [...last.changes, ...entry.changes];
+      else state.autoLog.push(entry);
+      next(ctx);
+      continue;
+    }
+    if (state.phase !== 'action') return;
+    // Carry on with the same pursuit, unless it is time to look up.
+    if (!keepActing || state.autoLog.length >= AUTO_MAX) return;
+    const stance = content.actions.find((a) => a.id === state.stance);
+    const need = realmOf(ctx).need;
+    if (!stance || (need != null && state.cultivation >= need) || !evalCond(stance.when, ctx)) return;
+    doAct(ctx, stance);
+  }
 }
 
 function enter(ctx, event) {
@@ -108,7 +188,7 @@ export function eventView(ctx) {
   return { text: parts.join('\n'), body, echoes, options, cause };
 }
 
-export function choose(ctx, optionId) {
+export function choose(ctx, optionId, { auto = false } = {}) {
   const { state, rng } = ctx;
   if (state.phase !== 'event') return false;
   const visible = visibleOptions(ctx, currentEvent(ctx));
@@ -133,7 +213,7 @@ export function choose(ctx, optionId) {
   applyEffects(outcome.effects, ctx);
   noteMentions(ctx, outcome.text);
   const chosen = visible.find((o) => o.id === optionId);
-  state.current.hints = recordChoice(ctx, chosen, outcome.effects);
+  state.current.hints = recordChoice(ctx, chosen, outcome.effects, { auto });
   state.current.changes = summarize(before, state, metaBefore, ctx.meta, ctx.content);
   state.current.then = outcome.then && ctx.content.eventById.has(outcome.then) ? outcome.then : null;
   state.current.option = optionId;
@@ -152,14 +232,14 @@ export function next(ctx) {
   if (state.current.then && !state.pendingDeath) {
     const event = ctx.content.eventById.get(state.current.then);
     enter(ctx, event);
-    state.current = { event: event.id, prelude: state.current.prelude, ...(year != null ? { chronicleYear: year } : {}) };
+    state.current = { event: event.id, prelude: state.current.prelude, major: state.current.major, ...(year != null ? { chronicleYear: year } : {}) };
     state.phase = 'event';
     return true;
   }
   const twin = year != null && !state.pendingDeath ? sameYearChronicle(ctx, year) : null;
   if (twin) {
     enter(ctx, twin);
-    state.current = { event: twin.id, prelude: state.current.prelude, chronicleYear: year };
+    state.current = { event: twin.id, prelude: state.current.prelude, chronicleYear: year, major: isMajor(ctx, twin) };
     state.phase = 'event';
     return true;
   }
@@ -179,3 +259,6 @@ export function next(ctx) {
   }
   return true;
 }
+
+// A new life may open on everyday business that came due: let it play out.
+export function settleAfterStart(ctx) { settle(ctx, { keepActing: false }); }

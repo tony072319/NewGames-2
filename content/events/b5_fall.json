@@ -1,6 +1,7 @@
 [
  {
   "id": "f_shui_envoy",
+  "stop": false,
   "kind": "chronicle",
   "year": 1024,
   "stage": [
@@ -1382,6 +1383,7 @@
  },
  {
   "id": "f_gu_seclusion",
+  "stop": false,
   "kind": "chronicle",
   "year": 1030,
   "stage": [
@@ -6280,6 +6282,7 @@
  },
  {
   "id": "f_town_draft",
+  "stop": false,
   "kind": "chronicle",
   "year": 1060,
   "stage": [
