@@ -76,7 +76,7 @@
    },
    {
     "id": "haggle",
-    "text": "讨价还价",
+    "text": "挑出毛病压价",
     "check": {
      "attr": "wuxing",
      "base": 20
@@ -419,7 +419,7 @@
     "id": "expose",
     "text": "上前当街拆穿他",
     "check": {
-     "attr": "wuxing",
+     "attr": "xinxing",
      "base": 25,
      "bonus": [
       {
@@ -553,10 +553,6 @@
      "fail": {
       "text": "字是认得的，意思却似懂非懂。你硬着头皮照着运了一遍功，胸口闷得像压了块石头，赶紧停了下来。\n这位前辈走岔的路，你连岔口都还没走到。你撕了衣襟，把字拓了一份带走，留待日后慢慢琢磨。出洞时水帘打湿了半幅拓片，最后一排字洇成了一团墨。",
       "effects": [
-       {
-        "stat": "cultivation",
-        "add": 10
-       },
        {
         "flag": "q_cave_read",
         "set": true
@@ -806,10 +802,6 @@
        {
         "stat": "stones",
         "add": -3
-       },
-       {
-        "attr": "xinxing",
-        "add": 1
        },
        {
         "flag": "q_spar_lost",
