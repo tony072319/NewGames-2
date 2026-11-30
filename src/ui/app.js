@@ -141,11 +141,14 @@ function render() {
     const views = { bag: () => screens.bagScreen(bagOf()), journal: () => screens.journalScreen(journalOf()), people: () => screens.peopleScreen(peopleOf()), map: () => screens.mapScreen(mapOf()) };
     return show('turn', screens.withNav(top, views[ui.sub]()), `tab-${ui.sub}`);
   }
-  const detour = state.current?.forced && state.current.action ? byId(content.actions, state.current.action)?.name : null;
+  const act = state.current?.action ? byId(content.actions, state.current.action) : null;
+  const detour = state.current?.forced && act ? act.name : null;
+  // What you set out to do, as the first line of the scene (not for scenes that cut in).
+  const lead = phase === 'event' && act && !state.current.forced && game.content.eventById.get(state.current.event)?.kind !== 'scene' ? act.lead : null;
   show('turn', screens.turnScreen({
     ...top, phase, intro: ui.intro,
     actions: game.actions(), view: game.view(), result: game.result(), lastText: ui.lastText, lastOption: ui.lastOption,
-    actionChanges: state.current?.actionChanges, detour,
+    actionChanges: state.current?.actionChanges, detour, lead,
   }), `turn-${state.turn}-${phase}-${state.current?.event ?? ''}`);
 }
 

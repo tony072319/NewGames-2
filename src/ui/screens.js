@@ -190,7 +190,7 @@ export function turnScreen(vm) {
       ${vm.view.cause ? `<p class="detour cause">前因：你 ${esc(vm.view.cause.age)} 岁时「${esc(vm.view.cause.text)}」</p>` : ''}
       ${vm.detour ? `<p class="detour">本想${esc(vm.detour)}，事情却先找上了门。</p>` : ''}
       ${(vm.actionChanges ?? []).length ? `<div class="aside">${chips(vm.actionChanges)}</div>` : ''}
-      <section class="story-card"><div class="prose story">${paras(vm.view.body ?? vm.view.text)}</div>
+      <section class="story-card">${vm.lead ? `<p class="lead">${esc(vm.lead)}</p>` : ''}<div class="prose story">${paras(vm.view.body ?? vm.view.text)}</div>
         ${(vm.view.echoes ?? []).map((x) => `<div class="echo ${x.past ? 'past' : ''}"><span class="echo-tag">${x.past ? '前世' : '前因'}</span>${x.cause ? `<span class="echo-src">${causeTag(x.cause).slice(3)}</span>` : ''}<div class="prose story">${paras(x.text)}</div></div>`).join('')}</section>
       <h3 class="section-label">抉　择</h3>
       <div class="stack options">
@@ -353,7 +353,7 @@ export function menuPanel({ music, sfx, inLife, canWipe, confirm }) {
         <button class="primary" data-action="menu-close">继续</button>
         ${inLife ? '<button class="choice" data-action="menu-title">返回标题</button>' : ''}
         ${inLife ? (confirm === 'restart' ? ask('restart', '这一世的进度会被舍弃，直接重新投胎。前世的见闻、图鉴都会保留。', 'menu-restart-yes') : '<button class="choice" data-action="menu-restart">重开这一世</button>') : ''}
-        <details class="credits"><summary>音乐来源</summary><p class="note">Lotus Pond — BiteMe Games（CC0）<br>Mugen no Yama、Michi no Tankyū、Michi naru Umi — RUSTED MUSIC STUDIO（CC BY 4.0，rustedstudio.itch.io）</p></details>
+        <details class="credits"><summary>音乐来源</summary><p class="note">Music by 乌鸦Producer：画桥雨下、从此江渚春水尽、姽婳剑歌、故敌愁（crowbacillus.itch.io）<br>Lotus Pond — BiteMe Games（CC0）</p></details>
         ${canWipe ? (confirm === 'wipe' ? ask('wipe', '所有轮回、前世见闻、图鉴都会清空，从第一世重新开始。这一步不能撤回。', 'menu-wipe-yes') : '<button class="choice" data-action="menu-wipe">从头再来（清空一切）</button>') : ''}
       </div>
     </section>`;

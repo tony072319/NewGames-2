@@ -6,7 +6,7 @@
 const KEY = 'fangu.settings.v1';
 const DEFAULTS = { music: 0.5, sfx: 0.6 };
 // The short guzheng loop comes back between the longer pieces.
-const PLAYLIST = ['audio/lotus-pond.mp3', 'audio/east-1.mp3', 'audio/lotus-pond.mp3', 'audio/east-2.mp3', 'audio/lotus-pond.mp3', 'audio/east-3.mp3'];
+const PLAYLIST = ['audio/wuxia-1.mp3', 'audio/lotus-pond.mp3', 'audio/wuxia-2.mp3', 'audio/wuxia-3.mp3', 'audio/lotus-pond.mp3', 'audio/wuxia-4.mp3'];
 // D pentatonic (宫商角徵羽) over two octaves.
 const SCALE = [146.83, 164.81, 185.0, 220.0, 246.94, 293.66, 329.63, 369.99, 440.0, 493.88];
 
