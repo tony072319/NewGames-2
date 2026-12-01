@@ -12,7 +12,8 @@ import { createRng } from '../src/engine/rng.js';
 import { ATTR_NAMES, RESULT_NAMES } from '../src/engine/labels.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const PARENT_WORDS = /你爹|你娘|爹娘|你家里人/;
+// Said in the narration about the player (lines in quotes are other people talking).
+const PARENT_WORDS = /你爹|你娘|你家里人/;
 const ATTRS = ['gengu', 'wuxing', 'xinxing', 'qiyun', 'jiashi'];
 const flagged = new Set();
 
@@ -28,7 +29,8 @@ function inspect({ step, state, life }) {
   const add = (kind, text) => out.push({ kind, text, event: step.event, age: step.age, life });
   const shown = [step.text, ...(step.echoes ?? []).map((e) => e.text), step.result, ...(step.options ?? []).map((o) => o.text)].join('\n');
   if (/\{[^}]*\}/.test(shown)) add('占位符没替换', shown.match(/\{[^}]*\}/)[0]);
-  if (state.flags?.no_parents && PARENT_WORDS.test(shown)) add('没有爹娘却写到爹娘', shown.match(new RegExp(`.{0,20}(${PARENT_WORDS.source}).{0,20}`))?.[0] ?? '');
+  const narration = shown.replace(/“[^”]*”/g, '');
+  if (state.flags?.no_parents && PARENT_WORDS.test(narration)) add('没有爹娘却写到爹娘', narration.match(new RegExp(`.{0,20}(${PARENT_WORDS.source}).{0,20}`))?.[0] ?? '');
   if (step.verdict && ['fail', 'fumble'].includes(step.verdict.key) && (step.changes ?? []).some((c) => c.tone === 'up' || c.tone === 'gain')) {
     add('判定失败却得了好处', (step.changes ?? []).filter((c) => c.tone === 'up' || c.tone === 'gain').map((c) => c.text).join('、'));
   }

@@ -814,7 +814,7 @@
        },
        {
         "rel": "chen_tuhu",
-        "add": 10
+        "add": 5
        },
        {
         "lore": "chen_enemy_date"
@@ -1016,7 +1016,7 @@
        },
        {
         "rel": "chen_tuhu",
-        "add": 10
+        "add": 5
        }
       ],
       "then": "j_chen_1004_5"
