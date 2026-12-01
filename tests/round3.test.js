@@ -226,3 +226,9 @@ test('after 1046 a disciple has no sect left, unless the massacre was prevented'
   startTurn(saved);
   assert.equal(saved.state.flags.left_sect, undefined);
 });
+
+test('changes from several scenes of one story add up per item', async () => {
+  const { mergeChanges } = await import('../src/engine/life.js');
+  assert.deepEqual(mergeChanges([{ text: '阿蘅 好感 +5', tone: 'up' }, { text: '修为 +50', tone: 'up' }, { text: '阿蘅 好感 +7', tone: 'up' }, { text: '获得 木簪', tone: 'gain' }]),
+    [{ text: '阿蘅 好感 +12', tone: 'up' }, { text: '修为 +50', tone: 'up' }, { text: '获得 木簪', tone: 'gain' }]);
+});

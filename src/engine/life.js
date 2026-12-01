@@ -16,8 +16,11 @@ const hasTag = (e, tag) => (e.tags ?? []).includes(tag);
 function outcomesOf(option) {
   return option.check ? Object.values(option.outcomes) : [option.outcome];
 }
+export const HEAVY_LIFESPAN = -10;
+// Risky: a way to die, or to lose ten years or more of life.
 export function isRisky(option) {
-  return Boolean(option.risk) || outcomesOf(option).some((o) => (o?.effects ?? []).some((e) => 'die' in e));
+  return Boolean(option.risk) || outcomesOf(option).some((o) => (o?.effects ?? []).some((e) =>
+    'die' in e || (e.stat === 'lifespan' && e.add <= HEAVY_LIFESPAN)));
 }
 
 // How a later scene names its cause: a choice at some age, or what you were born with.
@@ -130,6 +133,20 @@ function autoOption(ctx, event) {
   return (ctx.rng.pick(pool) ?? pool[0]).id;
 }
 
+// "阿蘅 好感 +5" and "阿蘅 好感 +7" from two scenes of one story read as "阿蘅 好感 +12".
+export function mergeChanges(list) {
+  const out = [], sums = new Map();
+  for (const c of list) {
+    const m = String(c.text).match(/^(.*) ([+−])(\d+)$/);
+    if (!m) { out.push(c); continue; }
+    const n = (m[2] === '+' ? 1 : -1) * Number(m[3]);
+    if (sums.has(m[1])) sums.get(m[1]).n += n;
+    else { const slot = { label: m[1], n }; sums.set(m[1], slot); out.push(slot); }
+  }
+  return out.filter((c) => !('label' in c) || c.n !== 0)
+    .map((c) => ('label' in c ? { text: `${c.label} ${c.n > 0 ? '+' : '−'}${Math.abs(c.n)}`, tone: c.n > 0 ? 'up' : 'down' } : c));
+}
+
 const firstSentence = (t) => (String(t ?? '').replace(/\s+/g, '').match(/^[^。！？]*[。！？]?/) ?? [''])[0];
 
 // Play out everyday events by themselves; stop at anything that needs the player.
@@ -152,7 +169,7 @@ function settle(ctx, { keepActing }) {
         check: state.current.check ? { attr: state.current.check.attr, key: state.current.check.key } : null,
         changes: state.current.changes ?? [] };
       const last = state.autoLog[state.autoLog.length - 1];
-      if (event.kind === 'scene' && last) { last.changes = [...last.changes, ...entry.changes]; last.beats = [...(last.beats ?? []), beat]; }
+      if (event.kind === 'scene' && last) { last.changes = mergeChanges([...last.changes, ...entry.changes]); last.beats = [...(last.beats ?? []), beat]; }
       else state.autoLog.push(entry);
       next(ctx);
       continue;

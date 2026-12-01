@@ -61,5 +61,7 @@
   {"id":"mem_draft_heisong","priority":42,"when":{"flag":"f_draft_heisong"},"text":"抽丁那年，你连夜把邻家的后生送上了黑松岭。他后来活到了很老。"},
   {"id":"mem_draft_pulled","priority":43,"when":{"flag":"f_draft_pulled"},"text":"你拔过石阶上那四十几株草，又一株一株种了回去。手上的血口子，好些年才褪。"},
   {"id":"mem_li_declined","priority":36,"when":{"flag":"f_li_declined"},"text":"血河宗叫你去，你没去。从那以后，坊市里没人再来收你的贡。"},
-  {"id":"mem_tingxue","priority":41,"when":{"any":[{"flag":"f_tx_fair"},{"flag":"f_tx_cut"},{"flag":"f_tx_east"}]},"text":"灭门那夜你把顾听雪背出了山。她后来改了姓，说好想好了就来告诉你。"}
+  {"id":"mem_tingxue","priority":41,"when":{"any":[{"flag":"f_tx_fair"},{"flag":"f_tx_cut"},{"flag":"f_tx_east"}]},"text":"灭门那夜你把顾听雪背出了山。她后来改了姓，说好想好了就来告诉你。"},
+  {"id":"mem_draft_water","priority":42,"when":{"flag":"f_draft_water"},"text":"抽丁那年你上山浇过那片草。浇的是什么，你一辈子没跟人说。"},
+  {"id":"mem_draft_shared","priority":42,"when":{"flag":"f_draft_shared"},"text":"抽丁那年，你替同去的后生多取了一碗血。他后来回了家。"}
 ]
