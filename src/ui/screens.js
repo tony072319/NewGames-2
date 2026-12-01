@@ -1,5 +1,6 @@
 // Pure render functions: (view model) -> HTML string. No game logic here.
 import { LABELS, ATTR_NAMES, ATTR_HELP, RESULT_NAMES, CHECK_RULE } from '../engine/labels.js';
+import { VERSION } from '../version.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let GLOSSARY = [];
@@ -84,6 +85,7 @@ export function titleScreen({ lives, hasSave, panel, exportText, importFailed, c
           : `<button class="choice" data-action="abandon">舍弃此生，重新投胎</button>`)
         : `<button class="primary" data-action="new-life">开始新的一世</button>`}
       <button class="choice" data-action="codex">图鉴</button>
+      <p class="note center">版本 ${VERSION}</p>
       <div class="pair">
         <button class="link" data-action="export">导出存档</button>
         <button class="link" data-action="import">导入存档</button>

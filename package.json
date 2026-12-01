@@ -6,6 +6,9 @@
     "test": "node --test \"tests/*.test.js\"",
     "validate": "node tools/validate.js",
     "simulate": "node tools/simulate.js",
-    "serve": "python3 -m http.server 8080"
+    "serve": "python3 -m http.server 8080",
+    "check": "npm test && npm run validate && node tools/simulate.js 1000 && node tests/e2e/smoke.mjs",
+    "playtest": "node tools/playtest.mjs",
+    "bump": "node tools/bump.mjs"
   }
 }
