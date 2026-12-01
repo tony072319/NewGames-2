@@ -375,3 +375,24 @@ textarea { width: 100%; min-height: 6rem; font: 0.9375rem/1.5 ui-monospace, mono
 .years li > div { flex: 1; min-width: 0; }
 .years .chips { gap: var(--gap-1); }
 .years .chip { font-size: var(--size-xs); padding: 0 var(--gap-2); }
+
+/* ---- breakthrough celebration, life poster ---- */
+.celebrate { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: var(--gap-4);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--gold) 35%, var(--ink)) 0%, var(--ink) 70%); animation: fade-in 0.5s ease; }
+.celebrate-inner { text-align: center; max-width: 24rem; color: var(--on-ink); position: relative; }
+.celebrate-kicker { font-family: var(--font-ui); letter-spacing: 0.4em; color: var(--on-ink-muted); }
+.celebrate-realm { font-family: var(--font-title); font-size: 4.5rem; letter-spacing: 0.4em; padding-left: 0.4em; color: var(--gold); margin: var(--gap-4) 0; text-shadow: 0 0 30px color-mix(in srgb, var(--gold) 60%, transparent); animation: rise 1.2s ease; }
+.celebrate .seal { width: 2.2rem; height: 3.6rem; writing-mode: vertical-rl; font-size: var(--size-m); margin-bottom: var(--gap-4); }
+.celebrate-line { font-family: var(--font-say); line-height: 2; margin-bottom: var(--gap-4); }
+.celebrate-gain { font-family: var(--font-ui); color: var(--gold); margin-bottom: var(--gap-6); }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(20px) scale(0.92); letter-spacing: 1em; } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .celebrate, .celebrate-realm { animation: none; } }
+.poster-view { background: rgb(12 10 8 / 0.88); }
+.poster-inner { max-width: 22rem; width: 100%; max-height: 100%; overflow-y: auto; text-align: center; }
+.poster-inner img { width: 100%; height: auto; border-radius: var(--radius); box-shadow: 0 10px 40px rgb(0 0 0 / 0.5); }
+.poster-inner .note { color: var(--on-ink-muted); margin: var(--gap-3) 0; }
+.poster-dl { text-decoration: none; padding: var(--gap-3); margin-bottom: var(--gap-2); }
+.poster-inner .link { color: var(--on-ink-muted); }
+.origin-card { margin-bottom: var(--gap-4); }
+.origin-card .story p { text-indent: 0; }

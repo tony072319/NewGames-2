@@ -54,7 +54,7 @@ function stageOf(state) {
 }
 const RARITY = { 1: '寻常', 2: '少见', 3: '罕有', 4: '稀世', 5: '万中无一' };
 const NUM = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
-function zhNum(n) {
+export function zhNum(n) {
   if (n < 10) return NUM[n];
   if (n < 20) return '十' + (n % 10 ? NUM[n % 10] : '');
   if (n < 100) return NUM[Math.floor(n / 10)] + '十' + (n % 10 ? NUM[n % 10] : '');
@@ -192,6 +192,7 @@ export function turnScreen(vm) {
   } else if (vm.phase === 'event') {
     body = `
       ${yearsLog(vm.autoLog)}
+      ${vm.intro ? `<section class="card origin-card"><span class="echo-tag">出身</span><div class="prose story">${paras(vm.intro)}</div></section>` : ''}
       ${vm.prelude ? `<p class="detour">${vm.preludeKind === 'chronicle' ? '这一年，出了一件大事。' : '还没等你拿定主意做什么，这件事先来了。'}</p>` : ''}
       ${vm.view.cause ? `<p class="detour cause">接着前情：${esc(vm.view.cause.say ?? '')}</p>` : ''}
       ${(vm.actionChanges ?? []).length ? `<div class="aside">${chips(vm.actionChanges)}</div>` : ''}
@@ -312,7 +313,43 @@ export function endingScreen({ ending, state, realmName }) {
     <p class="epitaph" style="margin-top: var(--gap-6)">${esc(ending.epitaph)}</p>
     <h3>一生回顾</h3>
     <ul class="recap">${ending.recap.map((r) => `<li><span>${esc(r.age)} 岁</span><span>${esc(r.text)}</span></li>`).join('')}</ul>
-    <div class="stack" style="margin-top: var(--gap-6)"><button class="primary" data-action="to-reincarnate">入轮回</button></div>`;
+    <div class="stack" style="margin-top: var(--gap-6)">
+      <button class="choice center-text" data-action="poster">生成一生海报</button>
+      <button class="primary" data-action="to-reincarnate">入轮回</button>
+    </div>`;
+}
+
+const REALM_LINES = {
+  qi: '一口气从脐下升起，周身三百六十个窍穴第一次有了回音。从今往后，你与凡人隔了一层。',
+  foundation: '十个炼气圆满，九个半过不去这一关。你过去了。',
+  core: '丹成那一日，方圆十里的鸟都没有叫。',
+  nascent: '这方天地里，从来没有人走到过这里。',
+};
+
+// A breakthrough fills the screen for a moment.
+export function celebrateOverlay(c) {
+  return `<div class="celebrate" role="dialog" aria-label="突破">
+    <div class="celebrate-inner">
+      <p class="celebrate-kicker">${esc(c.age)} 岁 · 破境</p>
+      <h2 class="celebrate-realm">${esc(c.realm)}</h2>
+      ${SEAL('破境')}
+      <p class="celebrate-line">${esc(REALM_LINES[c.id] ?? '')}</p>
+      ${c.gain > 0 ? `<p class="celebrate-gain">寿元 ＋${esc(c.gain)}，如今约 ${esc(c.lifespan)} 载</p>` : ''}
+      <button class="primary" data-action="celebrate-close">继续</button>
+    </div>
+  </div>`;
+}
+
+// The life poster, ready to save.
+export function posterOverlay(p) {
+  return `<div class="celebrate poster-view" role="dialog" aria-label="一生海报">
+    <div class="poster-inner">
+      ${p.pending ? '<p class="note center">正在落笔……</p>' : `<img src="${p.url}" alt="一生海报">
+      <p class="note center">手机上长按图片可保存；电脑上点下面的按钮下载。</p>
+      <a class="primary poster-dl" href="${p.url}" download="${esc(p.name)}">下载海报</a>`}
+      <button class="link" data-action="poster-close">关闭</button>
+    </div>
+  </div>`;
 }
 
 export function reincarnateScreen({ ending }) {

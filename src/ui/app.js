@@ -7,11 +7,13 @@ import { browserStorage, memoryStorage } from '../platform/storage.js';
 import { loadContent } from '../platform/loader.js';
 import * as screens from './screens.js';
 import { createSound } from './sound.js';
+import { drawPoster } from './poster.js';
+import { VERSION } from '../version.js';
 
 const app = document.getElementById('app');
 let game;
 const sound = createSound();
-const freshUi = () => ({ menu: false, confirm: null, sub: null, panel: null, exportText: '', importFailed: false, confirmAbandon: false, setup: null, lastText: '', lastOption: '', intro: '', region: null });
+const freshUi = () => ({ menu: false, confirm: null, celebrate: null, poster: null, sub: null, panel: null, exportText: '', importFailed: false, confirmAbandon: false, setup: null, lastText: '', lastOption: '', intro: '', region: null });
 let ui = freshUi();
 const TABS = ['bag', 'journal', 'people', 'map'];
 
@@ -27,7 +29,8 @@ function show(screen, html, key = screen) {
     inLife: game.hasSave() && game.phase !== 'title' && game.phase !== 'setup',
     canWipe: game.meta.lives > 0 || game.hasSave(),
   }) : '') : '';
-  app.innerHTML = html + menu;
+  const over = ui.celebrate ? screens.celebrateOverlay(ui.celebrate) : ui.poster ? screens.posterOverlay(ui.poster) : '';
+  app.innerHTML = html + menu + over;
   if (key !== lastKey) { window.scrollTo(0, 0); shownAt = performance.now(); } else window.scrollTo(0, y);
   lastKey = key;
   rollDice();
@@ -171,6 +174,20 @@ const handlers = {
   'menu-restart-yes'() { ui = freshUi(); game.toTitle(); handlers['new-life'](); },
   'menu-wipe'() { ui.confirm = 'wipe'; },
   'menu-wipe-yes'() { ui = freshUi(); game.resetAll(); },
+  'celebrate-close'() { ui.celebrate = null; },
+  'poster-close'() { ui.poster = null; },
+  'poster'() {
+    const e = game.ending(), st = game.state;
+    ui.poster = { pending: true };
+    drawPoster({
+      lifeNo: screens.zhNum(st.lifeNo), name: st.name, age: st.age, version: VERSION,
+      realm: game.content.realms.find((r) => r.id === st.realm)?.name ?? '',
+      origin: game.content.origins.find((o) => o.id === st.origin)?.name ?? '',
+      ending: e.name, epitaph: e.epitaph,
+      memories: (e.memories ?? []).length ? e.memories : e.recap.slice(-4).map((r) => `${r.age} 岁，${r.text}`),
+    }).then((canvas) => { ui.poster = { url: canvas.toDataURL('image/jpeg', 0.9), name: `凡骨-第${st.lifeNo}世-${st.name}.jpg` }; safeRender(); })
+      .catch(() => { ui.poster = null; safeRender(); });
+  },
   'abandon'() { ui.confirmAbandon = true; },
   'new-life'() { ui.confirmAbandon = false; ui.setup = { drawn: game.startSetup(), picked: [], gender: null, name: '', attrs: Object.fromEntries(ATTR_KEYS.map((k) => [k, 0])) }; ui.panel = null; },
   'continue'() { ui.confirmAbandon = false; ui.sub = null; game.resume(); },
@@ -209,6 +226,7 @@ const handlers = {
   },
   'act'(el) { if (game.act(el.dataset.id)) ui.intro = ''; },
   'option'(el) {
+    ui.intro = '';
     const view = game.view();
     if (game.choose(el.dataset.id)) { ui.lastText = view?.text ?? ''; ui.lastOption = view?.options.find((o) => o.id === el.dataset.id)?.text ?? ''; }
   },
@@ -225,8 +243,13 @@ app.addEventListener('click', (ev) => {
   if (!el || el.disabled || !game) return;
   if (performance.now() - shownAt < SETTLE_MS) return;
   sound.wake();
-  const before = { realm: game.state?.realm, phase: game.phase };
+  const before = { realm: game.state?.realm, phase: game.phase, lifespan: game.state?.lifespan };
   try { handlers[el.dataset.action]?.(el); } catch { /* engine refused; redraw current state */ }
+  // A breakthrough gets a moment of its own.
+  if (game.state && before.realm && game.state.realm !== before.realm && game.phase !== 'dead') {
+    const realm = game.content.realms.find((r) => r.id === game.state.realm);
+    ui.celebrate = { realm: realm?.name ?? '', id: realm?.id, age: game.state.age, gain: game.state.lifespan - before.lifespan, lifespan: game.state.lifespan };
+  }
   safeRender();
   const action = el.dataset.action;
   if (game.phase === 'dead' && before.phase !== 'dead') sound.play('bell');

@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame } from '../src/engine/game.js';
 import { memoryStorage } from '../src/platform/storage.js';
-import { content, plainChoice, miniContent, opt } from './helpers.js';
+import { content, plainChoice, miniContent, opt, playToAction } from './helpers.js';
 
 const fresh = (seed = 5, storage = memoryStorage(), c = content) => createGame({ content: c, storage, seed });
 function started(seed = 5, storage = memoryStorage(), c = content) {
-  const g = fresh(seed, storage, c); const d = g.startSetup(); g.begin({ ...plainChoice(), talents: d.slice(0, 3) }); return g;
+  const g = fresh(seed, storage, c); const d = g.startSetup(); g.begin({ ...plainChoice(), talents: d.slice(0, 3) }); playToAction(g); return g;
 }
 const killer = () => miniContent([{ id: 'e', limit: 'repeat', text: 't', options: [opt('o1', [{ die: 'slain' }, { lore: 'k' }])] }]);
 
@@ -15,7 +15,7 @@ test('phases from title through a turn', () => {
   assert.equal(g.phase, 'title'); assert.equal(g.hasSave(), false);
   const drawn = g.startSetup();
   assert.equal(drawn.length, 10); assert.equal(g.phase, 'setup');
-  g.begin({ ...plainChoice(), talents: drawn.slice(0, 3) });
+  g.begin({ ...plainChoice(), talents: drawn.slice(0, 3) }); playToAction(g);
   assert.equal(g.phase, 'action'); assert.equal(g.hasSave(), true);
   assert.equal(g.act(g.actions()[0].id), true); assert.equal(g.phase, 'event');
   assert.equal(g.choose(g.view().options[0].id), true); assert.equal(g.phase, 'result');
@@ -81,13 +81,13 @@ test('death, ending, reincarnation and the next life', () => {
   assert.equal(g.phase, 'title'); assert.equal(g.hasSave(), false); assert.equal(g.meta.lives, 1);
   assert.equal(st.get('fangu.life.v1'), null);
   assert.equal(JSON.parse(st.get('fangu.meta.v1')).lore.k, true);
-  { const d = g.startSetup(); g.begin({ ...plainChoice(), talents: d.slice(0, 3) }); }
+  { const d = g.startSetup(); g.begin({ ...plainChoice(), talents: d.slice(0, 3) }); playToAction(g); }
   assert.equal(g.state.lifeNo, 2); assert.ok(g.state.talents.includes(e.inheritables[0].id));
 });
 test('each life uses a different seed', () => {
   const c = killer(); const g = started(5, memoryStorage(), c); const name1 = g.state.name;
   const names = new Set([name1]);
-  for (let i = 0; i < 6; i++) { g.act('a1'); g.choose('o1'); g.next(); g.reincarnate(null); const d = g.startSetup(); g.begin({ ...plainChoice(), talents: d.slice(0, 3) }); names.add(g.state.name); }
+  for (let i = 0; i < 6; i++) { g.act('a1'); g.choose('o1'); g.next(); g.reincarnate(null); const d = g.startSetup(); g.begin({ ...plainChoice(), talents: d.slice(0, 3) }); playToAction(g); names.add(g.state.name); }
   assert.ok(names.size > 2);
 });
 test('export and import round-trip; garbage import is refused and changes nothing', () => {

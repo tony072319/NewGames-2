@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { createGame } from '../src/engine/game.js';
 import { memoryStorage } from '../src/platform/storage.js';
 import { endingScreen, turnScreen, reincarnateScreen } from '../src/ui/screens.js';
-import { content, plainChoice, miniContent, opt } from './helpers.js';
+import { content, plainChoice, miniContent, opt, playToAction } from './helpers.js';
 
 const enc = (obj) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(obj))));
 function started(seed = 5, storage = memoryStorage(), c = content) {
   const g = createGame({ content: c, storage, seed }); const d = g.startSetup();
-  g.begin({ ...plainChoice(), talents: d.slice(0, 3) }); return g;
+  g.begin({ ...plainChoice(), talents: d.slice(0, 3) }); playToAction(g); return g;
 }
 function exported(mutate) {
   const g = started(); g.act(g.actions()[0].id); g.choose(g.view().options[0].id);
@@ -77,7 +77,7 @@ test('I1: opening setup and backing out keeps the life in progress', () => {
 });
 test('I1: beginning a new life replaces the old one', () => {
   const g = started(5); g.toTitle();
-  const d = g.startSetup(); g.begin({ ...plainChoice(), gender: 'm', talents: d.slice(0, 3) });
+  const d = g.startSetup(); g.begin({ ...plainChoice(), gender: 'm', talents: d.slice(0, 3) }); playToAction(g);
   assert.equal(g.state.gender, 'm'); assert.equal(g.state.turn, 0); assert.equal(g.phase, 'action');
 });
 test('I2: an engine error leaves state untouched and reports failure', () => {
@@ -98,7 +98,7 @@ test('I3: reloading or abandoning does not reroll the talent draw', () => {
   const first = createGame({ content, storage: st, seed: 111 }).startSetup();
   assert.deepEqual(createGame({ content, storage: st, seed: 222 }).startSetup(), first);
   const g = createGame({ content, storage: st, seed: 333 });
-  const d = g.startSetup(); g.begin({ ...plainChoice(), talents: d.slice(0, 3) });
+  const d = g.startSetup(); g.begin({ ...plainChoice(), talents: d.slice(0, 3) }); playToAction(g);
   g.toTitle();
   assert.deepEqual(g.startSetup(), first);
   const other = createGame({ content, storage: memoryStorage(), seed: 444 }).startSetup();
@@ -107,7 +107,7 @@ test('I3: reloading or abandoning does not reroll the talent draw', () => {
 test('I3: the draw changes after reincarnation', () => {
   const c = miniContent([{ id: 'e', limit: 'repeat', text: 't', options: [opt('o1', [{ die: 'slain' }])] }]);
   const g = createGame({ content: c, storage: memoryStorage(), seed: 5 });
-  const d1 = g.startSetup(); g.begin({ ...plainChoice(), talents: d1.slice(0, 3) });
+  const d1 = g.startSetup(); g.begin({ ...plainChoice(), talents: d1.slice(0, 3) }); playToAction(g);
   g.act('a1'); g.choose('o1'); g.next(); g.reincarnate(null);
   assert.notDeepEqual(g.startSetup(), d1);
 });

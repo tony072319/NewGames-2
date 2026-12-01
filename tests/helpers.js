@@ -34,3 +34,12 @@ export function miniContent(events, extra = {}) {
   return c;
 }
 export const opt = (id = 'o1', effects = []) => ({ id, text: id, outcome: { text: 'result', effects } });
+
+// A life may open on a scene of its own (the opening chronicle); play through it to the first choice of action.
+export function playToAction(g) {
+  for (let i = 0; i < 20 && g.phase !== 'action' && g.phase !== 'dead'; i++) {
+    if (g.phase === 'event') g.choose(g.view().options[0].id);
+    if (g.phase === 'result') g.next();
+  }
+  return g;
+}
