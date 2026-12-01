@@ -200,3 +200,15 @@ test('a check can be explained: attribute, base, and the named bonuses that appl
   const b = checkBreakdown({ attr: 'gengu', base: 20, bonus: [{ when: { item: 'copper_charm' }, add: 10 }, { when: { flag: 'nope' }, add: 30 }] }, ctx);
   assert.deepEqual(b, { attr: 'gengu', value: 6, per: 5, base: 20, mods: [{ label: '铜钱护符', add: 10 }], chance: 60 });
 });
+
+test('an everyday event rarely comes straight back after itself', async () => {
+  const { pickEvent } = await import('../src/engine/select.js');
+  const c = miniContent([
+    { id: 'pawn', text: 't', limit: 'repeat', options: [opt()] },
+    { id: 'other', text: 't', limit: 'repeat', options: [opt()] },
+  ]);
+  const ctx = makeCtx(4, c);
+  ctx.state.recentEvents = ['pawn'];
+  let again = 0; for (let i = 0; i < 400; i++) if (pickEvent(ctx, 'a1').id === 'pawn') again++;
+  assert.ok(again < 80, `expected a just-seen event to be rare, got ${again}/400`);
+});

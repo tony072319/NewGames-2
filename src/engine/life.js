@@ -98,6 +98,7 @@ function doAct(ctx, action) {
   if (found.places.length) state.here = found.places[0];
   noteEchoes(ctx, event);
   rememberPeople(state, event);
+  state.recentEvents = [event.id, ...(state.recentEvents ?? [])].slice(0, 4);
   state.current = { event: event.id, actionChanges, action: action.id, major: isMajor(ctx, event) };
   state.phase = 'event';
 }

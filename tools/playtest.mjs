@@ -2,7 +2,9 @@
 // screen, flags what looks wrong, and builds one HTML page where a person picks what to fix.
 // It only finds problems; it never edits content or code.
 //
-// usage: node tools/playtest.mjs [lives=5] [seed=1] [out=playtest/report.html]
+// usage: node tools/playtest.mjs [lives=5] [seed=1] [out=playtest/report.html] [strategy=random]
+//   strategy: random | first | last | bold (checks and risks first) | lore (past-life options first) | safe (never risky)
+//   an out path ending in .txt writes a plain-text transcript instead of the HTML page.
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { loadContentNode } from './load-node.js';
@@ -42,7 +44,17 @@ function inspect({ step, state, life }) {
   return out;
 }
 
-export async function playtest({ lives = 5, seed = 1, contentDir = 'content' } = {}) {
+const STRATEGIES = {
+  random: (opts, rng) => rng.pick(opts),
+  first: (opts) => opts[0],
+  last: (opts) => opts[opts.length - 1],
+  bold: (opts, rng) => rng.pick(opts.filter((o) => o.chanceLabel || o.risk).length ? opts.filter((o) => o.chanceLabel || o.risk) : opts),
+  lore: (opts, rng) => rng.pick(opts.filter((o) => o.lore || o.cause).length ? opts.filter((o) => o.lore || o.cause) : opts),
+  safe: (opts, rng) => rng.pick(opts.filter((o) => !o.risk).length ? opts.filter((o) => !o.risk) : opts),
+};
+
+export async function playtest({ lives = 5, seed = 1, contentDir = 'content', strategy = 'random' } = {}) {
+  const pick = STRATEGIES[strategy] ?? STRATEGIES.random;
   const content = await loadContentNode(contentDir);
   const rng = createRng(seed);
   // One save across all lives, as a player would have: later lives remember earlier ones.
@@ -68,7 +80,7 @@ export async function playtest({ lives = 5, seed = 1, contentDir = 'content' } =
       if (game.phase === 'event') {
         stops += 1;
         const v = game.view();
-        const option = rng.pick(v.options);
+        const option = pick(v.options, rng);
         const ev = content.eventById.get(state().current.event);
         const step = { kind: 'event', age: state().age, event: ev.id, eventKind: ev.kind, text: v.body ?? v.text, echoes: v.echoes,
           options: v.options.map((o) => ({ id: o.id, text: o.text, chance: o.chanceLabel, line: o.breakdown?.chance, lore: o.lore, cause: o.cause?.say })), chose: option.text };
@@ -122,12 +134,37 @@ ${transcripts.map((t) => `<h2>第 ${t.life} 世 · ${esc(t.name)} · ${esc(t.ori
 function gen(){const lines=[];document.querySelectorAll('.q').forEach((d)=>{const i=+d.dataset.i;const v=(d.querySelector('input[type=radio]:checked')||{}).value||'未选';const note=d.querySelector('input:not([type])').value;lines.push(v+' | '+Q[i].kind+' | '+Q[i].event+(note?' | '+note:''));});document.getElementById('out').value='测试员报告裁决：\\n'+lines.join('\\n');}</script></html>`;
 }
 
+// The same lives as plain text, for a reviewer to read top to bottom.
+function text({ transcripts, findings }) {
+  const out = [];
+  for (const t of transcripts) {
+    out.push(`\n======== 第${t.life}世 ${t.name} · ${t.origin} · 天赋 ${t.talents.join('、')} ========`);
+    for (const s of t.steps) {
+      if (s.kind === 'action') out.push(`\n[${s.age}岁] 选择行动：${s.text}`);
+      else if (s.kind === 'auto') for (const l of s.lines) out.push(`  (自动) ${l.age}岁 ${l.scene} ▸${l.option}${l.check ? `〔${ATTR_NAMES[l.check.attr]}${RESULT_NAMES[l.check.key]}〕` : ''} ${l.result} ｜${(l.changes ?? []).map((c) => c.text).join('、')}`);
+      else {
+        out.push(`\n[${s.age}岁] 《${s.event}》${s.text.replace(/\n+/g, ' ')}`);
+        for (const e of s.echoes ?? []) out.push(`  〔${e.past ? '前世' : '前情'}${e.cause ? '·因' + e.cause.say : ''}〕${e.text}`);
+        for (const o of s.options) out.push(`  ${o.text === s.chose ? '★' : '·'} ${o.text}${o.chance ? ' ' + o.chance : ''}${o.lore ? '〔前世〕' : ''}${o.cause ? ' 因' + o.cause : ''}`);
+        if (s.verdict) out.push(`  掷骰：${ATTR_NAMES[s.verdict.attr]} ${s.verdict.roll}/${s.verdict.chance} → ${RESULT_NAMES[s.verdict.key]}`);
+        out.push(`  结果：${String(s.result).replace(/\n+/g, ' ')}`);
+        out.push(`  变化：${(s.changes ?? []).map((c) => c.text).join('、')} ${(s.hints ?? []).join(' ')}`);
+      }
+    }
+    out.push(`\n—— 结局：${t.end.name}，享年 ${t.end.age}，停顿 ${t.end.stops} 次`);
+  }
+  out.push(`\n======== 自动发现 ${findings.length} 条 ========`);
+  for (const f of findings) out.push(`${f.kind} | ${f.event} | 第${f.life}世 ${f.age}岁 | ${f.text}`);
+  return out.join('\n');
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const lives = Number(process.argv[2] ?? 5), seed = Number(process.argv[3] ?? 1);
   const out = process.argv[4] ?? 'playtest/report.html';
-  const r = await playtest({ lives, seed });
+  const strategy = process.argv[5] ?? 'random';
+  const r = await playtest({ lives, seed, strategy });
   await mkdir(path.dirname(out), { recursive: true });
-  await writeFile(out, html({ ...r, seed }));
+  await writeFile(out, out.endsWith('.txt') ? text(r) : html({ ...r, seed }));
   const kinds = {};
   for (const f of r.findings) kinds[f.kind] = (kinds[f.kind] ?? 0) + 1;
   console.log(`${lives} lives played; ${r.findings.length} findings ${JSON.stringify(kinds)}; report: ${out}`);

@@ -90,6 +90,7 @@ export function dueEvent(ctx) {
 }
 
 export const PLACE_BOOST = 2;
+export const RECENT_REPEAT = 0.1;
 export const ANYWHERE_DAMP = 0.4;
 export const THREAD_BOOST = 3;
 export const THREAD_TURNS = 4;
@@ -132,7 +133,9 @@ export function pickEvent(ctx, actionId) {
   const candidates = content.events.filter((e) => e.kind === 'random' && inStage(e, state.realm) &&
     (!e.actions || e.actions.includes(base)) && fitsPlace(e, action) && allowedByLimit(e, ctx) && evalCond(e.when, ctx));
   const placeFit = (e) => (e.at && action?.at ? PLACE_BOOST : (!e.at && !e.actions && action?.at ? ANYWHERE_DAMP : 1));
-  return rng.weighted(candidates, (e) => weightOf(e, state) * placeFit(e) * threadWeight(e, state) *
+  // The same everyday event right after itself reads like a stuck record.
+  const recentPenalty = (e) => ((state.recentEvents ?? []).includes(e.id) ? RECENT_REPEAT : 1);
+  return rng.weighted(candidates, (e) => weightOf(e, state) * placeFit(e) * threadWeight(e, state) * recentPenalty(e) *
     (preferred(e, action?.prefer) ? PREFER_BOOST : 1)) ?? content.fallbackEvent;
 }
 
