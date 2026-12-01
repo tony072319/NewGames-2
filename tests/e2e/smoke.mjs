@@ -51,8 +51,9 @@ try {
   const vol = await page.evaluate(() => JSON.parse(localStorage.getItem('fangu.settings.v1') ?? '{}').music);
   if (vol !== 0.3) fail('music volume was not saved: ' + vol);
 
+  // A life opens on a scene of its own: the first screen offers choices, not actions.
+  if (!(await has('[data-action="option"]'))) fail('a new life should open on its opening scene');
   // Reload in the middle of an event: same screen, same options.
-  await click('[data-action="act"]');
   await page.waitForSelector('[data-action="option"]');
   const before = await page.locator('[data-action="option"]').allInnerTexts();
   await page.reload();
@@ -74,14 +75,21 @@ try {
   const kept = await page.locator('[data-action="option"]').allInnerTexts();
   if (JSON.stringify(kept) !== JSON.stringify(before)) fail('life was lost after backing out of setup');
 
-  let steps = 0;
+  let steps = 0, celebrated = 0;
   while ((await screen()) !== 'ending') {
     if (++steps > 500) fail('life did not end within 500 steps');
+    if (await has('[data-action="celebrate-close"]')) { celebrated += 1; await click('[data-action="celebrate-close"]'); continue; }
     if (await has('[data-action="option"]')) await click('[data-action="option"]');
     else if (await has('[data-action="next"]')) await click('[data-action="next"]');
     else if (await has('[data-action="act"]')) await click('[data-action="act"]');
     else fail('nothing to click on screen ' + (await screen()));
   }
+  // The life poster draws and can be closed.
+  await click('[data-action="poster"]');
+  await page.waitForSelector('.poster-inner img', { timeout: 10000 });
+  const big = await page.evaluate(() => document.querySelector('.poster-inner img').naturalHeight);
+  if (big !== 1920) fail('poster should be 1080×1920, got height ' + big);
+  await click('[data-action="poster-close"]');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   if (overflow) fail('horizontal overflow on the ending screen');
   // Restarting from the menu asks first, then goes straight to a new birth.
