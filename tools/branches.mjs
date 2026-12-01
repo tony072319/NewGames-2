@@ -66,7 +66,7 @@ function effects(list, self) {
     if ('flag' in x || 'lore' in x) {
       const kind = 'flag' in x ? 'flag' : 'lore';
       const key = `${kind}:${x[kind]}`;
-      const who = [...(readers.get(key) ?? [])].filter((w) => !w.startsWith(self));
+      const who = [...(readers.get(key) ?? [])].filter((w) => w !== self && !w.startsWith(self + '/') && !w.startsWith(self + '('));
       return `${kind === 'lore' ? '见闻' : '标记'}${x[kind]}${who.length ? `→后文:${who.slice(0, 4).join('、')}${who.length > 4 ? '…' : ''}` : '→后文无人读'}`;
     }
     return '';

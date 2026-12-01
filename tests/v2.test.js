@@ -66,7 +66,7 @@ test('summarize: readable list of what changed', () => {
   const out = summarize(before, s, metaBefore, ctx.meta, ctx.content);
   assert.deepEqual(out, [
     { text: '根骨 −2', tone: 'down' }, { text: '悟性 +1', tone: 'up' },
-    { text: '修为 +20', tone: 'up' }, { text: '灵石 +5', tone: 'up' }, { text: '寿元 −3', tone: 'down' },
+    { text: '修为 +20', tone: 'up' }, { text: '银钱 +5', tone: 'up' }, { text: '寿元 −3', tone: 'down' },
     { text: '阿蘅 好感 +10', tone: 'up' }, { text: '林栖梧 好感 −5', tone: 'down' },
     { text: '获得 残缺玉简', tone: 'gain' }, { text: '记下一条前世见闻', tone: 'note' },
   ]);
@@ -87,7 +87,7 @@ test('choose and act record their changes for the screen', () => {
   act(ctx, 'a1');
   assert.deepEqual(ctx.state.current.actionChanges, [{ text: '修为 +6', tone: 'up' }]);
   choose(ctx, 'o1');
-  assert.deepEqual(ctx.state.current.changes, [{ text: '心性 +1', tone: 'up' }, { text: '灵石 −1', tone: 'down' }]);
+  assert.deepEqual(ctx.state.current.changes, [{ text: '心性 +1', tone: 'up' }, { text: '银钱 −1', tone: 'down' }]);
 });
 
 const many = (extra = []) => miniContent([ev('e', { limit: 'repeat' })], { actions: [

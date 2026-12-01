@@ -1,5 +1,5 @@
 // Pure render functions: (view model) -> HTML string. No game logic here.
-import { LABELS, ATTR_NAMES, ATTR_HELP, RESULT_NAMES, CHECK_RULE } from '../engine/labels.js';
+import { LABELS, ATTR_NAMES, ATTR_HELP, RESULT_NAMES, CHECK_RULE, moneyName } from '../engine/labels.js';
 import { VERSION } from '../version.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -154,7 +154,7 @@ function statusBar({ state, realmName }) {
       <div class="row"><strong>第${esc(zhNum(state.lifeNo))}世 · ${esc(state.name)}</strong><span class="year">玄黄历 ${esc(state.startYear + state.age - 12)} 年</span></div>
       <div class="row"><span>${esc(state.age)} 岁 · <b class="realm">${esc(realmName)}${stageOf(state)}</b></span><span>寿元约余 ${esc(left)} 载</span></div>
       <div class="bar" role="img" aria-label="修为 ${esc(state.cultivation)}${state.need != null ? ` / ${esc(state.need)}` : ''}"><i style="width:${pct}%"></i></div>
-      <div class="row"><span>修为 ${esc(state.cultivation)}${state.need != null ? ` / ${esc(state.need)}` : ''}</span><span class="stones">灵石 ${esc(state.stones)}</span></div>
+      <div class="row"><span>修为 ${esc(state.cultivation)}${state.need != null ? ` / ${esc(state.need)}` : ''}</span><span class="stones">${moneyName(state.realm)} ${esc(state.stones)}</span></div>
       <div class="attrs">${Object.keys(ATTR_NAMES).map((k) => `<span>${ATTR_NAMES[k]} <b>${esc(state.attrs[k])}</b></span>`).join('')}</div>
     </header>`;
 }
@@ -240,10 +240,10 @@ const REL = [[60, '莫逆'], [30, '交好'], [10, '熟络'], [0, '相识'], [-29
 const relWord = (n) => REL.find(([min]) => n >= min)[1];
 const empty = (t) => `<p class="note empty">${esc(t)}</p>`;
 
-export function bagScreen({ stones, items, talents, attrs }) {
+export function bagScreen({ stones, items, talents, attrs, realm }) {
   return `
     <h2 class="screen-title">行囊</h2>
-    <section class="card purse"><span>灵石</span><b>${esc(stones)}</b></section>
+    <section class="card purse"><span>${moneyName(realm)}</span><b>${esc(stones)}</b></section>
     <h3>属性</h3>
     <p class="rule">${CHECK_RULE}</p>
     <ul class="stack">${Object.keys(ATTR_NAMES).map((k) => `<li class="card attr-card"><div class="row"><b>${ATTR_NAMES[k]} ${esc(attrs?.[k] ?? '')}</b><span class="note">基础之外 ＋${esc((attrs?.[k] ?? 0) * 5)}%</span></div><p class="note">${ATTR_HELP[k].short}${ATTR_HELP[k].checks}</p></li>`).join('')}</ul>

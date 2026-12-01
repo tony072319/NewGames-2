@@ -1,6 +1,6 @@
 // Turns a before/after pair of states into a short, readable list of what changed.
 import { ATTR_KEYS } from './conditions.js';
-import { ATTR_NAMES, CHANGE_LABELS as L } from './labels.js';
+import { ATTR_NAMES, CHANGE_LABELS as L, moneyName } from './labels.js';
 
 const signed = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
 const tone = (n) => (n > 0 ? 'up' : 'down');
@@ -13,7 +13,7 @@ export function summarize(before, after, metaBefore, metaAfter, content) {
   if (realmChanged) out.push({ text: `${L.realm} ${nameOf(content.realms, after.realm)}`, tone: 'gain' });
   for (const k of ATTR_KEYS) num(ATTR_NAMES[k], before.attrs[k], after.attrs[k]);
   if (!realmChanged) num(L.cultivation, before.cultivation, after.cultivation);
-  num(L.stones, before.stones, after.stones);
+  num(moneyName(after.realm), before.stones, after.stones);
   num(L.lifespan, before.lifespan, after.lifespan);
   for (const id of Object.keys(after.relations)) num(`${nameOf(content.npcs, id)} ${L.rel}`, before.relations[id], after.relations[id]);
   for (const id of after.items) if (!before.items.includes(id)) out.push({ text: `${L.gain} ${nameOf(content.items, id)}`, tone: 'gain' });

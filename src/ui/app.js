@@ -92,7 +92,7 @@ function peopleOf() {
 function bagOf() {
   const { content, state } = game;
   return {
-    stones: state.stones, attrs: state.attrs,
+    stones: state.stones, attrs: state.attrs, realm: state.realm,
     items: state.items.map((id) => byId(content.items, id)).filter(Boolean),
     talents: state.talents.map((id) => byId(content.talents, id)).filter(Boolean),
   };
