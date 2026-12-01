@@ -146,6 +146,7 @@
   "z_end_break",
   "z_end_seize",
   "z_end_help",
-  "no_parents"
+  "no_parents",
+  "sect_fallen"
  ]
 }

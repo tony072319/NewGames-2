@@ -212,3 +212,17 @@ test('an everyday event rarely comes straight back after itself', async () => {
   let again = 0; for (let i = 0; i < 400; i++) if (pickEvent(ctx, 'a1').id === 'pawn') again++;
   assert.ok(again < 80, `expected a just-seen event to be rare, got ${again}/400`);
 });
+
+test('after 1046 a disciple has no sect left, unless the massacre was prevented', async () => {
+  const { startTurn } = await import('../src/engine/life.js');
+  const ctx = makeCtx(2);
+  ctx.state.flags.sect_disciple = true;
+  ctx.state.age = 12 + 47;
+  startTurn(ctx);
+  assert.equal(ctx.state.flags.left_sect, true);
+  const saved = makeCtx(2);
+  saved.state.flags.sect_disciple = true; saved.state.flags.f_family_saved = true;
+  saved.state.age = 12 + 47;
+  startTurn(saved);
+  assert.equal(saved.state.flags.left_sect, undefined);
+});

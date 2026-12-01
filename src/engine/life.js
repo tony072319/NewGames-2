@@ -1,5 +1,5 @@
 // Turn state machine: action -> event -> result -> (action | dead).
-import { evalCond } from './conditions.js';
+import { evalCond, worldYear } from './conditions.js';
 import { applyEffects } from './effects.js';
 import { checkChance, rollDetail, chanceLabel, checkBreakdown } from './checks.js';
 import { renderText } from './text.js';
@@ -35,8 +35,15 @@ function rememberPeople(state, event) {
 }
 
 // Start of a turn: anything that has come due happens first; then the player chooses.
+export const SECT_FALLS = 1047;
 export function startTurn(ctx) {
   const { state } = ctx;
+  // After the winter-solstice night of 1046 there is no 青云门 to belong to, unless the
+  // traitor's family was saved and the night never came.
+  if (worldYear(state) >= SECT_FALLS && state.flags.sect_disciple && !state.flags.left_sect && !state.flags.f_family_saved) {
+    state.flags.left_sect = true;
+    state.flags.sect_fallen = true;
+  }
   const event = dueEvent(ctx);
   state.current = null;
   state.offered = null;
