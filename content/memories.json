@@ -55,5 +55,11 @@
   {"id":"mem_zhao_dead","priority":45,"when":{"flag":"j_zhao_dead"},"text":"黑松岭那颗人头换了二十两。他枕头底下只有半块豆饼，你记了一辈子。"},
   {"id":"mem_aheng_promise","priority":47,"when":{"flag":"t_aheng_promise"},"text":"阿蘅她娘临走前拍过你的手背。你答应的事，你一直记着。"},
   {"id":"mem_shoe","priority":40,"when":{"flag":"m_shoe_returned"},"text":"那只虎头鞋你还给了赵黑子。鞋头的虎眼，他拿拇指抹了很久。"},
-  {"id":"mem_xu_carried","priority":38,"when":{"flag":"o_xu_carried"},"text":"你替许不凡挑过一回粪担。坡不长，他却记了很多年。"}
+  {"id":"mem_xu_carried","priority":38,"when":{"flag":"o_xu_carried"},"text":"你替许不凡挑过一回粪担。坡不长，他却记了很多年。"},
+  {"id":"mem_kids_owed","priority":44,"when":{"flag":"f_kids_owed"},"text":"那九个孩子说欠着你。往后你碰上难处，常有个陌生人来搭一把手，不说为什么。"},
+  {"id":"mem_kids_repaid","priority":40,"when":{"flag":"f_kids_repaid"},"text":"那九个孩子把灵石还你，多还了一倍。你一块一块数清了。"},
+  {"id":"mem_draft_heisong","priority":42,"when":{"flag":"f_draft_heisong"},"text":"抽丁那年，你连夜把邻家的后生送上了黑松岭。他后来活到了很老。"},
+  {"id":"mem_draft_pulled","priority":43,"when":{"flag":"f_draft_pulled"},"text":"你拔过石阶上那四十几株草，又一株一株种了回去。手上的血口子，好些年才褪。"},
+  {"id":"mem_li_declined","priority":36,"when":{"flag":"f_li_declined"},"text":"血河宗叫你去，你没去。从那以后，坊市里没人再来收你的贡。"},
+  {"id":"mem_tingxue","priority":41,"when":{"any":[{"flag":"f_tx_fair"},{"flag":"f_tx_cut"},{"flag":"f_tx_east"}]},"text":"灭门那夜你把顾听雪背出了山。她后来改了姓，说好想好了就来告诉你。"}
 ]
