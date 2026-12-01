@@ -67,6 +67,8 @@ function weightOf(e, state) {
   let w = e.weight ?? 10;
   if (state.dryStreak >= DRY_STREAK && (hasTag(e, '机缘') || hasTag(e, '大机缘'))) w *= 3;
   if (state.turn >= BIG_LUCK_TURN && !state.bigLuck && hasTag(e, '大机缘')) w *= 10;
+  // A repeatable everyday event wears thin: each time it has happened this life halves its chance.
+  if ((e.limit ?? 'life') === 'repeat') w *= 0.5 ** (state.seen[e.id] ?? 0);
   return w;
 }
 

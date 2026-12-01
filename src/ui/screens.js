@@ -226,7 +226,14 @@ function verdict(c) {
 function yearsLog(log) {
   if (!(log ?? []).length) return '';
   return `<details class="years" open><summary>这几年（${log.length} 件小事）</summary><ol>${log.map((e) => `
-    <li><span class="age">${esc(e.age)} 岁</span><div><p>${rich(e.scene)}</p><p class="did-this">▸ ${esc(e.option)}${e.check ? `<span class="mini ${esc(e.check.key)}">${esc(ATTR_NAMES[e.check.attr] ?? '')}${RESULT_NAMES[e.check.key] ?? ''}</span>` : ''}　${rich(e.result)}</p>${chips(e.changes)}</div></li>`).join('')}</ol></details>`;
+    <li><span class="age">${esc(e.age)} 岁</span><div><p>${rich(e.scene)}</p><p class="did-this">▸ ${esc(e.option)}${e.check ? `<span class="mini ${esc(e.check.key)}">${esc(ATTR_NAMES[e.check.attr] ?? '')}${RESULT_NAMES[e.check.key] ?? ''}</span>` : ''}　${rich(e.result)}</p>${chips(e.changes)}${fullStory(e)}</div></li>`).join('')}</ol></details>`;
+}
+
+// Tap a line to read what happened in full: every scene, the choice made, the outcome.
+function fullStory(e) {
+  if (!(e.beats ?? []).length) return '';
+  return `<details class="full"><summary>${e.beats.length > 1 ? `展开全文（${e.beats.length} 幕）` : '展开全文'}</summary>${e.beats.map((b) => `
+    <div class="prose story">${paras(b.text)}</div><p class="did-this">▸ ${esc(b.option)}${b.check ? `<span class="mini ${esc(b.check.key)}">${esc(ATTR_NAMES[b.check.attr] ?? '')}${RESULT_NAMES[b.check.key] ?? ''}</span>` : ''}</p><div class="prose story">${paras(b.result)}</div>`).join('<hr>')}</details>`;
 }
 
 const REL = [[60, '莫逆'], [30, '交好'], [10, '熟络'], [0, '相识'], [-29, '不睦'], [-1000, '仇怨']];

@@ -396,3 +396,6 @@ textarea { width: 100%; min-height: 6rem; font: 0.9375rem/1.5 ui-monospace, mono
 .poster-inner .link { color: var(--on-ink-muted); }
 .origin-card { margin-bottom: var(--gap-4); }
 .origin-card .story p { text-indent: 0; }
+.years .full summary { font-family: var(--font-ui); font-size: var(--size-xs); color: var(--time); cursor: pointer; min-height: 2rem; display: flex; align-items: center; }
+.years .full .story p { text-indent: 0; font-size: 0.95em; }
+.years .full hr { border: none; border-top: 1px dashed var(--rule); margin: var(--gap-2) 0; }

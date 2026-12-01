@@ -137,12 +137,15 @@ function settle(ctx, { keepActing }) {
       const optionId = autoOption(ctx, event);
       const option = visibleOptions(ctx, event).find((o) => o.id === optionId);
       choose(ctx, optionId, { auto: true });
-      const entry = { age: state.age, scene: firstSentence(renderText(event.text, state)).slice(0, 40),
+      // The whole beat is kept, so the log line can open into the full story.
+      const beat = { text: renderText(event.text, state), option: option ? renderText(option.text, state) : '', result: state.current.resultText,
+        check: state.current.check ? { attr: state.current.check.attr, key: state.current.check.key } : null };
+      const entry = { age: state.age, beats: [beat], scene: firstSentence(renderText(event.text, state)).slice(0, 40),
         option: option ? renderText(option.text, state) : '', result: firstSentence(state.current.resultText).slice(0, 60),
         check: state.current.check ? { attr: state.current.check.attr, key: state.current.check.key } : null,
         changes: state.current.changes ?? [] };
       const last = state.autoLog[state.autoLog.length - 1];
-      if (event.kind === 'scene' && last) last.changes = [...last.changes, ...entry.changes];
+      if (event.kind === 'scene' && last) { last.changes = [...last.changes, ...entry.changes]; last.beats = [...(last.beats ?? []), beat]; }
       else state.autoLog.push(entry);
       next(ctx);
       continue;
