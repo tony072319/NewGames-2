@@ -174,6 +174,9 @@ export function eventView(ctx) {
   const echoes = (event.loreText ?? []).filter((l) => evalCond(l.when, ctx))
     .map((l) => ({ text: renderText(l.text, state), past: mentionsLore(l.when), cause: mentionsLore(l.when) ? null : brief(causeOf(state, l.when)) }));
   const parts = [body, ...echoes.map((x) => x.text)];
+  // A paragraph that depends on circumstance rather than on a choice or a past life is just story.
+  const plain = echoes.filter((x) => !x.past && !x.cause).map((x) => x.text);
+  const marked = echoes.filter((x) => x.past || x.cause);
   const options = visibleOptions(ctx, event).map((o) => ({
     id: o.id,
     text: renderText(o.text, state),
@@ -185,7 +188,7 @@ export function eventView(ctx) {
   }));
   if (options.length === 0) options.push({ id: CONTINUE, text: LABELS.continue, risk: false, lore: false, chanceLabel: null });
   const cause = event.kind === 'chain' ? brief(state.marks?.['queue:' + event.id]) : null;
-  return { text: parts.join('\n'), body, echoes, options, cause };
+  return { text: parts.join('\n'), body: [body, ...plain].join('\n'), echoes: marked, options, cause };
 }
 
 export function choose(ctx, optionId, { auto = false } = {}) {

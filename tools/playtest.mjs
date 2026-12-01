@@ -14,6 +14,7 @@ import { ATTR_NAMES, RESULT_NAMES } from '../src/engine/labels.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const PARENT_WORDS = /你爹|你娘|爹娘|你家里人/;
 const ATTRS = ['gengu', 'wuxing', 'xinxing', 'qiyun', 'jiashi'];
+const flagged = new Set();
 
 function randomAttrs(rng) {
   const a = Object.fromEntries(ATTRS.map((k) => [k, 0]));
@@ -34,8 +35,8 @@ function inspect({ step, state, life }) {
   if (step.verdict && step.verdict.key === 'success' && (step.changes ?? []).some((c) => c.tone === 'down' || c.tone === 'loss') &&
     !(step.changes ?? []).some((c) => c.tone === 'up' || c.tone === 'gain')) add('判定成功却只有损失', (step.changes ?? []).map((c) => c.text).join('、'));
   if ((step.options ?? []).length === 1 && step.options[0].id === '_continue') add('所有选项都被挡住，只剩"继续"', '');
-  for (const e of step.echoes ?? []) if (!e.past && !e.cause && life === 1) add('第一世出现来历不明的"前情"', e.text.slice(0, 40));
-  for (const k of ATTRS) if ((state.attrs?.[k] ?? 0) > 20) add('属性异常偏高', `${ATTR_NAMES[k]} ${state.attrs[k]}`);
+  for (const e of step.echoes ?? []) if (!e.past && !e.cause) add('"前情"段落说不出来历', e.text.slice(0, 40));
+  for (const k of ATTRS) if ((state.attrs?.[k] ?? 0) > 20 && !flagged.has(`${life}:${k}`)) { flagged.add(`${life}:${k}`); add('属性异常偏高', `${ATTR_NAMES[k]} ${state.attrs[k]}`); }
   return out;
 }
 

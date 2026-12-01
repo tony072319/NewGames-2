@@ -77,8 +77,9 @@ test('conditional paragraphs come back as echoes, marked by whether a past life 
   ctx.state.flags.helped = true; ctx.meta.lore.k = true;
   act(ctx, 'a1');
   const v = eventView(ctx);
-  assert.equal(v.body, '正文。');
-  assert.deepEqual(v.echoes, [{ text: '他记得你帮过他。', past: false, cause: null }, { text: '你上辈子见过他。', past: true, cause: null }]);
+  // No recorded choice behind the flag: the paragraph is plain story, not a boxed 前情.
+  assert.equal(v.body, '正文。\n他记得你帮过他。');
+  assert.deepEqual(v.echoes, [{ text: '你上辈子见过他。', past: true, cause: null }]);
   assert.equal(v.text, '正文。\n他记得你帮过他。\n你上辈子见过他。');
 });
 
