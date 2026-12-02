@@ -4,6 +4,7 @@ import { REALM_ORDER } from './conditions.js';
 export const EFFECT_KINDS = ['attr', 'stat', 'flag', 'lore', 'item', 'talent', 'rel', 'queue', 'realm', 'codex', 'die'];
 export const EFFECT_STATS = ['stones', 'cultivation', 'lifespan', 'age'];
 const FLOORED = new Set(['stones', 'cultivation']);
+export const SILVER_PER_STONE = 10;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 function addUnique(list, id) { if (!list.includes(id)) list.push(id); }
@@ -37,6 +38,8 @@ export function applyEffects(effects, ctx) {
         const span = (id) => realms.find((r) => r.id === id).lifespan;
         // Add the difference, so talent bonuses and earlier penalties carry over.
         state.lifespan += span(REALM_ORDER[i + 1]) - span(state.realm);
+        // Silver is not spirit stone: on leaving the mortal world, ten 两 trade for one stone.
+        if (state.realm === 'mortal') state.stones = Math.floor(state.stones / SILVER_PER_STONE);
         state.realm = REALM_ORDER[i + 1];
         state.cultivation = 0;
       }

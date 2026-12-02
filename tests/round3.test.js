@@ -232,3 +232,11 @@ test('changes from several scenes of one story add up per item', async () => {
   assert.deepEqual(mergeChanges([{ text: '阿蘅 好感 +5', tone: 'up' }, { text: '修为 +50', tone: 'up' }, { text: '阿蘅 好感 +7', tone: 'up' }, { text: '获得 木簪', tone: 'gain' }]),
     [{ text: '阿蘅 好感 +12', tone: 'up' }, { text: '修为 +50', tone: 'up' }, { text: '获得 木簪', tone: 'gain' }]);
 });
+
+test('breaking through, silver trades ten to one for spirit stones', async () => {
+  const { applyEffects } = await import('../src/engine/effects.js');
+  const ctx = makeCtx(1);
+  ctx.state.stones = 37;
+  applyEffects([{ realm: 'up' }], ctx);
+  assert.equal(ctx.state.realm, 'qi'); assert.equal(ctx.state.stones, 3);
+});

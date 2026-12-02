@@ -1,11 +1,11 @@
 [
   {"id":"farmer","name":"农家子","text":"你生在青石镇外的一户农家，十二岁这年，已经能下地干一整天的活。","weight":10,"effects":[],"when":{"all":[{"not":{"talent":"t_orphan"}}]}},
-  {"id":"merchant","name":"商贾庶子","text":"你是镇上布商的庶出孩子，吃穿不愁，却也没人指望你继承家业。","when":{"all":[{"attr":"jiashi","gte":5},{"not":{"talent":"t_orphan"}}]},"weight":20,"effects":[{"stat":"stones","add":10}]},
+  {"id":"merchant","name":"商贾庶子","text":"你是镇上布商的庶出孩子，吃穿不愁，手里攒着十两体己，却也没人指望你继承家业。","when":{"all":[{"attr":"jiashi","gte":5},{"not":{"talent":"t_orphan"}}]},"weight":20,"effects":[{"stat":"stones","add":10}]},
   {"id":"servant","name":"杂役之后","text":"你爹是山上宗门的杂役，你自小在山脚长大，远远见过御剑的人影。","when":{"all":[{"attr":"qiyun","gte":5},{"not":{"talent":"t_orphan"}}]},"weight":15,"effects":[{"flag":"knows_sect","set":true}]},
-  {"id":"fallen_house","name":"没落世家","text":"你家祖上出过一任知县，如今只剩一座漏雨的三进老宅和满祠堂的牌位。十二岁这年，你爹又当掉一幅字画，仍叮嘱你出门要穿长衫。","when":{"all":[{"attr":"jiashi","gte":7},{"not":{"talent":"t_orphan"}}]},"weight":20,"effects":[{"stat":"stones","add":8}]},
-  {"id":"escort_child","name":"镖师之后","text":"你爹是安平镖局的镖师，一年有十个月在路上。你跟着娘住在青石镇，十二岁这年，已经能把他留下的那根白蜡杆舞得呼呼响。","when":{"all":[{"attr":"gengu","gte":5},{"attr":"jiashi","gte":2},{"not":{"talent":"t_orphan"}}]},"weight":15,"effects":[{"stat":"stones","add":3}]},
+  {"id":"fallen_house","name":"没落世家","text":"你家祖上出过一任知县，如今只剩一座漏雨的三进老宅和满祠堂的牌位。十二岁这年，你爹又当掉一幅字画，换回八两银子，仍叮嘱你出门要穿长衫。","when":{"all":[{"attr":"jiashi","gte":7},{"not":{"talent":"t_orphan"}}]},"weight":20,"effects":[{"stat":"stones","add":8}]},
+  {"id":"escort_child","name":"镖师之后","text":"你爹是安平镖局的镖师，一年有十个月在路上，捎回的镖银，你娘替你存下了三两。你跟着娘住在青石镇，十二岁这年，已经能把他留下的那根白蜡杆舞得呼呼响。","when":{"all":[{"attr":"gengu","gte":5},{"attr":"jiashi","gte":2},{"not":{"talent":"t_orphan"}}]},"weight":15,"effects":[{"stat":"stones","add":3}]},
   {"id":"herb_family","name":"药农人家","text":"你家几代都是药农，后山外围哪片坡长什么草，你闭着眼也指得出。十二岁这年，你背上自己的小背篓，跟在大人后头进了山。","when":{"all":[{"attr":"jiashi","gte":1},{"any":[{"attr":"wuxing","gte":4},{"talent":"t_herb_nose"}]},{"not":{"talent":"t_orphan"}}]},"weight":15,"effects":[{"rel":"aheng","add":5},{"rel":"shen_zhanggui","add":5}]},
   {"id":"foundling","name":"破庙弃婴","text":"你是被人放在镇口破庙门槛上的，裹着半幅旧布，没有留字。你吃百家饭长到十二岁，夜里睡在偏殿的供桌底下，庙里那个缺门牙的老乞丐从不赶你。","when":{"any":[{"all":[{"attr":"jiashi","lte":1},{"attr":"qiyun","gte":2}]},{"talent":"t_orphan"}]},"weight":20,"effects":[{"rel":"sanqian","add":5},{"flag":"no_parents","set":true}]},
   {"id":"butcher_neighbor","name":"肉铺隔壁","text":"你家同陈屠户的肉铺只隔一道矮墙。每天天不亮，隔壁就传来剁骨头的声音，不快不慢。你听了十二年，从没听它乱过一下。","when":{"all":[{"attr":"xinxing","gte":4},{"attr":"jiashi","gte":2},{"not":{"talent":"t_orphan"}}]},"weight":12,"effects":[{"rel":"chen_tuhu","add":5}]},
-  {"id":"clerk_child","name":"小吏之后","text":"你爹在安平县衙做书办，管誊抄文书，进项微薄，把家安在三十里外的青石镇。十二岁这年，你已认得两千字，也见过差役怎样伸手。","when":{"all":[{"attr":"jiashi","gte":4},{"attr":"wuxing","gte":5},{"not":{"talent":"t_orphan"}}]},"weight":15,"effects":[{"stat":"stones","add":5}]}
+  {"id":"clerk_child","name":"小吏之后","text":"你爹在安平县衙做书办，管誊抄文书，进项微薄，家里省吃俭用，压箱底有五两银子。他把家安在三十里外的青石镇。十二岁这年，你已认得两千字，也见过差役怎样伸手。","when":{"all":[{"attr":"jiashi","gte":4},{"attr":"wuxing","gte":5},{"not":{"talent":"t_orphan"}}]},"weight":15,"effects":[{"stat":"stones","add":5}]}
 ]

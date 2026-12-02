@@ -13,7 +13,9 @@ export function summarize(before, after, metaBefore, metaAfter, content) {
   if (realmChanged) out.push({ text: `${L.realm} ${nameOf(content.realms, after.realm)}`, tone: 'gain' });
   for (const k of ATTR_KEYS) num(ATTR_NAMES[k], before.attrs[k], after.attrs[k]);
   if (!realmChanged) num(L.cultivation, before.cultivation, after.cultivation);
-  num(moneyName(after.realm), before.stones, after.stones);
+  if (before.realm === 'mortal' && after.realm !== 'mortal' && before.stones !== after.stones) {
+    out.push({ text: `银钱 ${before.stones} 两 折成 灵石 ${after.stones} 块`, tone: 'note' });
+  } else num(moneyName(after.realm), before.stones, after.stones);
   num(L.lifespan, before.lifespan, after.lifespan);
   for (const id of Object.keys(after.relations)) num(`${nameOf(content.npcs, id)} ${L.rel}`, before.relations[id], after.relations[id]);
   for (const id of after.items) if (!before.items.includes(id)) out.push({ text: `${L.gain} ${nameOf(content.items, id)}`, tone: 'gain' });
