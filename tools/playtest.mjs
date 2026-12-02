@@ -33,8 +33,10 @@ function inspect({ step, state, life }) {
   if (/\{[^}]*\}/.test(shown)) add('占位符没替换', shown.match(/\{[^}]*\}/)[0]);
   const narration = shown.replace(/“[^”]*”/g, '');
   if (state.flags?.no_parents && PARENT_WORDS.test(narration)) add('没有爹娘却写到爹娘', narration.match(new RegExp(`.{0,20}(${PARENT_WORDS.source}).{0,20}`))?.[0] ?? '');
-  if (step.verdict && ['fail', 'fumble'].includes(step.verdict.key) && (step.changes ?? []).some((c) => c.tone === 'up' || c.tone === 'gain')) {
-    add('判定失败却得了好处', (step.changes ?? []).filter((c) => c.tone === 'up' || c.tone === 'gain').map((c) => c.text).join('、'));
+  // A little goodwill after a brave failure is allowed (the author's call, 2026-12-02); real rewards are not.
+  const payout = (c) => (c.tone === 'up' || c.tone === 'gain') && !/好感/.test(c.text);
+  if (step.verdict && ['fail', 'fumble'].includes(step.verdict.key) && (step.changes ?? []).some(payout)) {
+    add('判定失败却得了好处', (step.changes ?? []).filter(payout).map((c) => c.text).join('、'));
   }
   if (step.verdict && step.verdict.key === 'success' && (step.changes ?? []).some((c) => c.tone === 'down' || c.tone === 'loss') &&
     !(step.changes ?? []).some((c) => c.tone === 'up' || c.tone === 'gain')) add('判定成功却只有损失', (step.changes ?? []).map((c) => c.text).join('、'));
