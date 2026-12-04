@@ -1,13 +1,14 @@
 {
   "moods": {
+    "youth": ["audio/rg-yangchun.mp3"],
     "town": ["audio/lotus-pond.mp3", "audio/rg-tanghulu.mp3"],
     "hills": ["audio/wuxia-2.mp3", "audio/rg-biboming.mp3"],
-    "road": ["audio/wuxia-1.mp3"],
+    "road": ["audio/wuxia-1.mp3", "audio/tozan-asianoriental2.mp3"],
     "duel": ["audio/wuxia-3.mp3", "audio/rg-jianxia.mp3"],
     "sorrow": ["audio/wuxia-4.mp3", "audio/rg-xianchou.mp3"],
     "sect": ["audio/hitctrl-misty-mountains.mp3", "audio/wuxia-2.mp3"],
-    "calamity": ["audio/rg-hanyexue.mp3"],
-    "end": ["audio/rg-pangbo.mp3"]
+    "calamity": ["audio/rg-hanyexue.mp3", "audio/rg-huangque.mp3", "audio/rg-heidongdong.mp3"],
+    "end": ["audio/rg-pangbo.mp3", "audio/hitctrl-jade-throne.mp3"]
   },
   "places": {
     "p0": "town",
@@ -31,8 +32,8 @@
     "p18": "sect",
     "p19": "duel"
   },
-  "chapters": { "1": "town", "2": "sect", "3": "road", "4": "calamity", "5": "sorrow" },
-  "chapterFirst": ["4"],
+  "chapters": { "1": "youth", "2": "sect", "3": "road", "4": "calamity", "5": "sorrow" },
+  "chapterFirst": ["1", "4"],
   "endYear": 1240,
   "dead": "sorrow",
   "endings": { "e_world_end": "end" },
