@@ -119,16 +119,31 @@ export function useSense(s) {
   return true;
 }
 
-// 真实的变化量（给神识显示用，也是 choose 实际用的数）
-export function effects(s, side) {
-  const opt = s.card[side];
+// 把后续剧情（after、成败分支）并进卡牌
+export function withAfter(cards, after) {
+  return cards.map((c) => {
+    const a = after[c.id];
+    if (!a) return c;
+    return { ...c, left: { ...c.left, ...a.left }, right: { ...c.right, ...a.right } };
+  });
+}
+
+function scaled(s, fx) {
   const out = {};
   const k0 = mult(s);
-  for (const [k, dv] of Object.entries(opt.fx || {})) {
+  for (const [k, dv] of Object.entries(fx || {})) {
     if (!dv) continue;
     out[k] = k === 'x' ? Math.round(dv * realm(s).rate) : Math.round(dv * k0);
   }
   return out;
+}
+// 真实的变化量（给神识显示用，也是 choose 实际用的数）。有成败的批语，bad 是失败时的变化，odds 是成功的概率。
+export function effects(s, side) {
+  return scaled(s, s.card[side].fx);
+}
+export function outcomes(s, side) {
+  const opt = s.card[side];
+  return { ok: scaled(s, opt.fx), bad: opt.fail ? scaled(s, opt.fail.fx) : null, odds: opt.fail ? opt.fail.odds : 1 };
 }
 
 function gainX(s, dv) {
@@ -136,14 +151,21 @@ function gainX(s, dv) {
 }
 
 // 选择左/右。返回结局键，没死则 null。s.news 记下突破、重伤等要告诉玩家的事。
-export function choose(s, side) {
+export function choose(s, side, rng = Math.random) {
   const c = s.card;
   const opt = c[side];
   s.news = null;
-  for (const [k, dv] of Object.entries(effects(s, side))) {
+  const failed = !!opt.fail && rng() >= opt.fail.odds;
+  const before = { ...s.v, x: s.x };
+  for (const [k, dv] of Object.entries(scaled(s, failed ? opt.fail.fx : opt.fx))) {
     if (k === 'x') gainX(s, dv);
     else s.v[k] = clamp(s.v[k] + dv, 0, 100);
   }
+  const moved = {};
+  for (const k of ['l', 'r', 'm']) if (s.v[k] !== before[k]) moved[k] = s.v[k] - before[k];
+  if (s.x !== before.x) moved.x = s.x - before.x;
+  // 落印之后发生了什么：给界面显示
+  s.last = { who: c.who, label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', risky: !!opt.fail, failed, moved, trial: c.trial !== undefined };
   for (const [who, n] of Object.entries(opt.aff || {})) s.aff[who] = (s.aff[who] || 0) + n;
   for (const f of [].concat(opt.set || [])) s.flags[f] = true;
   for (const f of [].concat(opt.unset || [])) delete s.flags[f];

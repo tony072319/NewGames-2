@@ -41,7 +41,12 @@ for (let reign = 0; reign < 3; reign++) {
     const opt = Math.random() < 0.5 ? '#optL' : '#optR';
     await page.click(opt);
     if (Math.random() < 0.5) await page.click(opt); else await page.click('#seal');
-    await page.waitForTimeout(850);
+    await page.waitForTimeout(800);
+    if (await page.isVisible('#goon')) {
+      if (shots && picks === 3) await page.screenshot({ path: join(shots, 'after.png') });
+      await page.click('#goon');
+      await page.waitForTimeout(300);
+    }
     picks++;
     if (picks > 900) throw new Error('一直没死');
   }

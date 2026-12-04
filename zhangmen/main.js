@@ -1,11 +1,14 @@
-import { METERS, REALMS, FIRST_HEIR, newMeta, newReign, deal, choose, useSense, effects, candidates, close, year, realm } from './engine.js';
+import { METERS, REALMS, FIRST_HEIR, newMeta, newReign, deal, choose, useSense, effects, outcomes, candidates, close, year, realm, withAfter } from './engine.js';
 import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
+import { AFTER } from './after.js';
 
 {
   const KEY = 'zhangmen.v2';
   const $ = (id) => document.getElementById(id);
   const MOON = ['#e6efc8', '#f6e7a8', '#f1c98a', '#f4f0ff'];
   const GLYPH = { l: '石', r: '人', m: '名', x: '修' };
+  const DECK = withAfter(CARDS, AFTER);
+  const PCT = (p) => ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'][Math.round(p * 10)] + '成';
 
   let meta = newMeta();
   let run = null;
@@ -88,8 +91,14 @@ import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
 
   function drawOpts() {
     for (const [id, side] of [['optL', 'left'], ['optR', 'right']]) {
-      $(id).querySelector('.lab').textContent = run.card[side].label;
-      $(id).querySelector('.fx').innerHTML = run.revealed ? fxHtml(effects(run, side)) || '<span>无变化</span>' : '';
+      const opt = run.card[side];
+      $(id).querySelector('.lab').innerHTML = esc(opt.label) + (opt.fail ? '<span class="risk">险</span>' : '');
+      let fx = '';
+      if (run.revealed) {
+        const o = outcomes(run, side);
+        fx = o.bad ? `成${PCT(o.odds)}：${fxHtml(o.ok) || '无'}<br>败：${fxHtml(o.bad) || '无'}` : fxHtml(o.ok) || '<span>无变化</span>';
+      }
+      $(id).querySelector('.fx').innerHTML = fx;
     }
     $('sense').disabled = run.sense <= 0 || run.revealed;
     $('senseN').textContent = run.sense;
@@ -99,6 +108,11 @@ import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
     const c = run.card;
     $('who').textContent = c.who;
     $('text').textContent = c.text;
+    $('who').removeAttribute('data-verdict');
+    $('moved').innerHTML = '';
+    $('goon').hidden = true;
+    $('opts').hidden = false;
+    $('tools').hidden = false;
     const card = $('card');
     card.className = 'card enter' + (c.trial !== undefined ? ' trial' : '');
     $('stamp').className = 'stamp';
@@ -158,22 +172,44 @@ import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
     setTimeout(() => {
       const before = { ...run.v };
       const end = choose(run, side);
-      $('card').classList.add('gone');
       marks(null);
       drawTop(before);
       showNews(run.news);
+      save();
+      const last = run.last;
+      if (!last.after) { busy = false; return end ? finish() : nextCard(); }
+      // 帖子翻过来：写着这件事后来怎么样了
+      const card = $('card');
+      card.classList.add('gone');
       setTimeout(() => {
+        $('text').textContent = last.after;
+        $('who').dataset.verdict = last.trial ? '' : last.risky ? (last.failed ? '败' : '成') : '';
+        $('moved').innerHTML = fxHtml(last.moved);
+        $('stamp').className = 'stamp';
+        card.className = 'card result enter' + (last.failed ? ' failed' : '') + (last.trial ? ' trial' : '');
+        requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove('enter')));
+        $('opts').hidden = true;
+        $('tools').hidden = true;
+        $('goon').hidden = false;
+        $('goon').textContent = end ? '……' : '下一张帖子';
+        $('goon').focus({ preventScroll: true });
         busy = false;
-        if (end) return finish();
-        deal(run, CARDS, Math.random, meta);
-        save();
-        drawCard();
-      }, 380);
+      }, 320);
     }, 420);
   }
 
+  function nextCard() {
+    if (run.over) return finish();
+    deal(run, DECK, Math.random, meta);
+    save();
+    $('card').classList.add('gone');
+    setTimeout(drawCard, 260);
+  }
+  $('goon').addEventListener('click', () => { if (!busy) nextCard(); });
+
   function play() {
-    if (!run.card) deal(run, CARDS, Math.random, meta);
+    if (run.over) return finish();
+    if (!run.card) deal(run, DECK, Math.random, meta);
     show('play');
     drawTop();
     drawCard();
@@ -235,6 +271,11 @@ import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
   });
   document.addEventListener('keydown', (e) => {
     if ($('play').hidden) return;
+    if (!$('goon').hidden) {
+      if (['Enter', ' ', 'ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); if (!busy) nextCard(); }
+      return;
+    }
+    if (!run?.card) return;
     const side = e.key === 'ArrowLeft' || e.key === '1' ? 'left' : e.key === 'ArrowRight' || e.key === '2' ? 'right' : null;
     if (side) { e.preventDefault(); armed === side ? commit() : arm(side); }
     else if ((e.key === 'Enter' || e.key === ' ') && armed && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); commit(); }

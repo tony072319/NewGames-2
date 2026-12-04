@@ -1,7 +1,10 @@
 // 自动玩很多代掌门：平均在位几年、修到什么境界、怎么死的、哪些卡没出现过。
 // 用法：node zhangmen/simulate.mjs 2000
-import { newReign, newMeta, deal, choose, useSense, effects, candidates, close, year, METERS, REALMS, npcOf } from './engine.js';
-import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
+import { newReign, newMeta, deal, choose, useSense, effects, candidates, close, year, METERS, REALMS, withAfter } from './engine.js';
+import { CARDS as RAW, ENDINGS, HEIRS, OUTER } from './cards.js';
+import { AFTER } from './after.js';
+
+const CARDS = withAfter(RAW, AFTER);
 
 const N = Number(process.argv[2] || 2000);
 const LINE = 10; // 每个门派连着传几代
@@ -10,6 +13,7 @@ const rng = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 214748364
 
 // ---- 校验内容 ----
 let bad = 0;
+const noAfter = [];
 const ids = new Set();
 for (const c of CARDS) {
   if (ids.has(c.id)) { console.log('重复 id', c.id); bad++; }
@@ -21,8 +25,25 @@ for (const c of CARDS) {
     if (c[side]?.end && !ENDINGS[c[side].end]) { console.log('缺结局', c.id, c[side].end); bad++; }
   }
   if (c.trial !== undefined && !(c.left.safe || c.right.safe)) { console.log('劫卡没有稳妥选项', c.id); bad++; }
+  for (const side of ['left', 'right']) {
+    const o = c[side];
+    if (!o) continue;
+    if (!o.end && !o.after) noAfter.push(`${c.id}.${side}`);
+    const len = (t) => [...(t || '')].length;
+    if (o.after && (len(o.after) < 30 || len(o.after) > 130)) console.log('后续长度', c.id, side, len(o.after));
+    if (o.fail) {
+      if (!(o.fail.odds > 0 && o.fail.odds < 1) || !o.fail.after) { console.log('成败分支不完整', c.id, side); bad++; }
+      for (const [k, v] of Object.entries(o.fail.fx || {})) if (!'lrmx'.includes(k) || Math.abs(v) > 25) { console.log('失败数值', c.id, side, k, v); bad++; }
+      if (o.set || o.unset || o.end) { console.log('带记号的批语不该有成败', c.id, side); bad++; }
+    }
+    for (const n of ['沈砚', '阿蘅', '陆青', '小满']) {
+      const t = (o.after || '') + (o.fail?.after || '');
+      if (t.includes(n) && !c.who.startsWith(n) && !(c.id === 'genius' && n === '小满')) console.log('后续提到了可能当掌门的弟子', c.id, side, n);
+    }
+  }
 }
 for (const { key } of METERS) for (const e of ['0', '100']) if (!ENDINGS[`${key}-${e}`]) { console.log('缺结局', key, e); bad++; }
+if (noAfter.length) console.log(`还没有后续的批语 ${noAfter.length} 句`);
 for (const k of ['old', 'jie', 'mo', 'up']) if (!ENDINGS[k]) { console.log('缺结局', k); bad++; }
 
 // ---- 玩家 ----
@@ -62,7 +83,7 @@ for (const [name, play] of Object.entries(players)) {
       while (!s.over && s.turn < 600) {
         const c = deal(s, CARDS, rng, meta);
         seen[c.id] = (seen[c.id] || 0) + 1;
-        choose(s, play(s));
+        choose(s, play(s), rng);
       }
       years.push(year(s));
       deaths[s.over] = (deaths[s.over] || 0) + 1;
