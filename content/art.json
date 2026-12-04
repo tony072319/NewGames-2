@@ -78,19 +78,19 @@
    "credit": "王绂 · 明 · 约1410年 · 大都会艺术博物馆（公有领域）"
   },
   "p9": {
-   "src": "img/scenes/p8-marsh.jpg",
-   "name": "《渔乐图》（局部）",
-   "credit": "王绂 · 明 · 约1410年 · 大都会艺术博物馆（公有领域）"
+   "src": "img/scenes/p9-palace.jpg",
+   "name": "《湖上宫阙》（局部）",
+   "credit": "佚名 · 明或清 · 大都会艺术博物馆（公有领域）"
   },
   "p10": {
    "src": "img/scenes/p10-blood.jpg",
-   "name": "《寒林行旅》（局部）",
-   "credit": "佚名 · 北宋 · 12世纪初 · 大都会艺术博物馆（公有领域）"
+   "name": "《仿范宽山水》（局部）",
+   "credit": "佚名 · 宋 · 12世纪初 · 大都会艺术博物馆（公有领域）"
   },
   "p11": {
-   "src": "img/scenes/p10-blood.jpg",
-   "name": "《寒林行旅》（局部）",
-   "credit": "佚名 · 北宋 · 12世纪初 · 大都会艺术博物馆（公有领域）"
+   "src": "img/scenes/p11-ferry.jpg",
+   "name": "《胡人出猎图》（局部）",
+   "credit": "佚名 · 约1530年 · 明或清 · 大都会艺术博物馆（公有领域）"
   },
   "p12": {
    "src": "img/scenes/p12-pines.jpg",
@@ -99,8 +99,8 @@
   },
   "p13": {
    "src": "img/scenes/p13-temple.jpg",
-   "name": "《秋山佛寺》（局部）",
-   "credit": "佚名 · 元–明 · 14–15世纪 · 大都会艺术博物馆（公有领域）"
+   "name": "《疏林茅亭》（局部）",
+   "credit": "王蒙 · 元 · 1350年代末 · 大都会艺术博物馆（公有领域）"
   },
   "p14": {
    "src": "img/scenes/p14-library.jpg",
@@ -108,9 +108,9 @@
    "credit": "钱杜 · 清 · 1831年 · 芝加哥艺术博物馆（公有领域）"
   },
   "p15": {
-   "src": "img/scenes/p6-market.jpg",
-   "name": "《乾隆南巡图·第六卷（入苏州）》（局部）",
-   "credit": "徐扬 · 清 · 1770年 · 大都会艺术博物馆（公有领域）"
+   "src": "img/scenes/p15-tower.jpg",
+   "name": "《吕洞宾过岳阳楼图》（局部）",
+   "credit": "佚名 · 明 · 15–16世纪 · 大都会艺术博物馆（公有领域）"
   },
   "p16": {
    "src": "img/scenes/p16-village.jpg",
@@ -123,14 +123,91 @@
    "credit": "杨邦基 · 金 · 约1150年代末 · 大都会艺术博物馆（公有领域）"
   },
   "p18": {
-   "src": "img/scenes/p5-sect.jpg",
-   "name": "《山寺图》（局部）",
-   "credit": "佚名 · 明 · 大都会艺术博物馆（公有领域）"
+   "src": "img/scenes/p18-alchemy.jpg",
+   "name": "《丹台春晓图》（局部）",
+   "credit": "陆广 · 元末明初 · 约1369年 · 大都会艺术博物馆（公有领域）"
   },
   "p19": {
-   "src": "img/scenes/p5-sect.jpg",
-   "name": "《山寺图》（局部）",
-   "credit": "佚名 · 明 · 大都会艺术博物馆（公有领域）"
+   "src": "img/scenes/p19-arena.jpg",
+   "name": "《射鹿图》（局部）",
+   "credit": "黄宗道 · 北宋或金 · 12世纪初 · 大都会艺术博物馆（公有领域）"
   }
+ },
+ "endings": {
+  "e_oldage_mortal": {
+   "src": "img/scenes/end-oldage-mortal.jpg",
+   "name": "《古木醉隐图》（局部）",
+   "credit": "陈子和 · 明 · 16世纪初 · 大都会艺术博物馆（公有领域）"
+  },
+  "e_oldage": {
+   "src": "img/scenes/end-oldage.jpg",
+   "name": "《月下赏梅图》（局部）",
+   "credit": "马远 · 南宋 · 13世纪初 · 大都会艺术博物馆（公有领域）"
+  },
+  "e_oldage_foundation": {
+   "src": "img/scenes/end-oldage-foundation.jpg",
+   "name": "《晚霞图》（局部）",
+   "credit": "传文同 · 明 · 16世纪 · 大都会艺术博物馆（公有领域）"
+  },
+  "e_slain": {
+   "src": "img/scenes/end-slain.jpg",
+   "name": "《树色平远图》（局部）",
+   "credit": "郭熙 · 北宋 · 约1080年 · 大都会艺术博物馆（公有领域）"
+  },
+  "e_heifeng": {
+   "src": "img/scenes/end-heifeng.jpg",
+   "name": "《古木寒鸦图》（局部）",
+   "credit": "罗稚川 · 元 · 14世纪初 · 大都会艺术博物馆（公有领域）"
+  },
+  "e_demon": {
+   "src": "img/scenes/end-demon.jpg",
+   "name": "《虎图》（局部）",
+   "credit": "佚名 · 明（？） · 大都会艺术博物馆（公有领域）"
+  },
+  "e_breakthrough": {
+   "src": "img/scenes/end-breakthrough.jpg",
+   "name": "《洞中禅坐》（局部）",
+   "credit": "任预 · 清 · 19世纪末 · 大都会艺术博物馆（公有领域）"
+  },
+  "e_sect_fall": {
+   "src": "img/scenes/end-sect-fall.jpg",
+   "name": "《雪山客店图》（局部）",
+   "credit": "袁耀 · 清 · 1745年 · 大都会艺术博物馆（公有领域）"
+  },
+  "e_young": {
+   "src": "img/scenes/end-young.jpg",
+   "name": "《早春山水》（局部）",
+   "credit": "佚名 · 南宋 · 13世纪中 · 大都会艺术博物馆（公有领域）"
+  },
+  "e_starved": {
+   "src": "img/scenes/end-starved.jpg",
+   "name": "《乞丐图》（局部）",
+   "credit": "佚名 · 清或近代 · 大都会艺术博物馆（公有领域）"
+  },
+  "e_world_end": {
+   "src": "img/scenes/end-world.jpg",
+   "name": "《霖雨图》（局部）",
+   "credit": "张羽材 · 元 · 13世纪末–14世纪初 · 大都会艺术博物馆（公有领域）"
+  },
+  "e_true_break": {
+   "src": "img/scenes/end-true-break.jpg",
+   "name": "《江村秋晓图》（局部）",
+   "credit": "传赵令穰 · 宋 · 13世纪 · 大都会艺术博物馆（公有领域）"
+  },
+  "e_true_seize": {
+   "src": "img/scenes/end-true-seize.jpg",
+   "name": "《瑶台献寿图》（局部）",
+   "credit": "佚名 · 明 · 15世纪 · 大都会艺术博物馆（公有领域）"
+  },
+  "e_true_help": {
+   "src": "img/scenes/end-true-help.jpg",
+   "name": "《高士观瀑图》（局部）",
+   "credit": "夏葵 · 明 · 15世纪 · 芝加哥艺术博物馆（公有领域）"
+  }
+ },
+ "breakthrough": {
+  "src": "img/scenes/breakthrough.jpg",
+  "name": "《烟岚山水》（局部）",
+  "credit": "佚名 · 明 · 15–16世纪 · 大都会艺术博物馆（公有领域）"
  }
 }
