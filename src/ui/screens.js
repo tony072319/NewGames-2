@@ -1,5 +1,5 @@
 // Pure render functions: (view model) -> HTML string. No game logic here.
-import { LABELS, ATTR_NAMES, ATTR_HELP, RESULT_NAMES, CHECK_RULE, moneyName } from '../engine/labels.js';
+import { LABELS, ATTR_NAMES, ATTR_HELP, RESULT_NAMES, CHECK_RULE, TENTHS, moneyName } from '../engine/labels.js';
 import { VERSION } from '../version.js';
 import { figure, credit, titleArt, titleScene, chapterArt, chapterScene, placeBanner, nameSeal, endingArt, endingScene, breakthroughArt, breakthroughScene, cloudBand, mapScenery } from './art.js';
 
@@ -46,7 +46,13 @@ export function paragraphs(text) {
   }
   return out;
 }
-const paras = (text, cls = '') => paragraphs(text).map((p) => `<p${cls ? ` class="${cls}"` : ''}>${rich(p)}</p>`).join('');
+// A paragraph that opens with speech is set as a line of dialogue (no indent, a hairline beside it);
+// with lede, the first paragraph of a scene opens with a large first character, as in a printed book.
+const SPEECH = /^[“「]/;
+const paras = (text, cls = '', { lede = false } = {}) => paragraphs(text).map((p, i) => {
+  const c = [cls, SPEECH.test(p) ? 'speech' : '', lede && i === 0 && !SPEECH.test(p) ? 'lede' : ''].filter(Boolean).join(' ');
+  return `<p${c ? ` class="${c}"` : ''}>${rich(p)}</p>`;
+}).join('');
 const chips = (list) => (list ?? []).length ? `<ul class="chips">${list.map((c) => `<li class="chip ${esc(c.tone)}">${esc(c.text)}</li>`).join('')}</ul>` : '';
 function stageOf(state) {
   if (state.need == null) return '';
@@ -148,16 +154,21 @@ export function setupScreen({ drawn, talents, picked, gender, name, nameOk, attr
     </div>`;
 }
 
-function statusBar({ state, realmName }) {
+// The status panel in two tiers: age, realm, years left and cultivation first; then the five
+// attributes and the purse as a row of equal cells. A value that just changed glows for a moment
+// and shows how much it moved (bumps: key -> signed change).
+function statusBar({ state, realmName, bumps = {} }) {
   const left = Math.max(0, state.lifespan - state.age);
   const pct = state.need ? Math.max(0, Math.min(100, Math.round((100 * state.cultivation) / state.need))) : 100;
+  const mark = (k) => (bumps[k] ? ` bump ${bumps[k] > 0 ? 'up' : 'down'}` : '');
+  const flag = (k) => (bumps[k] && k !== 'realm' ? `<i class="delta" aria-hidden="true">${bumps[k] > 0 ? '+' : '−'}${esc(Math.abs(bumps[k]))}</i>` : '');
+  const cult = `${esc(state.cultivation)}${state.need != null ? ` / ${esc(state.need)}` : ''}`;
   return `
     <header class="status">
-      <div class="row"><strong>第${esc(zhNum(state.lifeNo))}世 · ${esc(state.name)}</strong><span class="year">玄黄历 ${esc(state.startYear + state.age - 12)} 年</span></div>
-      <div class="row"><span>${esc(state.age)} 岁 · <b class="realm">${esc(realmName)}${stageOf(state)}</b></span><span>寿元约余 ${esc(left)} 载</span></div>
-      <div class="bar" role="img" aria-label="修为 ${esc(state.cultivation)}${state.need != null ? ` / ${esc(state.need)}` : ''}"><i style="width:${pct}%"></i></div>
-      <div class="row"><span>修为 ${esc(state.cultivation)}${state.need != null ? ` / ${esc(state.need)}` : ''}</span><span class="stones">${moneyName(state.realm)} ${esc(state.stones)}</span></div>
-      <div class="attrs">${Object.keys(ATTR_NAMES).map((k) => `<span>${ATTR_NAMES[k]} <b>${esc(state.attrs[k])}</b></span>`).join('')}</div>
+      <div class="st-top"><strong><span class="st-life">第${esc(zhNum(state.lifeNo))}世</span>${esc(state.name)}</strong><span class="year">玄黄历 ${esc(state.startYear + state.age - 12)} 年</span></div>
+      <div class="st-main"><span class="st-age"><b>${esc(state.age)}</b> 岁</span><b class="realm${mark('realm')}">${esc(realmName)}${stageOf(state)}</b><span class="st-span${mark('lifespan')}">寿元约余 <b>${esc(left)}</b> 载${flag('lifespan')}</span></div>
+      <div class="st-cult${mark('cultivation')}"><span class="st-k">修为</span><div class="bar" role="img" aria-label="修为 ${cult}"><i style="width:${pct}%"></i></div><span class="st-num">${cult}</span>${flag('cultivation')}</div>
+      <ul class="st-attrs">${Object.keys(ATTR_NAMES).map((k) => `<li class="st-cell${mark(k)}"><span>${ATTR_NAMES[k]}</span><b>${esc(state.attrs[k])}</b>${flag(k)}</li>`).join('')}<li class="st-cell stones${mark('stones')}"><span>${moneyName(state.realm)}</span><b>${esc(state.stones)}</b>${flag('stones')}</li></ul>
       ${state.goal ? `<div class="goal"><span class="goal-tag">眼下</span><span class="goal-text">${esc(state.goal)}</span></div>` : ''}
     </header>`;
 }
@@ -179,7 +190,23 @@ export function withNav(vm, body) {
 const signedNum = (n) => (n >= 0 ? `＋${n}` : `－${-n}`);
 const lineText = (b) => esc(`成功线 ${b.chance}：基础 ${b.base} ＋ ${ATTR_NAMES[b.attr]} ${b.value}×${b.per}${b.mods.map((m) => ` ${signedNum(m.add)}（${m.label}）`).join('')}`);
 const causeTag = (c) => (c ? ` · 因${esc(c.say ?? `你 ${c.age} 岁时「${c.text}」`)}` : '');
-const optionTags = (o) => `${o.chanceLabel ? `<span class="tag chance">${esc(o.chanceLabel)}</span>` : ''}${o.risk ? `<span class="tag risk">${LABELS.risk}</span>` : ''}${o.lore ? `<span class="tag past">${LABELS.lore}</span>` : ''}`;
+const optionTags = (o) => `${o.risk ? `<span class="tag risk">${LABELS.risk}</span>` : ''}${o.lore ? `<span class="tag past">${LABELS.lore}</span>` : ''}`;
+// Each choice carries a stem (甲乙丙丁) like the entries of an old examination paper.
+const STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛'];
+// A checked choice: which attribute is tested, the odds as ten ticks, then how the line is reached.
+function oddsLine(o) {
+  if (!o.chanceLabel) return '';
+  const b = o.breakdown;
+  const tenth = String(o.chanceLabel).match(/([一二三四五六七八九])成/)?.[1];
+  const n = tenth ? TENTHS.indexOf(tenth) + 1 : 0;
+  if (!b || !n) return `<small class="odds"><span class="odds-text">${esc(o.chanceLabel)}</span></small>`;
+  const ticks = Array.from({ length: 10 }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('');
+  return `<small class="odds"><span class="odds-attr">${esc(ATTR_NAMES[b.attr] ?? '')}</span><span class="ticks${n >= 7 ? ' hi' : n <= 3 ? ' lo' : ''}" role="img" aria-label="把握${tenth}成">${ticks}</span><span class="odds-text">把握${tenth}成</span></small><small class="line">${lineText(b)}</small>`;
+}
+function optionButton(o, i) {
+  const cls = `choice opt${o.lore ? ' past-choice' : ''}${o.risk ? ' risk-choice' : ''}${o.cause ? ' cause-choice' : ''}${o.chanceLabel ? ' checked' : ''}`;
+  return `<button class="${cls}" data-action="option" data-id="${esc(o.id)}"><span class="stem" aria-hidden="true">${STEMS[i] ?? '·'}</span><span class="opt-body"><span class="opt-text">${esc(o.text)}</span>${optionTags(o)}${oddsLine(o)}${o.cause ? `<small class="because"><span class="because-tag">因</span>${esc(o.cause.say ?? '')}</small>` : ''}</span></button>`;
+}
 
 export function turnScreen(vm) {
   let body = '';
@@ -195,19 +222,19 @@ export function turnScreen(vm) {
   } else if (vm.phase === 'event') {
     body = `
       ${vm.chapterCard ? chapterCard(vm.chapterCard) : placeBanner(vm.place)}
-      ${vm.intro ? `<section class="card origin-card"><span class="echo-tag">出身</span><div class="prose story">${paras(vm.intro)}</div></section>` : ''}
+      ${vm.intro ? `<section class="origin-card"><span class="origin-tag">出身</span><div class="prose story">${paras(vm.intro)}</div></section>` : ''}
       ${vm.view.cause ? `<p class="detour cause">接着前情：${esc(vm.view.cause.say ?? '')}</p>` : ''}
       ${(vm.actionChanges ?? []).length ? `<div class="aside">${chips(vm.actionChanges)}</div>` : ''}
-      <section class="story-card">${vm.lead ? `<p class="lead">${esc(vm.lead)}</p>` : ''}<div class="prose story">${paras(vm.view.body ?? vm.view.text)}</div>
-        ${(vm.view.echoes ?? []).map((x) => `<div class="echo ${x.past ? 'past' : ''}"><span class="echo-tag">${x.past ? '前世' : '前情'}</span>${x.cause ? `<span class="echo-src">${causeTag(x.cause).slice(3)}</span>` : ''}<div class="prose story">${paras(x.text)}</div></div>`).join('')}</section>
+      <section class="story-card">${vm.lead ? `<p class="lead">${esc(vm.lead)}</p>` : ''}<div class="prose story">${paras(vm.view.body ?? vm.view.text, '', { lede: true })}</div>
+        ${(vm.view.echoes ?? []).map((x) => `<div class="echo ${x.past ? 'past' : ''}"><div class="echo-head"><span class="echo-tag">${x.past ? '前世' : '前情'}</span>${x.cause ? `<span class="echo-src">${causeTag(x.cause).slice(3)}</span>` : ''}</div><div class="prose story">${paras(x.text)}</div></div>`).join('')}</section>
       <h3 class="section-label">抉　择</h3>
       <div class="stack options">
-        ${vm.view.options.map((o) => `<button class="choice${o.lore ? ' past-choice' : ''}${o.risk ? ' risk-choice' : ''}${o.cause ? ' cause-choice' : ''}" data-action="option" data-id="${esc(o.id)}">${esc(o.text)}${optionTags(o)}${o.breakdown ? `<small class="line">${lineText(o.breakdown)}</small>` : ''}${o.cause ? `<small class="because">因${esc(o.cause.say ?? '')}</small>` : ''}</button>`).join('')}
+        ${vm.view.options.map(optionButton).join('')}
       </div>`;
   } else {
     body = `
-      ${vm.lastText ? `<details class="recall"><summary>前文</summary><div class="prose dim">${paras(vm.lastText)}</div></details>` : ''}
-      ${vm.lastOption ? `<p class="picked">▸ ${esc(vm.lastOption)}</p>` : ''}
+      ${vm.lastText ? `<details class="recall"><summary>重读前文</summary><div class="prose dim">${paras(vm.lastText)}</div></details>` : ''}
+      ${vm.lastOption ? `<p class="picked"><span class="picked-tag">所择</span><span>${esc(vm.lastOption)}</span></p>` : ''}
       ${vm.result.check ? verdict(vm.result.check) : ''}
       <section class="result-card"><div class="prose story">${paras(vm.result.text) || '<p>日子就这样过去了。</p>'}</div>${chips(vm.result.changes)}${(vm.result.hints ?? []).map((h) => `<p class="hint">※ ${esc(h)}</p>`).join('')}</section>
       <div class="stack" style="margin-top: var(--gap-6)"><button class="primary" data-action="next">继续</button></div>`;
@@ -221,12 +248,15 @@ function chapterCard(c) {
   return `<section class="chapter-card${a ? ' has-art' : ''}">${figure('chapter-art', a, chapterScene(c.n), false)}<div class="chapter-text"><small>第${esc(zhNum(c.n))}章</small><h2>${esc(c.title)}</h2>${c.span ? `<p>${esc(c.span)}</p>` : ''}</div>${a ? credit(a) : ''}</section>`;
 }
 
+// A check: the die on the left, what was tested and against what in the middle, the outcome as a seal.
 function verdict(c) {
   const name = RESULT_NAMES[c.key] ?? '';
   const dice = c.roll != null ? `<span class="dice" data-roll="${esc(c.roll)}">${esc(c.roll)}</span>` : '';
   return `<div class="verdict ${esc(c.key)}">
-    <div class="verdict-row"><span>${esc(ATTR_NAMES[c.attr] ?? '')}判定</span>${dice}${c.chance != null ? `<span class="vs">成功线 ${esc(c.chance)}</span>` : ''}<b>${name}</b></div>
-    ${c.roll != null ? `<small>${c.roll <= c.chance ? `掷出 ${esc(c.roll)}，不超过 ${esc(c.chance)}` : `掷出 ${esc(c.roll)}，超过了 ${esc(c.chance)}`}${(c.mods ?? []).length ? `　加成：${c.mods.map((m) => `${esc(m.label)}${signedNum(m.add)}`).join('、')}` : ''}</small>` : ''}
+    ${dice}
+    <div class="verdict-body"><span class="verdict-what">${esc(ATTR_NAMES[c.attr] ?? '')}判定${c.chance != null ? `<span class="vs">成功线 ${esc(c.chance)}</span>` : ''}</span>
+    ${c.roll != null ? `<small>${c.roll <= c.chance ? `掷出 ${esc(c.roll)}，不超过 ${esc(c.chance)}` : `掷出 ${esc(c.roll)}，超过了 ${esc(c.chance)}`}${(c.mods ?? []).length ? `　加成：${c.mods.map((m) => `${esc(m.label)}${signedNum(m.add)}`).join('、')}` : ''}</small>` : ''}</div>
+    <b class="verdict-seal">${name}</b>
   </div>`;
 }
 

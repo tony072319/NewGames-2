@@ -54,6 +54,20 @@ function rollDice() {
   }, 55);
 }
 
+// What the status panel showed last time, so a value that moved can glow for a moment.
+let lastStatus = null;
+function statusBumps(state) {
+  const now = { life: state.lifeNo, realm: state.realm, lifespan: state.lifespan, cultivation: state.cultivation, stones: state.stones, ...state.attrs };
+  const was = lastStatus;
+  lastStatus = now;
+  if (!was || was.life !== now.life) return {};
+  const out = {};
+  for (const k of [...ATTR_KEYS, 'stones', 'lifespan']) if (now[k] !== was[k]) out[k] = now[k] - was[k];
+  if (now.realm !== was.realm) out.realm = 1;
+  else if (now.cultivation !== was.cultivation) out.cultivation = now.cultivation - was.cultivation;
+  return out;
+}
+
 function realmName() {
   return game.content.realms.find((r) => r.id === game.state.realm)?.name ?? '';
 }
@@ -151,7 +165,7 @@ function render() {
     return show('ending', screens.endingScreen({ ending, state, realmName: realmName() }));
   }
   const need = content.realms.find((r) => r.id === state.realm)?.need;
-  const top = { state: { ...state, need }, realmName: realmName(), tab: ui.sub };
+  const top = { state: { ...state, need }, realmName: realmName(), tab: ui.sub, bumps: statusBumps(state) };
   if (TABS.includes(ui.sub)) {
     const views = { bag: () => screens.bagScreen(bagOf()), journal: () => screens.journalScreen(journalOf()), people: () => screens.peopleScreen(peopleOf()), map: () => screens.mapScreen(mapOf()) };
     return show('turn', screens.withNav(top, views[ui.sub]()), `tab-${ui.sub}`);

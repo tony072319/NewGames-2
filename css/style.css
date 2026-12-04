@@ -1,7 +1,9 @@
+/* LXGW WenKai TC centres 。，、 in the box (traditional style); borrow simplified-Chinese punctuation from a local font */
+@font-face { font-family: "FG Punct"; src: local("Songti SC"), local("STSong"), local("SimSun"), local("Noto Serif CJK SC"), local("Source Han Serif SC"), local("Noto Sans CJK SC"), local("PingFang SC"), local("Microsoft YaHei"); unicode-range: U+3001-3002, U+FF01, U+FF0C, U+FF1A-FF1B, U+FF1F; }
 /* Conventions for every screen live here. Screens use these properties only. */
 :root {
   --font-body: "Noto Serif SC", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", "SimSun", serif;
-  --font-say: "LXGW WenKai TC", "Kaiti SC", "STKaiti", "KaiTi", "楷体", "Noto Serif SC", serif;
+  --font-say: "FG Punct", "LXGW WenKai TC", "Kaiti SC", "STKaiti", "KaiTi", "楷体", "Noto Serif SC", serif;
   --font-title: "ZCOOL XiaoWei", "Noto Serif SC", "Songti SC", serif;
   --font-ui: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   --size-xs: 0.75rem;
@@ -737,3 +739,141 @@ textarea { width: 100%; min-height: 6rem; font: 0.9375rem/1.5 ui-monospace, mono
 }
 .credits > summary { cursor: pointer; }
 .credits > summary::after { content: " ▾"; color: var(--muted); }
+
+/* ======================================================================
+   Round three: the status panel in two tiers, the reading page, choices with weight.
+   ====================================================================== */
+
+/* ---- status: first tier (age, realm, years left, cultivation), second tier (six cells) ---- */
+.status { padding: var(--gap-2) var(--gap-3) var(--gap-2); line-height: 1.45; --up-on-ink: #9ad6a3; --down-on-ink: #f39a8a; }
+.st-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-2); font-size: var(--size-xs); }
+.st-top strong { display: flex; align-items: center; gap: var(--gap-2); min-width: 0; font-size: var(--size-s); letter-spacing: 0.06em; }
+.st-life { flex: 0 0 auto; font-family: var(--font-title); font-weight: normal; font-size: 0.6875rem; letter-spacing: 0.1em; color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); border-radius: 0.15rem; padding: 0 0.3em; line-height: 1.5; }
+.status .year { color: var(--on-ink-muted); white-space: nowrap; }
+.st-main { display: flex; align-items: baseline; gap: var(--gap-2); margin-top: 1px; }
+.st-age { font-size: var(--size-s); white-space: nowrap; }
+.st-age b { font-family: var(--font-title); font-weight: normal; font-size: 1.5rem; line-height: 1.15; color: var(--on-ink); }
+.status .realm { font-family: var(--font-title); font-weight: normal; font-size: 1.05rem; letter-spacing: 0.12em; color: var(--gold); border-radius: 0.2rem; padding: 0 0.15em; white-space: nowrap; }
+.st-span { position: relative; margin-left: auto; font-size: var(--size-s); white-space: nowrap; border-radius: 0.2rem; padding: 0 0.15em; }
+.st-span b { font-family: var(--font-title); font-weight: normal; font-size: 1.2rem; color: var(--on-ink); }
+.st-cult { position: relative; display: flex; align-items: center; gap: var(--gap-2); font-size: var(--size-xs); border-radius: 0.2rem; }
+.st-cult .bar { flex: 1; margin: 0; height: 0.3rem; }
+.st-num { min-width: 4.6em; text-align: right; color: var(--on-ink); font-variant-numeric: tabular-nums; }
+.st-attrs { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: var(--gap-2); padding-top: var(--gap-1); border-top: 1px solid color-mix(in srgb, var(--on-ink) 12%, transparent); }
+.st-cell { position: relative; display: flex; flex-direction: column; align-items: center; line-height: 1.2; padding: 3px 0 1px; border-radius: 0.2rem; }
+.st-cell + .st-cell { border-left: 1px solid color-mix(in srgb, var(--on-ink) 9%, transparent); }
+.st-cell span { font-size: 0.6875rem; letter-spacing: 0.08em; color: var(--on-ink-muted); white-space: nowrap; }
+.st-cell b { font-family: var(--font-title); font-weight: normal; font-size: 1.15rem; color: var(--on-ink); font-variant-numeric: tabular-nums; }
+.st-cell.stones { border-left-color: color-mix(in srgb, var(--gold) 35%, transparent); }
+.st-cell.stones b { color: var(--gold); }
+
+/* a value that just moved: it glows, and a small tag says by how much */
+.status .bump { --flash: var(--gold); }
+.status .bump.up { --flash: var(--up-on-ink); }
+.status .bump.down { --flash: var(--down-on-ink); }
+.st-cell.bump b, .st-span.bump b, .st-cult.bump .st-num, .status .realm.bump { color: var(--flash); }
+.status .delta { position: absolute; top: -0.5rem; right: 0; z-index: 1; font-family: var(--font-ui); font-style: normal; font-weight: 700; font-size: 0.6875rem; line-height: 1.35; padding: 0 0.3em; border-radius: 999px; color: var(--ink); background: var(--flash); pointer-events: none; }
+.st-cell .delta { right: 1px; }
+.st-cult .delta { top: -0.75rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .status .bump { animation: bump-glow 2.4s ease-out both; }
+  .status .delta { animation: delta-rise 2.8s ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) { .status .bump { background: color-mix(in srgb, var(--flash) 16%, transparent); } }
+@keyframes bump-glow { 0%, 35% { background: color-mix(in srgb, var(--flash) 26%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--flash) 55%, transparent); } 100% { background: transparent; box-shadow: none; } }
+@keyframes delta-rise { 0% { opacity: 0; transform: translateY(5px); } 10%, 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px); } }
+
+/* 眼下: a paper slip hung under the panel, with a cinnabar head */
+.status .goal { display: flex; align-items: stretch; gap: 0; margin-top: var(--gap-2); padding: 0; border-left: none; border-radius: 0.2rem; overflow: hidden;
+  background: var(--grain), color-mix(in srgb, var(--gold) 14%, var(--paper)); box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
+.status .goal .goal-tag { position: relative; display: flex; align-items: center; flex: 0 0 auto; margin: 0; padding: 0 0.45em 0 0.95em; border-radius: 0; font-size: var(--size-xs); letter-spacing: 0.2em; line-height: 1.4; }
+.status .goal .goal-tag::before { content: ""; position: absolute; left: 0.3em; top: 50%; width: 0.3em; height: 0.3em; margin-top: -0.15em; border-radius: 50%; background: color-mix(in srgb, var(--paper) 85%, transparent); }
+.status .goal .goal-text { flex: 1; min-width: 0; padding: 0.2rem var(--gap-3); color: var(--fg); font-size: 0.9375rem; line-height: 1.5; }
+
+/* ---- the reading page ---- */
+.story { line-height: 1.85; }
+.story p + p { margin-top: 0.7em; }
+.story p.lede { text-indent: 0; }
+.story p.lede::first-letter { float: left; font-family: var(--font-body); font-weight: 700; font-size: 2.6em; line-height: 1; margin: 0.12em 0.14em 0 0; color: var(--accent); }
+.story p.speech { text-indent: 0; padding-left: 0.8em; border-left: 2px solid color-mix(in srgb, var(--say) 38%, transparent); }
+.say { font-size: 1em; }
+.story-card { padding: var(--gap-6) calc(var(--gap-4) + 0.25rem); }
+.result-card { padding: var(--gap-4) calc(var(--gap-4) + 0.25rem); }
+
+/* the birth line: a slim note, not a whole card */
+.origin-card { display: flex; align-items: baseline; gap: var(--gap-2); margin: 0 0 var(--gap-3); padding: var(--gap-2) var(--gap-3); border-left: 3px solid var(--time); border-radius: 0 var(--radius) var(--radius) 0; background: color-mix(in srgb, var(--time) 7%, transparent); }
+.origin-card .prose { flex: 1; min-width: 0; font-size: 0.95em; line-height: 1.75; }
+.origin-tag, .echo-tag, .because-tag, .picked-tag { flex: 0 0 auto; display: inline-block; font-family: var(--font-title); font-weight: normal; font-size: 0.6875rem; letter-spacing: 0.12em; line-height: 1.6; padding: 0 0.3em 0 0.42em; border-radius: 0.15rem; }
+.origin-tag { color: var(--on-accent); background: var(--time); }
+
+/* 前情 / 前世: a side note in the margin of the page */
+.echo { margin-top: var(--gap-4); padding: var(--gap-2) var(--gap-3) var(--gap-3); border: 1px dashed color-mix(in srgb, var(--time) 45%, transparent); border-left: 3px solid var(--time); border-radius: 0 var(--radius) var(--radius) 0; background: color-mix(in srgb, var(--time) 6%, transparent); }
+.echo.past { border-color: color-mix(in srgb, var(--past) 45%, transparent); border-left-color: var(--past); background: color-mix(in srgb, var(--past) 7%, transparent); }
+.echo-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--gap-1) var(--gap-2); margin-bottom: var(--gap-1); }
+.echo-tag { margin: 0; }
+.echo-src { margin: 0; font-family: var(--font-say); font-size: var(--size-s); line-height: 1.5; }
+.echo .story p { font-size: 0.97em; }
+
+/* ---- choices: a stem seal, the words, then the odds on a ruled line ---- */
+.choice.opt { display: flex; align-items: flex-start; gap: var(--gap-3); padding: var(--gap-3) var(--gap-4) var(--gap-3) var(--gap-3); line-height: 1.65; }
+.choice.opt::before { content: none; }
+.stem { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 1.55rem; height: 1.55rem; margin-top: 0.15rem; font-family: var(--font-title); font-size: var(--size-s); line-height: 1; color: var(--accent); border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent); border-radius: 0.2rem; transform: rotate(-3deg); background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.opt-body { flex: 1; min-width: 0; display: block; }
+.choice.opt small { padding-left: 0; }
+.choice.opt .tag { display: inline-block; margin-left: var(--gap-2); padding: 0 0.35em; font-size: var(--size-xs); line-height: 1.5; border: 1px solid currentColor; border-radius: 0.15rem; vertical-align: 0.12em; }
+.choice.opt .odds { display: flex; align-items: center; flex-wrap: wrap; gap: var(--gap-1) var(--gap-2); margin-top: var(--gap-2); padding-top: var(--gap-2); border-top: 1px dashed var(--rule); font-size: var(--size-xs); color: var(--fg); }
+.odds-attr { font-family: var(--font-title); letter-spacing: 0.12em; padding: 0 0.3em 0 0.42em; line-height: 1.6; border: 1px solid color-mix(in srgb, var(--fg) 45%, transparent); border-radius: 0.15rem; }
+.ticks { display: inline-flex; gap: 2px; }
+.ticks i { width: 0.42rem; height: 0.72rem; border-radius: 1px; background: color-mix(in srgb, var(--fg) 13%, transparent); }
+.ticks i.on { background: color-mix(in srgb, var(--gold) 70%, var(--accent)); }
+.ticks.hi i.on { background: var(--up); }
+.ticks.lo i.on { background: var(--down); }
+.odds-text { font-weight: 600; letter-spacing: 0.05em; }
+.choice.opt small.line { margin-top: 1px; font-size: 0.6875rem; line-height: 1.5; color: var(--muted); }
+.choice.opt small.because { display: flex; align-items: baseline; gap: var(--gap-2); margin-top: var(--gap-2); font-family: var(--font-say); font-size: var(--size-s); line-height: 1.5; color: var(--time); }
+.because-tag { color: var(--on-accent); background: var(--time); }
+.choice.cause-choice { border-left: 3px solid var(--time); }
+/* 〔前世〕: green paper, a green stem, a band down the left */
+.choice.opt.past-choice { border-left: 3px solid var(--past); }
+.choice.opt.past-choice .stem { color: var(--past); border-color: color-mix(in srgb, var(--past) 70%, transparent); background: color-mix(in srgb, var(--past) 10%, transparent); }
+.choice.opt .tag.past { color: var(--on-accent); background: var(--past); border-color: var(--past); }
+.choice.opt.risk-choice .stem { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.choice.opt .tag.risk { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  #app.ink-in .options .opt { animation: opt-in 0.4s ease-out both; }
+  #app.ink-in .options .opt:nth-child(2) { animation-delay: 0.06s; }
+  #app.ink-in .options .opt:nth-child(3) { animation-delay: 0.12s; }
+  #app.ink-in .options .opt:nth-child(n+4) { animation-delay: 0.18s; }
+}
+@keyframes opt-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ---- the check: die, what was tested, the outcome pressed like a seal ---- */
+.verdict { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--gap-3); text-align: left; padding: var(--gap-3) var(--gap-4); }
+.verdict-body { display: flex; flex-direction: column; min-width: 0; }
+.verdict-what { font-family: var(--font-title); font-size: var(--size-m); letter-spacing: 0.12em; line-height: 1.4; }
+.verdict .vs { margin-left: var(--gap-2); font-family: var(--font-ui); letter-spacing: 0; font-size: var(--size-xs); opacity: 0.85; }
+.verdict small { text-align: left; margin-top: 2px; line-height: 1.5; }
+.verdict b.verdict-seal { margin: 0; padding: 0.1em 0.3em 0.1em 0.45em; font-family: var(--font-brush); font-size: 1.3rem; letter-spacing: 0.15em; line-height: 1.25; white-space: nowrap; border: 2px solid currentColor; border-radius: 0.3rem; transform: rotate(-6deg); box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 18%, transparent); }
+@media (prefers-reduced-motion: no-preference) { .verdict-seal { animation: stamp 0.45s 0.7s ease-out both; } }
+.verdict.fumble b.verdict-seal { border-color: #fff; }
+
+/* ---- after a choice: what you chose, then what came of it ---- */
+.picked { display: flex; align-items: baseline; gap: var(--gap-2); margin-top: var(--gap-2); font-family: var(--font-say); font-size: var(--size-s); line-height: 1.6; color: var(--fg); }
+.picked-tag { color: var(--accent); border: 1px solid currentColor; }
+.recall summary { min-height: 2.25rem; }
+.recall summary::before { content: "▸"; margin-right: var(--gap-1); color: var(--accent); transition: transform 0.15s; }
+.recall[open] summary::before { transform: rotate(90deg); }
+.recall summary::-webkit-details-marker { display: none; }
+@media (max-width: 370px) {
+  .story-card { padding-left: var(--gap-4); padding-right: var(--gap-4); }
+  .st-cell span { letter-spacing: 0; }
+}
+/* keep the panel short: the story's first lines must show on the first screen */
+.st-top { line-height: 1.4; }
+.st-main { line-height: 1.15; margin-top: 2px; }
+.st-age b { font-size: 1.4rem; }
+.st-cult { line-height: 1.3; margin-top: 1px; }
+.st-attrs { margin-top: var(--gap-1); }
+.st-cell { line-height: 1.1; padding: 2px 0 0; }
+.st-cell b { font-size: 1.05rem; line-height: 1.2; }
+.status .goal .goal-text { font-weight: normal; }
