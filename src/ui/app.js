@@ -123,6 +123,7 @@ function render() {
     year: state ? state.startYear + (state.age - 12) : null,
     chapter: state?.chapter,
     here: state?.here,
+    age: state?.age,
   }));
   if (ui.sub === 'codex') {
     const pick = (list, got) => list.filter((x) => got[x.id]);

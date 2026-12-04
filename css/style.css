@@ -717,3 +717,23 @@ textarea { width: 100%; min-height: 6rem; font: 0.9375rem/1.5 ui-monospace, mono
 .map .compass circle { fill: none; stroke: var(--accent); stroke-width: 0.45; }
 .map .compass text { font-family: var(--font-title); font-size: 4px; fill: var(--accent); text-anchor: middle; }
 .region-card h3 { font-family: var(--font-title); letter-spacing: 0.15em; border-bottom: 1px dashed var(--rule); padding-bottom: var(--gap-2); }
+
+/* ---- visual QA fixes (0.4.11) ---- */
+/* the chapter card must leave the first lines of the story on the first screen */
+.chapter-art .art-frame, .chapter-art.drawn { aspect-ratio: 360 / 112; }
+.chapter-card { padding-bottom: var(--gap-2); }
+.chapter-card::after { margin-top: var(--gap-2); }
+.chapter-text { margin-top: -2.6rem; }
+.chapter-card h2 { font-size: 2rem; margin: 0; line-height: 1.25; }
+.chapter-card small, .chapter-card p { line-height: 1.5; }
+.chapter-card > .art-credit { margin-top: var(--gap-1); }
+/* the life line under an ending picture sits on paper, not on the painting */
+.ending-head > .note { margin-top: var(--gap-2); color: var(--fg); }
+/* the poster overlay hides the page beneath it */
+.poster-view { background: rgb(12 10 8 / 0.97); }
+/* light silk paintings glare on a dark page */
+@media (prefers-color-scheme: dark) {
+  .art-frame > img { filter: brightness(0.78) sepia(0.18) saturate(0.85); }
+}
+.credits > summary { cursor: pointer; }
+.credits > summary::after { content: " ▾"; color: var(--muted); }

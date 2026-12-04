@@ -33,6 +33,7 @@
     "p19": "duel"
   },
   "chapters": { "1": "youth", "2": "sect", "3": "road", "4": "calamity", "5": "sorrow" },
+  "chapterEnds": { "1": 14 },
   "chapterFirst": ["1", "4"],
   "endYear": 1240,
   "dead": "sorrow",

@@ -18,11 +18,14 @@ const SCALE = [146.83, 164.81, 185.0, 220.0, 246.94, 293.66, 329.63, 369.99, 440
 
 // Which mood fits where the player is. Death and the end of the world come first, then a
 // chapter that colours everything (the night of the massacre), then the place, then the chapter.
-export function pickMood(config, { phase, ending, year, chapter, here } = {}) {
+// A chapter's music stops at the age in chapterEnds (later chapters may not be written yet,
+// so the chapter number alone can stay at 1 for a whole life).
+export function pickMood(config, { phase, ending, year, chapter, here, age } = {}) {
   const c = config ?? {};
   if (phase === 'dead') return c.endings?.[ending] ?? c.dead ?? c.default;
   if (c.endYear != null && year >= c.endYear && c.moods?.end) return 'end';
-  const ch = chapter != null ? String(chapter) : null;
+  let ch = chapter != null ? String(chapter) : null;
+  if (ch && age != null && c.chapterEnds?.[ch] != null && age > c.chapterEnds[ch]) ch = null;
   if (ch && (c.chapterFirst ?? []).includes(ch) && c.chapters?.[ch]) return c.chapters[ch];
   return c.places?.[here] ?? (ch && c.chapters?.[ch]) ?? c.default;
 }

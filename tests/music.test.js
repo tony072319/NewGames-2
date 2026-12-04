@@ -30,6 +30,10 @@ test('music: places, chapters and endings only name moods that exist', () => {
 test('music: chapter one plays the youth piece wherever the player is', () => {
   assert.equal(pickMood(music, { phase: 'action', chapter: 1, here: 'p0', year: 1030 }), 'youth');
   assert.equal(pickMood(music, { phase: 'action', chapter: 1, here: 'p1', year: 1030 }), 'youth');
+  assert.equal(pickMood(music, { phase: 'action', chapter: 1, here: 'p1', year: 1001, age: 13 }), 'youth');
+  // Past 14 the chapter-one piece stops, even while later chapters are unwritten and the number stays 1.
+  assert.equal(pickMood(music, { phase: 'action', chapter: 1, here: 'p1', year: 1010, age: 20 }), music.places.p1);
+  assert.equal(pickMood(music, { phase: 'action', chapter: 1, here: 'p5', year: 1010, age: 20 }), 'sect');
   // Later chapters still follow the place.
   assert.equal(pickMood(music, { phase: 'action', chapter: 2, here: 'p0', year: 1040 }), 'town');
   assert.equal(pickMood(music, { phase: 'action', chapter: 4, here: 'p0', year: 1046 }), 'calamity');
