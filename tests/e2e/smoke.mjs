@@ -79,7 +79,11 @@ try {
   while ((await screen()) !== 'ending') {
     if (++steps > 500) fail('life did not end within 500 steps');
     if (await has('[data-action="celebrate-close"]')) { celebrated += 1; await click('[data-action="celebrate-close"]'); continue; }
-    if (await has('[data-action="option"]')) await click('[data-action="option"]');
+    // The years that ran by themselves come on a page of their own, never beside a choice.
+    if (await has('[data-action="log-next"]')) {
+      if (await has('[data-action="option"]')) fail('the years log shares a screen with a choice');
+      await click('[data-action="log-next"]');
+    } else if (await has('[data-action="option"]')) await click('[data-action="option"]');
     else if (await has('[data-action="next"]')) await click('[data-action="next"]');
     else if (await has('[data-action="act"]')) await click('[data-action="act"]');
     else fail('nothing to click on screen ' + (await screen()));

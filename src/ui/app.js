@@ -149,6 +149,12 @@ function render() {
   const prelude = phase === 'event' && Boolean(state.current?.prelude) && ev?.kind !== 'scene';
   // What you set out to do, as the first line of the scene it led to.
   const lead = phase === 'event' && act && ev?.kind !== 'scene' ? act.lead : null;
+  // The years that ran by themselves get a page of their own, so a major event never
+  // shares the screen with them, and nothing seems to cut in on the player's own choice.
+  const logKey = `${state.turn}-${state.current?.event ?? ''}`;
+  if (phase === 'event' && game.autoLog().length && ui.logSeen !== logKey) {
+    return show('turn', screens.withNav(top, screens.yearsScreen(game.autoLog())), `years-${logKey}`);
+  }
   show('turn', screens.turnScreen({
     ...top, phase, intro: ui.intro,
     actions: game.actions(), view: game.view(), result: game.result(), lastText: ui.lastText, lastOption: ui.lastOption,
@@ -231,6 +237,7 @@ const handlers = {
     const view = game.view();
     if (game.choose(el.dataset.id)) { ui.lastText = view?.text ?? ''; ui.lastOption = view?.options.find((o) => o.id === el.dataset.id)?.text ?? ''; }
   },
+  'log-next'() { const st = game.state; ui.logSeen = `${st.turn}-${st.current?.event ?? ''}`; },
   'next'() { if (game.next()) { ui.lastText = ''; ui.lastOption = ''; } },
   'to-reincarnate'() { ui.sub = 'reincarnate'; },
   'carry'(el) { game.reincarnate({ type: el.dataset.type, id: el.dataset.id }); ui.sub = null; },

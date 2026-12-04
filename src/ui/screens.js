@@ -192,10 +192,8 @@ export function turnScreen(vm) {
       </div>`;
   } else if (vm.phase === 'event') {
     body = `
-      ${yearsLog(vm.autoLog)}
       ${vm.chapterCard ? chapterCard(vm.chapterCard) : ''}
       ${vm.intro ? `<section class="card origin-card"><span class="echo-tag">出身</span><div class="prose story">${paras(vm.intro)}</div></section>` : ''}
-      ${vm.prelude && !vm.chapterCard ? `<p class="detour">${vm.preludeKind === 'chronicle' ? '这一年，出了一件大事。' : '还没等你拿定主意做什么，这件事先来了。'}</p>` : ''}
       ${vm.view.cause ? `<p class="detour cause">接着前情：${esc(vm.view.cause.say ?? '')}</p>` : ''}
       ${(vm.actionChanges ?? []).length ? `<div class="aside">${chips(vm.actionChanges)}</div>` : ''}
       <section class="story-card">${vm.lead ? `<p class="lead">${esc(vm.lead)}</p>` : ''}<div class="prose story">${paras(vm.view.body ?? vm.view.text)}</div>
@@ -227,6 +225,12 @@ function verdict(c) {
     <div class="verdict-row"><span>${esc(ATTR_NAMES[c.attr] ?? '')}判定</span>${dice}${c.chance != null ? `<span class="vs">成功线 ${esc(c.chance)}</span>` : ''}<b>${name}</b></div>
     ${c.roll != null ? `<small>${c.roll <= c.chance ? `掷出 ${esc(c.roll)}，不超过 ${esc(c.chance)}` : `掷出 ${esc(c.roll)}，超过了 ${esc(c.chance)}`}${(c.mods ?? []).length ? `　加成：${c.mods.map((m) => `${esc(m.label)}${signedNum(m.add)}`).join('、')}` : ''}</small>` : ''}
   </div>`;
+}
+
+// The years that ran by themselves, on a page of their own before what comes next.
+export function yearsScreen(log) {
+  return `${yearsLog(log)}
+    <div class="stack" style="margin-top: var(--gap-6)"><button class="primary" data-action="log-next">继续</button></div>`;
 }
 
 // The years that went by on their own: a line each.
