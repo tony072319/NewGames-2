@@ -142,7 +142,7 @@ export const CARDS = [
     right: { label: '自己服下', fx: { x: 18, r: -10 } },
   },
   {
-    id: 'bribe', who: '陆青 · 二弟子',
+    id: 'bribe', who: '陆青 · 二弟子', also: ['shen'],
     text: '“掌门，大师兄私下收外门弟子的孝敬，一人一个月五块灵石。这事……您管不管？”',
     left: { label: '装作不知道', fx: { r: -6, m: -3, l: 3 }, aff: { lu: -1, shen: 1 } },
     right: { label: '当众罚沈砚', fx: { r: 8, m: 3 }, aff: { lu: 1, shen: -2 }, set: 'shen_punished' },
@@ -270,7 +270,7 @@ export const CARDS = [
     right: { label: '去', fx: { m: 14, x: -6, r: 3 } },
   },
   {
-    id: 'marriage', who: '青松观 · 观主',
+    id: 'marriage', who: '青松观 · 观主', also: ['shen'],
     text: '“我家闺女看上了贵派大弟子。两家结个亲，往后这山头，咱们就是一家人。”',
     left: { label: '修道之人，不谈此事', fx: { r: -4, x: 5, m: -3 }, aff: { shen: -1 } },
     right: { label: '好事', fx: { m: 8, r: 5, l: -8 }, aff: { shen: 1 } },

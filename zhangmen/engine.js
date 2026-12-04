@@ -72,7 +72,8 @@ export function eligible(card, s, meta = {}) {
   if (card.trial !== undefined) return false;
   if (card.once && s.used[card.id]) return false;
   const who = npcOf(card);
-  if (who && (who === s.heir.id || (meta.served || []).includes(who))) return false;
+  // also：卡里讲到、但不是说话人的弟子，他当了掌门或已故，这张卡也不再出
+  for (const w of [who, ...(card.also || [])]) if (w && (w === s.heir.id || (meta.served || []).includes(w))) return false;
   const q = card.req || {};
   if (q.has && !q.has.every((f) => s.flags[f])) return false;
   if (q.not && q.not.some((f) => s.flags[f])) return false;
