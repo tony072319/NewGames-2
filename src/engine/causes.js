@@ -43,11 +43,14 @@ export function causeOf(state, when) {
 }
 
 // After a choice: remember it as the source of every mark it left, and say what will come of it.
+// The note quotes the choice in 「」, so a choice already in quotes loses its own pair.
+const bare = (t) => t.replace(/^[「“"](.*)[」”"]$/s, '$1');
+
 export function recordChoice(ctx, option, effects, { auto = false } = {}) {
   const { state, content } = ctx;
   if (!option) return [];
   state.marks ??= {};
-  const src = { age: state.age, turn: state.turn, text: renderText(option.text, state), h: state.history.length, ...(auto ? { auto: true } : {}) };
+  const src = { age: state.age, turn: state.turn, text: bare(renderText(option.text, state)), h: state.history.length, ...(auto ? { auto: true } : {}) };
   const read = readIndex(content);
   const hints = [];
   const npcName = (id) => content.npcs?.find((n) => n.id === id)?.name;

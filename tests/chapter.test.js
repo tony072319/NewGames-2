@@ -41,3 +41,10 @@ test('a chapter with its own pool draws everyday events only from it', async () 
   const seen = new Set(Array.from({ length: 40 }, () => pickEvent(ctx, 'a1').id));
   assert.ok(seen.has('old_a') || seen.has('old_b'));
 });
+
+test('a quoted choice is not double-quoted when a later scene names it', async () => {
+  const { recordChoice } = await import('../src/engine/causes.js');
+  const ctx = makeCtx();
+  recordChoice(ctx, { id: 'x', text: '「上回你也是这么说的」' }, [{ flag: 'zz', set: true }]);
+  assert.equal(ctx.state.marks['flag:zz'].text, '上回你也是这么说的');
+});
