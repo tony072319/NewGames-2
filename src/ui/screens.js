@@ -195,7 +195,7 @@ export function turnScreen(vm) {
       ${yearsLog(vm.autoLog)}
       ${vm.chapterCard ? chapterCard(vm.chapterCard) : ''}
       ${vm.intro ? `<section class="card origin-card"><span class="echo-tag">出身</span><div class="prose story">${paras(vm.intro)}</div></section>` : ''}
-      ${vm.prelude ? `<p class="detour">${vm.preludeKind === 'chronicle' ? '这一年，出了一件大事。' : '还没等你拿定主意做什么，这件事先来了。'}</p>` : ''}
+      ${vm.prelude && !vm.chapterCard ? `<p class="detour">${vm.preludeKind === 'chronicle' ? '这一年，出了一件大事。' : '还没等你拿定主意做什么，这件事先来了。'}</p>` : ''}
       ${vm.view.cause ? `<p class="detour cause">接着前情：${esc(vm.view.cause.say ?? '')}</p>` : ''}
       ${(vm.actionChanges ?? []).length ? `<div class="aside">${chips(vm.actionChanges)}</div>` : ''}
       <section class="story-card">${vm.lead ? `<p class="lead">${esc(vm.lead)}</p>` : ''}<div class="prose story">${paras(vm.view.body ?? vm.view.text)}</div>

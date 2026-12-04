@@ -1,5 +1,5 @@
 [
-  {"id":"farmer","name":"农家子","text":"你生在青石镇外的一户农家，十二岁这年，已经能下地干一整天的活。","weight":10,"effects":[]},
+  {"id":"farmer","name":"农家子","text":"青石镇东坡，一户种着三亩地的人家。你十二岁。","weight":10,"effects":[]},
   {"id":"merchant","retired":true,"name":"商贾庶子","text":"你是镇上布商的庶出孩子，吃穿不愁，手里攒着十两体己，却也没人指望你继承家业。","when":{"all":[{"attr":"jiashi","gte":5},{"not":{"talent":"t_orphan"}}]},"weight":20,"effects":[{"stat":"stones","add":10}]},
   {"id":"servant","retired":true,"name":"杂役之后","text":"你爹是山上宗门的杂役，你自小在山脚长大，远远见过御剑的人影。","when":{"all":[{"attr":"qiyun","gte":5},{"not":{"talent":"t_orphan"}}]},"weight":15,"effects":[{"flag":"knows_sect","set":true}]},
   {"id":"fallen_house","retired":true,"name":"没落世家","text":"你家祖上出过一任知县，如今只剩一座漏雨的三进老宅和满祠堂的牌位。十二岁这年，你爹又当掉一幅字画，换回八两银子，仍叮嘱你出门要穿长衫。","when":{"all":[{"attr":"jiashi","gte":7},{"not":{"talent":"t_orphan"}}]},"weight":20,"effects":[{"stat":"stones","add":8}]},
