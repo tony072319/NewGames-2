@@ -2,14 +2,19 @@
 // so a missing or broken image file falls back to ink instead of an empty frame.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-let ART = { title: null, chapters: {}, places: {} };
+let ART = { title: null, chapters: {}, places: {}, endings: {}, breakthrough: null };
 export function setArt(art) {
-  ART = { title: art?.title ?? null, chapters: art?.chapters ?? {}, places: art?.places ?? {} };
+  const obj = (x) => (x && typeof x === 'object' ? x : {});
+  ART = { title: art?.title ?? null, chapters: obj(art?.chapters), places: obj(art?.places), endings: obj(art?.endings), breakthrough: art?.breakthrough ?? null };
 }
 const usable = (a) => (a && typeof a.src === 'string' && a.src ? a : null);
 export const titleArt = () => usable(ART.title);
 export const chapterArt = (n) => usable(ART.chapters?.[String(n)]);
 export const placeArt = (id) => usable(ART.places?.[id]);
+// An ending's own picture; failing that, the picture of the chapter the life ended in.
+// Null when neither exists, and the caller draws the chapter's ink scene instead.
+export const endingArt = (id, chapter) => usable(ART.endings?.[id]) ?? (chapter != null ? chapterArt(chapter) : null);
+export const breakthroughArt = () => usable(ART.breakthrough);
 
 // A brushy edge for ink shapes: turbulence pushes the outline about a little.
 const brush = (id, scale = 3, freq = 0.035) => `<filter id="${id}" x="-5%" y="-5%" width="110%" height="110%">
@@ -107,6 +112,38 @@ const STRIP = () => `<svg class="ink-strip" viewBox="0 0 360 40" preserveAspectR
   <path class="t2" d="M0 40 V32 Q60 22 120 30 T240 28 Q300 22 360 30 V40Z"/></svg>`;
 
 export const chapterScene = (n) => (SCENES[n] ?? SCENES[1])();
+// The ending falls back to the ink scene of the chapter the life ended in (余生 if unknown).
+export const endingScene = (chapter) => (SCENES[chapter] ?? SCENES[5])();
+
+// A breakthrough: peaks in a sea of cloud, gold light behind them, and a brushed circle
+// (圆相) drawn round it all. Always shown on the dark overlay, so it has its own colours.
+export const breakthroughScene = () => `<svg class="ink-scene scene-bt" viewBox="0 0 200 200" aria-hidden="true">
+  <defs>${brush('br-bt', 4, 0.05)}
+    <radialGradient id="bt-glow" cx="0.5" cy="0.46" r="0.5"><stop offset="0" class="glow-0"/><stop offset="0.55" class="glow-1"/><stop offset="1" class="glow-2"/></radialGradient></defs>
+  <circle cx="100" cy="100" r="96" fill="url(#bt-glow)"/>
+  <g class="rays">${Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; const c = Math.cos(a), d = Math.sin(a); return `<path d="M${(100 + c * 34).toFixed(1)} ${(92 + d * 34).toFixed(1)} L${(100 + c * 80).toFixed(1)} ${(92 + d * 80).toFixed(1)}"/>`; }).join('')}</g>
+  <circle class="orb" cx="100" cy="92" r="22"/>
+  <g filter="url(#br-bt)">
+    <path class="peak-far" d="M24 150 L52 112 L68 128 L92 84 L112 120 L130 100 L150 126 L176 106 L190 150Z"/>
+    <path class="peak" d="M70 156 C80 128 88 108 98 92 C108 110 116 130 130 156Z"/>
+    <g class="sea"><path d="M4 146 Q30 134 56 144 T108 140 T160 146 T200 138 V170 H4Z"/><path d="M0 162 Q36 150 72 160 T144 158 T200 156 V200 H0Z"/></g>
+  </g>
+  <path class="enso" pathLength="100" d="M150 40 C120 14 62 16 34 52 C8 86 18 146 62 172 C104 196 160 182 182 140 C198 108 188 70 160 48"/>
+</svg>`;
+
+// A small cloud-scroll divider for album pages (册页).
+export const cloudBand = () => `<div class="cloud-band" aria-hidden="true"><svg viewBox="0 0 240 16" preserveAspectRatio="none"><path class="ink-line" d="M0 8 H92"/><path class="curl" d="M96 11 C96 5 104 4 106 8 C107 2 117 1 118 7 C119 2 130 2 132 8 C134 4 144 5 144 11 M106 8 C108 11 112 11 112 8 M118 7 C119 10 124 11 124 8"/><path class="ink-line" d="M148 8 H240"/></svg></div>`;
+
+// Ink scenery for the map: small hills, pines and ripples placed where no region sits.
+// Coordinates are in the map's own 100 × 130 viewBox.
+const HILL = (x, y, s = 1) => `<path class="m-hill" d="M${x - 9 * s} ${y} Q${x - 4 * s} ${y - 9 * s} ${x} ${y - 11 * s} Q${x + 3 * s} ${y - 6 * s} ${x + 5 * s} ${y - 7 * s} Q${x + 8 * s} ${y - 3 * s} ${x + 10 * s} ${y}Z"/>`;
+const PINE = (x, y) => `<path class="m-pine" d="M${x} ${y} v-5 M${x - 2} ${y - 2} h4 M${x - 1.5} ${y - 3.6} h3"/>`;
+const WAVE = (x, y) => `<path class="m-wave" d="M${x} ${y} q2 -1.6 4 0 t4 0 t4 0"/>`;
+export const mapScenery = () => `<g class="map-scenery" aria-hidden="true">
+  ${HILL(14, 50, 1.1)}${HILL(24, 56, 0.7)}${HILL(88, 30, 0.9)}${HILL(94, 36, 0.6)}${HILL(58, 22, 0.8)}${HILL(28, 30, 0.7)}${HILL(14, 110, 1)}${HILL(46, 120, 0.8)}${HILL(90, 82, 0.8)}
+  ${PINE(56, 60)}${PINE(59, 62)}${PINE(20, 98)}${PINE(24, 100)}${PINE(80, 70)}${PINE(10, 70)}
+  ${WAVE(72, 124)}${WAVE(88, 104)}${WAVE(64, 110)}${WAVE(4, 40)}
+</g>`;
 export const titleScene = () => TITLE();
 
 export const credit = (a) => (a.name || a.credit ? `<figcaption class="art-credit">图：${esc([a.name, a.credit].filter(Boolean).join(' · '))}</figcaption>` : '');

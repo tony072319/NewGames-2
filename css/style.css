@@ -579,3 +579,141 @@ textarea { width: 100%; min-height: 6rem; font: 0.9375rem/1.5 ui-monospace, mono
 .place-art.failed .art-frame { aspect-ratio: auto; height: 2.75rem; -webkit-mask-image: none; mask-image: none; }
 .place-art.failed > .place-name { top: auto; bottom: var(--gap-1); }
 .art-frame > .ink-strip { -webkit-mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent); }
+
+/* ======================================================================
+   Round two: a brush face for big titles, breakthrough picture, album pages.
+   ====================================================================== */
+
+/* ---- brush titles: Ma Shan Zheng (SIL OFL), cut down to title characters (fonts/) ---- */
+@font-face { font-family: "Fangu Brush"; src: url("../fonts/fangu-brush.woff2") format("woff2"); font-display: swap; }
+:root { --font-brush: "Fangu Brush", var(--font-title); }
+.title-art h1, .screen-title, .chapter-card h2, .celebrate-realm, .ending-name { font-family: var(--font-brush); }
+.title-art h1 { font-size: 3.6rem; }
+.screen-title { font-size: 1.6rem; }
+
+/* ---- breakthrough: a round window of light, then the realm's name ---- */
+.celebrate { overflow-y: auto; }
+.celebrate-inner { margin: auto; padding: var(--gap-4) 0; }
+.celebrate-moon { position: relative; width: min(13rem, 56vw); aspect-ratio: 1; margin: var(--gap-4) auto 0; border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent), 0 0 0 6px color-mix(in srgb, var(--ink) 80%, transparent), 0 0 0 7px color-mix(in srgb, var(--gold) 28%, transparent), 0 0 48px color-mix(in srgb, var(--gold) 30%, transparent); }
+.celebrate-moon .art, .celebrate-moon .art-frame { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+.celebrate-moon .art { position: relative; }
+.celebrate-moon .ink-scene { -webkit-mask-image: none !important; mask-image: none !important; }
+.celebrate-moon .art.drawn > .ink-scene, .celebrate-moon .art-frame > .ink-scene { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+.celebrate-moon .art-frame > img { filter: sepia(0.2) saturate(0.85) brightness(0.92); }
+.celebrate-moon::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, transparent 58%, color-mix(in srgb, var(--ink) 55%, transparent)); }
+.celebrate-realm { font-size: 4.2rem; line-height: 1.2; margin: calc(-1 * var(--gap-4)) 0 var(--gap-3); position: relative; text-shadow: 0 0 6px var(--ink), 0 0 30px color-mix(in srgb, var(--gold) 60%, transparent); }
+.celebrate .seal { margin-bottom: var(--gap-3); }
+.celebrate-line { margin-bottom: var(--gap-3); }
+.celebrate-inner > .art-credit { color: var(--on-ink-muted); text-align: center; margin-top: var(--gap-3); }
+.celebrate-inner.art-failed > .art-credit { display: none; }
+/* the drawn scene: gold light, dark peaks, white cloud sea, a brushed circle */
+.scene-bt .glow-0 { stop-color: var(--gold); stop-opacity: 0.6; }
+.scene-bt .glow-1 { stop-color: var(--gold); stop-opacity: 0.16; }
+.scene-bt .glow-2 { stop-color: var(--gold); stop-opacity: 0; }
+.scene-bt .rays path { stroke: var(--gold); stroke-opacity: 0.3; stroke-width: 0.8; stroke-linecap: round; }
+.scene-bt .orb { fill: color-mix(in srgb, var(--gold) 80%, #fff); filter: drop-shadow(0 0 8px var(--gold)); }
+.scene-bt .peak-far { fill: color-mix(in srgb, var(--gold) 20%, var(--ink)); }
+.scene-bt .peak { fill: color-mix(in srgb, var(--gold) 8%, var(--ink)); }
+.scene-bt .sea path { fill: color-mix(in srgb, var(--on-ink) 82%, transparent); stroke: color-mix(in srgb, var(--gold) 45%, transparent); stroke-width: 0.8; }
+.scene-bt .sea path + path { fill: color-mix(in srgb, var(--on-ink) 92%, transparent); }
+.scene-bt .enso { fill: none; stroke: var(--gold); stroke-width: 3.4; stroke-linecap: round; opacity: 0.85; stroke-dasharray: 100; }
+@media (prefers-reduced-motion: no-preference) {
+  .celebrate-moon { animation: ink-bloom 1.3s ease-out both; }
+  .scene-bt .enso { animation: enso-draw 1.6s 0.35s ease-out both; }
+  .celebrate-realm { animation: rise 1.1s 0.3s ease both; }
+  .celebrate .seal { animation: stamp 0.5s 0.9s ease-out both; }
+  .celebrate-line, .celebrate-gain { animation: fade-in 0.8s 1s ease both; }
+}
+@keyframes ink-bloom { from { opacity: 0; transform: scale(0.84); filter: blur(10px); } 60% { opacity: 1; } to { opacity: 1; transform: none; filter: none; } }
+@keyframes enso-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes stamp { from { opacity: 0; transform: scale(1.5) rotate(-8deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .celebrate-moon, .scene-bt .enso, .celebrate .seal, .celebrate-line, .celebrate-gain { animation: none; } }
+
+/* ---- album pages (行囊, 日记, 人物, 舆图): one mounted sheet per section ---- */
+.leaf-head { display: grid; justify-items: center; padding-top: var(--gap-2); }
+.leaf-head > .seal { width: 1.7rem; height: 1.7rem; font-size: var(--size-s); transform: rotate(-4deg); margin-bottom: calc(-1 * var(--gap-1)); }
+.leaf-head > .note { text-align: center; margin-top: var(--gap-1); }
+.leaf {
+  --corner: color-mix(in srgb, var(--accent) 80%, transparent);
+  position: relative; margin-top: var(--gap-3); padding: var(--gap-3) var(--gap-4); border: 1px solid var(--rule); border-radius: var(--radius); background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--corner), var(--corner)), linear-gradient(var(--corner), var(--corner)),
+    linear-gradient(var(--corner), var(--corner)), linear-gradient(var(--corner), var(--corner)),
+    var(--grain), var(--fibre);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
+  background-size: 1.1rem 2px, 2px 1.1rem, 1.1rem 2px, 2px 1.1rem, auto, auto;
+  background-position: left 0.35rem top 0.35rem, left 0.35rem top 0.35rem, right 0.35rem bottom 0.35rem, right 0.35rem bottom 0.35rem, 0 0, 0 0;
+  box-shadow: var(--shadow), inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--frame); }
+.ruled > li { padding: var(--gap-3) 0; }
+.ruled > li + li { border-top: 1px dashed var(--rule); }
+.leaf .empty { padding: var(--gap-4) 0; }
+.leaf-label { display: flex; align-items: center; gap: var(--gap-2); border: none; margin: 0; padding: var(--gap-6) 0 var(--gap-1); color: var(--fg); font-family: var(--font-title); letter-spacing: 0.2em; }
+.leaf-label > span { display: inline-flex; align-items: center; white-space: nowrap; }
+.leaf-label > span::before { content: ""; width: 0.25rem; height: 1.05em; margin-right: var(--gap-2); background: var(--accent); border-radius: 1px; }
+.cloud-band { flex: 1; min-width: 3rem; }
+.cloud-band svg { display: block; width: 100%; height: 0.9rem; overflow: visible; }
+.cloud-band .ink-line { stroke: var(--rule); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
+.cloud-band .curl { stroke: color-mix(in srgb, var(--accent) 75%, transparent); stroke-width: 1.3; fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.leaf-label + .rule { margin-top: var(--gap-2); }
+
+/* bag */
+.purse.leaf { display: flex; align-items: center; gap: var(--gap-3); margin-top: var(--gap-4); }
+.purse-icon { width: 2.6rem; height: 2.1rem; flex: 0 0 auto; }
+.purse-icon .ingot { fill: color-mix(in srgb, var(--item) 75%, var(--paper)); stroke: var(--item); stroke-width: 1; }
+.purse-icon .ingot-top { fill: color-mix(in srgb, var(--item) 45%, var(--paper)); }
+.purse-icon .coin { fill: color-mix(in srgb, var(--item) 55%, var(--paper)); stroke: var(--item); stroke-width: 1; }
+.purse-icon .coin-hole { fill: var(--paper); stroke: var(--item); stroke-width: 0.6; }
+.purse-name { font-family: var(--font-title); letter-spacing: 0.2em; color: var(--muted); }
+.purse.leaf b { margin-left: auto; font-family: var(--font-title); font-weight: normal; font-size: 1.9rem; line-height: 1; }
+.attr-card { display: flex; gap: var(--gap-3); align-items: flex-start; }
+.attr-seal { flex: 0 0 auto; writing-mode: vertical-rl; font-family: var(--font-title); font-size: 0.95rem; letter-spacing: 0.15em; line-height: 1; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 0.2rem; padding: 0.35rem 0.2rem; margin-top: 0.15rem; background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.attr-body { flex: 1; min-width: 0; }
+.attr-val { font-family: var(--font-title); font-weight: normal; font-size: 1.5rem; line-height: 1.2; }
+.ruled .item b { display: inline-flex; align-items: center; gap: var(--gap-2); }
+.ruled .item b::before { content: ""; width: 0.45rem; height: 0.45rem; background: var(--accent); transform: rotate(45deg); }
+
+/* people: seals in a single sheet */
+.ruled > .person { display: flex; }
+
+/* journal: the timeline sits inside the sheet */
+.journal.leaf { margin-top: var(--gap-4); padding: var(--gap-4) var(--gap-3) var(--gap-2) 2.1rem; border: 1px solid var(--rule);
+  background-image:
+    linear-gradient(var(--corner), var(--corner)), linear-gradient(var(--corner), var(--corner)),
+    linear-gradient(var(--corner), var(--corner)), linear-gradient(var(--corner), var(--corner)),
+    linear-gradient(to bottom, transparent, color-mix(in srgb, var(--fg) 30%, transparent) 1.5rem, color-mix(in srgb, var(--fg) 30%, transparent) calc(100% - 1.5rem), transparent),
+    var(--grain), var(--fibre);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
+  background-size: 1.1rem 2px, 2px 1.1rem, 1.1rem 2px, 2px 1.1rem, 2px 100%, auto, auto;
+  background-position: left 0.35rem top 0.35rem, left 0.35rem top 0.35rem, right 0.35rem bottom 0.35rem, right 0.35rem bottom 0.35rem, left 1.1rem top 0, 0 0, 0 0; }
+.journal.leaf li::before { left: calc(-0.9rem - 4px); }
+.journal.leaf li.beat::before { left: calc(-0.9rem - 2px); }
+.journal.leaf li.major::before { border-radius: 2px; transform: rotate(45deg); }
+.journal.leaf li + li:not(.beat) { border-top: 1px dashed color-mix(in srgb, var(--rule) 70%, transparent); padding-top: var(--gap-3); }
+.journal.leaf li + li:not(.beat)::before { top: calc(var(--gap-3) + 0.55rem); }
+.journal .when { font-family: var(--font-title); font-weight: normal; letter-spacing: 0.1em; font-size: var(--size-m); }
+.journal .when span { font-family: var(--font-ui); font-size: var(--size-xs); letter-spacing: 0; }
+
+/* map: a hand-drawn chart on mounted paper */
+.map-wrap { position: relative; padding: var(--gap-3); background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--accent), var(--accent)),
+    radial-gradient(ellipse at 50% 45%, transparent 55%, color-mix(in srgb, var(--fg) 7%, transparent)),
+    var(--grain), var(--fibre);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
+  background-size: 1.1rem 2px, 2px 1.1rem, 1.1rem 2px, 2px 1.1rem, 100% 100%, auto, auto;
+  background-position: left 0.35rem top 0.35rem, left 0.35rem top 0.35rem, right 0.35rem bottom 0.35rem, right 0.35rem bottom 0.35rem, 0 0, 0 0, 0 0;
+  box-shadow: var(--shadow), inset 0 0 0 5px var(--paper), inset 0 0 0 6px var(--frame); }
+.map .river-wash { fill: none; stroke: color-mix(in srgb, var(--place) 14%, transparent); stroke-width: 5; stroke-linecap: round; }
+.map .river { stroke-width: 1.1; }
+.map .road { fill: none; stroke: color-mix(in srgb, var(--fg) 30%, transparent); stroke-width: 0.6; stroke-dasharray: 1.4 1.6; stroke-linecap: round; }
+.map .road.known { stroke: color-mix(in srgb, var(--accent) 70%, var(--fg)); stroke-width: 0.85; stroke-dasharray: none; }
+.map-scenery .m-hill { fill: var(--ink-t1); stroke: var(--ink-t3); stroke-width: 0.45; stroke-linejoin: round; }
+.map-scenery .m-pine { fill: none; stroke: var(--ink-t3); stroke-width: 0.6; stroke-linecap: round; }
+.map-scenery .m-wave { fill: none; stroke: color-mix(in srgb, var(--place) 45%, transparent); stroke-width: 0.5; stroke-linecap: round; }
+.map .region text { paint-order: stroke; stroke: var(--paper); stroke-width: 1.4px; stroke-linejoin: round; }
+.map .region.here circle { filter: drop-shadow(0 0 1.5px var(--accent)); }
+.map .compass circle { fill: none; stroke: var(--accent); stroke-width: 0.45; }
+.map .compass text { font-family: var(--font-title); font-size: 4px; fill: var(--accent); text-anchor: middle; }
+.region-card h3 { font-family: var(--font-title); letter-spacing: 0.15em; border-bottom: 1px dashed var(--rule); padding-bottom: var(--gap-2); }

@@ -8,7 +8,7 @@ import { loadContent } from '../platform/loader.js';
 import * as screens from './screens.js';
 import { createSound } from './sound.js';
 import { drawPoster } from './poster.js';
-import { setArt } from './art.js';
+import { setArt, endingArt } from './art.js';
 import { VERSION } from '../version.js';
 
 const app = document.getElementById('app');
@@ -209,6 +209,8 @@ const handlers = {
       origin: game.content.origins.find((o) => o.id === st.origin)?.name ?? '',
       ending: e.name, epitaph: e.epitaph,
       memories: (e.memories ?? []).length ? e.memories : e.recap.slice(-4).map((r) => `${r.age} 岁，${r.text}`),
+      // The same picture as the ending page; the poster draws without it if it will not load.
+      art: endingArt(e.id, st.chapter || 5),
     }).then((canvas) => { ui.poster = { url: canvas.toDataURL('image/jpeg', 0.9), name: `凡骨-第${st.lifeNo}世-${st.name}.jpg` }; safeRender(); })
       .catch(() => { ui.poster = null; safeRender(); });
   },
@@ -286,7 +288,7 @@ app.addEventListener('click', (ev) => {
 app.addEventListener('error', (ev) => {
   if (ev.target?.tagName !== 'IMG') return;
   ev.target.closest('.art')?.classList.add('failed');
-  ev.target.closest('.chapter-card, .ending-head')?.classList.add('art-failed');
+  ev.target.closest('.chapter-card, .ending-head, .celebrate-inner')?.classList.add('art-failed');
 }, true);
 // Typing the name must not redraw the page (that would drop the keyboard).
 app.addEventListener('input', (ev) => {

@@ -1,7 +1,7 @@
 // Pure render functions: (view model) -> HTML string. No game logic here.
 import { LABELS, ATTR_NAMES, ATTR_HELP, RESULT_NAMES, CHECK_RULE, moneyName } from '../engine/labels.js';
 import { VERSION } from '../version.js';
-import { figure, credit, titleArt, titleScene, chapterArt, chapterScene, placeBanner, nameSeal } from './art.js';
+import { figure, credit, titleArt, titleScene, chapterArt, chapterScene, placeBanner, nameSeal, endingArt, endingScene, breakthroughArt, breakthroughScene, cloudBand, mapScenery } from './art.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let GLOSSARY = [];
@@ -65,6 +65,10 @@ const SEAL = (t) => `<span class="seal" aria-hidden="true">${esc(t)}</span>`;
 // A divider: two fading lines and a curl of cloud between them.
 const CLOUD = '<svg viewBox="0 0 40 16" aria-hidden="true"><path d="M4 12 C4 6 12 5 14 9 C15 3 25 2 26 8 C28 4 36 5 36 11 M14 9 C16 12 20 12 20 9 M26 8 C27 11 31 12 32 9"/></svg>';
 const RULE = `<div class="cloud-rule" aria-hidden="true"><span></span>${CLOUD}<span></span></div>`;
+// The head of an album page (册页): a seal with the page's glyph, the title, a line of help.
+const pageHead = (glyph, title, note = '') => `<header class="leaf-head">${SEAL(glyph)}<h2 class="screen-title">${esc(title)}</h2>${note ? `<p class="note">${note}</p>` : ''}</header>`;
+// A section heading inside a page: a cinnabar tick, the name, a cloud scroll trailing off.
+const leafLabel = (t, extra = '') => `<h3 class="leaf-label"><span>${esc(t)}</span>${extra}${cloudBand()}</h3>`;
 
 export function titleScreen({ lives, hasSave, panel, exportText, importFailed, confirmAbandon }) {
   return `
@@ -249,25 +253,26 @@ function fullStory(e) {
 const REL = [[60, '莫逆'], [30, '交好'], [10, '熟络'], [0, '相识'], [-29, '不睦'], [-1000, '仇怨']];
 const relWord = (n) => REL.find(([min]) => n >= min)[1];
 const empty = (t) => `<p class="note empty">${esc(t)}</p>`;
+// A string of cash and an ingot, drawn in code, beside the purse.
+const PURSE = '<svg class="purse-icon" viewBox="0 0 40 32" aria-hidden="true"><path class="ingot" d="M6 20 Q4 12 12 13 Q16 6 20 12 Q24 6 28 13 Q36 12 34 20 Q20 26 6 20Z"/><ellipse class="ingot-top" cx="20" cy="15" rx="5" ry="2.4"/><circle class="coin" cx="30" cy="24" r="6"/><rect class="coin-hole" x="28" y="22" width="4" height="4"/></svg>';
 
 export function bagScreen({ stones, items, talents, attrs, realm }) {
   return `
-    <h2 class="screen-title">行囊</h2>
-    <section class="card purse"><span>${moneyName(realm)}</span><b>${esc(stones)}</b></section>
-    <h3>属性</h3>
+    ${pageHead('囊', '行囊')}
+    <section class="card purse leaf">${PURSE}<span class="purse-name">${moneyName(realm)}</span><b>${esc(stones)}</b></section>
+    ${leafLabel('属性')}
     <p class="rule">${CHECK_RULE}</p>
-    <ul class="stack">${Object.keys(ATTR_NAMES).map((k) => `<li class="card attr-card"><div class="row"><b>${ATTR_NAMES[k]} ${esc(attrs?.[k] ?? '')}</b><span class="note">基础之外 ＋${esc((attrs?.[k] ?? 0) * 5)}%</span></div><p class="note">${ATTR_HELP[k].short}${ATTR_HELP[k].checks}</p></li>`).join('')}</ul>
-    <h3>随身之物</h3>
-    ${items.length ? `<ul class="stack">${items.map((i) => `<li class="card item"><b class="hl item">${esc(i.name)}</b><p class="note">${esc(i.desc)}</p></li>`).join('')}</ul>` : empty('身上除了几件旧衣裳，什么都没有。')}
-    <h3>天赋</h3>
+    <ul class="leaf ruled">${Object.keys(ATTR_NAMES).map((k) => `<li class="attr-card"><span class="attr-seal">${ATTR_NAMES[k]}</span><div class="attr-body"><div class="row"><b class="attr-val">${esc(attrs?.[k] ?? '')}</b><span class="note">基础之外 ＋${esc((attrs?.[k] ?? 0) * 5)}</span></div><p class="note">${ATTR_HELP[k].short}${ATTR_HELP[k].checks}</p></div></li>`).join('')}</ul>
+    ${leafLabel('随身之物')}
+    ${items.length ? `<ul class="leaf ruled">${items.map((i) => `<li class="item"><b class="hl item">${esc(i.name)}</b><p class="note">${esc(i.desc)}</p></li>`).join('')}</ul>` : `<div class="leaf">${empty('身上除了几件旧衣裳，什么都没有。')}</div>`}
+    ${leafLabel('天赋')}
     <ul class="stack">${talents.map((t) => `<li class="card talent-line rarity-${t.rarity}"><span class="talent-head"><b>${esc(t.name)}</b><span class="tier">${RARITY[t.rarity] ?? ''}</span></span><p class="note">${esc(t.desc)}</p></li>`).join('')}</ul>`;
 }
 
 export function journalScreen(entries) {
   return `
-    <h2 class="screen-title">日记</h2>
-    <p class="note">这一世经过的事，近的在前。<span class="seal small">要</span> 是要紧的事。</p>
-    ${entries.length ? `<ol class="journal">${entries.map((e) => `
+    ${pageHead('记', '日记', '这一世经过的事，近的在前。<span class="seal small">要</span> 是要紧的事。')}
+    ${entries.length ? `<ol class="journal leaf">${entries.map((e) => `
       <li class="${e.major ? 'major' : ''} ${e.beat ? 'beat' : ''}">
         <div class="when">${esc(e.age)} 岁<span>玄黄历${esc(e.year)}年</span></div>
         <div class="what">
@@ -275,18 +280,17 @@ export function journalScreen(entries) {
           <p>${rich(e.summary)}</p>
           ${e.choice ? `<p class="chose">▸ ${esc(e.choice)}</p>` : ''}
         </div>
-      </li>`).join('')}</ol>` : empty('还没有记下什么。')}`;
+      </li>`).join('')}</ol>` : `<div class="leaf">${empty('还没有记下什么。')}</div>`}`;
 }
 
 export function peopleScreen(people) {
   return `
-    <h2 class="screen-title">人物</h2>
-    <p class="note">这一世见过、听过的人。</p>
-    ${people.length ? `<ul class="stack">${people.map((p) => `
-      <li class="card person">
+    ${pageHead('人', '人物', '这一世见过、听过的人。')}
+    ${people.length ? `<ul class="leaf ruled">${people.map((p) => `
+      <li class="person">
         ${nameSeal(p.name)}<div class="person-body"><div class="row"><b class="hl npc">${esc(p.name)}</b>${p.alias ? `<span class="note">人称${esc(p.alias)}</span>` : ''}<span class="rel ${p.rel < 0 ? 'bad' : p.rel >= 30 ? 'good' : ''}">${relWord(p.rel)}${p.rel ? ` ${p.rel > 0 ? '+' : '−'}${Math.abs(p.rel)}` : ''}</span></div>
         <p class="note">${esc(p.desc)}</p></div>
-      </li>`).join('')}</ul>` : empty('还没有遇到什么人。')}`;
+      </li>`).join('')}</ul>` : `<div class="leaf">${empty('还没有遇到什么人。')}</div>`}`;
 }
 
 export function mapScreen({ regions, roads, selected, places }) {
@@ -294,7 +298,9 @@ export function mapScreen({ regions, roads, selected, places }) {
   const sel = at[selected];
   const roadLines = roads.map(([a, b]) => {
     const p = at[a], q = at[b];
-    return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" class="${p.known && q.known ? 'known' : ''}"/>`;
+    // A road bends a little, always the same way, like a path drawn by hand.
+    const mx = (p.x + q.x) / 2 + (q.y - p.y) * 0.12, my = (p.y + q.y) / 2 - (q.x - p.x) * 0.12;
+    return `<path d="M${p.x} ${p.y} Q${mx.toFixed(1)} ${my.toFixed(1)} ${q.x} ${q.y}" class="road ${p.known && q.known ? 'known' : ''}"/>`;
   }).join('');
   const nodes = regions.map((r) => `
     <g class="region ${r.known ? 'known' : 'fog'} ${r.here ? 'here' : ''} ${r.id === selected ? 'sel' : ''}" data-action="region" data-id="${esc(r.id)}" role="button" tabindex="0" aria-label="${r.known ? esc(r.name) : '未至之地'}">
@@ -302,16 +308,17 @@ export function mapScreen({ regions, roads, selected, places }) {
       <text x="${r.x}" y="${r.y + (r.y > 100 ? -10 : 13)}">${r.known ? esc(r.name) : '？'}</text>
     </g>`).join('');
   return `
-    <h2 class="screen-title">舆图</h2>
-    <p class="note">走过、听说过的地方会显出来。点一处看看。</p>
+    ${pageHead('图', '舆图', '走过、听说过的地方会显出来。点一处看看。')}
     <div class="map-wrap">
       <svg class="map" viewBox="0 0 100 130" role="group" aria-label="地图">
+        <path class="river-wash" d="M30 0 Q34 30 40 60 T64 96 Q74 110 86 130"/>
         <path class="river" d="M30 0 Q34 30 40 60 T64 96 Q74 110 86 130"/>
+        ${mapScenery()}
         ${roadLines}${nodes}
-        <text class="compass" x="92" y="8">北</text>
+        <g class="compass" aria-hidden="true"><circle cx="92" cy="9" r="4.2"/><text x="92" y="10.6">北</text></g>
       </svg>
     </div>
-    ${sel ? `<section class="card region-card">
+    ${sel ? `<section class="card region-card leaf">
       <h3>${sel.known ? esc(sel.name) : '未至之地'}${sel.here ? '<span class="here-tag">你在此处</span>' : ''}</h3>
       ${sel.known ? `<p class="note">${esc(sel.desc)}</p>
       <ul class="places">${sel.places.map((id) => places[id]).map((p) => p.known
@@ -321,13 +328,16 @@ export function mapScreen({ regions, roads, selected, places }) {
 }
 
 export function endingScreen({ ending, state, realmName }) {
+  // The ending's own picture, else the chapter the life ended in, else that chapter's ink scene.
+  const chapter = state.chapter || 5;
+  const a = endingArt(ending.id, chapter);
   return `
-    <header class="ending-head">
-      ${figure('ending-scene', chapterArt(5), chapterScene(5), false)}
+    <header class="ending-head${a ? ' has-art' : ''}">
+      ${figure('ending-scene', a, endingScene(chapter), false)}
       <p class="note center">第${esc(zhNum(state.lifeNo))}世 · ${esc(state.name)} · 享年 ${esc(state.age)} 岁 · ${esc(realmName)}</p>
       <h2 class="center ending-name">${esc(ending.name)}</h2>
       ${SEAL('终')}
-      ${chapterArt(5) ? credit(chapterArt(5)) : ''}
+      ${a ? credit(a) : ''}
     </header>
     ${RULE}
     <section class="story-card"><div class="prose story">${paras(ending.text)}</div></section>
@@ -350,14 +360,17 @@ const REALM_LINES = {
 
 // A breakthrough fills the screen for a moment.
 export function celebrateOverlay(c) {
+  const a = breakthroughArt();
   return `<div class="celebrate" role="dialog" aria-label="突破">
     <div class="celebrate-inner">
       <p class="celebrate-kicker">${esc(c.age)} 岁 · 破境</p>
+      <div class="celebrate-moon">${figure('bt-art', a, breakthroughScene(), false)}</div>
       <h2 class="celebrate-realm">${esc(c.realm)}</h2>
       ${SEAL('破境')}
       <p class="celebrate-line">${esc(REALM_LINES[c.id] ?? '')}</p>
       ${c.gain > 0 ? `<p class="celebrate-gain">寿元 ＋${esc(c.gain)}，如今约 ${esc(c.lifespan)} 载</p>` : ''}
       <button class="primary" data-action="celebrate-close">继续</button>
+      ${a ? credit(a) : ''}
     </div>
   </div>`;
 }
@@ -424,7 +437,7 @@ export function menuPanel({ music, sfx, inLife, canWipe, confirm }) {
         <button class="primary" data-action="menu-close">继续</button>
         ${inLife ? '<button class="choice" data-action="menu-title">返回标题</button>' : ''}
         ${inLife ? (confirm === 'restart' ? ask('restart', '这一世的进度会被舍弃，直接重新投胎。前世的见闻、图鉴都会保留。', 'menu-restart-yes') : '<button class="choice" data-action="menu-restart">重开这一世</button>') : ''}
-        <details class="credits"><summary>音乐来源</summary><p class="note">Music by 乌鸦Producer：画桥雨下、从此江渚春水尽、姽婳剑歌、故敌愁（crowbacillus.itch.io）<br>Music by Richard Guo：糖葫芦、碧波茗、剑侠无双、仙愁、寒夜雪、磅礴（richardguo.itch.io）<br>"RPG - Misty Mountains" by HitCtrl，CC BY 3.0（opengameart.org/content/rpg-misty-mountains）<br>Lotus Pond — BiteMe Games（CC0）</p></details>
+        <details class="credits"><summary>音乐来源</summary><p class="note">Music by 乌鸦Producer：画桥雨下、从此江渚春水尽、姽婳剑歌、故敌愁（crowbacillus.itch.io）<br>Music by Richard Guo：糖葫芦、碧波茗、剑侠无双、仙愁、寒夜雪、磅礴、阳春、黄雀在后、那边黑洞洞（richardguo.itch.io）<br>"RPG - Misty Mountains" by HitCtrl，CC BY 3.0（opengameart.org/content/rpg-misty-mountains）<br>"Views From Atop the Jade Kings Throne" by HitCtrl，CC BY 3.0，响度与淡入淡出有改动（opengameart.org/content/views-from-atop-the-jade-kings-throne）<br>Asianoriental2 — Tozan（CC0）<br>Lotus Pond — BiteMe Games（CC0）</p></details>
         <details class="credits"><summary>图片来源</summary><p class="note">游戏里的山水、村居、行旅插图，均为中国古代绘画的局部，取自大都会艺术博物馆与芝加哥艺术博物馆的公有领域馆藏（Open Access，CC0）。每幅画的作者、年代与收藏处标在画下。界面里的远山、印章、纹样由代码绘制。</p></details>
         ${canWipe ? (confirm === 'wipe' ? ask('wipe', '所有轮回、前世见闻、图鉴都会清空，从第一世重新开始。这一步不能撤回。', 'menu-wipe-yes') : '<button class="choice" data-action="menu-wipe">从头再来（清空一切）</button>') : ''}
       </div>

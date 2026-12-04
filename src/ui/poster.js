@@ -84,14 +84,67 @@ function birds(ctx, x, y, s) {
   }
 }
 
-// Draws the poster and returns the canvas. `life` is what the ending screen shows.
+// Loads a picture for the poster. Resolves to null on any failure or after a short wait,
+// so a missing or slow picture never holds the poster up.
+function loadImage(src, ms = 4000) {
+  if (!src || typeof Image === 'undefined') return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const img = new Image();
+    const t = setTimeout(() => resolve(null), ms);
+    img.onload = () => { clearTimeout(t); resolve(img.naturalWidth ? img : null); };
+    img.onerror = () => { clearTimeout(t); resolve(null); };
+    img.src = src;
+  });
+}
+
+// The picture as a wide band under the title: cropped to fill, toned like old paper,
+// and faded out at every edge (on its own layer, so the page's grain shows through).
+function picture(ctx, img, x, y, w, h) {
+  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const sw = w / k, sh = h / k;
+  const layer = document.createElement('canvas');
+  layer.width = w; layer.height = h;
+  const c = layer.getContext('2d');
+  c.filter = 'sepia(0.25) saturate(0.8)';
+  c.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, w, h);
+  c.filter = 'none';
+  c.globalCompositeOperation = 'destination-in';
+  const f = 80;
+  const fade = (x0, y0, x1, y1) => {
+    const g = c.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(f / Math.hypot(x1 - x0, y1 - y0), '#000');
+    g.addColorStop(1 - f / Math.hypot(x1 - x0, y1 - y0), '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+  };
+  fade(0, 0, w, 0);
+  fade(0, 0, 0, h);
+  ctx.drawImage(layer, x, y);
+}
+
+// Draws the poster and returns the canvas. `life` is what the ending screen shows;
+// `life.art` ({ src, name, credit }) is an optional picture for the band under the title.
 export async function drawPoster(life) {
-  try { await document.fonts?.ready; } catch { /* fonts are a nicety */ }
+  const img = await loadImage(life.art?.src);
+  try {
+    await Promise.all([
+      document.fonts?.load?.('92px "Fangu Brush"', `凡骨${life.ending ?? ''}`),
+      document.fonts?.ready,
+    ]);
+  } catch { /* fonts are a nicety */ }
+  if (img) {
+    const canvas = paint(life, img);
+    // A picture from elsewhere would taint the canvas and the poster could not be saved.
+    try { canvas.getContext('2d').getImageData(0, 0, 1, 1); return canvas; } catch { /* draw without it */ }
+  }
+  return paint(life, null);
+}
+
+function paint(life, img) {
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   const serif = '"Noto Serif SC", "Songti SC", serif';
-  const title = '"ZCOOL XiaoWei", "Noto Serif SC", serif';
+  const title = '"Fangu Brush", "ZCOOL XiaoWei", "Noto Serif SC", serif';
   const kai = '"LXGW WenKai TC", "Kaiti SC", "KaiTi", serif';
 
   // Paper and a soft vignette.
@@ -102,11 +155,11 @@ export async function drawPoster(life) {
   grain(ctx);
 
   // A low red sun, birds, and three ridges of ink hills along the bottom.
-  const SX = W - 230, SY = H - 270;
+  const SX = W - 230, SY = H - 240;
   const sun = ctx.createRadialGradient(SX, SY, 10, SX, SY, 66);
   sun.addColorStop(0, 'rgba(168,50,31,0.85)'); sun.addColorStop(0.8, 'rgba(168,50,31,0.7)'); sun.addColorStop(1, 'rgba(168,50,31,0)');
   ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(SX, SY, 66, 0, Math.PI * 2); ctx.fill();
-  birds(ctx, 230, H - 290, 1);
+  birds(ctx, 230, H - 260, 1);
   hills(ctx, H - 220, 'rgba(35,29,24,0.14)', 50, 0, 120);
   hills(ctx, H - 160, 'rgba(35,29,24,0.24)', 40, 230, 90);
   hills(ctx, H - 110, 'rgba(35,29,24,0.38)', 26, 520);
@@ -122,31 +175,47 @@ export async function drawPoster(life) {
   ctx.font = `38px ${kai}`;
   ctx.fillText('一世凡骨　百世求仙', W / 2, 345);
 
+  // With a picture, a band of it sits under the title and the rest moves down.
+  const L = img
+    ? { band: 375, name: 830, info: 890, ending: 1010, memo: 1135, memoMax: 1460, epitaph: 1530 }
+    : { name: 500, info: 570, ending: 720, memo: 870, memoMax: 1440, epitaph: 1480 };
+  if (img) {
+    picture(ctx, img, 100, L.band, W - 200, 320);
+    const who = [life.art.name, life.art.credit].filter(Boolean).join(' · ');
+    if (who) {
+      ctx.fillStyle = MUTED; ctx.font = `22px ${serif}`;
+      wrap(ctx, `图：${who}`, W - 280).slice(0, 2).forEach((line, i) => ctx.fillText(line, W / 2, L.band + 330 + i * 32));
+    }
+  }
+
   // Who and how it ended.
   ctx.fillStyle = INK;
   ctx.font = `60px ${serif}`;
-  ctx.fillText(`第${life.lifeNo}世 · ${life.name}`, W / 2, 500);
+  ctx.fillText(`第${life.lifeNo}世 · ${life.name}`, W / 2, L.name);
   ctx.fillStyle = GOLD;
   ctx.font = `40px ${serif}`;
-  ctx.fillText(`享年 ${life.age} 岁 · ${life.realm} · ${life.origin}`, W / 2, 570);
+  ctx.fillText(`享年 ${life.age} 岁 · ${life.realm} · ${life.origin}`, W / 2, L.info);
 
   ctx.fillStyle = RED;
   ctx.font = `92px ${title}`;
-  ctx.fillText(life.ending, W / 2, 720);
+  ctx.fillText(life.ending, W / 2, L.ending);
   // A brush stroke under the ending's name, thick in the middle and thin at the tips.
-  ctx.beginPath(); ctx.moveTo(W / 2 - 150, 768); ctx.quadraticCurveTo(W / 2, 752, W / 2 + 150, 766); ctx.quadraticCurveTo(W / 2, 764, W / 2 - 150, 768); ctx.fill();
+  const sy = L.ending + 48;
+  ctx.beginPath(); ctx.moveTo(W / 2 - 150, sy); ctx.quadraticCurveTo(W / 2, sy - 16, W / 2 + 150, sy - 2); ctx.quadraticCurveTo(W / 2, sy - 4, W / 2 - 150, sy); ctx.fill();
 
   // This life, in a few lines.
   ctx.textAlign = 'left';
   ctx.fillStyle = INK;
   ctx.font = `40px ${serif}`;
-  let y = 870;
+  let y = L.memo;
   for (const m of (life.memories ?? []).slice(0, 4)) {
+    const lines = wrap(ctx, m, W - 300);
+    // A memory that would run into the epitaph is left off rather than cut in half.
+    if (y > L.memo && y + (lines.length - 1) * 60 > L.memoMax) break;
     ctx.save(); ctx.translate(132, y - 13); ctx.rotate(Math.PI / 4); ctx.fillStyle = RED; ctx.fillRect(-7, -7, 14, 14); ctx.restore();
     ctx.fillStyle = INK;
-    for (const line of wrap(ctx, m, W - 300)) { ctx.fillText(line, 180, y); y += 60; }
+    for (const line of lines) { ctx.fillText(line, 180, y); y += 60; }
     y += 24;
-    if (y > 1400) break;
   }
 
   // Epitaph.
@@ -154,7 +223,7 @@ export async function drawPoster(life) {
     ctx.textAlign = 'center';
     ctx.fillStyle = MUTED;
     ctx.font = `44px ${kai}`;
-    let ey = Math.max(y + 30, 1480);
+    let ey = Math.max(y + 30, L.epitaph);
     for (const line of wrap(ctx, life.epitaph, W - 240)) { ctx.fillText(line, W / 2, ey); ey += 62; }
   }
 
