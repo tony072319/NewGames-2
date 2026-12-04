@@ -1,9 +1,11 @@
 // Loads the content pack described by content/index.json through an injected reader.
+// Optional files (pictures) may be missing or broken; the game runs without them.
+const OPTIONAL = new Set(['art']);
 export async function loadContent(readJson) {
   const index = await readJson('index.json');
   const content = { startYear: index.startYear };
   const keys = Object.keys(index.files);
-  const loaded = await Promise.all(keys.map((k) => readJson(index.files[k])));
+  const loaded = await Promise.all(keys.map((k) => (OPTIONAL.has(k) ? readJson(index.files[k]).catch(() => null) : readJson(index.files[k]))));
   keys.forEach((k, i) => { content[k] = loaded[i]; });
   const packs = await Promise.all(index.events.map((p) => readJson(p)));
   content.events = packs.flat();

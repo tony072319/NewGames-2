@@ -1,6 +1,7 @@
 // Pure render functions: (view model) -> HTML string. No game logic here.
 import { LABELS, ATTR_NAMES, ATTR_HELP, RESULT_NAMES, CHECK_RULE, moneyName } from '../engine/labels.js';
 import { VERSION } from '../version.js';
+import { figure, credit, titleArt, titleScene, chapterArt, chapterScene, placeBanner, nameSeal } from './art.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let GLOSSARY = [];
@@ -60,13 +61,10 @@ export function zhNum(n) {
   if (n < 100) return NUM[Math.floor(n / 10)] + '十' + (n % 10 ? NUM[n % 10] : '');
   return String(n);
 }
-// Ink mountains for the title, drawn in code.
-const MOUNTAINS = `<svg class="ink-hills" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
-  <path class="far" d="M0 120 L0 70 Q40 40 80 62 T150 48 Q190 20 230 52 T310 40 Q350 26 400 58 L400 120 Z"/>
-  <path class="near" d="M0 120 L0 92 Q30 70 70 88 T140 80 Q180 58 220 86 T300 76 Q340 66 400 90 L400 120 Z"/>
-</svg>`;
 const SEAL = (t) => `<span class="seal" aria-hidden="true">${esc(t)}</span>`;
-const RULE = '<div class="cloud-rule" aria-hidden="true"><span></span><i>◆</i><span></span></div>';
+// A divider: two fading lines and a curl of cloud between them.
+const CLOUD = '<svg viewBox="0 0 40 16" aria-hidden="true"><path d="M4 12 C4 6 12 5 14 9 C15 3 25 2 26 8 C28 4 36 5 36 11 M14 9 C16 12 20 12 20 9 M26 8 C27 11 31 12 32 9"/></svg>';
+const RULE = `<div class="cloud-rule" aria-hidden="true"><span></span>${CLOUD}<span></span></div>`;
 
 export function titleScreen({ lives, hasSave, panel, exportText, importFailed, confirmAbandon }) {
   return `
@@ -74,7 +72,7 @@ export function titleScreen({ lives, hasSave, panel, exportText, importFailed, c
       <h1>凡骨</h1>
       ${SEAL('百世')}
       <p class="motto">一世凡骨　百世求仙</p>
-      ${MOUNTAINS}
+      ${figure('title-scene', titleArt(), titleScene())}
     </div>
     <div class="stack title-menu">
       <p class="center life-count">第 ${esc(lives + 1)} 世</p>
@@ -156,7 +154,7 @@ function statusBar({ state, realmName }) {
       <div class="bar" role="img" aria-label="修为 ${esc(state.cultivation)}${state.need != null ? ` / ${esc(state.need)}` : ''}"><i style="width:${pct}%"></i></div>
       <div class="row"><span>修为 ${esc(state.cultivation)}${state.need != null ? ` / ${esc(state.need)}` : ''}</span><span class="stones">${moneyName(state.realm)} ${esc(state.stones)}</span></div>
       <div class="attrs">${Object.keys(ATTR_NAMES).map((k) => `<span>${ATTR_NAMES[k]} <b>${esc(state.attrs[k])}</b></span>`).join('')}</div>
-      ${state.goal ? `<div class="goal"><span>眼下</span>${esc(state.goal)}</div>` : ''}
+      ${state.goal ? `<div class="goal"><span class="goal-tag">眼下</span><span class="goal-text">${esc(state.goal)}</span></div>` : ''}
     </header>`;
 }
 
@@ -192,7 +190,7 @@ export function turnScreen(vm) {
       </div>`;
   } else if (vm.phase === 'event') {
     body = `
-      ${vm.chapterCard ? chapterCard(vm.chapterCard) : ''}
+      ${vm.chapterCard ? chapterCard(vm.chapterCard) : placeBanner(vm.place)}
       ${vm.intro ? `<section class="card origin-card"><span class="echo-tag">出身</span><div class="prose story">${paras(vm.intro)}</div></section>` : ''}
       ${vm.view.cause ? `<p class="detour cause">接着前情：${esc(vm.view.cause.say ?? '')}</p>` : ''}
       ${(vm.actionChanges ?? []).length ? `<div class="aside">${chips(vm.actionChanges)}</div>` : ''}
@@ -215,7 +213,8 @@ export function turnScreen(vm) {
 
 // A chapter opens: its number and name above the first scene.
 function chapterCard(c) {
-  return `<section class="chapter-card"><small>第${esc(zhNum(c.n))}章</small><h2>${esc(c.title)}</h2>${c.span ? `<p>${esc(c.span)}</p>` : ''}</section>`;
+  const a = chapterArt(c.n);
+  return `<section class="chapter-card${a ? ' has-art' : ''}">${figure('chapter-art', a, chapterScene(c.n), false)}<div class="chapter-text"><small>第${esc(zhNum(c.n))}章</small><h2>${esc(c.title)}</h2>${c.span ? `<p>${esc(c.span)}</p>` : ''}</div>${a ? credit(a) : ''}</section>`;
 }
 
 function verdict(c) {
@@ -285,8 +284,8 @@ export function peopleScreen(people) {
     <p class="note">这一世见过、听过的人。</p>
     ${people.length ? `<ul class="stack">${people.map((p) => `
       <li class="card person">
-        <div class="row"><b class="hl npc">${esc(p.name)}</b>${p.alias ? `<span class="note">人称${esc(p.alias)}</span>` : ''}<span class="rel ${p.rel < 0 ? 'bad' : p.rel >= 30 ? 'good' : ''}">${relWord(p.rel)}${p.rel ? ` ${p.rel > 0 ? '+' : '−'}${Math.abs(p.rel)}` : ''}</span></div>
-        <p class="note">${esc(p.desc)}</p>
+        ${nameSeal(p.name)}<div class="person-body"><div class="row"><b class="hl npc">${esc(p.name)}</b>${p.alias ? `<span class="note">人称${esc(p.alias)}</span>` : ''}<span class="rel ${p.rel < 0 ? 'bad' : p.rel >= 30 ? 'good' : ''}">${relWord(p.rel)}${p.rel ? ` ${p.rel > 0 ? '+' : '−'}${Math.abs(p.rel)}` : ''}</span></div>
+        <p class="note">${esc(p.desc)}</p></div>
       </li>`).join('')}</ul>` : empty('还没有遇到什么人。')}`;
 }
 
@@ -323,12 +322,17 @@ export function mapScreen({ regions, roads, selected, places }) {
 
 export function endingScreen({ ending, state, realmName }) {
   return `
-    <p class="note center">第${esc(zhNum(state.lifeNo))}世 · ${esc(state.name)} · 享年 ${esc(state.age)} 岁 · ${esc(realmName)}</p>
-    <h2 class="center ending-name">${esc(ending.name)}</h2>
+    <header class="ending-head">
+      ${figure('ending-scene', chapterArt(5), chapterScene(5), false)}
+      <p class="note center">第${esc(zhNum(state.lifeNo))}世 · ${esc(state.name)} · 享年 ${esc(state.age)} 岁 · ${esc(realmName)}</p>
+      <h2 class="center ending-name">${esc(ending.name)}</h2>
+      ${SEAL('终')}
+      ${chapterArt(5) ? credit(chapterArt(5)) : ''}
+    </header>
     ${RULE}
     <section class="story-card"><div class="prose story">${paras(ending.text)}</div></section>
     ${(ending.memories ?? []).length ? `<h3>这一世</h3><div class="prose">${ending.memories.map((m) => `<p>${rich(m)}</p>`).join('')}</div>` : ''}
-    <p class="epitaph" style="margin-top: var(--gap-6)">${esc(ending.epitaph)}</p>
+    <p class="epitaph">${esc(ending.epitaph)}</p>
     <h3>一生回顾</h3>
     <ul class="recap">${ending.recap.map((r) => `<li><span>${esc(r.age)} 岁</span><span>${esc(r.text)}</span></li>`).join('')}</ul>
     <div class="stack" style="margin-top: var(--gap-6)">
@@ -420,7 +424,8 @@ export function menuPanel({ music, sfx, inLife, canWipe, confirm }) {
         <button class="primary" data-action="menu-close">继续</button>
         ${inLife ? '<button class="choice" data-action="menu-title">返回标题</button>' : ''}
         ${inLife ? (confirm === 'restart' ? ask('restart', '这一世的进度会被舍弃，直接重新投胎。前世的见闻、图鉴都会保留。', 'menu-restart-yes') : '<button class="choice" data-action="menu-restart">重开这一世</button>') : ''}
-        <details class="credits"><summary>音乐来源</summary><p class="note">Music by 乌鸦Producer：画桥雨下、从此江渚春水尽、姽婳剑歌、故敌愁（crowbacillus.itch.io）<br>Lotus Pond — BiteMe Games（CC0）</p></details>
+        <details class="credits"><summary>音乐来源</summary><p class="note">Music by 乌鸦Producer：画桥雨下、从此江渚春水尽、姽婳剑歌、故敌愁（crowbacillus.itch.io）<br>Music by Richard Guo：糖葫芦、碧波茗、剑侠无双、仙愁、寒夜雪、磅礴（richardguo.itch.io）<br>"RPG - Misty Mountains" by HitCtrl，CC BY 3.0（opengameart.org/content/rpg-misty-mountains）<br>Lotus Pond — BiteMe Games（CC0）</p></details>
+        <details class="credits"><summary>图片来源</summary><p class="note">游戏里的山水、村居、行旅插图，均为中国古代绘画的局部，取自大都会艺术博物馆与芝加哥艺术博物馆的公有领域馆藏（Open Access，CC0）。每幅画的作者、年代与收藏处标在画下。界面里的远山、印章、纹样由代码绘制。</p></details>
         ${canWipe ? (confirm === 'wipe' ? ask('wipe', '所有轮回、前世见闻、图鉴都会清空，从第一世重新开始。这一步不能撤回。', 'menu-wipe-yes') : '<button class="choice" data-action="menu-wipe">从头再来（清空一切）</button>') : ''}
       </div>
     </section>`;

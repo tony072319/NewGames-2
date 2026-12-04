@@ -8,6 +8,7 @@ import { loadContent } from '../platform/loader.js';
 import * as screens from './screens.js';
 import { createSound } from './sound.js';
 import { drawPoster } from './poster.js';
+import { setArt } from './art.js';
 import { VERSION } from '../version.js';
 
 const app = document.getElementById('app');
@@ -30,6 +31,8 @@ function show(screen, html, key = screen) {
     canWipe: game.meta.lives > 0 || game.hasSave(),
   }) : '') : '';
   const over = ui.celebrate ? screens.celebrateOverlay(ui.celebrate) : ui.poster ? screens.posterOverlay(ui.poster) : '';
+  // A new view comes in like ink soaking into paper; a redraw of the same view does not.
+  app.classList.toggle('ink-in', key !== lastKey);
   app.innerHTML = html + menu + over;
   if (key !== lastKey) { window.scrollTo(0, 0); shownAt = performance.now(); } else window.scrollTo(0, y);
   lastKey = key;
@@ -113,6 +116,14 @@ function mapOf() {
 
 function render() {
   const { content, meta, state, phase } = game;
+  // The music follows the story's mood: where you are, which chapter, how a life ended.
+  sound.setMood?.(sound.moodFor?.({
+    phase,
+    ending: phase === 'dead' ? game.ending()?.id : null,
+    year: state ? state.startYear + (state.age - 12) : null,
+    chapter: state?.chapter,
+    here: state?.here,
+  }));
   if (ui.sub === 'codex') {
     const pick = (list, got) => list.filter((x) => got[x.id]);
     return show('codex', screens.codexScreen({
@@ -155,9 +166,15 @@ function render() {
   if (phase === 'event' && game.autoLog().length && ui.logSeen !== logKey) {
     return show('turn', screens.withNav(top, screens.yearsScreen(game.autoLog())), `years-${logKey}`);
   }
+  const where = state.here ?? 'p0';
+  const screenKey = `turn-${state.turn}-${phase}-${state.current?.event ?? ''}`;
+  const showBanner = phase === 'event' && (ui.bannerFor !== where || ui.bannerKey === screenKey);
+  if (showBanner) { ui.bannerFor = where; ui.bannerKey = screenKey; }
   show('turn', screens.turnScreen({
     ...top, phase, intro: ui.intro,
     actions: game.actions(), view: game.view(), result: game.result(), lastText: ui.lastText, lastOption: ui.lastOption,
+    // The place's picture shows once on arriving somewhere new, not above every scene there.
+    place: showBanner ? content.places.find((p) => p.id === where) : null,
     chapterCard: phase === 'event' && state.current?.chapterStart ? (content.chapters ?? []).find((c) => c.n === state.current.chapterStart) : null,
     actionChanges: state.current?.actionChanges, lead, prelude, preludeKind: ev?.kind, pending: phase === 'action' ? game.pending() : [], autoLog: game.autoLog(), stance: state.stance,
   }), `turn-${state.turn}-${phase}-${state.current?.event ?? ''}`);
@@ -265,6 +282,12 @@ app.addEventListener('click', (ev) => {
   else if (action === 'option') sound.play('chime');
   else sound.play('tap');
 });
+// A picture that will not load gives way to the ink scene drawn beneath it.
+app.addEventListener('error', (ev) => {
+  if (ev.target?.tagName !== 'IMG') return;
+  ev.target.closest('.art')?.classList.add('failed');
+  ev.target.closest('.chapter-card, .ending-head')?.classList.add('art-failed');
+}, true);
 // Typing the name must not redraw the page (that would drop the keyboard).
 app.addEventListener('input', (ev) => {
   const field = ev.target.dataset.field;
@@ -297,6 +320,7 @@ async function boot() {
     const labels = (list, cls) => (list ?? []).flatMap((x) => [x.name, ...(x.aliases ?? [])].filter(Boolean).map((label) => ({ label, cls })));
     screens.setGlossary([...labels(content.npcs, 'npc'), ...labels(content.places, 'place'), ...labels(content.items, 'item'),
       ...content.realms.filter((r) => r.id !== 'mortal').map((r) => ({ label: r.name, cls: 'realm' }))]);
+    setArt(content.art);
     game = createGame({ content, storage, seed });
     safeRender();
   } catch (e) {

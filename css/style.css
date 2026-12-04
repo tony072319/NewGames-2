@@ -28,7 +28,6 @@
   --panel: #f1e8d6;
   --fg: #2b2622;
   --muted: #776d62;
-  --rule: #cdbf a6;
   --rule: #cdbfa6;
   --shadow: 0 1px 2px rgb(60 40 20 / 0.08), 0 4px 14px rgb(60 40 20 / 0.08);
   --ink: #231d18;
@@ -59,6 +58,18 @@
   --r3: #2a62a8;
   --r4: #7d3cb4;
   --r5: #c27f12;
+
+  /* ink tones for drawn scenes: faint wash to dense ink */
+  --ink-t1: color-mix(in srgb, var(--fg) 11%, transparent);
+  --ink-t2: color-mix(in srgb, var(--fg) 21%, transparent);
+  --ink-t3: color-mix(in srgb, var(--fg) 42%, transparent);
+  --ink-t4: color-mix(in srgb, var(--fg) 72%, transparent);
+  /* paper grain: a tiny generated noise tile, no image file */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .14 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fibre: repeating-linear-gradient(97deg, transparent 0 7px, rgb(120 90 50 / 0.012) 7px 8px);
+  --tile-1: #fffaf0;
+  --tile-2: #e6d8bd;
+  --frame: color-mix(in srgb, var(--gold) 32%, var(--rule));
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -94,6 +105,10 @@
     --r3: #66a3ef;
     --r4: #bd8af0;
     --r5: #f2bb47;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .82 0 0 0 0 .7 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --fibre: repeating-linear-gradient(97deg, transparent 0 7px, rgb(255 240 210 / 0.012) 7px 8px);
+    --tile-1: #3a3129;
+    --tile-2: #221c17;
   }
 }
 
@@ -102,6 +117,7 @@ html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 body {
   margin: 0; color: var(--fg); font-family: var(--font-body); font-size: var(--size-m); line-height: var(--line);
   background:
+    var(--grain),
     radial-gradient(ellipse at 20% 0%, color-mix(in srgb, var(--paper) 55%, transparent), transparent 60%),
     radial-gradient(ellipse at 90% 100%, var(--bg-2), transparent 55%),
     var(--bg);
@@ -160,9 +176,6 @@ section.card { margin-top: var(--gap-4); }
 .title-art h1 { font-size: var(--size-xl); letter-spacing: 0.5em; padding-left: 0.5em; line-height: 1.3; text-shadow: 0 2px 0 color-mix(in srgb, var(--bg) 60%, transparent); }
 .title-art .seal { position: absolute; top: calc(var(--gap-8) + 0.4rem); right: calc(50% - 6.5rem); width: 1.9rem; height: 3.2rem; writing-mode: vertical-rl; font-size: var(--size-s); letter-spacing: 0.15em; transform: rotate(4deg); }
 .motto { font-family: var(--font-say); color: var(--muted); letter-spacing: 0.4em; margin-top: var(--gap-2); }
-.ink-hills { display: block; width: 100%; height: 5.5rem; margin-top: var(--gap-4); }
-.ink-hills .far { fill: color-mix(in srgb, var(--fg) 14%, transparent); }
-.ink-hills .near { fill: color-mix(in srgb, var(--fg) 30%, transparent); }
 .title-menu { margin-top: var(--gap-4); }
 .life-count { font-family: var(--font-title); font-size: var(--size-l); letter-spacing: 0.2em; }
 
@@ -408,3 +421,161 @@ textarea { width: 100%; min-height: 6rem; font: 0.9375rem/1.5 ui-monospace, mono
 .chapter-card small { font-family: var(--font-ui); letter-spacing: .3em; color: var(--time); }
 .chapter-card h2 { font-size: 2em; letter-spacing: .5em; margin: var(--gap-2) 0 var(--gap-1); padding-left: .5em; }
 .chapter-card p { font-family: var(--font-ui); font-size: var(--size-s); color: var(--time); margin: 0; }
+
+/* ======================================================================
+   Ink and paper: drawn scenes, pictures, seals, and the feel of a bound book.
+   ====================================================================== */
+
+/* ---- drawn ink scenes (src/ui/art.js) ---- */
+.ink-scene { display: block; width: 100%; height: auto; aspect-ratio: 360 / 160; }
+.ink-scene .t1 { fill: var(--ink-t1); }
+.ink-scene .t2 { fill: var(--ink-t2); }
+.ink-scene .t3 { fill: var(--ink-t3); }
+.ink-scene .t4 { fill: var(--ink-t4); }
+.ink-scene .mist-0 { stop-color: var(--paper); stop-opacity: 0; }
+.ink-scene .mist-1 { stop-color: var(--paper); stop-opacity: 0.9; }
+.ink-scene .willow path, .ink-scene .water, .ink-scene .bird, .ink-scene .reed, .ink-scene .pine, .ink-scene .line, .ink-scene .staff { fill: none; stroke-linecap: round; }
+.ink-scene .willow path { stroke: var(--ink-t3); stroke-width: 0.9; }
+.ink-scene .water { stroke: var(--ink-t2); stroke-width: 1; }
+.ink-scene .bird { stroke: var(--ink-t4); stroke-width: 1.1; }
+.ink-scene .reed { stroke: var(--ink-t3); stroke-width: 1.2; }
+.ink-scene .pine { stroke-width: 2.2; stroke: var(--ink-t3); }
+.ink-scene .line { stroke: var(--ink-t3); stroke-width: 0.6; }
+.ink-scene .staff { stroke: var(--ink-t4); stroke-width: 1; }
+.ink-scene .sun { fill: var(--accent); opacity: 0.78; }
+.ink-scene .pale { fill: var(--ink-t1); }
+.ink-scene .cloud path { fill: color-mix(in srgb, var(--paper) 94%, var(--fg)); stroke: var(--ink-t2); stroke-width: 0.8; }
+.ink-scene .road { fill: none; stroke: color-mix(in srgb, var(--paper) 85%, transparent); stroke-width: 2.6; stroke-linecap: round; }
+.scene-4 .night { fill: var(--ink); }
+.scene-4 .moon { fill: var(--accent); filter: drop-shadow(0 0 10px var(--accent)); }
+.scene-4 .t1n { fill: color-mix(in srgb, var(--on-ink) 9%, transparent); }
+.scene-4 .t4n { fill: color-mix(in srgb, var(--ink) 70%, #000); }
+.scene-4 .snowline { fill: color-mix(in srgb, var(--on-ink) 70%, transparent); }
+.scene-4 .branch { fill: none; stroke: color-mix(in srgb, var(--on-ink) 35%, transparent); stroke-width: 1.6; stroke-linecap: round; }
+.scene-4 .snow { fill: color-mix(in srgb, var(--on-ink) 85%, transparent); }
+
+/* ---- pictures with a drawn scene beneath; fade into the paper at the foot ---- */
+.art { margin: 0; }
+.art-frame { position: relative; overflow: hidden; }
+.art-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: art-in 1.2s ease both; }
+.art-frame > .ink-scene, .art-frame > .ink-strip { position: absolute; inset: 0; width: 100%; height: 100%; }
+.art.failed img, .art.failed .art-credit { display: none; }
+.art-credit { font-family: var(--font-ui); font-size: 0.625rem; line-height: 1.5; color: var(--muted); text-align: right; padding: 0 var(--gap-4); opacity: 0.8; text-wrap: balance; }
+@keyframes art-in { from { opacity: 0; } to { opacity: 1; } }
+/* Full-bleed scenes reach the screen's edges and soften on every side. */
+.title-scene, .chapter-art, .ending-scene { margin: 0 calc(-1 * var(--gap-4)); }
+.title-scene .art-frame, .chapter-art .art-frame, .ending-scene .art-frame, .title-scene.drawn, .chapter-art.drawn, .ending-scene.drawn { aspect-ratio: 360 / 160; }
+.title-scene .art-frame, .chapter-art .art-frame, .ending-scene .art-frame, .art.drawn > .ink-scene {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 62%, transparent), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 62%, transparent), linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); mask-composite: intersect; }
+.art.drawn > .ink-scene { height: 100%; }
+.title-scene { margin-top: var(--gap-4); }
+.title-scene .art-frame > img, .chapter-art .art-frame > img { filter: sepia(0.18) saturate(0.85); }
+
+/* ---- where the scene happens ---- */
+.place-strip, .place-art { position: relative; margin: 0 0 var(--gap-3); }
+.place-strip { height: 2.75rem; }
+.place-strip .ink-strip { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent); }
+.ink-strip .t1 { fill: var(--ink-t1); }
+.ink-strip .t2 { fill: var(--ink-t2); }
+.place-art .art-frame { aspect-ratio: 16 / 5; border-radius: var(--radius) var(--radius) 0 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); }
+.place-art .art-credit { margin-top: calc(-1 * var(--gap-2)); }
+.place-name { position: absolute; left: var(--gap-2); bottom: var(--gap-1); font-family: var(--font-title); font-size: var(--size-s); letter-spacing: 0.3em; color: var(--place); padding: 0 var(--gap-2) 0 calc(var(--gap-2) + 0.3em);
+  border-left: 2px solid var(--accent); background: color-mix(in srgb, var(--paper) 80%, transparent); line-height: 1.7; }
+
+/* ---- title ---- */
+.title-art { padding-top: calc(var(--gap-8) + var(--gap-4)); overflow: visible; }
+.title-art h1 { text-shadow: 0 1px 0 color-mix(in srgb, var(--paper) 70%, transparent), 0 0 24px color-mix(in srgb, var(--paper) 80%, transparent); }
+.title-art .seal { top: calc(var(--gap-8) + var(--gap-4) + 0.4rem); }
+.title-art .motto { position: relative; z-index: 1; }
+.life-count { display: flex; align-items: center; justify-content: center; gap: var(--gap-3); }
+.life-count::before, .life-count::after { content: ""; width: 3rem; height: 1px; background: linear-gradient(90deg, transparent, var(--accent)); }
+.life-count::after { transform: scaleX(-1); }
+
+/* ---- seals look pressed, a little uneven ---- */
+.seal { background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--accent) 80%, #fff), var(--accent) 55%, color-mix(in srgb, var(--accent) 85%, #000)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--on-accent) 35%, transparent), 0 1px 2px rgb(80 20 10 / 0.25); }
+
+/* ---- paper: grain on every sheet, a mounted inner border on story pages ---- */
+.card, .choice, .story-card, .result-card, .years, .menu, .map-wrap { background-image: var(--grain), var(--fibre); }
+.story-card { box-shadow: var(--shadow), inset 0 0 0 5px var(--paper), inset 0 0 0 6px var(--frame); }
+.story-card::before, .story-card::after { width: 1.25rem; height: 1.25rem; opacity: 0.85; }
+.result-card { background-color: var(--result-bg); box-shadow: var(--shadow), inset 0 0 0 4px var(--result-bg), inset 0 0 0 5px color-mix(in srgb, var(--result-edge) 30%, transparent); }
+.choice { transition: border-color 0.15s, transform 0.15s, background-color 0.15s; }
+.choice:active:not(:disabled) { transform: translateY(1px); background-color: color-mix(in srgb, var(--accent) 6%, var(--paper)); }
+.primary { background-image: var(--grain), linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent)); text-shadow: 0 1px 0 rgb(80 20 10 / 0.3); }
+
+/* ---- dividers ---- */
+.section-label::before { background: linear-gradient(90deg, transparent, var(--rule) 40%, color-mix(in srgb, var(--accent) 50%, var(--rule))); }
+.section-label::after { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 50%, var(--rule)), var(--rule) 60%, transparent); }
+.section-label { color: var(--ink-2); font-family: var(--font-title); font-size: var(--size-m); }
+@media (prefers-color-scheme: dark) { .section-label { color: var(--muted); } }
+.cloud-rule svg { width: 2.25rem; height: 0.9rem; fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round; }
+.screen-title::after { width: 4.5rem; height: 3px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent) 30%, var(--accent) 70%, transparent); }
+
+/* ---- the ink panel: a gold hairline inside, a faint glow ---- */
+.status { background-image: var(--grain), radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 60%), linear-gradient(160deg, var(--ink-2), var(--ink)); box-shadow: var(--shadow), inset 0 0 0 3px var(--ink), inset 0 0 0 4px color-mix(in srgb, var(--gold) 22%, transparent); }
+.status .goal { display: flex; align-items: baseline; gap: var(--gap-2); padding: var(--gap-2) var(--gap-3); border-left: none; background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 16%, transparent), transparent); border-radius: var(--radius); }
+.status .goal .goal-tag { flex: 0 0 auto; margin: 0; font-family: var(--font-title); font-weight: normal; font-size: var(--size-xs); letter-spacing: 0.15em; color: var(--on-accent); background: var(--accent); border-radius: 0.15rem; padding: 0 0.3em 0 0.45em; line-height: 1.7; }
+.status .goal .goal-text { font-family: var(--font-say); font-size: 0.95rem; color: var(--on-ink); line-height: 1.6; }
+
+/* ---- a chapter opens: a picture, then the title ---- */
+.chapter-card { padding: 0 0 var(--gap-4); margin-top: 0; border-top: none; border-bottom: none; position: relative; }
+.chapter-card::after { content: ""; display: block; width: 60%; height: 1px; margin: var(--gap-4) auto 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 60%, transparent), transparent); }
+.chapter-text { position: relative; margin-top: calc(-1 * var(--gap-4)); }
+.chapter-card small { color: var(--accent); font-family: var(--font-title); font-size: var(--size-s); }
+.chapter-card h2 { font-size: 2.25rem; text-shadow: 0 0 18px var(--bg), 0 0 6px var(--bg); }
+.chapter-card p { font-family: var(--font-say); color: var(--muted); letter-spacing: 0.2em; }
+.chapter-card > .art-credit { text-align: center; margin-top: var(--gap-2); }
+.title-scene .art-credit { text-align: center; margin-top: calc(-1 * var(--gap-2)); }
+.art-failed > .art-credit { display: none; }
+.ending-head > .art-credit { text-align: center; margin-top: var(--gap-2); }
+
+/* ---- checks: an ivory die on a slip ---- */
+.verdict { background-image: var(--grain); box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px color-mix(in srgb, currentColor 25%, transparent); border-radius: var(--radius); }
+.verdict-row > span:first-child { font-family: var(--font-title); letter-spacing: 0.15em; }
+.dice { background: linear-gradient(145deg, var(--tile-1), var(--tile-2)); border-width: 1.5px; border-radius: 0.55rem; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.6), 0 2px 5px rgb(40 25 10 / 0.22); font-family: var(--font-title); font-weight: normal; font-size: 1.3rem; }
+.verdict.crit b { text-shadow: 0 0 10px color-mix(in srgb, var(--r5) 45%, transparent); }
+.verdict.fumble { box-shadow: none; }
+.verdict.fumble .dice { color: var(--down); }
+
+/* ---- people: each one gets a seal of their name ---- */
+.person { display: flex; gap: var(--gap-3); align-items: flex-start; }
+.person-body { flex: 1; min-width: 0; }
+.name-seal { flex: 0 0 auto; display: grid; grid-template-rows: 1fr 1fr; grid-auto-flow: column; grid-auto-columns: 1fr; direction: rtl; place-items: center;
+  width: 2.75rem; height: 2.75rem; padding: 0.2rem; margin-top: 0.2rem; font-family: var(--font-title); font-size: 1.02rem; line-height: 1; border-radius: 0.3rem; transform: rotate(var(--tilt, 0deg)); }
+.name-seal.n2 { width: 1.7rem; }
+.name-seal i { font-style: normal; direction: ltr; }
+.name-seal.yin { color: var(--on-accent); background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 82%, #fff), var(--accent) 60%); box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px color-mix(in srgb, var(--on-accent) 45%, transparent); }
+.name-seal.yang { color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--paper)); border: 2px solid var(--accent); }
+.name-seal { -webkit-mask-image: var(--grain), linear-gradient(#000, #000); }
+
+/* ---- ending ---- */
+.ending-head { position: relative; text-align: center; }
+.ending-head > .note { position: relative; margin-top: calc(-1 * var(--gap-6)); }
+.ending-name { font-size: 2.1rem; padding-top: var(--gap-2); padding-left: 0.3em; text-shadow: 0 0 18px var(--bg); }
+.ending-head .seal { width: 1.9rem; height: 1.9rem; font-size: var(--size-m); margin-top: var(--gap-2); transform: rotate(-3deg); }
+.epitaph { margin: var(--gap-6) 0 0; border-left: none; padding: var(--gap-4) var(--gap-4); text-align: center; color: var(--ink-2); font-size: 1.05rem; line-height: 2;
+  background: var(--grain), color-mix(in srgb, var(--panel) 70%, transparent); border-top: 3px double var(--frame); border-bottom: 3px double var(--frame); }
+@media (prefers-color-scheme: dark) { .epitaph { color: var(--fg); } }
+.epitaph::before { content: "墓志"; display: block; font-family: var(--font-title); font-size: var(--size-xs); letter-spacing: 0.5em; color: var(--accent); margin-bottom: var(--gap-1); }
+.recap { border-left: 1px solid var(--rule); margin-left: 0.3rem; }
+.recap li { position: relative; padding: 0 0 var(--gap-2) var(--gap-3); line-height: 1.7; }
+.recap li::before { content: ""; position: absolute; left: -4px; top: 0.6em; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: 0.7; }
+.recap li span:first-child { padding-top: 0.15em; }
+
+/* ---- a new page soaks in like ink; a redraw of the same page does not ---- */
+@media (prefers-reduced-motion: no-preference) {
+  #app.ink-in > .page,
+  #app.ink-in:not([data-screen="turn"]) > :not(.menu-btn):not(.menu):not(.menu-backdrop):not(.celebrate) { animation: ink-in 0.45s ease-out both; }
+}
+@keyframes ink-in { from { opacity: 0; filter: blur(1.5px); } to { opacity: 1; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .art-frame > img { animation: none; } }
+#app[data-screen="title"] { display: flex; flex-direction: column; justify-content: center; padding-bottom: var(--gap-8); }
+#app[data-screen="title"] .title-art { padding-top: var(--gap-6); }
+#app[data-screen="title"] .title-art .seal { top: calc(var(--gap-6) + 0.4rem); }
+.ink-scene .twig { fill: none; stroke: var(--ink-t4); stroke-width: 1.6; stroke-linecap: round; }
+.place-art > .place-name { top: var(--gap-2); bottom: auto; }
+.place-art.failed .art-frame { aspect-ratio: auto; height: 2.75rem; -webkit-mask-image: none; mask-image: none; }
+.place-art.failed > .place-name { top: auto; bottom: var(--gap-1); }
+.art-frame > .ink-strip { -webkit-mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent); }

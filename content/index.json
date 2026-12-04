@@ -27,6 +27,7 @@
     "memories": "memories.json",
     "places": "places.json",
     "regions": "regions.json",
-    "chapters": "chapters.json"
+    "chapters": "chapters.json",
+    "art": "art.json"
   }
 }
