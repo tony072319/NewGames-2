@@ -1,6 +1,7 @@
 {
   "startYear": 1000,
   "events": [
+    "events/c1_youth.json",
     "events/mortal.json",
     "events/qi.json",
     "events/system.json",

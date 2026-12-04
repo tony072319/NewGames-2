@@ -275,13 +275,13 @@
   "loreText": [
    {
     "when": {
-     "flag": "m_open_returned"
+     "flag": "c1_coin_returned"
     },
-    "text": "十二岁那年，你把一枚热铜钱还给过他。这回是他把钱留给了你。"
+    "text": "十二岁那年冬天，你把一枚烫手的铜钱还给过他。这回是他把钱留给了你。"
    },
    {
     "when": {
-     "flag": "m_open_kept"
+     "flag": "c1_coin_kept"
     },
     "text": "十二岁那年你揣走的那枚铜钱，还在你怀里。墙根这三枚，加上它，是四枚。"
    }
