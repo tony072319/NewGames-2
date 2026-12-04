@@ -16,38 +16,58 @@
     <div class="title-box">
       <h1>掌门</h1>
       <p class="sub">青崖派 · <span id="t-gen">第一代</span></p>
-      <p class="how">每张帖子两个选择，往左拖或往右拖。<br>灵石、人心、名望、道心——任何一样<b>见底</b>或<b>满溢</b>，这一任掌门就到头了。<br>死了，由下一代接着当。</p>
+      <div class="how">
+        <p>每年案头递来一张帖子，你在两句批语里选一句，落下掌门印。</p>
+        <p><b>灵石、人心、名望</b>，哪一样见底或满溢，这一任掌门就到头了。</p>
+        <p>修为攒满要渡劫，过了寿命更长；拖到寿尽，也是一死。</p>
+        <p>临终立遗命，挑一个弟子接着当。青崖派要出一位飞升的真仙。</p>
+      </div>
       <button id="start" class="go">接掌门令</button>
       <ol id="t-history" class="history"></ol>
     </div>
   </section>
 
   <section id="play" class="screen" hidden>
-    <header class="meters" id="meters"></header>
+    <header class="top">
+      <div class="meters" id="meters"></div>
+      <div class="cult">
+        <span class="realm" id="realm">炼气</span>
+        <span class="bar"><i id="xbar"></i></span>
+        <span class="age" id="age"></span>
+      </div>
+    </header>
     <div class="stage">
       <svg class="hills" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle id="moon" cx="318" cy="52" r="20"/><use href="#mts"/></svg>
-      <article class="card" id="card" tabindex="0" aria-live="polite">
-        <p class="tip" id="tip"></p>
+      <p class="news" id="news" aria-live="polite"></p>
+      <article class="card" id="card" aria-live="polite">
         <p class="who" id="who"></p>
         <p class="text" id="text"></p>
+        <p class="pi" id="pi"></p>
+        <span class="stamp" id="stamp" aria-hidden="true"><b>青崖</b><b>掌门</b></span>
       </article>
     </div>
     <nav class="opts">
-      <button id="optL" class="opt"></button>
-      <button id="optR" class="opt"></button>
+      <button id="optL" class="opt"><span class="lab"></span><span class="fx"></span></button>
+      <button id="optR" class="opt"><span class="lab"></span><span class="fx"></span></button>
     </nav>
-    <p class="hint" id="hint">点一下看会影响什么，再点一次确定</p>
+    <div class="tools">
+      <button id="sense" class="tool">神识 <b id="senseN">3</b></button>
+      <span class="hint" id="hint">选一句批语</span>
+      <button id="seal" class="tool seal-btn" disabled>落印</button>
+    </div>
     <footer class="reign" id="reign"></footer>
   </section>
 
   <section id="end" class="screen" hidden>
     <svg class="hills" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#mts"/></svg>
-    <div class="title-box">
+    <div class="end-box">
       <p class="sub" id="e-who"></p>
       <h2 id="e-title" class="seal-title"></h2>
       <p class="story" id="e-text"></p>
       <p class="years" id="e-years"></p>
-      <button id="next" class="go">传位于下一代</button>
+      <h3>遗命 · 传位于</h3>
+      <div id="heirs" class="heirs"></div>
+      <h3>历代掌门</h3>
       <ol id="e-history" class="history"></ol>
     </div>
   </section>

@@ -1,100 +1,231 @@
 // 《掌门》规则。不碰浏览器，随机数可注入，方便自动模拟。
+// 三项宗门数值两头都会死；修为只管往上攒，攒满渡劫；寿元到头就老死。
 export const METERS = [
   { key: 'l', name: '灵石', glyph: '石' },
   { key: 'r', name: '人心', glyph: '人' },
   { key: 'm', name: '名望', glyph: '名' },
-  { key: 'd', name: '道心', glyph: '道' },
 ];
-export const SEASONS = ['春', '夏', '秋', '冬'];
-const START = 50;
-const RECENT = 12; // 最近出过的卡，暂不重复
-// 难度：所有数值变化乘这个数；在位第 6 年以后每年再加 5%，越老越难
-export const SCALE = 1.45;
-export const AGING_FROM = 6;
-export const AGING_STEP = 0.05;
-export const mult = (s) => SCALE * (1 + Math.max(0, year(s) - AGING_FROM) * AGING_STEP);
+export const REALMS = [
+  { name: '炼气', life: 60, rate: 1 },
+  { name: '筑基', life: 120, rate: 0.85 },
+  { name: '金丹', life: 200, rate: 0.75 },
+  { name: '元婴', life: 320, rate: 0.65 },
+];
+// 宗门里有名有姓、可能接班的弟子。卡牌的 who 以这些名字开头时，该弟子当了掌门或已故就不再出现。
+export const NPC = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man' };
+const NPC_IDS = Object.values(NPC);
+// 传给下一代的记号：欠债、结仇、盟约、旧人旧事
+export const CARRY = ['loan', 'refused_ty', 'vassal', 'ty_war', 'ty_won', 'fox', 'zu_alive', 'search_zu', 'lied_xueyi', 'gave_xueyi', 'kept_genius', 'deeds', 'heng_wed', 'shen_gone'];
 
-export function newReign(gen = 1) {
+const RECENT = 12; // 最近出过的卡，暂不重复
+// 难度：宗门数值变化乘 SCALE；在位第 AGING_FROM 年起每年再加一点，越老越难
+export const SCALE = 1.45;
+export const AGING_FROM = 20;
+export const AGING_STEP = 0.015;
+export const PASSIVE = 3; // 每年自己打坐涨的修为
+export const SENSE_START = 3;
+export const SENSE_PER_REALM = 2;
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export const year = (s) => s.turn + 1;
+export const realm = (s) => REALMS[s.realm];
+export const mult = (s) => SCALE * (1 + Math.max(0, s.turn - AGING_FROM) * AGING_STEP);
+export const npcOf = (card) => card.npc || Object.entries(NPC).find(([n]) => card.who.startsWith(n))?.[1] || null;
+
+export const FIRST_HEIR = { id: 'you', name: '', title: '', age: 32, realm: 0, x: 20, fx: {} };
+
+export function newMeta() {
+  return { gens: 0, history: [], used: {}, flags: {}, served: [], pending: null };
+}
+
+export function newReign(heir = FIRST_HEIR, meta = newMeta()) {
+  const v = { l: 50, r: 50, m: 50 };
+  for (const [k, dv] of Object.entries(heir.fx || {})) v[k] = clamp(v[k] + dv, 15, 85);
   return {
-    gen,
-    v: { l: START, r: START, m: START, d: START },
-    turn: 0, // 每张卡一个季节
-    flags: {},
-    used: {},
+    gen: meta.gens + 1,
+    heir: { id: heir.id, name: heir.name, title: heir.title },
+    v,
+    x: heir.x || 0,
+    realm: heir.realm || 0,
+    age: heir.age,
+    turn: 0,
+    flags: { ...meta.flags },
+    used: { ...meta.used },
     recent: [],
+    aff: {},
+    sense: SENSE_START + (heir.realm || 0) * SENSE_PER_REALM,
+    revealed: false,
+    trial: null,
+    news: null,
     card: null,
     over: null,
   };
 }
 
-export const year = (s) => Math.floor(s.turn / 4) + 1;
-export const season = (s) => SEASONS[s.turn % 4];
-
 function cmp(v, rule) {
   const [op, n] = rule;
   return op === '<' ? v < n : v > n;
 }
+const val = (s, k) => (k === 'x' ? s.x : k === 'age' ? s.age : s.v[k]);
 
 export function eligible(card, s, meta = {}) {
+  if (card.trial !== undefined) return false;
   if (card.once && s.used[card.id]) return false;
+  const who = npcOf(card);
+  if (who && (who === s.heir.id || (meta.served || []).includes(who))) return false;
   const q = card.req || {};
   if (q.has && !q.has.every((f) => s.flags[f])) return false;
   if (q.not && q.not.some((f) => s.flags[f])) return false;
   if (q.year && year(s) < q.year) return false;
-  if (q.v && !Object.entries(q.v).every(([k, rule]) => cmp(s.v[k], rule))) return false;
+  if (q.realm && s.realm < q.realm) return false;
+  if (q.v && !Object.entries(q.v).every(([k, rule]) => cmp(val(s, k), rule))) return false;
   if (q.gens && (meta.gens || 0) < q.gens) return false;
   if (q.fresh && (meta.gens || 0) > 0) return false;
   return true;
 }
 
-// 优先级：开局卡 > 有前置条件的后续卡 > 普通卡（按权重）
-export function draw(s, cards, rng = Math.random, meta = {}) {
-  const pool = cards.filter((c) => eligible(c, s, meta) && !s.recent.includes(c.id) && (!c.first || s.turn === 0));
-  const first = pool.find((c) => c.first);
-  if (first && s.turn === 0) return first;
-  const urgent = pool.filter((c) => c.urgent);
-  const from = urgent.length ? urgent : pool.length ? pool : cards.filter((c) => !c.once && !c.first && !c.req);
-  const total = from.reduce((a, c) => a + (c.weight || (c.req ? 3 : 1)), 0);
+function pick(list, rng) {
+  const total = list.reduce((a, c) => a + (c.weight || (c.req ? 3 : 1)), 0);
   let x = rng() * total;
-  for (const c of from) {
+  for (const c of list) {
     x -= c.weight || (c.req ? 3 : 1);
     if (x < 0) return c;
   }
-  return from[from.length - 1];
+  return list[list.length - 1];
+}
+
+// 渡劫中只出劫卡；开局卡优先；有条件的后续卡权重高；urgent 的立刻出
+export function draw(s, cards, rng = Math.random, meta = {}) {
+  if (s.trial) return pick(cards.filter((c) => c.trial === s.trial.step), rng);
+  const pool = cards.filter((c) => eligible(c, s, meta) && !s.recent.includes(c.id) && (!c.first || s.turn === 0));
+  const first = pool.find((c) => c.first);
+  if (first) return first;
+  const urgent = pool.filter((c) => c.urgent);
+  const from = urgent.length ? urgent : pool.length ? pool : cards.filter((c) => !c.once && !c.first && !c.req && c.trial === undefined && !npcOf(c));
+  return pick(from, rng);
 }
 
 export function deal(s, cards, rng, meta) {
   s.card = draw(s, cards, rng, meta);
+  s.revealed = false;
   return s.card;
 }
 
-// 选择左/右。返回结局键（如 'l-0'），没死则 null。
+// 神识：看清这张帖子两边各动哪几项、往哪边动
+export function useSense(s) {
+  if (s.sense <= 0 || s.revealed) return false;
+  s.sense -= 1;
+  s.revealed = true;
+  return true;
+}
+
+// 真实的变化量（给神识显示用，也是 choose 实际用的数）
+export function effects(s, side) {
+  const opt = s.card[side];
+  const out = {};
+  const k0 = mult(s);
+  for (const [k, dv] of Object.entries(opt.fx || {})) {
+    if (!dv) continue;
+    out[k] = k === 'x' ? Math.round(dv * realm(s).rate) : Math.round(dv * k0);
+  }
+  return out;
+}
+
+function gainX(s, dv) {
+  s.x = clamp(s.x + dv, 0, 100);
+}
+
+// 选择左/右。返回结局键，没死则 null。s.news 记下突破、重伤等要告诉玩家的事。
 export function choose(s, side) {
   const c = s.card;
   const opt = c[side];
-  const k0 = mult(s);
-  for (const [k, dv] of Object.entries(opt.fx || {})) {
-    s.v[k] = Math.max(0, Math.min(100, s.v[k] + Math.round(dv * k0)));
+  s.news = null;
+  for (const [k, dv] of Object.entries(effects(s, side))) {
+    if (k === 'x') gainX(s, dv);
+    else s.v[k] = clamp(s.v[k] + dv, 0, 100);
   }
+  for (const [who, n] of Object.entries(opt.aff || {})) s.aff[who] = (s.aff[who] || 0) + n;
   for (const f of [].concat(opt.set || [])) s.flags[f] = true;
   for (const f of [].concat(opt.unset || [])) delete s.flags[f];
   s.used[c.id] = true;
   s.recent = [c.id, ...s.recent].slice(0, RECENT);
   s.turn += 1;
+  s.age += 1;
   s.card = null;
+
+  if (s.trial) {
+    if (opt.safe) s.trial.safe += 1;
+    s.trial.step += 1;
+    if (s.trial.step === 3) {
+      const safe = s.trial.safe;
+      s.trial = null;
+      if (safe >= 2) {
+        if (s.realm === REALMS.length - 1) return (s.over = 'up');
+        s.realm += 1;
+        s.x = 0;
+        s.sense += SENSE_PER_REALM;
+        s.news = { type: 'rise', realm: realm(s).name, life: realm(s).life };
+      } else if (safe === 1) {
+        s.x = 40;
+        s.age += 8;
+        s.news = { type: 'hurt' };
+      } else {
+        return (s.over = 'jie');
+      }
+    }
+  } else {
+    gainX(s, Math.round(PASSIVE * realm(s).rate));
+  }
+
   for (const { key } of METERS) {
     if (s.v[key] <= 0) return (s.over = `${key}-0`);
     if (s.v[key] >= 100) return (s.over = `${key}-100`);
   }
   if (opt.end) return (s.over = opt.end);
+  if (s.age >= realm(s).life) return (s.over = 'old');
+  if (!s.trial && s.x >= 100) {
+    s.trial = { step: 0, safe: 0 };
+    s.news = { type: 'trial', last: s.realm === REALMS.length - 1 };
+  }
   return null;
 }
 
-// 预览：哪些数值会动、动得大不大（不告诉方向，这是玩法的关键）
-export function preview(card, side) {
-  const out = {};
-  for (const [k, dv] of Object.entries(card[side].fx || {})) {
-    if (dv) out[k] = Math.abs(dv) >= 12 ? 'big' : 'small';
+// 遗命：死后谁能接班。前任器重的人更服众。
+export function candidates(s, meta, heirs, outer, rng = Math.random) {
+  const list = [];
+  for (const [id, h] of Object.entries(heirs)) {
+    if (id === s.heir.id || meta.served.includes(id)) continue;
+    if (h.need && !s.flags[h.need]) continue;
+    if (h.not && h.not.some((f) => s.flags[f])) continue;
+    const aff = s.aff[id] || 0;
+    if (aff <= -3) continue; // 心寒下山了
+    const fx = { ...h.fx, r: (h.fx.r || 0) + clamp(aff * 4, -12, 12) };
+    list.push({ id, name: h.name, title: h.title, desc: h.desc, age: h.age + Math.floor(s.turn / 2), realm: h.realm, x: h.x, fx, aff });
   }
-  return out;
+  list.sort((a, b) => b.aff - a.aff);
+  list.splice(3);
+  const r = (n) => Math.floor(rng() * n);
+  const t = outer.traits[r(outer.traits.length)];
+  list.push({
+    id: 'o' + (meta.gens + 1),
+    name: outer.surnames[r(outer.surnames.length)] + outer.given[r(outer.given.length)],
+    title: '外门弟子',
+    desc: t.desc,
+    age: 22 + r(16),
+    realm: 0,
+    x: t.x || 20,
+    fx: t.fx,
+    aff: 0,
+  });
+  return list;
+}
+
+// 一代结束：记入族谱，把该传的东西传下去
+export function close(s, meta, cands) {
+  meta.history.push({ gen: s.gen, name: s.heir.name, years: year(s), end: s.over, realm: s.realm, age: s.age });
+  meta.gens = meta.history.length;
+  if (NPC_IDS.includes(s.heir.id)) meta.served.push(s.heir.id);
+  meta.used = { ...s.used };
+  meta.flags = Object.fromEntries(CARRY.filter((f) => s.flags[f]).map((f) => [f, true]));
+  meta.pending = { end: s.over, cands };
 }

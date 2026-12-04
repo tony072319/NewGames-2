@@ -1,12 +1,13 @@
-import { METERS, newReign, deal, choose, preview, year, season } from './engine.js';
-import { CARDS, ENDINGS } from './cards.js';
+import { METERS, REALMS, FIRST_HEIR, newMeta, newReign, deal, choose, useSense, effects, candidates, close, year, realm } from './engine.js';
+import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
 
 {
-  const KEY = 'zhangmen.v1';
+  const KEY = 'zhangmen.v2';
   const $ = (id) => document.getElementById(id);
-  const MOON = { 春: '#e6efc8', 夏: '#f6e7a8', 秋: '#f1c98a', 冬: '#e4ecf2' };
+  const MOON = ['#e6efc8', '#f6e7a8', '#f1c98a', '#f4f0ff'];
+  const GLYPH = { l: '石', r: '人', m: '名', x: '修' };
 
-  let meta = { gens: 0, history: [] };
+  let meta = newMeta();
   let run = null;
   let armed = null;
   let busy = false;
@@ -16,42 +17,54 @@ import { CARDS, ENDINGS } from './cards.js';
     if (n < 10) return d[n];
     if (n < 20) return '十' + (n % 10 ? d[n % 10] : '');
     if (n < 100) return d[Math.floor(n / 10)] + '十' + (n % 10 ? d[n % 10] : '');
+    if (n < 1000) {
+      const h = Math.floor(n / 100), rest = n % 100;
+      return d[h] + '百' + (rest === 0 ? '' : rest < 10 ? '零' + d[rest] : rest < 20 ? '一' + cn(rest) : cn(rest));
+    }
     return String(n);
   };
   const genName = (g) => `第${cn(g)}代掌门`;
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const fxHtml = (fx) => Object.entries(fx).filter(([, v]) => v).map(([k, v]) =>
+    `<span class="${v > 0 ? 'p' : 'n'}">${GLYPH[k]}${v > 0 ? '+' : '−'}${Math.abs(v)}</span>`).join(' ');
 
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ meta, run })); } catch (e) { /* 不能存就算了 */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ meta, run })); } catch (e) { /* 存不了就算了 */ }
   }
   function load(data) {
     let d = data && data.meta ? data : null;
     if (!d) { try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; } }
-    if (d && d.meta) { meta = d.meta; run = d.run || null; }
+    if (d && d.meta) { meta = { ...newMeta(), ...d.meta }; run = d.run || null; }
   }
-
   function show(id) {
     for (const s of ['title', 'play', 'end']) $(s).hidden = s !== id;
   }
 
   function historyHtml() {
     return meta.history.slice().reverse().map((h) =>
-      `<li><span>${genName(h.gen)} · ${ENDINGS[h.end]?.title || ''}</span><span>${h.years} 年</span></li>`).join('');
+      `<li class="${h.end === 'up' ? 'win' : ''}"><span>${genName(h.gen)}${h.name ? ' ' + esc(h.name) : ''} · ${REALMS[h.realm].name} · ${ENDINGS[h.end]?.title || ''}</span><span>${h.years} 年</span></li>`).join('');
   }
 
   // ---------- 标题 ----------
   function title() {
-    $('t-gen').textContent = run ? `${genName(run.gen)}在位中` : genName(meta.gens + 1);
-    $('start').textContent = run ? '继续' : meta.gens ? '接掌门令' : '接掌门令';
+    $('t-gen').textContent = run ? `${genName(run.gen)}在位中` : meta.pending ? '掌门新丧，待立遗命' : genName(meta.gens + 1);
+    $('start').textContent = run ? '继续' : meta.pending ? '立遗命' : '接掌门令';
     $('t-history').innerHTML = historyHtml();
     show('title');
   }
+  $('start').addEventListener('click', () => {
+    if (run) return play();
+    if (meta.pending) return showEnd();
+    run = newReign(FIRST_HEIR, meta);
+    play();
+  });
 
   // ---------- 主界面 ----------
   $('meters').innerHTML = METERS.map((m) =>
-    `<div class="meter" data-k="${m.key}"><span class="dot"></span><span class="seal"><i></i><b>${m.glyph}</b></span><small>${m.name}</small></div>`).join('');
+    `<div class="meter" data-k="${m.key}"><span class="mark"></span><span class="seal"><i></i><b>${m.glyph}</b></span><small>${m.name}</small></div>`).join('');
   const meterEl = Object.fromEntries(METERS.map((m) => [m.key, document.querySelector(`.meter[data-k="${m.key}"]`)]));
 
-  function drawMeters(before) {
+  function drawTop(before) {
     for (const { key } of METERS) {
       const el = meterEl[key];
       const v = run.v[key];
@@ -60,148 +73,173 @@ import { CARDS, ENDINGS } from './cards.js';
       el.classList.remove('up', 'down');
       if (before && before[key] !== v) {
         el.classList.add(v > before[key] ? 'up' : 'down');
-        setTimeout(() => el.classList.remove('up', 'down'), 700);
+        setTimeout(() => el.classList.remove('up', 'down'), 800);
       }
     }
+    const R = realm(run);
+    $('realm').textContent = R.name;
+    $('xbar').style.width = run.x + '%';
+    $('age').textContent = `${cn(run.age)}岁 · 寿${cn(R.life)}`;
+    $('age').classList.toggle('late', R.life - run.age <= 6);
+    $('moon').style.fill = MOON[run.realm];
+    $('reign').innerHTML = `${genName(run.gen)}${run.heir.name ? ' ' + esc(run.heir.name) : ''} · 在位第 <b>${year(run)}</b> 年`;
+    $('senseN').textContent = run.sense;
+  }
+
+  function drawOpts() {
+    for (const [id, side] of [['optL', 'left'], ['optR', 'right']]) {
+      $(id).querySelector('.lab').textContent = run.card[side].label;
+      $(id).querySelector('.fx').innerHTML = run.revealed ? fxHtml(effects(run, side)) || '<span>无变化</span>' : '';
+    }
+    $('sense').disabled = run.sense <= 0 || run.revealed;
+    $('senseN').textContent = run.sense;
   }
 
   function drawCard() {
     const c = run.card;
     $('who').textContent = c.who;
     $('text').textContent = c.text;
-    $('optL').textContent = c.left.label;
-    $('optR').textContent = c.right.label;
-    $('reign').innerHTML = `${genName(run.gen)} · 在位第 <b>${year(run)}</b> 年 · ${season(run)}`;
-    $('moon').style.fill = MOON[season(run)];
     const card = $('card');
-    card.className = 'card enter';
-    card.style.transform = '';
-    requestAnimationFrame(() => requestAnimationFrame(() => { card.className = 'card'; }));
+    card.className = 'card enter' + (c.trial !== undefined ? ' trial' : '');
+    $('stamp').className = 'stamp';
+    requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove('enter')));
+    drawOpts();
     disarm();
+  }
+
+  function marks(side) {
+    const fx = side && run.revealed ? effects(run, side) : {};
+    for (const { key } of METERS) {
+      const m = meterEl[key].querySelector('.mark');
+      const v = fx[key] || 0;
+      m.className = 'mark' + (v > 0 ? ' p' : v < 0 ? ' n' : '');
+      m.textContent = v ? (v > 0 ? '▲' : '▼').repeat(Math.abs(v) >= 15 ? 2 : 1) : '';
+    }
   }
 
   function arm(side) {
-    if (busy || armed === side) return;
+    if (busy) return;
     armed = side;
-    const p = preview(run.card, side);
-    for (const { key } of METERS) {
-      const dot = meterEl[key].querySelector('.dot');
-      dot.className = 'dot' + (p[key] ? ' ' + p[key] : '');
-    }
-    $('tip').textContent = run.card[side].label;
-    $('tip').classList.add('on');
+    $('pi').textContent = run.card[side].label;
     $('optL').classList.toggle('on', side === 'left');
     $('optR').classList.toggle('on', side === 'right');
-    $('hint').textContent = '再点一次确定';
+    $('seal').disabled = false;
+    $('hint').textContent = '再点一次，或按落印';
+    marks(side);
   }
   function disarm() {
     armed = null;
-    for (const { key } of METERS) meterEl[key].querySelector('.dot').className = 'dot';
-    $('tip').classList.remove('on');
+    $('pi').textContent = '';
     $('optL').classList.remove('on');
     $('optR').classList.remove('on');
-    $('hint').textContent = meta.gens || run?.turn > 2 ? '' : '点一下看会影响什么，再点一次确定';
+    $('seal').disabled = true;
+    $('hint').textContent = run.card?.trial !== undefined ? '渡劫：三关过两关' : '选一句批语';
+    marks(null);
   }
 
-  function commit(side) {
-    if (busy) return;
+  function showNews(n) {
+    if (!n) return;
+    const text = n.type === 'rise' ? `突破！${n.realm}已成 · 寿至${cn(n.life)}`
+      : n.type === 'hurt' ? '渡劫未成，重伤折寿八年'
+      : n.last ? '元婴圆满——飞升之劫将至' : '修为圆满——天劫将至';
+    const el = $('news');
+    el.textContent = text;
+    el.classList.add('on');
+    clearTimeout(showNews.t);
+    showNews.t = setTimeout(() => el.classList.remove('on'), 2600);
+  }
+
+  function commit() {
+    if (busy || !armed) return;
+    const side = armed;
     busy = true;
-    const before = { ...run.v };
-    const end = choose(run, side);
-    const card = $('card');
-    card.style.transform = '';
-    card.className = 'card gone-' + side;
-    disarm();
-    drawMeters(before);
+    $('stamp').className = 'stamp on';
+    $('seal').disabled = true;
     setTimeout(() => {
-      busy = false;
-      if (end) return finish(end);
-      deal(run, CARDS, Math.random, meta);
-      save();
-      drawCard();
-    }, 320);
+      const before = { ...run.v };
+      const end = choose(run, side);
+      $('card').classList.add('gone');
+      marks(null);
+      drawTop(before);
+      showNews(run.news);
+      setTimeout(() => {
+        busy = false;
+        if (end) return finish();
+        deal(run, CARDS, Math.random, meta);
+        save();
+        drawCard();
+      }, 380);
+    }, 420);
   }
 
   function play() {
-    if (!run) {
-      run = newReign(meta.gens + 1);
-      deal(run, CARDS, Math.random, meta);
-    }
     if (!run.card) deal(run, CARDS, Math.random, meta);
     show('play');
-    drawMeters();
+    drawTop();
     drawCard();
     save();
   }
 
-  // ---------- 结局 ----------
-  function finish(endKey) {
-    const e = ENDINGS[endKey] || { title: '终', text: '' };
-    const years = year(run);
-    meta.history.push({ gen: run.gen, years, end: endKey });
-    meta.gens = meta.history.length;
-    $('e-who').textContent = genName(run.gen);
-    $('e-title').textContent = e.title;
-    $('e-text').textContent = e.text;
-    const best = Math.max(...meta.history.map((h) => h.years));
-    $('e-years').textContent = `在位 ${years} 年` + (meta.history.length < 2 ? '' : years >= best ? ' · 历代最久' : ` · 历代最久 ${best} 年`);
-    $('e-history').innerHTML = historyHtml();
+  // ---------- 结局与遗命 ----------
+  function finish() {
+    const cands = candidates(run, meta, HEIRS, OUTER);
+    close(run, meta, cands);
     run = null;
     save();
-    show('end');
+    showEnd();
   }
+
+  function showEnd() {
+    const last = meta.history[meta.history.length - 1];
+    const e = ENDINGS[last.end] || { title: '终', text: '' };
+    $('e-who').textContent = genName(last.gen) + (last.name ? ' ' + last.name : '');
+    $('e-title').textContent = e.title;
+    $('e-title').classList.toggle('win', last.end === 'up');
+    $('e-text').textContent = e.text;
+    $('e-years').textContent = `在位 ${last.years} 年 · ${REALMS[last.realm].name} · 享年${cn(last.age)}`;
+    $('heirs').innerHTML = meta.pending.cands.map((c, i) => {
+      const tags = [
+        `<span>${cn(c.age)}岁</span>`,
+        `<span>${REALMS[c.realm].name}</span>`,
+        ...Object.entries(c.fx).filter(([, v]) => Math.abs(v) >= 5).map(([k, v]) =>
+          `<span class="${v > 0 ? 'p' : 'n'}">${METERS.find((m) => m.key === k).name}${v > 0 ? '高' : '低'}</span>`),
+      ];
+      const tie = c.aff >= 3 ? '前任最器重的人' : c.aff >= 1 ? '与前任亲近' : c.aff <= -1 ? '与前任有隙' : '';
+      if (tie) tags.push(`<span>${tie}</span>`);
+      return `<button class="heir" data-i="${i}"><span class="nm">${esc(c.name)}</span><span class="tt">${esc(c.title)}</span><span class="ds">${esc(c.desc)}</span><span class="tg">${tags.join('')}</span></button>`;
+    }).join('');
+    $('e-history').innerHTML = historyHtml();
+    show('end');
+    $('end').scrollTop = 0;
+  }
+
+  $('heirs').addEventListener('click', (e) => {
+    const b = e.target.closest('.heir');
+    if (!b || !meta.pending) return;
+    const c = meta.pending.cands[Number(b.dataset.i)];
+    meta.pending = null;
+    run = newReign(c, meta);
+    play();
+  });
 
   // ---------- 操作 ----------
-  let ptype = 'mouse';
   for (const [id, side] of [['optL', 'left'], ['optR', 'right']]) {
-    const b = $(id);
-    b.addEventListener('pointerdown', (e) => { ptype = e.pointerType; });
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') arm(side); });
-    b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && armed === side) disarm(); });
-    b.addEventListener('click', () => {
-      if (ptype === 'mouse' || armed === side) commit(side);
-      else arm(side);
-      ptype = 'mouse';
-    });
+    $(id).addEventListener('click', () => (armed === side ? commit() : arm(side)));
   }
-
-  const card = $('card');
-  let x0 = null;
-  let dx = 0;
-  card.addEventListener('pointerdown', (e) => {
-    if (busy) return;
-    x0 = e.clientX; dx = 0;
-    card.setPointerCapture(e.pointerId);
-    card.classList.add('dragging');
+  $('seal').addEventListener('click', commit);
+  $('sense').addEventListener('click', () => {
+    if (busy || !useSense(run)) return;
+    drawOpts();
+    marks(armed);
+    save();
   });
-  card.addEventListener('pointermove', (e) => {
-    if (x0 === null) return;
-    dx = e.clientX - x0;
-    card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
-    if (dx < -24) arm('left');
-    else if (dx > 24) arm('right');
-    else if (armed) disarm();
-  });
-  const release = () => {
-    if (x0 === null) return;
-    x0 = null;
-    card.classList.remove('dragging');
-    if (Math.abs(dx) > 90) commit(dx < 0 ? 'left' : 'right');
-    else { card.style.transform = ''; if (Math.abs(dx) > 4) disarm(); }
-  };
-  card.addEventListener('pointerup', release);
-  card.addEventListener('pointercancel', release);
-
   document.addEventListener('keydown', (e) => {
     if ($('play').hidden) return;
-    const side = e.key === 'ArrowLeft' ? 'left' : e.key === 'ArrowRight' ? 'right' : null;
-    if (side) { e.preventDefault(); armed === side ? commit(side) : arm(side); }
-    else if (e.key === 'Enter' && armed) commit(armed);
+    const side = e.key === 'ArrowLeft' || e.key === '1' ? 'left' : e.key === 'ArrowRight' || e.key === '2' ? 'right' : null;
+    if (side) { e.preventDefault(); armed === side ? commit() : arm(side); }
+    else if ((e.key === 'Enter' || e.key === ' ') && armed && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); commit(); }
     else if (e.key === 'Escape') disarm();
   });
-
-  $('start').addEventListener('click', play);
-  $('next').addEventListener('click', play);
 
   window.claude?.hot?.snapshot?.(() => JSON.parse(JSON.stringify({ meta, run })));
   const start = (data) => { load(data); title(); };

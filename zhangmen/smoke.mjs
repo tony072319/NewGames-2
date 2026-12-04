@@ -29,24 +29,31 @@ await page.goto(url);
 await page.click('#start');
 await page.waitForSelector('#play:not([hidden])');
 if (shots) {
-  await page.hover('#optR');
+  await page.click('#sense');
+  await page.click('#optR');
   await page.screenshot({ path: join(shots, 'play.png') });
 }
 let picks = 0;
-for (let reign = 0; reign < 2; reign++) {
+let senses = 0;
+for (let reign = 0; reign < 3; reign++) {
   while (await page.isHidden('#end')) {
-    await page.click(Math.random() < 0.5 ? '#optL' : '#optR');
-    await page.waitForTimeout(360);
+    if (!(await page.isDisabled('#sense')) && Math.random() < 0.15) { await page.click('#sense'); senses++; }
+    const opt = Math.random() < 0.5 ? '#optL' : '#optR';
+    await page.click(opt);
+    if (Math.random() < 0.5) await page.click(opt); else await page.click('#seal');
+    await page.waitForTimeout(850);
     picks++;
-    if (picks > 600) throw new Error('一直没死');
+    if (picks > 900) throw new Error('一直没死');
   }
-  if (shots && reign === 0) await page.screenshot({ path: join(shots, 'end.png') });
-  await page.click('#next');
+  if (shots && reign === 0) await page.screenshot({ path: join(shots, 'end.png'), fullPage: true });
+  await page.click('.heir');
   await page.waitForSelector('#play:not([hidden])');
 }
-const who = await page.textContent('#who');
-const reign = await page.textContent('#reign');
+// 重新载入，存档应该还在
+await page.reload();
+const t = await page.textContent('#t-gen');
+const who = await page.textContent('#reign').catch(() => '');
 await browser.close();
 server.close();
 if (errors.length) { console.error('出错：', errors); process.exit(1); }
-console.log(`通过：点了 ${picks} 次，死了两代，第三代开局「${who}」 ${reign}`);
+console.log(`通过：批了 ${picks} 张帖子，用了 ${senses} 次神识，传了三代；重新载入后标题显示「${t}」`);
