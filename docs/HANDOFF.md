@@ -328,3 +328,13 @@ node tools/check-batch.js content/events/你的文件.json
 - 第二章接手须知：磨刀石上的日子定为"千零四年二月初二"（`c1_chen_date`）；`c1_test_*` 已在 m_sect_test 读；样章里"阿蘅站在人群最后头"已接上。
 - 去 AI 味扫描：`node tools/deslop-events.mjs <事件文件>`。
 - 2026-12-04 作者二次拍板（0.4.8）：一章只停 3 次、约两千字；别处的大事不打断玩家，事后由人转述；章与章之间一屏过场（用 `{"stat":"age","add":N}` 跳到下一章），不出现"选行止"；"这几年的小事"单独一页。第一章已按此压缩为 8 个事件（c1_close 是过场）。
+
+## 美术与配乐（2026-12-04 起，0.4.9）
+
+作者说"文字也要美观，可以加插图和音乐，把外观提升一些"。做法和约定：
+
+- **插图**全部是博物馆 CC0 公开的中国古画局部（大都会、芝加哥艺术博物馆），不用 AI 生成图。文件在 `img/scenes/`（1080 宽 JPG，统一调色），缩略图 `img/thumbs/`，出处逐张记在 `img/CREDITS.md`；作者看图拍板用 `docs/art-gallery.html`。
+- **配图表** `content/art.json`：`title`（标题页）、`chapters`（章节卡，按章号）、`places`（地点横幅，按地点 id）、`endings`（结局页，按结局 id）、`breakthrough`（突破浮层）。每条 `{src, name, credit}`；缺图或加载失败时 `src/ui/art.js` 退回代码画的水墨小景，不会留白框。删掉某条就等于撤掉那张图。
+- **地点横幅**只在"到了新地方"的第一屏出现一次，不每屏都出。
+- **音乐**在 `content/music.json` 里按情绪池管理（town/hills/road/duel/sorrow/sect/calamity/end 等），地点、章节、结局各映射一个情绪；`src/ui/sound.js` 换情绪时 1.5 秒淡入淡出，同一情绪不重新起曲。全部曲子统一到 -18 LUFS。出处 `audio/CREDITS.md`，作者试听用 `docs/music-preview.html`；菜单"关于"里有音乐和图片来源。音效（tap/chime/gong/bell）是 WebAudio 现合成的，没有音频文件。
+- 新加图或曲子：先确认授权（CC0 或 CC-BY 等可商用、可改编的），写进 CREDITS，再改 art.json / music.json，最后在画廊或试听页标"新"让作者拍板。
