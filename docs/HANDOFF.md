@@ -265,7 +265,7 @@ node tools/check-batch.js content/events/你的文件.json
 
 ### 更新试玩页面
 
-用发布工具把 `index.html`、`css/`、`src/`、`content/` 下的全部文件重新发布到同一个页面（slug `4166fcea-86eb-462e-8660-4c1531828023`，需要带上当前版本号，可先查询）。注意：`content/` 新增了文件就要一并加进发布列表。
+用发布工具把 `index.html`、`css/`、`src/`、`content/`、`img/scenes/`、`audio/*.mp3`、`fonts/*.woff2` 下的全部文件重新发布到同一个页面（slug `4166fcea-86eb-462e-8660-4c1531828023`，需要带上当前版本号，可先查询）。注意：`content/` 新增了文件就要一并加进发布列表。
 
 ### 正式上线
 
@@ -337,4 +337,5 @@ node tools/check-batch.js content/events/你的文件.json
 - **配图表** `content/art.json`：`title`（标题页）、`chapters`（章节卡，按章号）、`places`（地点横幅，按地点 id）、`endings`（结局页，按结局 id）、`breakthrough`（突破浮层）。每条 `{src, name, credit}`；缺图或加载失败时 `src/ui/art.js` 退回代码画的水墨小景，不会留白框。删掉某条就等于撤掉那张图。
 - **地点横幅**只在"到了新地方"的第一屏出现一次，不每屏都出。
 - **音乐**在 `content/music.json` 里按情绪池管理（town/hills/road/duel/sorrow/sect/calamity/end 等），地点、章节、结局各映射一个情绪；`src/ui/sound.js` 换情绪时 1.5 秒淡入淡出，同一情绪不重新起曲。全部曲子统一到 -18 LUFS。出处 `audio/CREDITS.md`，作者试听用 `docs/music-preview.html`；菜单"关于"里有音乐和图片来源。音效（tap/chime/gong/bell）是 WebAudio 现合成的，没有音频文件。
+- 标题毛笔字 `fonts/fangu-brush.woff2` 是子集字体：改了章名、境界名、结局名后要重跑 `fonts/subset.py`，否则新字会退回普通字体。
 - 新加图或曲子：先确认授权（CC0 或 CC-BY 等可商用、可改编的），写进 CREDITS，再改 art.json / music.json，最后在画廊或试听页标"新"让作者拍板。
