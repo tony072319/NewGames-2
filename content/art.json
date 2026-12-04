@@ -1,0 +1,136 @@
+{
+ "title": {
+  "src": "img/scenes/title.jpg",
+  "name": "《云山图》（局部）",
+  "credit": "方从义 · 元 · 约1360–70年 · 大都会艺术博物馆（公有领域）"
+ },
+ "chapters": {
+  "1": {
+   "src": "img/scenes/ch1.jpg",
+   "name": "《溪居雪景》（局部）",
+   "credit": "刘松年 · 南宋 · 约12世纪末 · 大都会艺术博物馆（公有领域）"
+  },
+  "2": {
+   "src": "img/scenes/ch2.jpg",
+   "name": "《夏山图》（局部）",
+   "credit": "屈鼎 · 北宋 · 约1050年 · 大都会艺术博物馆（公有领域）"
+  },
+  "3": {
+   "src": "img/scenes/ch3.jpg",
+   "name": "《聘金图》（局部）",
+   "credit": "杨邦基 · 金 · 约1150年代末 · 大都会艺术博物馆（公有领域）"
+  },
+  "4": {
+   "src": "img/scenes/ch4.jpg",
+   "name": "《雪夜访戴图》（局部）",
+   "credit": "夏葵 · 明 · 15世纪 · 芝加哥艺术博物馆（公有领域）"
+  },
+  "5": {
+   "src": "img/scenes/ch5.jpg",
+   "name": "《雪景渔父》（局部）",
+   "credit": "史忠 · 明 · 15世纪末–16世纪初 · 大都会艺术博物馆（公有领域）"
+  }
+ },
+ "places": {
+  "p0": {
+   "src": "img/scenes/p0-town.jpg",
+   "name": "《江南村寺》（局部）",
+   "credit": "佚名 · 明 · 15世纪初 · 大都会艺术博物馆（公有领域）"
+  },
+  "p1": {
+   "src": "img/scenes/p1-river.jpg",
+   "name": "《待渡图》（局部）",
+   "credit": "佚名 · 南宋 · 13世纪初 · 大都会艺术博物馆（公有领域）"
+  },
+  "p2": {
+   "src": "img/scenes/p2-backhill.jpg",
+   "name": "《山市晴岚》（局部）",
+   "credit": "夏圭 · 南宋 · 13世纪初 · 大都会艺术博物馆（公有领域）"
+  },
+  "p3": {
+   "src": "img/scenes/p3-county.jpg",
+   "name": "《乾隆南巡图·第六卷（入苏州）》（局部）",
+   "credit": "徐扬 · 清 · 1770年 · 大都会艺术博物馆（公有领域）"
+  },
+  "p4": {
+   "src": "img/scenes/p4-qingyun.jpg",
+   "name": "《夏山图》（局部）",
+   "credit": "屈鼎 · 北宋 · 约1050年 · 大都会艺术博物馆（公有领域）"
+  },
+  "p5": {
+   "src": "img/scenes/p5-sect.jpg",
+   "name": "《山寺图》（局部）",
+   "credit": "佚名 · 明 · 大都会艺术博物馆（公有领域）"
+  },
+  "p6": {
+   "src": "img/scenes/p6-market.jpg",
+   "name": "《乾隆南巡图·第六卷（入苏州）》（局部）",
+   "credit": "徐扬 · 清 · 1770年 · 大都会艺术博物馆（公有领域）"
+  },
+  "p7": {
+   "src": "img/scenes/p7-valley.jpg",
+   "name": "《雪山行旅》（局部）",
+   "credit": "姚彦卿（廷美） · 元 · 大都会艺术博物馆（公有领域）"
+  },
+  "p8": {
+   "src": "img/scenes/p8-marsh.jpg",
+   "name": "《渔乐图》（局部）",
+   "credit": "王绂 · 明 · 约1410年 · 大都会艺术博物馆（公有领域）"
+  },
+  "p9": {
+   "src": "img/scenes/p8-marsh.jpg",
+   "name": "《渔乐图》（局部）",
+   "credit": "王绂 · 明 · 约1410年 · 大都会艺术博物馆（公有领域）"
+  },
+  "p10": {
+   "src": "img/scenes/p10-blood.jpg",
+   "name": "《寒林行旅》（局部）",
+   "credit": "佚名 · 北宋 · 12世纪初 · 大都会艺术博物馆（公有领域）"
+  },
+  "p11": {
+   "src": "img/scenes/p10-blood.jpg",
+   "name": "《寒林行旅》（局部）",
+   "credit": "佚名 · 北宋 · 12世纪初 · 大都会艺术博物馆（公有领域）"
+  },
+  "p12": {
+   "src": "img/scenes/p12-pines.jpg",
+   "name": "《忆写黄山三十六峰》（局部）",
+   "credit": "石涛 · 清 · 约1705年 · 大都会艺术博物馆（公有领域）"
+  },
+  "p13": {
+   "src": "img/scenes/p13-temple.jpg",
+   "name": "《秋山佛寺》（局部）",
+   "credit": "佚名 · 元–明 · 14–15世纪 · 大都会艺术博物馆（公有领域）"
+  },
+  "p14": {
+   "src": "img/scenes/p14-library.jpg",
+   "name": "《雪鸿楼图》（局部）",
+   "credit": "钱杜 · 清 · 1831年 · 芝加哥艺术博物馆（公有领域）"
+  },
+  "p15": {
+   "src": "img/scenes/p6-market.jpg",
+   "name": "《乾隆南巡图·第六卷（入苏州）》（局部）",
+   "credit": "徐扬 · 清 · 1770年 · 大都会艺术博物馆（公有领域）"
+  },
+  "p16": {
+   "src": "img/scenes/p16-village.jpg",
+   "name": "《溪云欲雨图》（局部）",
+   "credit": "沈周 · 明 · 1504年 · 芝加哥艺术博物馆（公有领域）"
+  },
+  "p17": {
+   "src": "img/scenes/p17-escort.jpg",
+   "name": "《聘金图》（局部）",
+   "credit": "杨邦基 · 金 · 约1150年代末 · 大都会艺术博物馆（公有领域）"
+  },
+  "p18": {
+   "src": "img/scenes/p5-sect.jpg",
+   "name": "《山寺图》（局部）",
+   "credit": "佚名 · 明 · 大都会艺术博物馆（公有领域）"
+  },
+  "p19": {
+   "src": "img/scenes/p5-sect.jpg",
+   "name": "《山寺图》（局部）",
+   "credit": "佚名 · 明 · 大都会艺术博物馆（公有领域）"
+  }
+ }
+}
