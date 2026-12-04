@@ -327,3 +327,4 @@ node tools/check-batch.js content/events/你的文件.json
 - 进度：第一章「少年」已完成（`content/events/c1_youth.json`，提纲 `docs/chapters/c1-beats.md`），审稿一轮、修订一轮，0.4.7 已发布。第二章起仍是旧内容。
 - 第二章接手须知：磨刀石上的日子定为"千零四年二月初二"（`c1_chen_date`）；`c1_test_*` 已在 m_sect_test 读；样章里"阿蘅站在人群最后头"已接上。
 - 去 AI 味扫描：`node tools/deslop-events.mjs <事件文件>`。
+- 2026-12-04 作者二次拍板（0.4.8）：一章只停 3 次、约两千字；别处的大事不打断玩家，事后由人转述；章与章之间一屏过场（用 `{"stat":"age","add":N}` 跳到下一章），不出现"选行止"；"这几年的小事"单独一页。第一章已按此压缩为 8 个事件（c1_close 是过场）。
