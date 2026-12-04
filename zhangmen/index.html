@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>掌门</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=ZCOOL+XiaoWei&family=LXGW+WenKai+TC&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <section id="title" class="screen">
+    <svg class="hills" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#mts"/></svg>
+    <div class="title-box">
+      <h1>掌门</h1>
+      <p class="sub">青崖派 · <span id="t-gen">第一代</span></p>
+      <p class="how">每张帖子两个选择，往左拖或往右拖。<br>灵石、人心、名望、道心——任何一样<b>见底</b>或<b>满溢</b>，这一任掌门就到头了。<br>死了，由下一代接着当。</p>
+      <button id="start" class="go">接掌门令</button>
+      <ol id="t-history" class="history"></ol>
+    </div>
+  </section>
+
+  <section id="play" class="screen" hidden>
+    <header class="meters" id="meters"></header>
+    <div class="stage">
+      <svg class="hills" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle id="moon" cx="318" cy="52" r="20"/><use href="#mts"/></svg>
+      <article class="card" id="card" tabindex="0" aria-live="polite">
+        <p class="tip" id="tip"></p>
+        <p class="who" id="who"></p>
+        <p class="text" id="text"></p>
+      </article>
+    </div>
+    <nav class="opts">
+      <button id="optL" class="opt"></button>
+      <button id="optR" class="opt"></button>
+    </nav>
+    <p class="hint" id="hint">点一下看会影响什么，再点一次确定</p>
+    <footer class="reign" id="reign"></footer>
+  </section>
+
+  <section id="end" class="screen" hidden>
+    <svg class="hills" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#mts"/></svg>
+    <div class="title-box">
+      <p class="sub" id="e-who"></p>
+      <h2 id="e-title" class="seal-title"></h2>
+      <p class="story" id="e-text"></p>
+      <p class="years" id="e-years"></p>
+      <button id="next" class="go">传位于下一代</button>
+      <ol id="e-history" class="history"></ol>
+    </div>
+  </section>
+
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="mts">
+      <path class="m1" d="M0 120 C40 90 60 70 95 96 C120 60 150 40 185 82 C210 58 240 30 270 74 C300 50 340 64 400 92 L400 220 L0 220Z"/>
+      <path class="m2" d="M0 150 C30 128 55 110 80 132 C110 100 135 108 160 136 C190 104 225 92 255 128 C285 110 330 118 400 140 L400 220 L0 220Z"/>
+      <path class="m3" d="M0 182 C50 162 90 170 130 178 C170 160 210 156 250 174 C300 162 350 166 400 178 L400 220 L0 220Z"/>
+      <path class="pine" d="M58 170 l6 -22 l6 22 z M66 172 l5 -16 l5 16 z M332 168 l6 -24 l6 24 z"/>
+    </g>
+  </defs>
+</svg>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
