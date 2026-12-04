@@ -317,3 +317,13 @@ node tools/check-batch.js content/events/你的文件.json
 
 - `.claude/skills/` 下装了 78 个写作和游戏类的技能（网文写作、编剧、互动小说、小说改游戏、武侠等），是项目一开始按作者给的榜单装的。`.claude/settings.json` 里还启用了 webnovel-writer 插件。写内容时可以用，但目前的事件主要是按本仓库自己的写作规范写的。
 - `docs/superpowers/plans/2026-11-28-engine-ui-tools.md` 是第一份开发计划，已全部执行完；其中"数据约定"一节仍然是事件格式的权威说明（后来新增的 `then`、`scene`、行动的 `base` 与 `prefer` 等见写作规范的"第二轮修订"）。
+
+## 剧情重写（2026-12-03 起）
+
+作者对旧剧情（四百多个事件按地点随机抽）不满意：不连贯、选项接不上。已拍板改成"一世五章 + 瓶颈大事件 + 固定班底 + 「眼下」一行"的骨架，按章重写。
+
+- 方案：`docs/pdf/凡骨-重写方案与章节概要.pdf`；文风：`docs/pdf/凡骨-文风样章.pdf`（第二版，作者认可）。编剧手册加了"去 AI 味"和"选项合理性三问"。
+- 引擎：`content/chapters.json`（章名、`pool` 章节内日常池、`until` 年份）；事件字段 `chapter`（显示章节标题）；效果 `{"goal":"…"}`（「眼下」一行）；`c1_`…`c5_` 开头的事件正文可写到 900 字；出身固定为农家（其他出身和"无亲无故"标 `retired`，不再抽到）。
+- 进度：第一章「少年」已完成（`content/events/c1_youth.json`，提纲 `docs/chapters/c1-beats.md`），审稿一轮、修订一轮，0.4.7 已发布。第二章起仍是旧内容。
+- 第二章接手须知：磨刀石上的日子定为"千零四年二月初二"（`c1_chen_date`）；`c1_test_*` 已在 m_sect_test 读；样章里"阿蘅站在人群最后头"已接上。
+- 去 AI 味扫描：`node tools/deslop-events.mjs <事件文件>`。
