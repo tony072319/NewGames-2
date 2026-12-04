@@ -9,7 +9,7 @@ export const MAX_OPTIONS = 5;
 const CODEX_CATS = ['npcs', 'items'];
 const LONG_KINDS = new Set(['chronicle', 'breakthrough', 'scene']);
 export const LIMITS_LEN = {
-  body: [60, 300], option: [1, 20], result: [40, 220], long: 400, ending: [100, 400], loreText: [1, 150], memory: [1, 80],
+  body: [60, 300], option: [1, 20], result: [40, 220], long: 400, chapter: 900, ending: [100, 400], loreText: [1, 150], memory: [1, 80],
 };
 export const textLength = (s) => [...String(s ?? '').replace(/\{[^{}]*\}/g, '')].length;
 
@@ -113,9 +113,13 @@ export function validateContent(content, { assumeSet } = {}) {
       }
     }
     cond(e.when, where);
-    const long = LONG_KINDS.has(e.kind);
+    // Chapter-story events (c1_…c5_) carry the main plot and get room for the inner voice.
+    const chapterStory = /^c\d_/.test(e.id ?? '');
+    const long = LONG_KINDS.has(e.kind) || chapterStory;
+    const longMax = chapterStory ? LIMITS_LEN.chapter : LIMITS_LEN.long;
+    if (e.chapter !== undefined && !(content.chapters ?? []).some((c) => c.n === e.chapter)) err('ref', where, `unknown chapter: ${e.chapter}`);
     if (typeof e.text !== 'string') err('schema', where, 'missing text');
-    else len(e.text, [LIMITS_LEN.body[0], long ? LIMITS_LEN.long : LIMITS_LEN.body[1]], where, 'body');
+    else len(e.text, [LIMITS_LEN.body[0], long ? longMax : LIMITS_LEN.body[1]], where, 'body');
     for (const l of e.loreText ?? []) { cond(l.when, where); len(l.text, LIMITS_LEN.loreText, `${where} loreText`, 'lore text'); }
     if (!Array.isArray(e.options) || e.options.length === 0) { err('schema', where, 'needs at least one option'); continue; }
     if (e.options.length > MAX_OPTIONS) err('schema', where, `at most ${MAX_OPTIONS} options`);
@@ -141,7 +145,7 @@ export function validateContent(content, { assumeSet } = {}) {
       else err('schema', ow, 'option needs outcome or check+outcomes');
       for (const [k, oc] of outs) {
         if (typeof oc?.text !== 'string') { err('schema', `${ow}:${k}`, 'outcome missing text'); continue; }
-        len(oc.text, [LIMITS_LEN.result[0], long ? LIMITS_LEN.long : LIMITS_LEN.result[1]], `${ow}:${k}`, 'result');
+        len(oc.text, [LIMITS_LEN.result[0], long ? longMax : LIMITS_LEN.result[1]], `${ow}:${k}`, 'result');
         effects(oc.effects, `${ow}:${k}`);
         if (oc.then !== undefined) {
           const target = content.eventById?.get(oc.then) ?? (content.events ?? []).find((x) => x.id === oc.then);

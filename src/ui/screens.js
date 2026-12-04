@@ -156,6 +156,7 @@ function statusBar({ state, realmName }) {
       <div class="bar" role="img" aria-label="修为 ${esc(state.cultivation)}${state.need != null ? ` / ${esc(state.need)}` : ''}"><i style="width:${pct}%"></i></div>
       <div class="row"><span>修为 ${esc(state.cultivation)}${state.need != null ? ` / ${esc(state.need)}` : ''}</span><span class="stones">${moneyName(state.realm)} ${esc(state.stones)}</span></div>
       <div class="attrs">${Object.keys(ATTR_NAMES).map((k) => `<span>${ATTR_NAMES[k]} <b>${esc(state.attrs[k])}</b></span>`).join('')}</div>
+      ${state.goal ? `<div class="goal"><span>眼下</span>${esc(state.goal)}</div>` : ''}
     </header>`;
 }
 
@@ -192,6 +193,7 @@ export function turnScreen(vm) {
   } else if (vm.phase === 'event') {
     body = `
       ${yearsLog(vm.autoLog)}
+      ${vm.chapterCard ? chapterCard(vm.chapterCard) : ''}
       ${vm.intro ? `<section class="card origin-card"><span class="echo-tag">出身</span><div class="prose story">${paras(vm.intro)}</div></section>` : ''}
       ${vm.prelude ? `<p class="detour">${vm.preludeKind === 'chronicle' ? '这一年，出了一件大事。' : '还没等你拿定主意做什么，这件事先来了。'}</p>` : ''}
       ${vm.view.cause ? `<p class="detour cause">接着前情：${esc(vm.view.cause.say ?? '')}</p>` : ''}
@@ -211,6 +213,11 @@ export function turnScreen(vm) {
       <div class="stack" style="margin-top: var(--gap-6)"><button class="primary" data-action="next">继续</button></div>`;
   }
   return withNav(vm, body);
+}
+
+// A chapter opens: its number and name above the first scene.
+function chapterCard(c) {
+  return `<section class="chapter-card"><small>第${esc(zhNum(c.n))}章</small><h2>${esc(c.title)}</h2>${c.span ? `<p>${esc(c.span)}</p>` : ''}</section>`;
 }
 
 function verdict(c) {

@@ -144,10 +144,13 @@ test('the people of the last scenes make their next scene more likely', async ()
   assert.ok(hers > 240, `expected the continuing story to dominate, got ${hers}/400`);
 });
 
-test('an orphan is always the foundling of the temple', () => {
+// The rewrite (2026-12): every life is the same child of the same farm family, so the other
+// origins and the orphan talent are retired: kept for old saves, never drawn.
+test('retired origins and talents are never drawn', () => {
   for (let s = 1; s < 30; s++) {
-    const life = newLife(content, newMeta(), createRng(s), { ...choice(), talents: ['t_orphan', 't_sturdy', 't_calm'] });
-    assert.equal(life.origin, 'foundling');
+    const life = newLife(content, newMeta(), createRng(s), choice());
+    assert.equal(life.origin, 'farmer');
+    assert.ok(!drawTalents(content, createRng(s)).includes('t_orphan'));
   }
 });
 

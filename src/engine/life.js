@@ -54,7 +54,16 @@ export function startTurn(ctx) {
   enter(ctx, event);
   rememberPeople(state, event);
   state.current = { event: event.id, prelude: true, major: isMajor(ctx, event), ...(event.kind === 'chronicle' ? { chronicleYear: event.year } : {}) };
+  markChapter(state, event);
   state.phase = 'event';
+}
+
+// An event that opens a chapter puts the chapter's title above it, once per life.
+function markChapter(state, event) {
+  if (event.chapter && (state.chapter ?? 0) < event.chapter) {
+    state.chapter = event.chapter;
+    state.current.chapterStart = event.chapter;
+  }
 }
 
 function currentEvent(ctx) { return ctx.content.eventById.get(ctx.state.current.event); }
@@ -110,6 +119,7 @@ function doAct(ctx, action) {
   rememberPeople(state, event);
   state.recentEvents = [event.id, ...(state.recentEvents ?? [])].slice(0, 4);
   state.current = { event: event.id, actionChanges, action: action.id, major: isMajor(ctx, event) };
+  markChapter(state, event);
   state.phase = 'event';
 }
 
@@ -264,6 +274,7 @@ export function next(ctx) {
     const event = ctx.content.eventById.get(state.current.then);
     enter(ctx, event);
     state.current = { event: event.id, prelude: state.current.prelude, major: state.current.major, ...(year != null ? { chronicleYear: year } : {}) };
+    markChapter(state, event);
     state.phase = 'event';
     return true;
   }
@@ -271,6 +282,7 @@ export function next(ctx) {
   if (twin) {
     enter(ctx, twin);
     state.current = { event: twin.id, prelude: state.current.prelude, chronicleYear: year, major: isMajor(ctx, twin) };
+    markChapter(state, twin);
     state.phase = 'event';
     return true;
   }

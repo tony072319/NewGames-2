@@ -29,6 +29,8 @@ function isValidLife(s, content) {
   if (s.met != null && !mapOf(s.met, (v) => v === true)) return false;
   if (s.places != null && !mapOf(s.places, (v) => v === true)) return false;
   if (s.here != null && !str(s.here)) return false;
+  if (s.goal != null && !str(s.goal)) return false;
+  if (s.chapter != null && !num(s.chapter)) return false;
   if (s.marks != null && !mapOf(s.marks, (m) => isObj(m) && num(m.age) && str(m.text))) return false;
   if (!mapOf(s.flags, (v) => typeof v === 'boolean' || num(v))) return false;
   if (!mapOf(s.relations, num) || !mapOf(s.seen, num)) return false;

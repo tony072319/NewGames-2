@@ -134,6 +134,14 @@ export function pickEvent(ctx, actionId) {
   const base = action ? baseOf(action) : actionId;
   const candidates = content.events.filter((e) => e.kind === 'random' && inStage(e, state.realm) &&
     (!e.actions || e.actions.includes(base)) && fitsPlace(e, action) && allowedByLimit(e, ctx) && evalCond(e.when, ctx));
+  // While a rewritten chapter is playing, its everyday events come from its own pool only,
+  // so stories written for another stretch of life cannot cut in.
+  const chapter = (content.chapters ?? []).find((c) => c.n === state.chapter);
+  if (chapter?.pool && (chapter.until == null || worldYear(state) <= chapter.until)) {
+    const own = candidates.filter((e) => e.id.startsWith(chapter.pool));
+    candidates.length = 0;
+    candidates.push(...own);
+  }
   const placeFit = (e) => (e.at && action?.at ? PLACE_BOOST : (!e.at && !e.actions && action?.at ? ANYWHERE_DAMP : 1));
   // The same everyday event right after itself reads like a stuck record.
   const recentPenalty = (e) => ((state.recentEvents ?? []).includes(e.id) ? RECENT_REPEAT : 1);

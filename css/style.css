@@ -399,3 +399,12 @@ textarea { width: 100%; min-height: 6rem; font: 0.9375rem/1.5 ui-monospace, mono
 .years .full summary { font-family: var(--font-ui); font-size: var(--size-xs); color: var(--time); cursor: pointer; min-height: 2rem; display: flex; align-items: center; }
 .years .full .story p { text-indent: 0; font-size: 0.95em; }
 .years .full hr { border: none; border-top: 1px dashed var(--rule); margin: var(--gap-2) 0; }
+
+/* 眼下: what the player is after right now. */
+.status .goal { margin-top: var(--gap-2); padding: var(--gap-1) var(--gap-3); color: var(--on-ink); background: color-mix(in srgb, var(--gold) 14%, transparent); border-left: 3px solid var(--gold); border-radius: 2px; }
+.status .goal span { color: var(--gold); font-weight: 600; margin-right: var(--gap-2); }
+/* A chapter's title above its first scene. */
+.chapter-card { text-align: center; margin: var(--gap-4) 0 var(--gap-6); padding: var(--gap-6) var(--gap-4); border-top: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); }
+.chapter-card small { font-family: var(--font-ui); letter-spacing: .3em; color: var(--time); }
+.chapter-card h2 { font-size: 2em; letter-spacing: .5em; margin: var(--gap-2) 0 var(--gap-1); padding-left: .5em; }
+.chapter-card p { font-family: var(--font-ui); font-size: var(--size-s); color: var(--time); margin: 0; }

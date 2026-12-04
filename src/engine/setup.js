@@ -20,7 +20,8 @@ export const ATTR_MAX = 10;
 export const START_AGE = 12;
 
 export function drawTalents(content, rng) {
-  const pool = [...content.talents];
+  // A talent or origin marked retired is kept for old saves but no longer drawn.
+  const pool = content.talents.filter((t) => !t.retired);
   const out = [];
   while (out.length < DRAW_COUNT && pool.length) {
     const t = rng.weighted(pool, (x) => RARITY_WEIGHT[x.rarity] ?? 1);
@@ -58,7 +59,7 @@ export function newLife(content, meta, rng, choice) {
     cultivation: 0, lifespan: content.realms[0].lifespan, stones: 0,
     items: [], talents: [], flags: {}, relations: {}, queue: [], seen: {},
     dryStreak: 0, bigLuck: false, pendingDeath: null, death: null, history: [], met: {}, places: { p0: true },
-    phase: 'action', current: null,
+    phase: 'action', current: null, goal: null, chapter: 0,
   };
   const ctx = { state, meta, realms: content.realms };
   const grantTalent = (id) => {
@@ -79,7 +80,7 @@ export function newLife(content, meta, rng, choice) {
     else if (!state.items.includes(meta.carry.id)) state.items.push(meta.carry.id);
     meta.carry = null;
   }
-  const origin = rng.weighted(content.origins.filter((o) => evalCond(o.when, ctx)), (o) => o.weight ?? 10);
+  const origin = rng.weighted(content.origins.filter((o) => !o.retired && evalCond(o.when, ctx)), (o) => o.weight ?? 10);
   state.origin = origin.id;
   applyEffects(origin.effects, ctx);
   markFrom(origin.effects, `出身「${origin.name}」`);

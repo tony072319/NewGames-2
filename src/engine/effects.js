@@ -1,7 +1,7 @@
 // Declarative effect applier. See the plan's "数据约定·效果".
 import { REALM_ORDER } from './conditions.js';
 
-export const EFFECT_KINDS = ['attr', 'stat', 'flag', 'lore', 'item', 'talent', 'rel', 'queue', 'realm', 'codex', 'die'];
+export const EFFECT_KINDS = ['attr', 'stat', 'flag', 'lore', 'item', 'talent', 'rel', 'queue', 'realm', 'codex', 'die', 'goal'];
 export const EFFECT_STATS = ['stones', 'cultivation', 'lifespan', 'age'];
 const FLOORED = new Set(['stones', 'cultivation']);
 export const SILVER_PER_STONE = 10;
@@ -45,6 +45,9 @@ export function applyEffects(effects, ctx) {
       }
     } else if ('codex' in e) {
       meta.codex[e.codex][e.id] = true;
+    } else if ('goal' in e) {
+      // The "眼下" line: what the player is after right now. Empty text clears it.
+      state.goal = e.goal ? String(e.goal) : null;
     } else if ('die' in e) {
       state.pendingDeath = e.die;
     } else {
