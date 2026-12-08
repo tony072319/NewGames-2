@@ -32,7 +32,7 @@ for (const c of CARDS) {
     const len = (t) => [...(t || '')].length;
     if (o.after && (len(o.after) < 30 || len(o.after) > 130)) console.log('后续长度', c.id, side, len(o.after));
     if (o.fail) {
-      if (!(o.fail.odds > 0 && o.fail.odds < 1) || !o.fail.after) { console.log('成败分支不完整', c.id, side); bad++; }
+      if ((o.fail.odds !== undefined && !(o.fail.odds > 0 && o.fail.odds < 1)) || !o.fail.after) { console.log('成败分支不完整', c.id, side); bad++; }
       for (const [k, v] of Object.entries(o.fail.fx || {})) if (!'lrmx'.includes(k) || Math.abs(v) > 25) { console.log('失败数值', c.id, side, k, v); bad++; }
       if (o.set || o.unset || o.end) { console.log('带记号的批语不该有成败', c.id, side); bad++; }
     }
@@ -50,6 +50,7 @@ for (const k of ['old', 'jie', 'mo', 'up']) if (!ENDINGS[k]) { console.log('缺�
 // 稳健：看得到真实加减，尽量把三项拉回 50，平手时选修为高的
 const steady = (s) => {
   const score = (side) => {
+    if (s.card[side].end) return 999; // 不主动选直接送命的批语
     const fx = effects(s, side);
     let worst = 0;
     for (const { key } of METERS) worst = Math.max(worst, Math.abs(s.v[key] + (fx[key] || 0) - 50));

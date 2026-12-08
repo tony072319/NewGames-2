@@ -29,6 +29,8 @@ export const SENSE_PER_REALM = 2;
 // fight 打斗看境界和修为，talk 交涉看名望，money 钱事看灵石，people 用人看人心，mind 心性看境界和修为。
 export const BASE_ODDS = 0.88;
 export const RISKY_BELOW = 0.8;
+export const FAIL_SCALE = 0.8; // 失败时的变化打折，免得到处办砸把人逼死
+export const SETTLE = 1; // 每过一年，三项数值各往 50 回这么多：时间会平息怨气，也会花掉余钱
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const year = (s) => s.turn + 1;
@@ -174,7 +176,8 @@ export function odds(s, opt) {
 export const isRisky = (opt) => !!opt.fail && (opt.fail.odds ?? BASE_ODDS) < RISKY_BELOW;
 export function outcomes(s, side) {
   const opt = s.card[side];
-  return { ok: scaled(s, opt.fx), bad: opt.fail ? scaled(s, opt.fail.fx) : null, odds: odds(s, opt) };
+  const bad = opt.fail ? Object.fromEntries(Object.entries(scaled(s, opt.fail.fx)).map(([k, v]) => [k, Math.round(v * FAIL_SCALE)])) : null;
+  return { ok: scaled(s, opt.fx), bad, odds: odds(s, opt) };
 }
 
 function gainX(s, dv) {
@@ -188,7 +191,8 @@ export function choose(s, side, rng = Math.random) {
   s.news = null;
   const failed = !!opt.fail && rng() >= odds(s, opt);
   const before = { ...s.v, x: s.x };
-  for (const [k, dv] of Object.entries(scaled(s, failed ? opt.fail.fx : opt.fx))) {
+  for (let [k, dv] of Object.entries(scaled(s, failed ? opt.fail.fx : opt.fx))) {
+    if (failed) dv = Math.round(dv * FAIL_SCALE);
     if (k === 'x') gainX(s, dv);
     else s.v[k] = clamp(s.v[k] + dv, 0, 100);
   }
@@ -229,6 +233,7 @@ export function choose(s, side, rng = Math.random) {
     }
   } else {
     gainX(s, Math.round(PASSIVE * realm(s).rate));
+    for (const { key } of METERS) if (s.v[key] > 0 && s.v[key] < 100) s.v[key] += Math.sign(50 - s.v[key]) * Math.min(SETTLE, Math.abs(50 - s.v[key]));
   }
 
   for (const { key } of METERS) {
