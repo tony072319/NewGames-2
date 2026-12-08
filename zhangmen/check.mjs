@@ -1,0 +1,125 @@
+// 内容检查：写作助手写完自己跑。
+// 用法：node zhangmen/check.mjs zhangmen/more/xxx.json   （新卡文件）
+//       node zhangmen/check.mjs zhangmen/after/xxx.json  （给旧卡补东西的文件）
+// 不带参数：检查全部内容。有 ERROR 就要改到 0。
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { CARDS, ENDINGS, HEIRS } from './cards.js';
+import { CARRY } from './engine.js';
+
+const dir = fileURLToPath(new URL('.', import.meta.url));
+const KINDS = ['fight', 'talk', 'money', 'people', 'mind'];
+const NAMES = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song' };
+const HEIR_IDS = [...Object.keys(HEIRS), 'outer', 'you'];
+const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', 'heir', 'notHeir'];
+const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'src'];
+const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe'];
+const len = (t) => [...(t || '')].length;
+const files = (sub) => readdirSync(dir + sub).filter((f) => f.endsWith('.json')).map((f) => dir + sub + '/' + f);
+
+let errors = 0;
+let warns = 0;
+const err = (where, msg) => { errors++; console.log(`ERROR ${where}: ${msg}`); };
+const warn = (where, msg) => { warns++; console.log(`warn  ${where}: ${msg}`); };
+
+// 全部内容
+const extra = [];
+for (const f of files('more')) {
+  try { for (const c of JSON.parse(readFileSync(f, 'utf8'))) extra.push({ ...c, src: f.split('/').pop() }); } catch (e) { err(f, 'JSON 解析失败：' + e.message); }
+}
+const afterFiles = {};
+for (const f of files('after')) {
+  try { afterFiles[f] = JSON.parse(readFileSync(f, 'utf8')); } catch (e) { err(f, 'JSON 解析失败：' + e.message); }
+}
+const all = [...CARDS, ...extra];
+const byId = {};
+for (const c of all) {
+  if (byId[c.id]) err(c.id, `id 重复（${byId[c.id].src || 'cards.js'} 和 ${c.src || 'cards.js'}）`);
+  byId[c.id] = c;
+}
+// 哪些记号有人写
+const written = new Set(CARRY);
+const addSet = (o) => { for (const f of [].concat(o?.set || [], o?.unset || [])) written.add(f); };
+for (const c of all) { addSet(c.left); addSet(c.right); }
+for (const data of Object.values(afterFiles)) for (const sides of Object.values(data)) for (const o of Object.values(sides)) addSet(o);
+
+function checkFx(where, fx) {
+  for (const [k, v] of Object.entries(fx || {})) {
+    if (!'lrmx'.includes(k) || k.length !== 1) err(where, `fx 键只能是 l r m x，不能是 ${k}`);
+    else if (typeof v !== 'number' || Math.abs(v) > 25) err(where, `fx.${k} = ${v}，绝对值不能超过 25`);
+  }
+}
+function checkNames(where, card, text) {
+  for (const [n, id] of Object.entries(NAMES)) {
+    if (!text.includes(n)) continue;
+    const ok = card.who.startsWith(n) || (card.also || []).includes(id) || (card.req?.heir && !card.req.heir.includes(id) && card.req.heir.every((h) => h !== 'outer'));
+    if (!ok) err(where, `提到了“${n}”，但他可能是现任掌门或已故。只在他本人说话的卡里提，或者给卡加 "also": ["${id}"]`);
+  }
+}
+function checkOpt(where, card, o, isNew) {
+  if (!o) return err(where, '缺批语');
+  for (const k of Object.keys(o)) if (!OPT_KEYS.includes(k)) err(where, `不认识的字段 ${k}`);
+  if (isNew) {
+    if (!o.label) err(where, '缺 label');
+    else if (len(o.label) > 14) err(where, `批语太长（${len(o.label)} 字，最多 14）`);
+    if (o.end && !ENDINGS[o.end]) err(where, `没有这个结局 ${o.end}`);
+    if (!o.end && card.trial === undefined) {
+      if (!o.after) err(where, '缺 after');
+      if (!o.kind) err(where, '缺 kind');
+      if (!o.fail && !o.set && !o.unset) err(where, '缺 fail（没有 set/unset/end 的批语都要有失败分支）');
+    }
+    checkFx(where, o.fx);
+  }
+  if (o.after !== undefined && !o.end && (len(o.after) < 40 || len(o.after) > 110)) err(where, `after ${len(o.after)} 字，要 40 到 110 字`);
+  if (o.kind && !KINDS.includes(o.kind)) err(where, `kind 只能是 ${KINDS.join(' ')}`);
+  if (o.fail) {
+    if (!o.fail.after && !(card.left?.fail?.after || card.right?.fail?.after)) { /* 旧卡补 kind 时不查 */ }
+    if (o.fail.after !== undefined && (len(o.fail.after) < 40 || len(o.fail.after) > 110)) err(where, `fail.after ${len(o.fail.after)} 字，要 40 到 110 字`);
+    if (o.fail.odds !== undefined && !(o.fail.odds >= 0.5 && o.fail.odds <= 0.8)) err(where, 'fail.odds 要在 0.5 到 0.8 之间（不写就是普通批语，默认 0.88）');
+    checkFx(where + '.fail', o.fail.fx);
+  }
+  for (const [h] of Object.entries(o.aff || {})) if (!HEIRS[h]) err(where, `aff 里没有这个弟子 ${h}`);
+  checkNames(where, card, (o.after || '') + (o.fail?.after || '') + (o.label || ''));
+}
+function checkCard(c, isNew) {
+  const w = c.id;
+  for (const k of Object.keys(c)) if (!CARD_KEYS.includes(k)) err(w, `不认识的字段 ${k}`);
+  if (isNew) {
+    if (!c.who) err(w, '缺 who');
+    if (len(c.text) < 30 || len(c.text) > 200) err(w, `text ${len(c.text)} 字，要 30 到 200 字`);
+  }
+  const q = c.req || {};
+  for (const k of Object.keys(q)) if (!REQ_KEYS.includes(k)) err(w, `req 里不认识的条件 ${k}`);
+  for (const f of [...(q.has || []), ...(q.not || [])]) if (!written.has(f)) err(w, `读了记号 ${f}，但没有任何批语 set 它`);
+  for (const e of q.prev || []) if (!ENDINGS[e]) err(w, `prev 里没有这个结局 ${e}`);
+  for (const h of [...(q.heir || []), ...(q.notHeir || [])]) if (!HEIR_IDS.includes(h)) err(w, `heir 里没有这个人 ${h}`);
+  if (q.v) for (const [k, r] of Object.entries(q.v)) if (!'lrmx'.includes(k) || !Array.isArray(r) || !['<', '>'].includes(r[0])) err(w, `req.v 写法不对：${k}`);
+  if (c.first && !(q.prev || q.heir || q.gens || q.fresh)) err(w, '开局卡（first）要有 prev、heir、gens 或 fresh 条件');
+  if (c.urgent && !(c.once || c.perReign)) warn(w, 'urgent 卡最好加 once 或 perReign，不然会一直插队');
+  checkNames(w, c, c.text);
+  checkOpt(w + '.left', c, c.left, isNew);
+  checkOpt(w + '.right', c, c.right, isNew);
+}
+
+const only = process.argv[2] ? fileURLToPath(new URL(process.argv[2], 'file://' + process.cwd() + '/')) : null;
+if (!only || only.includes('/more/')) {
+  for (const c of extra) if (!only || only.endsWith(c.src)) checkCard(c, true);
+}
+if (!only || only.includes('/after/')) {
+  for (const [f, data] of Object.entries(afterFiles)) {
+    if (only && f !== only) continue;
+    for (const [id, sides] of Object.entries(data)) {
+      const c = byId[id];
+      if (!c) { err(id, '没有这张卡'); continue; }
+      for (const [side, o] of Object.entries(sides)) {
+        if (!['left', 'right'].includes(side)) { err(id, `只能是 left 或 right，不能是 ${side}`); continue; }
+        const orig = c[side];
+        checkOpt(`${id}.${side}`, c, { ...o, label: undefined, end: orig.end }, false);
+        if (o.fail && (orig.set || orig.unset || orig.end)) err(`${id}.${side}`, '这句批语带 set/unset/end，不要加失败分支');
+        if (o.fail && c.trial !== undefined) err(`${id}.${side}`, '渡劫卡不加失败分支');
+      }
+    }
+  }
+}
+console.log(`\n${errors} 个 ERROR，${warns} 个提醒。`);
+process.exit(errors ? 1 : 0);

@@ -1,14 +1,16 @@
-import { METERS, REALMS, FIRST_HEIR, newMeta, newReign, deal, choose, useSense, effects, outcomes, candidates, close, year, realm, withAfter } from './engine.js';
+import { METERS, REALMS, FIRST_HEIR, newMeta, newReign, deal, choose, useSense, effects, outcomes, isRisky, candidates, close, year, realm, withAfter } from './engine.js';
 import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
-import { AFTER } from './after.js';
+import { AFTER, EXTRA } from './content.js';
 
 {
   const KEY = 'zhangmen.v2';
   const $ = (id) => document.getElementById(id);
   const MOON = ['#e6efc8', '#f6e7a8', '#f1c98a', '#f4f0ff'];
   const GLYPH = { l: '石', r: '人', m: '名', x: '修' };
-  const DECK = withAfter(CARDS, AFTER);
-  const PCT = (p) => ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'][Math.round(p * 10)] + '成';
+  const DECK = withAfter([...CARDS, ...EXTRA], AFTER);
+  const PCT = (p) => (p >= 0.95 ? '十拿九稳' : ['一', '一', '二', '三', '四', '五', '六', '七', '八', '九'][Math.min(9, Math.round(p * 10))] + '成');
+  // 钱伯去世以后，账房换成他儿子钱禄
+  const T = (t) => (run?.flags?.c_qian_dead ? String(t).replaceAll('钱伯', '钱禄') : t);
 
   let meta = newMeta();
   let run = null;
@@ -92,11 +94,11 @@ import { AFTER } from './after.js';
   function drawOpts() {
     for (const [id, side] of [['optL', 'left'], ['optR', 'right']]) {
       const opt = run.card[side];
-      $(id).querySelector('.lab').innerHTML = esc(opt.label) + (opt.fail ? '<span class="risk">险</span>' : '');
+      $(id).querySelector('.lab').innerHTML = esc(T(opt.label)) + (isRisky(opt) ? '<span class="risk">险</span>' : '');
       let fx = '';
       if (run.revealed) {
         const o = outcomes(run, side);
-        fx = o.bad ? `成${PCT(o.odds)}：${fxHtml(o.ok) || '无'}<br>败：${fxHtml(o.bad) || '无'}` : fxHtml(o.ok) || '<span>无变化</span>';
+        fx = o.bad ? `${PCT(o.odds)}：${fxHtml(o.ok) || '无'}<br>败：${fxHtml(o.bad) || '无'}` : fxHtml(o.ok) || '<span>无变化</span>';
       }
       $(id).querySelector('.fx').innerHTML = fx;
     }
@@ -106,8 +108,8 @@ import { AFTER } from './after.js';
 
   function drawCard() {
     const c = run.card;
-    $('who').textContent = c.who;
-    $('text').textContent = c.text;
+    $('who').textContent = T(c.who);
+    $('text').textContent = T(c.text);
     $('who').removeAttribute('data-verdict');
     $('moved').innerHTML = '';
     $('goon').hidden = true;
@@ -134,7 +136,7 @@ import { AFTER } from './after.js';
   function arm(side) {
     if (busy) return;
     armed = side;
-    $('pi').textContent = run.card[side].label;
+    $('pi').textContent = T(run.card[side].label);
     $('optL').classList.toggle('on', side === 'left');
     $('optR').classList.toggle('on', side === 'right');
     $('seal').disabled = false;
@@ -182,8 +184,8 @@ import { AFTER } from './after.js';
       const card = $('card');
       card.classList.add('gone');
       setTimeout(() => {
-        $('text').textContent = last.after;
-        $('who').dataset.verdict = last.trial ? '' : last.risky ? (last.failed ? '败' : '成') : '';
+        $('text').textContent = T(last.after);
+        $('who').dataset.verdict = last.trial ? '' : last.failed ? '败' : last.risky ? '成' : '';
         $('moved').innerHTML = fxHtml(last.moved);
         $('stamp').className = 'stamp';
         card.className = 'card result enter' + (last.failed ? ' failed' : '') + (last.trial ? ' trial' : '');

@@ -214,7 +214,7 @@ export const CARDS = [
     right: { label: '你心里有数就好', fx: { r: 8, m: 3 }, aff: { shen: 3 } },
   },
   {
-    id: 'genius', who: '葛老 · 丹房', once: true,
+    id: 'genius', who: '葛老 · 丹房', once: true, also: ['man'],
     text: '新来的孩子里有一个天生灵根，叫小满。天衍宗听说了，出一千灵石买他过去。',
     left: { label: '不卖', fx: { r: 8, l: -4 }, aff: { man: 2 }, set: 'kept_genius' },
     right: { label: '卖', fx: { l: 24, r: -14, m: -8 } },
@@ -385,7 +385,7 @@ export const CARDS = [
     id: 'xueyi_grudge', who: '血衣客的徒弟', req: { has: ['gave_xueyi'], gens: 1 }, once: true,
     text: '一个十六七岁的少年站在山门口，腰里别着一把生锈的刀：“当年，青崖派把我师父交了出去。我今天来，只问一句：为什么？”',
     left: { label: '那是正道的规矩', fx: { m: 6, r: -4 } },
-    right: { label: '收他为徒', fx: { r: 6, m: -8 } },
+    right: { label: '收他为徒', fx: { r: 6, m: -8 }, set: 'c_took_xie' },
   },
 
   // ---------- 老祖线 ----------
@@ -534,6 +534,8 @@ export const HEIRS = {
   shen: { name: '沈砚', title: '大弟子', desc: '老成持重，弟子们服他；就是不会算账。', age: 34, realm: 0, x: 35, fx: { r: 10, l: -8 } },
   heng: { name: '阿蘅', title: '小师妹', desc: '心软爱笑，满山的人都疼她；江湖上没人听过她的名字。', age: 22, realm: 0, x: 15, fx: { r: 14, m: -10 }, not: ['heng_wed'] },
   lu: { name: '陆青', title: '二弟子', desc: '剑快，脾气也快。名声在外，人缘一般。', age: 29, realm: 0, x: 45, fx: { m: 12, r: -10 } },
+  xie: { name: '谢孤', title: '魔修之徒', desc: '血衣客留下的孩子，刀比话快。弟子们怕他，也敬他。', age: 24, realm: 0, x: 50, fx: { m: -12, r: -4, l: 6 }, need: 'c_took_xie' },
+  song: { name: '松月', title: '青松观之女', desc: '青松观观主的独女，带着半个青松观投了青崖。外人服她，自家弟子未必。', age: 26, realm: 0, x: 40, fx: { m: 14, r: -8 }, need: 'c_songyue' },
   man: { name: '小满', title: '天生灵根', desc: '年纪轻轻已经筑基，可师兄师姐们都不太服他。', age: 17, realm: 1, x: 5, fx: { r: -14, m: 6 }, need: 'kept_genius' },
 };
 

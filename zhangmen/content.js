@@ -1,4 +1,4 @@
-// 由 build-after.mjs 从 after/*.json 生成：每句批语落印之后的后续，和有成败的批语的失败分支。
+// 由 build-after.mjs 生成，不要手改：改 after/*.json 和 more/*.json 后重新运行它。
 export const AFTER = {
  "open": {
   "left": {
@@ -820,3 +820,4 @@ export const AFTER = {
   }
  }
 };
+export const EXTRA = [];

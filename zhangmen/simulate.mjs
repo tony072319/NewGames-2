@@ -2,9 +2,9 @@
 // 用法：node zhangmen/simulate.mjs 2000
 import { newReign, newMeta, deal, choose, useSense, effects, candidates, close, year, METERS, REALMS, withAfter } from './engine.js';
 import { CARDS as RAW, ENDINGS, HEIRS, OUTER } from './cards.js';
-import { AFTER } from './after.js';
+import { AFTER, EXTRA } from './content.js';
 
-const CARDS = withAfter(RAW, AFTER);
+const CARDS = withAfter([...RAW, ...EXTRA], AFTER);
 
 const N = Number(process.argv[2] || 2000);
 const LINE = 10; // 每个门派连着传几代

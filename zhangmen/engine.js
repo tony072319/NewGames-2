@@ -12,7 +12,7 @@ export const REALMS = [
   { name: '元婴', life: 320, rate: 0.65 },
 ];
 // 宗门里有名有姓、可能接班的弟子。卡牌的 who 以这些名字开头时，该弟子当了掌门或已故就不再出现。
-export const NPC = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man' };
+export const NPC = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song' };
 const NPC_IDS = Object.values(NPC);
 // 传给下一代的记号：欠债、结仇、盟约、旧人旧事
 export const CARRY = ['loan', 'refused_ty', 'vassal', 'ty_war', 'ty_won', 'fox', 'zu_alive', 'search_zu', 'lied_xueyi', 'gave_xueyi', 'kept_genius', 'deeds', 'heng_wed', 'shen_gone'];
@@ -25,6 +25,10 @@ export const AGING_STEP = 0.015;
 export const PASSIVE = 3; // 每年自己打坐涨的修为
 export const SENSE_START = 3;
 export const SENSE_PER_REALM = 2;
+// 成败：普通批语也有小概率办砸；标“险”的批语底数低。实际把握还看掌门的本事：
+// fight 打斗看境界和修为，talk 交涉看名望，money 钱事看灵石，people 用人看人心，mind 心性看境界和修为。
+export const BASE_ODDS = 0.88;
+export const RISKY_BELOW = 0.8;
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const year = (s) => s.turn + 1;
@@ -35,7 +39,7 @@ export const npcOf = (card) => card.npc || Object.entries(NPC).find(([n]) => car
 export const FIRST_HEIR = { id: 'you', name: '', title: '', age: 32, realm: 0, x: 20, fx: {} };
 
 export function newMeta() {
-  return { gens: 0, history: [], used: {}, flags: {}, served: [], pending: null };
+  return { gens: 0, history: [], used: {}, flags: {}, served: [], pending: null, lastEnd: null };
 }
 
 export function newReign(heir = FIRST_HEIR, meta = newMeta()) {
@@ -51,6 +55,7 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta()) {
     turn: 0,
     flags: { ...meta.flags },
     used: { ...meta.used },
+    usedReign: {},
     recent: [],
     aff: {},
     sense: SENSE_START + (heir.realm || 0) * SENSE_PER_REALM,
@@ -71,6 +76,7 @@ const val = (s, k) => (k === 'x' ? s.x : k === 'age' ? s.age : s.v[k]);
 export function eligible(card, s, meta = {}) {
   if (card.trial !== undefined) return false;
   if (card.once && s.used[card.id]) return false;
+  if (card.perReign && (s.usedReign || {})[card.id]) return false;
   const who = npcOf(card);
   // also：卡里讲到、但不是说话人的弟子，他当了掌门或已故，这张卡也不再出
   for (const w of [who, ...(card.also || [])]) if (w && (w === s.heir.id || (meta.served || []).includes(w))) return false;
@@ -82,6 +88,11 @@ export function eligible(card, s, meta = {}) {
   if (q.v && !Object.entries(q.v).every(([k, rule]) => cmp(val(s, k), rule))) return false;
   if (q.gens && (meta.gens || 0) < q.gens) return false;
   if (q.fresh && (meta.gens || 0) > 0) return false;
+  // prev：前任怎么死的（结局键）；heir：现任是谁（弟子 id，外门弟子写 outer）
+  if (q.prev && !q.prev.includes(meta.lastEnd)) return false;
+  const me = s.heir.id.startsWith('o') && s.heir.id !== 'you' ? 'outer' : s.heir.id;
+  if (q.heir && !q.heir.includes(me)) return false;
+  if (q.notHeir && q.notHeir.includes(me)) return false;
   return true;
 }
 
@@ -99,8 +110,13 @@ function pick(list, rng) {
 export function draw(s, cards, rng = Math.random, meta = {}) {
   if (s.trial) return pick(cards.filter((c) => c.trial === s.trial.step), rng);
   const pool = cards.filter((c) => eligible(c, s, meta) && !s.recent.includes(c.id) && (!c.first || s.turn === 0));
-  const first = pool.find((c) => c.first);
-  if (first) return first;
+  // 开局卡：条件越具体越优先（前任死法、现任是谁），同样具体的随机挑一张
+  const firsts = pool.filter((c) => c.first);
+  if (firsts.length) {
+    const spec = (c) => (c.req?.prev ? 2 : 0) + (c.req?.heir ? 2 : 0) + (c.req?.gens ? 1 : 0);
+    const top = Math.max(...firsts.map(spec));
+    return pick(firsts.filter((c) => spec(c) === top), rng);
+  }
   const urgent = pool.filter((c) => c.urgent);
   const from = urgent.length ? urgent : pool.length ? pool : cards.filter((c) => !c.once && !c.first && !c.req && c.trial === undefined && !npcOf(c));
   return pick(from, rng);
@@ -122,10 +138,11 @@ export function useSense(s) {
 
 // 把后续剧情（after、成败分支）并进卡牌
 export function withAfter(cards, after) {
+  const merge = (o, a) => (a ? { ...o, ...a, fail: o.fail || a.fail ? { ...(o.fail || {}), ...(a.fail || {}) } : undefined } : o);
   return cards.map((c) => {
     const a = after[c.id];
     if (!a) return c;
-    return { ...c, left: { ...c.left, ...a.left }, right: { ...c.right, ...a.right } };
+    return { ...c, left: merge(c.left, a.left), right: merge(c.right, a.right) };
   });
 }
 
@@ -142,9 +159,22 @@ function scaled(s, fx) {
 export function effects(s, side) {
   return scaled(s, s.card[side].fx);
 }
+export function odds(s, opt) {
+  if (!opt.fail) return 1;
+  let p = opt.fail.odds ?? BASE_ODDS;
+  const lean = (v) => (v - 50) / 50;
+  const k = opt.kind;
+  if (k === 'fight') p += 0.05 * s.realm + 0.08 * lean(s.x);
+  else if (k === 'talk') p += 0.12 * lean(s.v.m);
+  else if (k === 'money') p += 0.12 * lean(s.v.l);
+  else if (k === 'people') p += 0.12 * lean(s.v.r);
+  else if (k === 'mind') p += 0.06 * s.realm + 0.1 * lean(s.x);
+  return Math.round(clamp(p, 0.3, 0.97) * 100) / 100;
+}
+export const isRisky = (opt) => !!opt.fail && (opt.fail.odds ?? BASE_ODDS) < RISKY_BELOW;
 export function outcomes(s, side) {
   const opt = s.card[side];
-  return { ok: scaled(s, opt.fx), bad: opt.fail ? scaled(s, opt.fail.fx) : null, odds: opt.fail ? opt.fail.odds : 1 };
+  return { ok: scaled(s, opt.fx), bad: opt.fail ? scaled(s, opt.fail.fx) : null, odds: odds(s, opt) };
 }
 
 function gainX(s, dv) {
@@ -156,7 +186,7 @@ export function choose(s, side, rng = Math.random) {
   const c = s.card;
   const opt = c[side];
   s.news = null;
-  const failed = !!opt.fail && rng() >= opt.fail.odds;
+  const failed = !!opt.fail && rng() >= odds(s, opt);
   const before = { ...s.v, x: s.x };
   for (const [k, dv] of Object.entries(scaled(s, failed ? opt.fail.fx : opt.fx))) {
     if (k === 'x') gainX(s, dv);
@@ -166,11 +196,12 @@ export function choose(s, side, rng = Math.random) {
   for (const k of ['l', 'r', 'm']) if (s.v[k] !== before[k]) moved[k] = s.v[k] - before[k];
   if (s.x !== before.x) moved.x = s.x - before.x;
   // 落印之后发生了什么：给界面显示
-  s.last = { who: c.who, label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', risky: !!opt.fail, failed, moved, trial: c.trial !== undefined };
+  s.last = { who: c.who, label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', risky: isRisky(opt), failed, moved, trial: c.trial !== undefined };
   for (const [who, n] of Object.entries(opt.aff || {})) s.aff[who] = (s.aff[who] || 0) + n;
   for (const f of [].concat(opt.set || [])) s.flags[f] = true;
   for (const f of [].concat(opt.unset || [])) delete s.flags[f];
   s.used[c.id] = true;
+  (s.usedReign ||= {})[c.id] = true;
   s.recent = [c.id, ...s.recent].slice(0, RECENT);
   s.turn += 1;
   s.age += 1;
@@ -249,6 +280,8 @@ export function close(s, meta, cands) {
   meta.gens = meta.history.length;
   if (NPC_IDS.includes(s.heir.id)) meta.served.push(s.heir.id);
   meta.used = { ...s.used };
-  meta.flags = Object.fromEntries(CARRY.filter((f) => s.flags[f]).map((f) => [f, true]));
+  // 传给下一代：CARRY 里的，和所有以 c_ 开头的记号
+  meta.flags = Object.fromEntries(Object.keys(s.flags).filter((f) => CARRY.includes(f) || f.startsWith('c_')).map((f) => [f, true]));
+  meta.lastEnd = s.over;
   meta.pending = { end: s.over, cands };
 }
