@@ -75,8 +75,10 @@ function cmp(v, rule) {
 }
 const val = (s, k) => (k === 'x' ? s.x : k === 'age' ? s.age : s.v[k]);
 
-export function eligible(card, s, meta = {}) {
-  if (card.trial !== undefined) return false;
+export function eligible(card, s, meta = {}, inTrial = false) {
+  if ((card.trial !== undefined) !== inTrial) return false;
+  // realms：劫卡只在这几个境界渡劫时出（0 炼气渡筑基劫 … 3 元婴渡飞升劫）
+  if (card.realms && !card.realms.includes(s.realm)) return false;
   if (card.once && s.used[card.id]) return false;
   if (card.perReign && (s.usedReign || {})[card.id]) return false;
   const who = npcOf(card);
@@ -98,11 +100,11 @@ export function eligible(card, s, meta = {}) {
   return true;
 }
 
-function pick(list, rng) {
-  const total = list.reduce((a, c) => a + (c.weight || (c.req ? 3 : 1)), 0);
+function pick(list, rng, w = (c) => c.weight || (c.req ? 3 : 1)) {
+  const total = list.reduce((a, c) => a + w(c), 0);
   let x = rng() * total;
   for (const c of list) {
-    x -= c.weight || (c.req ? 3 : 1);
+    x -= w(c);
     if (x < 0) return c;
   }
   return list[list.length - 1];
@@ -110,12 +112,16 @@ function pick(list, rng) {
 
 // 渡劫中只出劫卡；开局卡优先；有条件的后续卡权重高；urgent 的立刻出
 export function draw(s, cards, rng = Math.random, meta = {}) {
-  if (s.trial) return pick(cards.filter((c) => c.trial === s.trial.step), rng);
+  if (s.trial) {
+    const list = cards.filter((c) => c.trial === s.trial.step && !s.recent.includes(c.id) && eligible(c, s, meta, true));
+    // 写明境界的劫卡比通用的劫卡更常出
+    return pick(list.length ? list : cards.filter((c) => c.trial === s.trial.step && !c.realms && !c.req), rng, (c) => (c.realms || c.req ? 4 : 1));
+  }
   const pool = cards.filter((c) => eligible(c, s, meta) && !s.recent.includes(c.id) && (!c.first || s.turn === 0));
   // 开局卡：条件越具体越优先（前任死法、现任是谁），同样具体的随机挑一张
   const firsts = pool.filter((c) => c.first);
   if (firsts.length) {
-    const spec = (c) => (c.req?.prev ? 2 : 0) + (c.req?.heir ? 2 : 0) + (c.req?.gens ? 1 : 0);
+    const spec = (c) => (c.req?.prev ? 2 : 0) + (c.req?.heir && !c.req.heir.includes('you') ? 2 : 0) + (c.req?.gens ? 1 : 0);
     const top = Math.max(...firsts.map(spec));
     return pick(firsts.filter((c) => spec(c) === top), rng);
   }
@@ -166,11 +172,12 @@ export function odds(s, opt) {
   let p = opt.fail.odds ?? BASE_ODDS;
   const lean = (v) => (v - 50) / 50;
   const k = opt.kind;
-  if (k === 'fight') p += 0.05 * s.realm + 0.08 * lean(s.x);
-  else if (k === 'talk') p += 0.12 * lean(s.v.m);
-  else if (k === 'money') p += 0.12 * lean(s.v.l);
-  else if (k === 'people') p += 0.12 * lean(s.v.r);
-  else if (k === 'mind') p += 0.06 * s.realm + 0.1 * lean(s.x);
+  // 成败看自身：打斗看境界和修为，交涉看名望，钱事看灵石，用人看人心，心性看境界和修为
+  if (k === 'fight') p += 0.07 * s.realm + 0.1 * lean(s.x) - 0.05;
+  else if (k === 'talk') p += 0.2 * lean(s.v.m);
+  else if (k === 'money') p += 0.2 * lean(s.v.l);
+  else if (k === 'people') p += 0.2 * lean(s.v.r);
+  else if (k === 'mind') p += 0.07 * s.realm + 0.12 * lean(s.x) - 0.05;
   return Math.round(clamp(p, 0.3, 0.97) * 100) / 100;
 }
 export const isRisky = (opt) => !!opt.fail && (opt.fail.odds ?? BASE_ODDS) < RISKY_BELOW;
@@ -200,7 +207,7 @@ export function choose(s, side, rng = Math.random) {
   for (const k of ['l', 'r', 'm']) if (s.v[k] !== before[k]) moved[k] = s.v[k] - before[k];
   if (s.x !== before.x) moved.x = s.x - before.x;
   // 落印之后发生了什么：给界面显示
-  s.last = { who: c.who, label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', risky: isRisky(opt), failed, moved, trial: c.trial !== undefined };
+  s.last = { who: c.who, label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', risky: isRisky(opt), failed, rolled: !!opt.fail, moved, trial: c.trial !== undefined };
   for (const [who, n] of Object.entries(opt.aff || {})) s.aff[who] = (s.aff[who] || 0) + n;
   for (const f of [].concat(opt.set || [])) s.flags[f] = true;
   for (const f of [].concat(opt.unset || [])) delete s.flags[f];
@@ -212,7 +219,7 @@ export function choose(s, side, rng = Math.random) {
   s.card = null;
 
   if (s.trial) {
-    if (opt.safe) s.trial.safe += 1;
+    if (opt.safe && !failed) s.trial.safe += 1;
     s.trial.step += 1;
     if (s.trial.step === 3) {
       const safe = s.trial.safe;
@@ -222,11 +229,14 @@ export function choose(s, side, rng = Math.random) {
         s.realm += 1;
         s.x = 0;
         s.sense += SENSE_PER_REALM;
+        s.flags['rose' + s.realm] = true; // 突破后的剧情卡用 req.has: ["rose1"] 之类接上
+        delete s.flags.jie_hurt;
         s.news = { type: 'rise', realm: realm(s).name, life: realm(s).life };
       } else if (safe === 1) {
         s.x = 40;
         s.age += 8;
         s.news = { type: 'hurt' };
+        s.flags.jie_hurt = true;
       } else {
         return (s.over = 'jie');
       }

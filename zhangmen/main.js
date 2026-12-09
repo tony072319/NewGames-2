@@ -8,6 +8,8 @@ import { AFTER, EXTRA } from './content.js';
   const MOON = ['#e6efc8', '#f6e7a8', '#f1c98a', '#f4f0ff'];
   const GLYPH = { l: '石', r: '人', m: '名', x: '修' };
   const DECK = withAfter([...CARDS, ...EXTRA], AFTER);
+  // 这句批语成败看自己哪一项
+  const BASIS = { fight: '凭境界', talk: '凭名望', money: '凭灵石', people: '凭人心', mind: '凭修为' };
   const PCT = (p) => (p >= 0.95 ? '十拿九稳' : ['一', '一', '二', '三', '四', '五', '六', '七', '八', '九'][Math.min(9, Math.round(p * 10))] + '成');
   // 钱伯去世以后，账房换成他儿子钱禄
   const T = (t) => (run?.flags?.c_qian_dead ? String(t).replaceAll('钱伯', '钱禄') : t);
@@ -94,7 +96,8 @@ import { AFTER, EXTRA } from './content.js';
   function drawOpts() {
     for (const [id, side] of [['optL', 'left'], ['optR', 'right']]) {
       const opt = run.card[side];
-      $(id).querySelector('.lab').innerHTML = esc(T(opt.label)) + (isRisky(opt) ? '<span class="risk">险</span>' : '');
+      const basis = opt.fail && BASIS[opt.kind] ? `<span class="basis">${BASIS[opt.kind]}</span>` : '';
+      $(id).querySelector('.lab').innerHTML = esc(T(opt.label)) + (isRisky(opt) ? '<span class="risk">险</span>' : '') + basis;
       let fx = '';
       if (run.revealed) {
         const o = outcomes(run, side);
@@ -185,7 +188,7 @@ import { AFTER, EXTRA } from './content.js';
       card.classList.add('gone');
       setTimeout(() => {
         $('text').textContent = T(last.after);
-        $('who').dataset.verdict = last.trial ? '' : last.failed ? '败' : last.risky ? '成' : '';
+        $('who').dataset.verdict = last.failed ? '败' : last.risky || (last.trial && last.rolled) ? '成' : '';
         $('moved').innerHTML = fxHtml(last.moved);
         $('stamp').className = 'stamp';
         card.className = 'card result enter' + (last.failed ? ' failed' : '') + (last.trial ? ' trial' : '');

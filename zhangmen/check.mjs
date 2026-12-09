@@ -12,7 +12,7 @@ const KINDS = ['fight', 'talk', 'money', 'people', 'mind'];
 const NAMES = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song' };
 const HEIR_IDS = [...Object.keys(HEIRS), 'outer', 'you'];
 const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', 'heir', 'notHeir'];
-const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'src'];
+const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src'];
 const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe'];
 const len = (t) => [...(t || '')].length;
 const files = (sub) => readdirSync(dir + sub).filter((f) => f.endsWith('.json')).map((f) => dir + sub + '/' + f);
@@ -38,7 +38,7 @@ for (const c of all) {
   byId[c.id] = c;
 }
 // 哪些记号有人写
-const written = new Set(CARRY);
+const written = new Set([...CARRY, 'rose1', 'rose2', 'rose3', 'jie_hurt']); // 引擎自己写的记号
 const addSet = (o) => { for (const f of [].concat(o?.set || [], o?.unset || [])) written.add(f); };
 for (const c of all) { addSet(c.left); addSet(c.right); }
 for (const data of Object.values(afterFiles)) for (const sides of Object.values(data)) for (const o of Object.values(sides)) addSet(o);
@@ -68,6 +68,11 @@ function checkOpt(where, card, o, isNew) {
       if (!o.kind) err(where, '缺 kind');
       if (!o.fail && !o.set && !o.unset) err(where, '缺 fail（没有 set/unset/end 的批语都要有失败分支）');
     }
+    if (card.trial !== undefined && card.src) {
+      if (!o.after) err(where, '劫卡也要写 after');
+      if (o.safe && (!o.fail || !o.kind)) err(where, '劫卡里 safe 的批语要有 kind 和 fail（败了就算没过这一关）');
+      if (!o.safe && o.fail) err(where, '劫卡里不 safe 的批语不写 fail');
+    }
     checkFx(where, o.fx);
   }
   if (o.after !== undefined && !o.end && (len(o.after) < 40 || len(o.after) > 110)) err(where, `after ${len(o.after)} 字，要 40 到 110 字`);
@@ -93,7 +98,7 @@ function checkCard(c, isNew) {
   for (const f of [...(q.has || []), ...(q.not || [])]) if (!written.has(f)) err(w, `读了记号 ${f}，但没有任何批语 set 它`);
   for (const e of q.prev || []) if (!ENDINGS[e]) err(w, `prev 里没有这个结局 ${e}`);
   for (const h of [...(q.heir || []), ...(q.notHeir || [])]) if (!HEIR_IDS.includes(h)) err(w, `heir 里没有这个人 ${h}`);
-  if (q.v) for (const [k, r] of Object.entries(q.v)) if (!'lrmx'.includes(k) || !Array.isArray(r) || !['<', '>'].includes(r[0])) err(w, `req.v 写法不对：${k}`);
+  if (q.v) for (const [k, r] of Object.entries(q.v)) if (!['l', 'r', 'm', 'x', 'age'].includes(k) || !Array.isArray(r) || !['<', '>'].includes(r[0])) err(w, `req.v 写法不对：${k}`);
   if (c.first && !(q.prev || q.heir || q.gens || q.fresh)) err(w, '开局卡（first）要有 prev、heir、gens 或 fresh 条件');
   if (c.urgent && !(c.once || c.perReign)) warn(w, 'urgent 卡最好加 once 或 perReign，不然会一直插队');
   checkNames(w, c, c.text);
