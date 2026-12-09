@@ -19,6 +19,20 @@ for (const [, data] of json('after')) {
     }
   }
 }
+// remap/*.json：按新数值（灵石 l、弟子 p、名声 m、道心 d）改写过的批语，整个替换 fx，标 v2；_card 改卡本身（出现条件）
+for (const [, data] of json('remap')) {
+  for (const [id, sides] of Object.entries(data)) {
+    after[id] ||= {};
+    for (const [side, add] of Object.entries(sides)) {
+      if (side === '_card') { after[id]._card = { ...(after[id]._card || {}), ...add }; continue; }
+      const cur = (after[id][side] ||= {});
+      if (add.fx) cur.fx = add.fx;
+      if (add.end !== undefined) cur.end = add.end;
+      if (add.fail) cur.fail = { ...(cur.fail || {}), ...add.fail };
+      cur.v2 = true;
+    }
+  }
+}
 const extra = [];
 for (const [f, data] of json('more')) for (const c of data) extra.push({ ...c, src: f });
 

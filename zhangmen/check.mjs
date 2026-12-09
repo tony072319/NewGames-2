@@ -45,7 +45,7 @@ for (const data of Object.values(afterFiles)) for (const sides of Object.values(
 
 function checkFx(where, fx) {
   for (const [k, v] of Object.entries(fx || {})) {
-    if (!'lrmx'.includes(k) || k.length !== 1) err(where, `fx 键只能是 l r m x，不能是 ${k}`);
+    if (!['l', 'p', 'm', 'd', 'x', 'r'].includes(k)) err(where, `fx 键只能是 l p m d x，不能是 ${k}`);
     else if (typeof v !== 'number' || Math.abs(v) > 25) err(where, `fx.${k} = ${v}，绝对值不能超过 25`);
   }
 }
@@ -76,6 +76,7 @@ function checkOpt(where, card, o, isNew) {
     checkFx(where, o.fx);
   }
   if (o.after !== undefined && !o.end && (len(o.after) < 40 || len(o.after) > 110)) err(where, `after ${len(o.after)} 字，要 40 到 110 字`);
+  if (o.fail?.end && !ENDINGS[o.fail.end]) err(where, `没有这个结局 ${o.fail.end}`);
   if (o.kind && !KINDS.includes(o.kind)) err(where, `kind 只能是 ${KINDS.join(' ')}`);
   if (o.fail) {
     if (!o.fail.after && !(card.left?.fail?.after || card.right?.fail?.after)) { /* 旧卡补 kind 时不查 */ }
@@ -98,7 +99,7 @@ function checkCard(c, isNew) {
   for (const f of [...(q.has || []), ...(q.not || [])]) if (!written.has(f)) err(w, `读了记号 ${f}，但没有任何批语 set 它`);
   for (const e of q.prev || []) if (!ENDINGS[e]) err(w, `prev 里没有这个结局 ${e}`);
   for (const h of [...(q.heir || []), ...(q.notHeir || [])]) if (!HEIR_IDS.includes(h)) err(w, `heir 里没有这个人 ${h}`);
-  if (q.v) for (const [k, r] of Object.entries(q.v)) if (!['l', 'r', 'm', 'x', 'age'].includes(k) || !Array.isArray(r) || !['<', '>'].includes(r[0])) err(w, `req.v 写法不对：${k}`);
+  if (q.v) for (const [k, r] of Object.entries(q.v)) if (!['l', 'r', 'p', 'm', 'd', 'x', 'age'].includes(k) || !Array.isArray(r) || !['<', '>'].includes(r[0])) err(w, `req.v 写法不对：${k}`);
   if (c.first && !(q.prev || q.heir || q.gens || q.fresh)) err(w, '开局卡（first）要有 prev、heir、gens 或 fresh 条件');
   if (c.urgent && !(c.once || c.perReign)) warn(w, 'urgent 卡最好加 once 或 perReign，不然会一直插队');
   checkNames(w, c, c.text);
@@ -126,5 +127,47 @@ if (!only || only.includes('/after/')) {
     }
   }
 }
+// 改写数值的文件 remap/*.json
+const remapFiles = (() => { try { return files('remap'); } catch { return []; } })();
+const remapped = new Set();
+for (const f of remapFiles) {
+  if (only && f !== only) continue;
+  let data;
+  try { data = JSON.parse(readFileSync(f, 'utf8')); } catch (e) { err(f, 'JSON 解析失败：' + e.message); continue; }
+  for (const [id, sides] of Object.entries(data)) {
+    const c = byId[id];
+    if (!c) { err(id, '没有这张卡'); continue; }
+    remapped.add(id);
+    for (const [side, o] of Object.entries(sides)) {
+      const w = `${id}.${side}`;
+      if (side === '_card') {
+        for (const k of Object.keys(o)) if (k !== 'req') err(w, `_card 里只能改 req，不能改 ${k}`);
+        const q = o.req || {};
+        for (const k of Object.keys(q)) if (!REQ_KEYS.includes(k)) err(w, `req 里不认识 ${k}`);
+        if (q.v) for (const [k, r] of Object.entries(q.v)) if (!['l', 'p', 'm', 'd', 'x', 'age'].includes(k) || !Array.isArray(r)) err(w, `req.v 写法不对：${k}`);
+        continue;
+      }
+      if (!['left', 'right'].includes(side)) { err(w, '只能是 left、right 或 _card'); continue; }
+      for (const k of Object.keys(o)) if (!['fx', 'fail', 'end'].includes(k)) err(w, `remap 里只能写 fx、fail、end，不能写 ${k}`);
+      if (!o.fx) err(w, '缺 fx（没有变化就写 {}）');
+      const bad = (fx, where) => { for (const [k, v] of Object.entries(fx || {})) { if (!['l', 'p', 'm', 'd', 'x'].includes(k)) err(where, `fx 键只能是 l p m d x，不能是 ${k}`); else if (typeof v !== 'number' || Math.abs(v) > 25) err(where, `fx.${k} = ${v}，绝对值不能超过 25`); } };
+      bad(o.fx, w);
+      if (o.end !== undefined && o.end !== null && !ENDINGS[o.end]) err(w, `没有这个结局 ${o.end}`);
+      if (o.fail) {
+        const hasFail = c[side]?.fail || afterHas(id, side);
+        if (!hasFail) err(w, '原批语没有失败分支，remap 里不要加 fail');
+        for (const k of Object.keys(o.fail)) if (!['fx', 'end'].includes(k)) err(w, `fail 里只能写 fx、end，不能写 ${k}`);
+        bad(o.fail.fx, w + '.fail');
+        if (o.fail.end && !ENDINGS[o.fail.end]) err(w, `没有这个结局 ${o.fail.end}`);
+      } else if (c[side]?.fail || afterHas(id, side)) err(w, '原批语有失败分支，remap 里也要写 fail.fx');
+    }
+  }
+}
+function afterHas(id, side) { for (const d of Object.values(afterFiles)) if (d[id]?.[side]?.fail) return true; return false; }
+if (!only && remapFiles.length) {
+  const left = all.filter((c) => !remapped.has(c.id)).map((c) => c.id);
+  if (left.length) console.log(`还没改写数值的卡 ${left.length} 张`);
+}
+
 console.log(`\n${errors} 个 ERROR，${warns} 个提醒。`);
 process.exit(errors ? 1 : 0);

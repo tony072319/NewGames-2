@@ -1,12 +1,13 @@
-import { METERS, REALMS, FIRST_HEIR, newMeta, newReign, deal, choose, useSense, effects, outcomes, isRisky, candidates, close, year, realm, withAfter } from './engine.js';
+import { METERS, REALMS, FIRST_HEIR, CLOSE_L, CLOSE_YEARS, newMeta, newReign, deal, choose, seclude, useSense, effects, outcomes, isRisky, candidates, close, year, realm, withAfter } from './engine.js';
 import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 
 {
-  const KEY = 'zhangmen.v2';
+  const KEY = 'zhangmen.v3';
   const $ = (id) => document.getElementById(id);
   const MOON = ['#e6efc8', '#f6e7a8', '#f1c98a', '#f4f0ff'];
-  const GLYPH = { l: '石', r: '人', m: '名', x: '修' };
+  const GLYPH = { l: '石', p: '徒', m: '名', d: '心', x: '修' };
+  const FULL = { l: 150, p: 80 }; // 灵石、弟子是个数，印章填满的参照
   const DECK = withAfter([...CARDS, ...EXTRA], AFTER);
   const PCT = (p) => (p >= 0.95 ? '十拿九稳' : ['一', '一', '二', '三', '四', '五', '六', '七', '八', '九'][Math.min(9, Math.round(p * 10))] + '成');
   // 钱伯去世以后，账房换成他儿子钱禄
@@ -16,6 +17,7 @@ import { AFTER, EXTRA } from './content.js';
   let run = null;
   let armed = null;
   let busy = false;
+  let closing = false; // 正在看闭关的帖子
 
   const cn = (n) => {
     const d = '零一二三四五六七八九';
@@ -66,15 +68,16 @@ import { AFTER, EXTRA } from './content.js';
 
   // ---------- 主界面 ----------
   $('meters').innerHTML = METERS.map((m) =>
-    `<div class="meter" data-k="${m.key}"><span class="mark"></span><span class="seal"><i></i><b>${m.glyph}</b></span><small>${m.name}</small></div>`).join('');
+    `<div class="meter" data-k="${m.key}"><span class="mark"></span><span class="seal"><i></i><b>${m.glyph}</b></span><small>${m.name}${m.count ? ' <em></em>' : ''}</small></div>`).join('');
   const meterEl = Object.fromEntries(METERS.map((m) => [m.key, document.querySelector(`.meter[data-k="${m.key}"]`)]));
 
   function drawTop(before) {
     for (const { key } of METERS) {
       const el = meterEl[key];
       const v = run.v[key];
-      el.querySelector('i').style.setProperty('--f', v + '%');
-      el.classList.toggle('edge', v <= 15 || v >= 85);
+      el.querySelector('i').style.setProperty('--f', Math.min(100, FULL[key] ? (v / FULL[key]) * 100 : v) + '%');
+      if (FULL[key]) el.querySelector('em').textContent = v;
+      el.classList.toggle('edge', key === 'm' ? false : key === 'd' ? v <= 20 : v <= 8);
       el.classList.remove('up', 'down');
       if (before && before[key] !== v) {
         el.classList.add(v > before[key] ? 'up' : 'down');
@@ -91,7 +94,39 @@ import { AFTER, EXTRA } from './content.js';
     $('senseN').textContent = run.sense;
   }
 
+  // 闭关：不批这张帖子，把门里的事交给执事，自己进后山石室
+  function drawClosing() {
+    closing = true;
+    $('close').textContent = '不闭关了';
+    $('who').textContent = '闭关 · 后山石室';
+    $('text').textContent = `闭关的这些年，门里寻常的事都交给执事去批，他办事不如你稳妥。每年要耗${cn(CLOSE_L)}块灵石买丹药，库里不够，修为就涨得慢。你名声越大、家底越厚，不在的时候越招人惦记。`;
+    for (const [id, n] of [['optL', CLOSE_YEARS[0]], ['optR', CLOSE_YEARS[1]]]) {
+      $(id).querySelector('.lab').textContent = `闭关${cn(n)}年`;
+      $(id).querySelector('.fx').innerHTML = '';
+    }
+    $('sense').disabled = true;
+    disarm();
+  }
+  $('close').addEventListener('click', () => {
+    if (busy || !run?.card || run.card.trial !== undefined) return;
+    if (closing) drawCard();
+    else drawClosing();
+  });
+
+  function closingText(r, n) {
+    const lines = [];
+    if (run.trial) lines.push('修为圆满，石室里的灯无风自动。你提前出了关。');
+    else if (r.years < n) lines.push('你被人从石室里请了出来。');
+    else lines.push(`${cn(r.years)}年一晃就过去了。`);
+    if (r.starved) lines.push('有几年库里的灵石不够买丹药，修为涨得慢。');
+    const items = [...r.mishaps.map((t) => ({ t })), ...r.events.map((e) => ({ t: `${e.who.split(' · ')[0]}那件事，执事批了“${e.label}”。${e.after}` }))];
+    for (const it of items.slice(0, 2)) lines.push(it.t);
+    if (items.length > 2) lines.push(`另有${cn(items.length - 2)}件事，执事都替你批了。`);
+    return lines.join('\n');
+  }
+
   function drawOpts() {
+    if (closing) return;
     for (const [id, side] of [['optL', 'left'], ['optR', 'right']]) {
       const opt = run.card[side];
       $(id).querySelector('.lab').innerHTML = esc(T(opt.label)) + (isRisky(opt) ? '<span class="risk">险</span>' : '');
@@ -107,6 +142,9 @@ import { AFTER, EXTRA } from './content.js';
   }
 
   function drawCard() {
+    closing = false;
+    $('close').textContent = '闭关';
+    $('close').disabled = run.card.trial !== undefined;
     const c = run.card;
     $('who').textContent = T(c.who);
     $('text').textContent = T(c.text);
@@ -136,11 +174,11 @@ import { AFTER, EXTRA } from './content.js';
   function arm(side) {
     if (busy) return;
     armed = side;
-    $('pi').textContent = T(run.card[side].label);
+    $('pi').textContent = closing ? `闭关${cn(CLOSE_YEARS[side === 'left' ? 0 : 1])}年` : T(run.card[side].label);
     $('optL').classList.toggle('on', side === 'left');
     $('optR').classList.toggle('on', side === 'right');
     $('seal').disabled = false;
-    $('hint').textContent = '再点一次，或按落印';
+    $('hint').textContent = '再点一次落印';
     marks(side);
   }
   function disarm() {
@@ -149,7 +187,7 @@ import { AFTER, EXTRA } from './content.js';
     $('optL').classList.remove('on');
     $('optR').classList.remove('on');
     $('seal').disabled = true;
-    $('hint').textContent = run.card?.trial !== undefined ? '渡劫：三关过两关' : '选一句批语';
+    $('hint').textContent = closing ? '闭关几年' : run.card?.trial !== undefined ? '渡劫：三关过两关' : '选一句批语';
     marks(null);
   }
 
@@ -173,7 +211,10 @@ import { AFTER, EXTRA } from './content.js';
     $('seal').disabled = true;
     setTimeout(() => {
       const before = { ...run.v };
-      const end = choose(run, side);
+      const n = CLOSE_YEARS[side === 'left' ? 0 : 1];
+      const wasClosing = closing;
+      const end = closing ? (seclude(run, n, DECK, Math.random, meta), run.over) : choose(run, side);
+      if (wasClosing) run.last.after = closingText(run.last.seclude, n);
       marks(null);
       drawTop(before);
       showNews(run.news);
@@ -185,6 +226,7 @@ import { AFTER, EXTRA } from './content.js';
       card.classList.add('gone');
       setTimeout(() => {
         $('text').textContent = T(last.after);
+        if (wasClosing) $('who').textContent = `闭关 · ${cn(last.seclude.years)}年`;
         $('who').dataset.verdict = last.failed ? '败' : last.risky || (last.trial && last.rolled) ? '成' : '';
         $('moved').innerHTML = fxHtml(last.moved);
         $('stamp').className = 'stamp';
@@ -192,6 +234,7 @@ import { AFTER, EXTRA } from './content.js';
         requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove('enter')));
         $('opts').hidden = true;
         $('tools').hidden = true;
+        closing = false;
         $('goon').hidden = false;
         $('goon').textContent = end ? '……' : '下一张帖子';
         $('goon').focus({ preventScroll: true });
@@ -235,12 +278,21 @@ import { AFTER, EXTRA } from './content.js';
     $('e-title').classList.toggle('win', last.end === 'up');
     $('e-text').textContent = e.text;
     $('e-years').textContent = `在位 ${last.years} 年 · ${REALMS[last.realm].name} · 享年${cn(last.age)}`;
+    $('e-will').textContent = meta.fallen ? '青崖派 · 散了' : '遗命 · 传位于';
+    if (meta.fallen) {
+      $('heirs').innerHTML = `<button class="heir" data-new="1"><span class="nm">重立山门</span><span class="ds">另起一座青崖派，从头再来。前面这些掌门，只留在这张名录里。</span></button>`;
+      $('e-history').innerHTML = historyHtml();
+      show('end');
+      $('end').scrollTop = 0;
+      return;
+    }
+    const WORD = { l: ['多', '少'], p: ['多', '少'], m: ['高', '低'], d: ['稳', '浮'] };
     $('heirs').innerHTML = meta.pending.cands.map((c, i) => {
       const tags = [
         `<span>${cn(c.age)}岁</span>`,
         `<span>${REALMS[c.realm].name}</span>`,
-        ...Object.entries(c.fx).filter(([, v]) => Math.abs(v) >= 5).map(([k, v]) =>
-          `<span class="${v > 0 ? 'p' : 'n'}">${METERS.find((m) => m.key === k).name}${v > 0 ? '高' : '低'}</span>`),
+        ...Object.entries(c.fx).filter(([k, v]) => WORD[k] && Math.abs(v) >= 4).map(([k, v]) =>
+          `<span class="${v > 0 ? 'p' : 'n'}">${METERS.find((m) => m.key === k).name}${WORD[k][v > 0 ? 0 : 1]}</span>`),
       ];
       const tie = c.aff >= 3 ? '前任最器重的人' : c.aff >= 1 ? '与前任亲近' : c.aff <= -1 ? '与前任有隙' : '';
       if (tie) tags.push(`<span>${tie}</span>`);
@@ -254,6 +306,7 @@ import { AFTER, EXTRA } from './content.js';
   $('heirs').addEventListener('click', (e) => {
     const b = e.target.closest('.heir');
     if (!b || !meta.pending) return;
+    if (b.dataset.new) { meta = newMeta(); run = newReign(FIRST_HEIR, meta); return play(); }
     const c = meta.pending.cands[Number(b.dataset.i)];
     meta.pending = null;
     run = newReign(c, meta);
