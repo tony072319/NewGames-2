@@ -9,9 +9,9 @@ export const METERS = [
 ];
 export const REALMS = [
   { name: '炼气', life: 60, rate: 1 },
-  { name: '筑基', life: 110, rate: 0.55 },
-  { name: '金丹', life: 170, rate: 0.3 },
-  { name: '元婴', life: 250, rate: 0.16 },
+  { name: '筑基', life: 100, rate: 0.6 },
+  { name: '金丹', life: 150, rate: 0.4 },
+  { name: '元婴', life: 200, rate: 0.25 },
 ];
 // 宗门里有名有姓、可能接班的弟子。卡牌的 who 以这些名字开头时，该弟子当了掌门或已故就不再出现。
 export const NPC = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song' };
@@ -39,7 +39,7 @@ export const RECRUIT = 30;
 export const TRIAL_HARD = 0.07; // 境界越高，天劫越难：每高一境，劫卡把握少这么多
 export const FAME_HOME = 30; // 名声不去经营，一年年淡回这里
 // 闭关：每年修为大涨，要耗丹药灵石；门里的事交给执事，执事办事不如你
-export const CLOSE_X = 8;
+export const CLOSE_X = 7;
 export const CLOSE_L = 4;
 export const DEPUTY = 0.15; // 执事办事，把握比你低这么多
 export const CLOSE_YEARS = [3, 10];

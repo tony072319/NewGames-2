@@ -8,6 +8,7 @@ import { AFTER, EXTRA } from './content.js';
   const MOON = ['#e6efc8', '#f6e7a8', '#f1c98a', '#f4f0ff'];
   const GLYPH = { l: '石', p: '徒', m: '名', d: '心', x: '修' };
   const FULL = { l: 150, p: 80 }; // 灵石、弟子是个数，印章填满的参照
+  const SHOW = (k, v) => (k === 'l' ? v * 10 : v); // 灵石按十块一份记，显示时乘回去，和帖子里说的“几百灵石”对得上
   const DECK = withAfter([...CARDS, ...EXTRA], AFTER);
   const PCT = (p) => (p >= 0.95 ? '十拿九稳' : ['一', '一', '二', '三', '四', '五', '六', '七', '八', '九'][Math.min(9, Math.round(p * 10))] + '成');
   // 钱伯去世以后，账房换成他儿子钱禄
@@ -33,7 +34,7 @@ import { AFTER, EXTRA } from './content.js';
   const genName = (g) => `第${cn(g)}代掌门`;
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const fxHtml = (fx) => Object.entries(fx).filter(([, v]) => v).map(([k, v]) =>
-    `<span class="${v > 0 ? 'p' : 'n'}">${GLYPH[k]}${v > 0 ? '+' : '−'}${Math.abs(v)}</span>`).join(' ');
+    `<span class="${v > 0 ? 'p' : 'n'}">${GLYPH[k]}${v > 0 ? '+' : '−'}${Math.abs(SHOW(k, v))}</span>`).join(' ');
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify({ meta, run })); } catch (e) { /* 存不了就算了 */ }
@@ -76,7 +77,7 @@ import { AFTER, EXTRA } from './content.js';
       const el = meterEl[key];
       const v = run.v[key];
       el.querySelector('i').style.setProperty('--f', Math.min(100, FULL[key] ? (v / FULL[key]) * 100 : v) + '%');
-      if (FULL[key]) el.querySelector('em').textContent = v;
+      if (FULL[key]) el.querySelector('em').textContent = SHOW(key, v);
       el.classList.toggle('edge', key === 'm' ? false : key === 'd' ? v <= 20 : v <= 8);
       el.classList.remove('up', 'down');
       if (before && before[key] !== v) {
@@ -99,7 +100,7 @@ import { AFTER, EXTRA } from './content.js';
     closing = true;
     $('close').textContent = '不闭关了';
     $('who').textContent = '闭关 · 后山石室';
-    $('text').textContent = `闭关的这些年，门里寻常的事都交给执事去批，他办事不如你稳妥。每年要耗${cn(CLOSE_L)}块灵石买丹药，库里不够，修为就涨得慢。你名声越大、家底越厚，不在的时候越招人惦记。`;
+    $('text').textContent = `闭关的这些年，门里寻常的事都交给执事去批，他办事不如你稳妥。每年要耗${cn(CLOSE_L * 10)}块灵石买丹药，库里不够，修为就涨得慢。你名声越大、家底越厚，不在的时候越招人惦记。`;
     for (const [id, n] of [['optL', CLOSE_YEARS[0]], ['optR', CLOSE_YEARS[1]]]) {
       $(id).querySelector('.lab').textContent = `闭关${cn(n)}年`;
       $(id).querySelector('.fx').innerHTML = '';

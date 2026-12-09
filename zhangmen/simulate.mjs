@@ -72,6 +72,8 @@ const players = {
     if (danger && useSense(s)) return steady(s);
     return rng() < 0.65 ? steady(s) : coin();
   },
+  // 闭关狂：除了渡劫，一直闭关十年
+  闭关狂: (s) => (s.card.trial !== undefined ? (rng() < 0.7 ? safeSide(s) : coin()) : ['close', 10]),
   全知: (s) => {
     if (s.card.trial !== undefined) return safeSide(s);
     if (s.v.l > 40 && s.v.p > 20 && s.v.d > 30 && rng() < 0.35) return ['close', s.v.l > 80 ? 10 : 3];
