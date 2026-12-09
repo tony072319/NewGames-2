@@ -858,7 +858,6 @@
   {
     "id": "xa_r1_years",
     "who": "钱伯 · 账房",
-    "urgent": true,
     "perReign": true,
     "req": {
       "has": [
@@ -905,7 +904,6 @@
   {
     "id": "xa_r1_fist",
     "who": "铁拳门 · 门主",
-    "urgent": true,
     "perReign": true,
     "req": {
       "has": [
@@ -998,7 +996,6 @@
   {
     "id": "xa_r2_ty",
     "who": "天衍宗 · 使者",
-    "urgent": true,
     "perReign": true,
     "req": {
       "has": [
@@ -1047,7 +1044,6 @@
   {
     "id": "xa_r2_fire",
     "who": "葛老 · 丹房",
-    "urgent": true,
     "perReign": true,
     "req": {
       "has": [
@@ -1141,7 +1137,6 @@
   {
     "id": "xa_r3_league",
     "who": "正道盟 · 盟主",
-    "urgent": true,
     "perReign": true,
     "req": {
       "has": [
@@ -1234,7 +1229,6 @@
   {
     "id": "xa_hurt_guests",
     "who": "知客弟子",
-    "urgent": true,
     "perReign": true,
     "req": {
       "has": [

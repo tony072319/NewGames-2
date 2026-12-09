@@ -224,6 +224,9 @@ export function choose(s, side, rng = Math.random) {
     if (s.trial.step === 3) {
       const safe = s.trial.safe;
       s.trial = null;
+      // 为这一次渡劫做的安排（护法、有人觊觎），劫过了就作废，不留到下一次
+      delete s.flags.xa_guard;
+      delete s.flags.xa_eyed;
       if (safe >= 2) {
         if (s.realm === REALMS.length - 1) return (s.over = 'up');
         s.realm += 1;
