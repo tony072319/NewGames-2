@@ -3151,6 +3151,7 @@ export const AFTER = {
  "xc_d_temple": {
   "left": {
    "seed": "e_temple_gift",
+   "dao": "ren",
    "fx": {
     "l": -16,
     "m": 8,
@@ -3165,6 +3166,8 @@ export const AFTER = {
    "v2": true
   },
   "_card": {
+   "brief": "山下寺的老僧来化缘",
+   "heart": "寺里那座殿，是老僧年轻时一个人化缘盖起来的。这辈子他没向谁开过第二回口。",
    "req": {
     "v": {
      "l": [
@@ -3175,6 +3178,7 @@ export const AFTER = {
    }
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": -2,
     "m": -3
@@ -3191,6 +3195,7 @@ export const AFTER = {
  "xc_d_seed": {
   "left": {
    "seed": "e_seed_loan",
+   "dao": "ren",
    "fx": {
     "l": -10,
     "m": 8,
@@ -3204,7 +3209,12 @@ export const AFTER = {
    },
    "v2": true
   },
+  "_card": {
+   "brief": "东沟村来借种子钱",
+   "heart": "借据上四十个手印，有六个是村长替死绝了的人家按的。那几户的地，如今是村长家在种。"
+  },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 6,
     "m": -3
@@ -3221,6 +3231,7 @@ export const AFTER = {
  "xc_d_scholar": {
   "left": {
    "seed": "e_scholar_kept",
+   "dao": "ren",
    "fx": {
     "l": -3,
     "m": 4
@@ -3235,6 +3246,7 @@ export const AFTER = {
   },
   "right": {
    "seed": "e_scholar_turned",
+   "dao": "jing",
    "fx": {
     "m": -3
    },
@@ -3244,11 +3256,16 @@ export const AFTER = {
     }
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "落第书生想借住抄书",
+   "heart": "他没说，自己是被州里的学政赶出来的。字是好字，文章跟学政唱了反调。"
   }
  },
  "xc_d_filial": {
   "left": {
    "seed": "e_filial_home",
+   "dao": "ren",
    "fx": {
     "l": -6,
     "p": -1,
@@ -3263,7 +3280,12 @@ export const AFTER = {
    },
    "v2": true
   },
+  "_card": {
+   "brief": "外门弟子想下山侍父",
+   "heart": "家书是他娘请人代写的。末尾那句“不必回来”，是他娘自己让加上去的。"
+  },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": 3,
     "d": -3
@@ -3279,6 +3301,7 @@ export const AFTER = {
  "xc_d_fake": {
   "left": {
    "seed": "e_fake_denied",
+   "dao": "jing",
    "fx": {
     "m": 5,
     "d": -2
@@ -3293,6 +3316,7 @@ export const AFTER = {
   },
   "right": {
    "seed": "e_fake_owned",
+   "dao": "ren",
    "fx": {
     "m": -6,
     "l": -6,
@@ -3306,11 +3330,16 @@ export const AFTER = {
     }
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "冒名弟子治死了人",
+   "heart": "那年轻人真在外门待过半年，没考上，被劝下了山。名册上他那一行，是被墨涂掉的。"
   }
  },
  "xa_d_lodger": {
   "left": {
    "seed": "e_lodger",
+   "dao": "jing",
    "fx": {
     "l": 10,
     "x": -4
@@ -3323,7 +3352,12 @@ export const AFTER = {
    },
    "v2": true
   },
+  "_card": {
+   "brief": "散修来借后山洞府",
+   "heart": "他在别的山门借过两回，都被撵了。这回先把钱放在石阶上，是怕话没说完就被赶。"
+  },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 3,
     "m": -4
@@ -3339,6 +3373,7 @@ export const AFTER = {
  "xc_mo4b": {
   "left": {
    "seed": "e_hid_wuxiang",
+   "dao": "ren",
    "fx": {
     "l": 10,
     "d": -3
@@ -3352,7 +3387,12 @@ export const AFTER = {
    },
    "v2": true
   },
+  "_card": {
+   "brief": "无相门余党求藏一冬",
+   "heart": "胖子早被门主拿去试过药，试坏了身子。那七个人里，有四个是他自己从药房里背出来的。"
+  },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 10,
     "d": -2
@@ -3367,7 +3407,12 @@ export const AFTER = {
   }
  },
  "s1_open_l0": {
+  "_card": {
+   "brief": "饿散的山门里接过掌门令",
+   "heart": "钱伯藏着最后半袋米没报，他想先看看新掌门是顾自己的肚子，还是顾那十来个孩子。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": 12
    },
@@ -3380,6 +3425,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "p": 9,
     "l": -6
@@ -3394,7 +3440,12 @@ export const AFTER = {
   }
  },
  "s1_open_l100": {
+  "_card": {
+   "brief": "前任遇害后收拾残局",
+   "heart": "守山弟子那夜其实听见了动静，躲在柴堆后头没敢出来，这话他打算烂在肚子里。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -10,
     "d": 4
@@ -3408,6 +3459,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 10,
     "d": -4
@@ -3422,7 +3474,12 @@ export const AFTER = {
   }
  },
  "s1_open_r0": {
+  "_card": {
+   "brief": "处置当年拔剑逼宫的人",
+   "heart": "葛老当年也在那张逐前任的联名状上按过手印，他问的是那几个人，心里怕的是自己。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "d": 4,
     "m": -6
@@ -3436,6 +3493,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "p": -4,
     "m": 8
@@ -3450,7 +3508,12 @@ export const AFTER = {
   }
  },
  "s1_open_r100": {
+  "_card": {
+   "brief": "从长老会手里接令牌",
+   "heart": "前任是被长老会软禁在后山的，大长老要的不是掌门，是一个肯点头的人。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "x": 4
    },
@@ -3462,6 +3525,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 6,
     "p": -2
@@ -3477,7 +3541,12 @@ export const AFTER = {
   }
  },
  "s1_open_m0": {
+  "_card": {
+   "brief": "正道盟檄文贴在山门",
+   "heart": "王县令早收了围山那家的好处，今天上山，一半是赔罪，一半是看青崖还剩几口气。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "m": 10,
     "l": -10
@@ -3491,6 +3560,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": -6,
     "x": 2
@@ -3505,7 +3575,12 @@ export const AFTER = {
   }
  },
  "s1_open_m100": {
+  "_card": {
+   "brief": "天衍宗送回前任的棺木",
+   "heart": "使者自己也不知道棺里是怎么回事，他只奉命把奠仪送到，怕的是有人开棺。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 10,
     "d": 3
@@ -3518,6 +3593,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "l": 12,
     "m": -4,
@@ -3533,7 +3609,12 @@ export const AFTER = {
   }
  },
  "s1_open_old": {
+  "_card": {
+   "brief": "前任寿尽，狐女来送",
+   "heart": "前任年轻时救过她一命，她在山上守了几十年，是想看他走得安不安稳。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": -6,
     "l": -2
@@ -3546,6 +3627,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 8,
     "d": 3
@@ -3560,7 +3642,12 @@ export const AFTER = {
   }
  },
  "s1_open_jie": {
+  "_card": {
+   "brief": "前任渡劫没过，处置焦蒲团",
+   "heart": "守灯弟子是前任的护法，劫雷落下时他手抖，晚递了一道符，至今没敢对人说。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": -6,
     "m": 2
@@ -3574,6 +3661,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 12,
     "d": -2
@@ -3588,7 +3676,12 @@ export const AFTER = {
   }
  },
  "s1_open_mo": {
+  "_card": {
+   "brief": "前任入魔走进禁地",
+   "heart": "值夜弟子说没了动静，是撒了谎。昨夜他还听见里头有人叫他的名字，他吓得没敢应。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "l": -4,
     "x": -2
@@ -3602,6 +3695,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 4,
     "d": 4
@@ -3616,7 +3710,12 @@ export const AFTER = {
   }
  },
  "s1_open_up": {
+  "_card": {
+   "brief": "前任飞升，接下掌门令",
+   "heart": "钱伯红着眼，一半是舍不得前任，一半是在算往后上门借钱、找事的人要排多长。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "x": 8,
     "m": -10
@@ -3630,6 +3729,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "m": 14,
     "l": 12,
@@ -3646,7 +3746,12 @@ export const AFTER = {
   }
  },
  "s1_heir_shen": {
+  "_card": {
+   "brief": "接令后先对着账册发愁",
+   "heart": "葛老递账册是故意的。他看着你长大，知道你哪样都好，就是不肯碰钱，想逼你一回。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -8
    },
@@ -3658,6 +3763,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 8,
     "x": -6
@@ -3672,7 +3778,12 @@ export const AFTER = {
   }
  },
  "s1_heir_heng": {
+  "_card": {
+   "brief": "接令后被外人看轻",
+   "heart": "胖婶说别哭，是因为她自己先哭过一场了。她怕你撑不住，夜里又去祖师堂替你烧了香。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 10,
     "l": -8
@@ -3686,6 +3797,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "m": -6,
     "d": 3
@@ -3701,7 +3813,12 @@ export const AFTER = {
   }
  },
  "s1_heir_lu": {
+  "_card": {
+   "brief": "接令那晚的膳堂席",
+   "heart": "知客弟子是那几个托病的人推出来探口风的，他们想知道新掌门记不记仇。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": -4,
     "d": 3
@@ -3715,6 +3832,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 8,
     "x": 8
@@ -3730,7 +3848,12 @@ export const AFTER = {
   }
  },
  "s1_heir_man": {
+  "_card": {
+   "brief": "天衍宗来贺，旧账重提",
+   "heart": "使者这回本是来示好的，那句话是说给随从听的，没想到院里的人全听见了。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": -6,
     "d": 3
@@ -3744,6 +3867,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 10
    },
@@ -3756,7 +3880,12 @@ export const AFTER = {
   }
  },
  "s1_heir_xie": {
+  "_card": {
+   "brief": "正道盟来看魔修之徒",
+   "heart": "巡察使手里有一封密令：只要你拔刀或口出不逊，盟里就有理由把青崖除名。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "m": 10,
     "x": -6
@@ -3770,6 +3899,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": -10,
     "p": 2
@@ -3784,7 +3914,12 @@ export const AFTER = {
   }
  },
  "s1_heir_song": {
+  "_card": {
+   "brief": "青崖青松两拨人分站",
+   "heart": "老执事是青松观的人，他嘴上替你担心，心里盼的是你先用自己人，好让他压青崖一头。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": -6
    },
@@ -3797,6 +3932,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "m": 6,
     "p": 1
@@ -3811,7 +3947,12 @@ export const AFTER = {
   }
  },
  "s1_heir_outer": {
+  "_card": {
+   "brief": "内门执事拿旧规矩问话",
+   "heart": "领头的执事当年也是外门上来的，熬了二十年才进内门，最怕的就是这条规矩不作数。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "x": -8,
     "d": 4
@@ -3825,6 +3966,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": 10,
     "m": 4
@@ -3840,7 +3982,12 @@ export const AFTER = {
   }
  },
  "s1_open_master": {
+  "_card": {
+   "brief": "老掌门临终交令",
+   "heart": "老掌门说别挖后山，是因为他年轻时挖过，挖出一条灵脉，也挖死过一个师弟。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -4
    },
@@ -3853,6 +4000,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "x": 6,
     "l": 4
@@ -3867,7 +4015,12 @@ export const AFTER = {
   }
  },
  "s1_open_debtors": {
+  "_card": {
+   "brief": "老掌门头七债主上门",
+   "heart": "跪在最前头的米铺老板，欠条是真的；后头那几张，有两张是钱伯认不出的假字。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -12,
     "m": 8,
@@ -3882,6 +4035,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "l": 6,
     "m": -8,
@@ -3897,7 +4051,12 @@ export const AFTER = {
   }
  },
  "s1_after_l0": {
+  "_card": {
+   "brief": "饿散的弟子回山",
+   "heart": "那个瘦脱相的不是饿的，是在山下染了病。他不敢说，怕一说就又被赶下山去。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "p": 3,
     "l": -8,
@@ -3912,6 +4071,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "l": 4,
     "m": -5,
@@ -3927,7 +4087,12 @@ export const AFTER = {
   }
  },
  "s1_after_l100": {
+  "_card": {
+   "brief": "追查劫杀前任的凶徒",
+   "heart": "破庙里那堆灶灰是有人故意留着没扫的，那伙人想引青崖的人出山。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 10,
     "l": 10
@@ -3942,6 +4107,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "m": 4
    },
@@ -3955,7 +4121,12 @@ export const AFTER = {
   }
  },
  "s1_after_r0": {
+  "_card": {
+   "brief": "被逐的前任托人捎信",
+   "heart": "前任这些年一直托货郎打听山上的事。他不图回来，只怕当年那几个人把你也逼走。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": 3,
     "d": 4
@@ -3969,6 +4140,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 6,
     "d": -2
@@ -3983,7 +4155,12 @@ export const AFTER = {
   }
  },
  "s1_after_r100": {
+  "_card": {
+   "brief": "后山的前任问起长老会",
+   "heart": "前任其实知道你被长老会架着，这话是递个梯子，想再替青崖出一回主意。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": 6
    },
@@ -3996,6 +4173,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 6
    },
@@ -4009,7 +4187,12 @@ export const AFTER = {
   }
  },
  "s1_after_m0": {
+  "_card": {
+   "brief": "正道盟逼写前任罪状",
+   "heart": "巡察使手里那份“定案”，盟里根本没议过，是他自己想拿这桩功劳往上爬。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "m": 10,
     "p": -1,
@@ -4025,6 +4208,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": -6,
     "d": 5
@@ -4039,7 +4223,12 @@ export const AFTER = {
   }
  },
  "s1_after_m100": {
+  "_card": {
+   "brief": "验出前任死于毒药",
+   "heart": "葛老验了一年，是因为他头三个月就验出来了，后面九个月都在想该不该告诉你。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 10,
     "d": 3
@@ -4052,6 +4241,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 6,
     "m": -3,
@@ -4067,7 +4257,12 @@ export const AFTER = {
   }
  },
  "s1_after_old": {
+  "_card": {
+   "brief": "翻到前任的遗下手札",
+   "heart": "藏经阁弟子早偷看过最后一页，那句话是他先哭着念完，才敢捧来给你的。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": -4
    },
@@ -4080,6 +4275,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 10
    },
@@ -4093,7 +4289,12 @@ export const AFTER = {
   }
  },
  "s1_after_jie": {
+  "_card": {
+   "brief": "弟子怕雷劫想下山",
+   "heart": "教习自己也动了心思，他打听的那家木匠铺，是他表兄开的。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": -6,
     "d": 3
@@ -4107,6 +4308,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": -10,
     "p": -7,
@@ -4122,7 +4324,12 @@ export const AFTER = {
   }
  },
  "s1_after_mo": {
+  "_card": {
+   "brief": "禁地石墙里有人敲门",
+   "heart": "敲墙的确实是前任。他最后一点清醒，只够他敲三下，求一个人进来送他。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "x": -4
    },
@@ -4136,6 +4343,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "x": 14,
     "d": 5
@@ -4150,7 +4358,12 @@ export const AFTER = {
   }
  },
  "s1_after_up": {
+  "_card": {
+   "brief": "求仙的人排到河边",
+   "heart": "人堆里有不少是县里大户雇来的，图的是把青崖“能成仙”的名声坐实，好卖香烛。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "p": 11,
     "m": 4,
@@ -4165,6 +4378,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -8,
     "x": 6
@@ -4179,20 +4393,9 @@ export const AFTER = {
   }
  },
  "s1_plot1": {
-  "left": {
-   "fx": {
-    "x": 2,
-    "d": -2
-   },
-   "v2": true
-  },
-  "right": {
-   "fx": {
-    "l": -12
-   },
-   "v2": true
-  },
   "_card": {
+   "brief": "柴房里有人夜聚",
+   "heart": "老弟子说一半留一半。那张纸上第一个签名的，是他自己的亲侄儿。",
    "req": {
     "v": {
      "d": [
@@ -4201,10 +4404,30 @@ export const AFTER = {
      ]
     }
    }
+  },
+  "left": {
+   "dao": "yin",
+   "fx": {
+    "x": 2,
+    "d": -2
+   },
+   "v2": true
+  },
+  "right": {
+   "dao": "jing",
+   "fx": {
+    "l": -12
+   },
+   "v2": true
   }
  },
  "s1_plot2": {
+  "_card": {
+   "brief": "中秋夜弟子联名逼宫",
+   "heart": "领头的弟子没想真动手，他的剑鞘里塞着一封下山的告别信，早写好了。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -16,
     "d": 5
@@ -4218,6 +4441,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "p": -10,
     "m": 8,
@@ -4234,13 +4458,27 @@ export const AFTER = {
   }
  },
  "s1_pup1": {
+  "_card": {
+   "brief": "大执事要替掌门先批帖",
+   "heart": "大执事这一摞是试水。他要看你肯不肯放，再决定下一步要什么。",
+   "req": {
+    "v": {
+     "p": [
+      ">",
+      70
+     ]
+    }
+   }
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "x": 8
    },
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": -4,
     "d": 2
@@ -4252,20 +4490,15 @@ export const AFTER = {
     }
    },
    "v2": true
-  },
-  "_card": {
-   "req": {
-    "v": {
-     "p": [
-      ">",
-      70
-     ]
-    }
-   }
   }
  },
  "s1_pup2": {
+  "_card": {
+   "brief": "大执事要把掌门印挪走",
+   "heart": "跟来的管事里有两个是被他硬拉来的，站在最后头，只盼你别点这个头。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "x": 4,
     "p": -2
@@ -4273,6 +4506,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 10,
     "d": -3
@@ -4281,11 +4515,17 @@ export const AFTER = {
   }
  },
  "s1_pup3": {
+  "_card": {
+   "brief": "议事堂请掌门去后山",
+   "heart": "满堂的人里，有一半是怕得罪大执事才站着的，你若开口硬争，他们未必跟着他。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {},
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "p": -8,
     "m": 6,
@@ -4301,7 +4541,12 @@ export const AFTER = {
   }
  },
  "s1_fame1": {
+  "_card": {
+   "brief": "北邙剑宗来结盟",
+   "heart": "北邙剑宗南边的分舵快撑不住了，结盟是假，要青崖的弟子去替他们填人是真。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "m": 4,
     "l": 10
@@ -4309,6 +4554,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -5,
     "x": 4
@@ -4317,7 +4563,12 @@ export const AFTER = {
   }
  },
  "s1_fame2a": {
+  "_card": {
+   "brief": "北邙剑宗按盟约要人",
+   "heart": "使者说的是二十个，宗主的信上写的是十个，多出来的那一半，是他自己要拿去充数报功。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": 6,
     "p": -2
@@ -4331,6 +4582,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": -10,
     "d": -4
@@ -4345,7 +4597,12 @@ export const AFTER = {
   }
  },
  "s1_fame2b": {
+  "_card": {
+   "brief": "北邙剑宗刺客落网",
+   "heart": "刺客是北邙宗主的亲侄子，派他来的人，没打算让他活着回去。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": 5
    },
@@ -4357,6 +4614,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "p": -1
    },
@@ -4370,7 +4628,12 @@ export const AFTER = {
   }
  },
  "s1_scorn1": {
+  "_card": {
+   "brief": "铁拳门上山劈匾",
+   "heart": "铁拳门主早让人打听过，青崖如今没人过得了他二十招，这才敢带着徒弟上门。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 10
    },
@@ -4383,6 +4646,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 4,
     "d": -3
@@ -4391,7 +4655,12 @@ export const AFTER = {
   }
  },
  "s1_scorn2": {
+  "_card": {
+   "brief": "正道盟议青崖除名",
+   "heart": "巡察使这趟其实是来看青崖还有没有骨头。他若空手回去，除名的事多半就定了。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": -14,
     "m": 8,
@@ -4406,6 +4675,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 8,
     "l": -6,
@@ -4421,7 +4691,12 @@ export const AFTER = {
   }
  },
  "s1_mara1": {
+  "_card": {
+   "brief": "镜子里的人开口说话",
+   "heart": "镜子里那人说的话，全是你这些年夜里想过、白天不敢认的念头。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "x": 6,
     "d": -4
@@ -4429,6 +4704,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": -2,
     "d": 2
@@ -4437,7 +4713,12 @@ export const AFTER = {
   }
  },
  "s1_mara2": {
+  "_card": {
+   "brief": "心魔指了一条近路",
+   "heart": "那盏最老的魂灯里，镇着的正是当年那个想吹灭它的祖师，他知道这条路走不通。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "x": 8,
     "d": -6
@@ -4445,6 +4726,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": -6,
     "d": 4
@@ -4453,7 +4735,12 @@ export const AFTER = {
   }
  },
  "s1_mara3": {
+  "_card": {
+   "brief": "心魔要出来替你当掌门",
+   "heart": "那只手伸出来，是因为它也怕了：你若再坐一夜不动，它就要散了。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "x": 25,
     "d": 8
@@ -4467,12 +4754,26 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {},
    "v2": true
   }
  },
  "s1_rich1": {
+  "_card": {
+   "brief": "库房外有生人踩点",
+   "heart": "刻记号的是山下一伙人的探子，他们早算好了，青崖派库房最满的是秋后那十来天。",
+   "req": {
+    "v": {
+     "l": [
+      ">",
+      120
+     ]
+    }
+   }
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -18,
     "m": 6,
@@ -4487,24 +4788,20 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": -4
    },
    "v2": true
-  },
-  "_card": {
-   "req": {
-    "v": {
-     "l": [
-      ">",
-      120
-     ]
-    }
-   }
   }
  },
  "s1_rich2": {
+  "_card": {
+   "brief": "夜里蒙面人劫库",
+   "heart": "领头的蒙面人当年在青崖外门待过三个月，库房在哪个院，是他画给同伙的。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "l": -22,
     "m": -6
@@ -4519,6 +4816,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 10
    },
@@ -4533,13 +4831,19 @@ export const AFTER = {
   }
  },
  "s1_qian_dead": {
+  "_card": {
+   "brief": "老账房去世，钱禄接手",
+   "heart": "钱禄跪着，心里最怕的是掌门嫌他年轻，把账房交给外人，他爹那几十年就白守了。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -8
    },
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 2
    },
@@ -4547,7 +4851,12 @@ export const AFTER = {
   }
  },
  "s2_xie1": {
+  "_card": {
+   "brief": "魔修之徒受同门排挤",
+   "heart": "谢孤问人质，是因为他上山前就听说，正道收魔修的徒弟，多半是为了拿来换人。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "d": 3
    },
@@ -4559,6 +4868,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": 2
    },
@@ -4571,13 +4881,19 @@ export const AFTER = {
   }
  },
  "s2_xie2": {
+  "_card": {
+   "brief": "撞见谢孤夜练血河刀",
+   "heart": "这刀法他练得越熟，夜里越睡不着。他盼你一口禁了，好有个由头不练。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "x": 2
    },
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "m": -3,
     "d": -2
@@ -4586,7 +4902,12 @@ export const AFTER = {
   }
  },
  "s2_xie3": {
+  "_card": {
+   "brief": "谢孤护师弟重伤",
+   "heart": "葛老心里早定了主意：寻常药熬得过。他是想看看你肯不肯为谢孤舍那炉丹。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -12,
     "x": -4
@@ -4600,6 +4921,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": -4
    },
@@ -4613,7 +4935,12 @@ export const AFTER = {
   }
  },
  "s2_xie4": {
+  "_card": {
+   "brief": "谢孤想去找杀师仇人",
+   "heart": "谢孤早去过一回柳镇，在院墙外站了一夜没进去。他来问你，是想有人替他拦住自己。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": -3
    },
@@ -4626,6 +4953,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 3,
     "d": 3
@@ -4639,7 +4967,12 @@ export const AFTER = {
   }
  },
  "s2_xie5": {
+  "_card": {
+   "brief": "正道盟问谢孤接班的事",
+   "heart": "新巡察使是当年那个巡察使的门生，他压这封盟书，是怕谢孤真当了掌门翻旧账。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": -8,
     "d": 4
@@ -4653,6 +4986,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "m": 6,
     "d": -4
@@ -4667,7 +5001,12 @@ export const AFTER = {
   }
  },
  "s2_xie6": {
+  "_card": {
+   "brief": "谢孤要埋了魔修师父的刀",
+   "heart": "谢孤嘴上说要埋，其实盼你留下。那是他师父留在这世上的最后一样东西。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "m": 4
    },
@@ -4679,6 +5018,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "m": -5
    },
@@ -4691,7 +5031,12 @@ export const AFTER = {
   }
  },
  "s2_xie_first": {
+  "_card": {
+   "brief": "魔修掌门接位，供奉被退",
+   "heart": "退帖的人家里，有一半是正道盟的人挨家挨户去劝的，不是他们自己想退。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "l": -8,
     "x": 4
@@ -4705,6 +5050,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "m": 8,
     "x": -4,
@@ -4720,7 +5066,12 @@ export const AFTER = {
   }
  },
  "s2_qs1": {
+  "_card": {
+   "brief": "青松观的姑娘断崖挑战",
+   "heart": "松月她爹根本没说过这话。她是偷偷来的，想替日渐冷清的青松观争一口气。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 8,
     "x": -4
@@ -4728,6 +5079,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -3
    },
@@ -4735,7 +5087,12 @@ export const AFTER = {
   }
  },
  "s2_qs2": {
+  "_card": {
+   "brief": "青松观主病重来求雪参",
+   "heart": "小道童是松月打发来的，她自己拉不下脸，叮嘱道童千万别说是她让来的。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -8,
     "m": 5
@@ -4749,6 +5106,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "l": 2,
     "m": -4,
@@ -4764,7 +5122,12 @@ export const AFTER = {
   }
  },
  "s2_qs3": {
+  "_card": {
+   "brief": "青松观被人逼着让地",
+   "heart": "松月说不是来求你，可她在山门外转了三天才敢进来，袖子里揣着她爹的玉佩。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 8,
     "l": -4
@@ -4778,6 +5141,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": -14,
     "m": -2
@@ -4792,7 +5156,12 @@ export const AFTER = {
   }
  },
  "s2_qs4": {
+  "_card": {
+   "brief": "半个青松观来投奔",
+   "heart": "松月她爹临走那句话是真的，可她心里还有一句没说：青崖若不收，她就打算去天衍宗。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "p": 12,
     "l": -12,
@@ -4801,6 +5170,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 4,
     "m": -8,
@@ -4817,7 +5187,12 @@ export const AFTER = {
   }
  },
  "s2_qs5": {
+  "_card": {
+   "brief": "两派弟子为一口井拔剑",
+   "heart": "这回挑事的是青松观那边，松月知道。她把剑放下，是等着看你偏不偏心。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": 2
    },
@@ -4830,6 +5205,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "m": 5
    },
@@ -4842,7 +5218,12 @@ export const AFTER = {
   }
  },
  "s2_qs6": {
+  "_card": {
+   "brief": "给青松观主在祖师堂让个角",
+   "heart": "松月问这一句前想了大半年，她怕的不是你不肯，是她的人觉得自己永远是外人。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": 5,
     "d": 3
@@ -4855,6 +5236,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 3,
     "d": -2
@@ -4869,7 +5251,12 @@ export const AFTER = {
   }
  },
  "s2_song_first": {
+  "_card": {
+   "brief": "东西两院头回同站一排",
+   "heart": "说“改姓青松”的话，是钱伯自己在账房里先嘀咕的，他想看新掌门会不会疑他。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -6
    },
@@ -4882,6 +5269,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "m": 8
    },
@@ -4895,7 +5283,12 @@ export const AFTER = {
   }
  },
  "s2_xian1": {
+  "_card": {
+   "brief": "孙县令来商量修山路",
+   "heart": "孙县令这条路是要上报州府的政绩，修成了他就能升走，修不成他在这县里还得熬六年。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": -14,
     "m": 8
@@ -4903,6 +5296,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -4,
     "x": 4
@@ -4911,7 +5305,12 @@ export const AFTER = {
   }
  },
  "s2_xian2": {
+  "_card": {
+   "brief": "县里摊徭役来借人",
+   "heart": "孙县令自己的亲弟弟也在征役的名册上，他是想借青崖的人把弟弟换下来。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": 10
    },
@@ -4923,6 +5322,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": -12,
     "m": 4
@@ -4937,7 +5337,12 @@ export const AFTER = {
   }
  },
  "s2_xian3": {
+  "_card": {
+   "brief": "村里壮丁被征，里正求情",
+   "heart": "孙县令那边其实还空着几个名额能划，就等着有人上门说句话，好给自己一个台阶。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": 8,
     "x": -3
@@ -4951,6 +5356,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -6,
     "x": 5,
@@ -4967,7 +5373,12 @@ export const AFTER = {
   }
  },
  "s2_xian4a": {
+  "_card": {
+   "brief": "大旱饥民坐满山门外",
+   "heart": "饥民里有几个是县里的富户冒充的，打算先吃上仙山的粮，再看哪天把门挤开。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -18,
     "m": 10,
@@ -4976,6 +5387,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": -10,
     "d": -6
@@ -4984,7 +5396,12 @@ export const AFTER = {
   }
  },
  "s2_xian4b": {
+  "_card": {
+   "brief": "新县令跪求借粮",
+   "heart": "这年轻县令把自家祖传的宅子都卖了换粮，借据上那十年，他是拿自己的俸禄算的。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -18,
     "m": 10,
@@ -4993,6 +5410,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "m": -10,
     "d": -6
@@ -5001,7 +5419,12 @@ export const AFTER = {
   }
  },
  "s2_xian5a": {
+  "_card": {
+   "brief": "何县令要把官田划给青崖",
+   "heart": "何县令划田，也是想在青崖和县里之间系一根绳，往后有灾有难，好开口。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": 16
    },
@@ -5014,6 +5437,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "m": 8,
     "d": 3
@@ -5027,7 +5451,12 @@ export const AFTER = {
   }
  },
  "s2_xian5b": {
+  "_card": {
+   "brief": "何县令下令按亩纳税",
+   "heart": "当年那三个月，他家是在山门外被关在外头的那一户。他记的不是粥，是那扇门。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -14,
     "m": 6
@@ -5041,6 +5470,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "l": -10,
     "m": 4
@@ -5055,13 +5485,19 @@ export const AFTER = {
   }
  },
  "s2_mj1": {
+  "_card": {
+   "brief": "断龙谷秘境开了",
+   "heart": "山下老人说漏了半句：六十年前进去的人里，有一个是青崖的祖师，他也没出来。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "m": 4
    },
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "l": -8,
     "x": 4
@@ -5070,7 +5506,12 @@ export const AFTER = {
   }
  },
  "s2_mj2": {
+  "_card": {
+   "brief": "秘境合上，两人带灯回来",
+   "heart": "回来的两个弟子没说全。他们是听见第三个人在门里喊救命，才没敢回头的。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "p": -1,
     "x": 4
@@ -5078,6 +5519,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "p": -1,
     "x": 2,
@@ -5094,7 +5536,12 @@ export const AFTER = {
   }
  },
  "s2_mj3": {
+  "_card": {
+   "brief": "青铜灯里有人说话",
+   "heart": "灯里那人困了三千年是真，可他要找的不是青崖掌门，是任何一个肯开灯的人。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "x": 4
    },
@@ -5108,6 +5555,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "x": 6,
     "d": -3
@@ -5116,7 +5564,12 @@ export const AFTER = {
   }
  },
  "s2_mj4": {
+  "_card": {
+   "brief": "灯里的声音要人放他出来",
+   "heart": "那段口诀是他故意只教到第三层的，往上的几层，他要留着换自己出来。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "x": 22,
     "m": 5
@@ -5132,6 +5585,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": -6,
     "d": 3
@@ -5146,7 +5600,12 @@ export const AFTER = {
   }
  },
  "s2_mj5": {
+  "_card": {
+   "brief": "断龙谷里走出旧时弟子",
+   "heart": "他记得那扇门后头的事，只是不敢说：门后的那几天，外头已经过了这么多年。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "p": 1,
     "x": 3,
@@ -5161,6 +5620,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "p": 1,
     "m": 3
@@ -5175,7 +5635,12 @@ export const AFTER = {
   }
  },
  "s2_mj6": {
+  "_card": {
+   "brief": "天衍宗要进断龙谷",
+   "heart": "镇山石不是自己裂的，是天衍宗的人夜里拿凿子凿开的，谷口还留着凿痕。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 8,
     "l": 12
@@ -5190,6 +5655,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -8,
     "x": 3
@@ -5203,7 +5669,12 @@ export const AFTER = {
   }
  },
  "s2_tyn_vassal": {
+  "_card": {
+   "brief": "天衍宗内乱，主家要人",
+   "heart": "大长老说贡减一半，是因为他根本不打算赢了之后再认这个附庸。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "p": -3,
     "m": 4,
@@ -5212,6 +5683,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -6
    },
@@ -5219,13 +5691,19 @@ export const AFTER = {
   }
  },
  "s2_tyn_refused": {
+  "_card": {
+   "brief": "天衍宗二长老来求一句话",
+   "heart": "二长老要你这句话，是要拿青崖的名头去压三长老。他赢了，未必还记得青崖。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "m": 8
    },
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -4,
     "x": 3
@@ -5234,7 +5712,12 @@ export const AFTER = {
   }
  },
  "s2_tyn_won": {
+  "_card": {
+   "brief": "当年攻山的长老来投奔",
+   "heart": "断臂长老没说全：追他的人里，有一半是他从前的徒弟。他已经无处可躲了。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": -4,
     "d": 4
@@ -5242,6 +5725,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 2,
     "d": -2
@@ -5250,7 +5734,12 @@ export const AFTER = {
   }
  },
  "s2_tyn_none": {
+  "_card": {
+   "brief": "天衍宗三长老要借后山藏人",
+   "heart": "那八口箱子里装的不是家当，是天衍宗历代宗主的手札，谁拿到谁就占了理。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": 12,
     "m": -6
@@ -5258,6 +5747,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": 4,
     "x": 2
@@ -5266,7 +5756,12 @@ export const AFTER = {
   }
  },
  "s2_tyn_side2": {
+  "_card": {
+   "brief": "天衍宗新宗主送灵石",
+   "heart": "新宗主这车灵石是买断人情的价钱，收了，往后青崖就是天衍宗的半个附庸。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": 16,
     "m": 6
@@ -5281,6 +5776,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": 8,
     "l": -2
@@ -5294,7 +5790,12 @@ export const AFTER = {
   }
  },
  "s2_tyn_out2": {
+  "_card": {
+   "brief": "天衍宗新宗主要挪界碑",
+   "heart": "新宗主也不想真动手。挪界是做给宗里人看的，你若硬顶，他正好有台阶下。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "l": -10,
     "m": -6,
@@ -5310,6 +5811,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 10,
     "l": -4
@@ -5325,7 +5827,12 @@ export const AFTER = {
   }
  },
  "s2_jiang1": {
+  "_card": {
+   "brief": "老妇人抱牌位上山讨债",
+   "heart": "老妇人不是来要钱的。她只想听青崖有人说一句“是我们的人做的”。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -10,
     "m": 6,
@@ -5334,6 +5841,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "m": -6,
     "l": 2,
@@ -5343,7 +5851,12 @@ export const AFTER = {
   }
  },
  "s2_jiang2": {
+  "_card": {
+   "brief": "柳河渡口的少年来拜师",
+   "heart": "蒋舟上山前在渡口发过誓，要找到贺七。他说补上一个人，是想进来查个明白。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "p": 1,
     "m": 3
@@ -5351,6 +5864,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": -4,
     "m": -2
@@ -5366,7 +5880,12 @@ export const AFTER = {
   }
  },
  "s2_jiang3": {
+  "_card": {
+   "brief": "蒋舟夜翻老名册",
+   "heart": "蒋舟手里那一页，他已经抄了一份藏在枕头底下，就算被罚，他也查到了要查的。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": -2
    },
@@ -5379,6 +5898,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": 3
    },
@@ -5392,7 +5912,12 @@ export const AFTER = {
   }
  },
  "s2_jiang4": {
+  "_card": {
+   "brief": "蒋舟认出后山的哑巴老头",
+   "heart": "哑巴老头早认出了蒋舟，每次蒋舟送米来，他都躲在窗后头看，一看就是半天。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "x": 4,
     "d": 4
@@ -5407,6 +5932,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "m": -3,
     "d": -3
@@ -5422,24 +5948,35 @@ export const AFTER = {
   }
  },
  "xa_j0_heart": {
-  "left": {
-   "fx": {},
-   "v2": true
+  "_card": {
+   "brief": "头回渡劫，心魔劝下山",
+   "heart": "那声音说的集市，是你入门前最后一回跟娘去赶的那个。它记得的，比你自己还清楚。"
   },
   "right": {
+   "dao": "yin",
    "fx": {},
    "fail": {
     "fx": {}
    },
    "v2": true
+  },
+  "left": {
+   "fx": {},
+   "v2": true
   }
  },
  "xa_j0_thunder": {
+  "_card": {
+   "brief": "筑基雷劫里扔不扔剑",
+   "heart": "葛老年轻时见过一个筑基的抱着剑挨雷，人没了，剑倒完好。这话他憋了几十年。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {},
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": -4
    },
@@ -5452,7 +5989,12 @@ export const AFTER = {
   }
  },
  "xa_j0_thunder2": {
+  "_card": {
+   "brief": "照旧册子数着挨雷",
+   "heart": "那本册子是钱伯年轻时偷偷誊的，原本早烂了。誊错没誊错，他自己也拿不准。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {},
    "fail": {
     "fx": {}
@@ -5460,18 +6002,25 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {},
    "v2": true
   }
  },
  "xa_j0_outer": {
+  "_card": {
+   "brief": "渡劫时乡亲上山救火",
+   "heart": "里正带头往上冲，不全是救火。他想亲眼看看青崖掌门到底是人是仙，回去好跟村里说。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": 6
    },
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -6
    },
@@ -5484,7 +6033,12 @@ export const AFTER = {
   }
  },
  "xa_j1_heart": {
+  "_card": {
+   "brief": "结丹心魔翻出旧帖子",
+   "heart": "满地帖子最底下那张，是你当上掌门后批的第一张。你早忘了批的什么，它没忘。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {},
    "fail": {
     "fx": {}
@@ -5492,16 +6046,23 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {},
    "v2": true
   }
  },
  "xa_j1_heart2": {
+  "_card": {
+   "brief": "心魔翻出历代掌门的旧事",
+   "heart": "灵位背面那些字，笔迹是你自己的。是你这些年替他们、也替自己想过的借口。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {},
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {},
    "fail": {
     "fx": {}
@@ -5510,11 +6071,17 @@ export const AFTER = {
   }
  },
  "xa_j1_thunder": {
+  "_card": {
+   "brief": "葛老要抬丹炉镇雷劫",
+   "heart": "那只紫铜炉是葛老的师父传下来的。他舍得抬出来，是把这辈子最值钱的东西押在你身上了。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {},
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {},
    "fail": {
     "fx": {}
@@ -5523,7 +6090,12 @@ export const AFTER = {
   }
  },
  "xa_j1_outer": {
+  "_card": {
+   "brief": "正道盟巡察使上门验丹",
+   "heart": "巡察使根本不会验根脚，册子上一页都没写。盟里派他来，只是看看青崖肯不肯低头。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": -8,
     "m": -3
@@ -5537,6 +6109,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": 6
    },
@@ -5544,13 +6117,19 @@ export const AFTER = {
   }
  },
  "xa_j2_heart": {
+  "_card": {
+   "brief": "结婴心魔学弟子说话",
+   "heart": "那些话弟子们没说出口过，可有两三个人，夜里真这么想过。心魔只是替他们说了。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "d": 3
    },
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {},
    "fail": {
     "fx": {}
@@ -5559,7 +6138,12 @@ export const AFTER = {
   }
  },
  "xa_j2_thunder": {
+  "_card": {
+   "brief": "结婴紫雷开不开大阵",
+   "heart": "四面山头看热闹的，一半是来估青崖家底的。大阵一开，库里有多少灵石，他们就都看见了。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": -18
    },
@@ -5572,6 +6156,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 6
    },
@@ -5579,13 +6164,19 @@ export const AFTER = {
   }
  },
  "xa_j2_outer": {
+  "_card": {
+   "brief": "后山崖上趴着捡漏的",
+   "heart": "那两人是一对散修师徒。师父快老死了，想抢一枚元婴续命，徒弟是被他硬拖来的。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 8
    },
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {},
    "fail": {
     "fx": {
@@ -5596,7 +6187,12 @@ export const AFTER = {
   }
  },
  "xa_j2_outer2": {
+  "_card": {
+   "brief": "天衍宗长老门外候价",
+   "heart": "长老的贺礼和买灵脉的契书是一起备好的，两样都封了口，先拆哪样，看天上的云。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": -4,
     "l": 6
@@ -5610,18 +6206,25 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {},
    "v2": true
   }
  },
  "xa_j3_heart": {
+  "_card": {
+   "brief": "飞升心魔，历代掌门拦路",
+   "heart": "前任当年也被这么问过。他答了不走，后来老死在榻上。这一问，他是替自己又问了一遍。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "d": 4
    },
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {},
    "fail": {
     "fx": {}
@@ -5630,13 +6233,19 @@ export const AFTER = {
   }
  },
  "xa_j3_heart2": {
+  "_card": {
+   "brief": "飞升前夜听满山声响",
+   "heart": "背错剑诀的是最小的那个弟子。他知道你今夜要走，是故意背错的，想让你出来一趟。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "d": 3
    },
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {},
    "fail": {
     "fx": {}
@@ -5645,13 +6254,19 @@ export const AFTER = {
   }
  },
  "xa_j3_thunder": {
+  "_card": {
+   "brief": "飞升时天上点名报号",
+   "heart": "前头那些掌门报的都是“青崖派掌门”，所以天上只记得一个名号，一个人也没记住。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": 6
    },
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {},
    "fail": {
     "fx": {}
@@ -5660,13 +6275,19 @@ export const AFTER = {
   }
  },
  "xa_j3_outer": {
+  "_card": {
+   "brief": "飞升时弟子喊你回头",
+   "heart": "喊你的那个，昨夜在祖师堂跪了一宿，求的不是你飞升，是你别走。他也知道不该这么求。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "d": 4
    },
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "d": -2
    },
@@ -5679,13 +6300,19 @@ export const AFTER = {
   }
  },
  "xa_jg_guard": {
+  "_card": {
+   "brief": "丹房着火，葛老守门",
+   "heart": "丹房里有一张方子，葛老写了一辈子还没写完。他守在门口，心里一直在默那张方子。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "d": 3
    },
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": -10
    },
@@ -5699,7 +6326,12 @@ export const AFTER = {
   }
  },
  "xa_jg_eyed": {
+  "_card": {
+   "brief": "渡劫时刺客摸到后墙",
+   "heart": "那几个人收的是同一家的钱，可主家姓什么，他们自己也不知道，只知道定钱给得很足。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": -14
    },
@@ -5712,6 +6344,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 8
    },
@@ -5719,7 +6352,12 @@ export const AFTER = {
   }
  },
  "xa_pre_guard": {
+  "_card": {
+   "brief": "渡劫前挑护法的人",
+   "heart": "葛老说挑年轻的是客气话。他上个月已经把自己的寿材退了，就等着守这一回。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": 4,
     "l": -4
@@ -5727,6 +6365,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "x": -3
    },
@@ -5740,7 +6379,12 @@ export const AFTER = {
   }
  },
  "xa_pre_pill": {
+  "_card": {
+   "brief": "游方丹师来卖破境丹",
+   "heart": "丹师说的三个门派是真的，成了的两个掌门也是真的。他没说的是，第三个后来疯了。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": -20,
     "x": 10
@@ -5754,6 +6398,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 2,
     "m": -3
@@ -5768,7 +6413,12 @@ export const AFTER = {
   }
  },
  "xa_pre_eyed": {
+  "_card": {
+   "brief": "山下有人打听闭关日子",
+   "heart": "打听的人不是一伙的：有寻仇的，有想捡漏的，还有一个只是想赶在那天上山拜师。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "m": 6
    },
@@ -5781,6 +6431,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 4
    },
@@ -5788,7 +6439,12 @@ export const AFTER = {
   }
  },
  "xa_pre_affairs": {
+  "_card": {
+   "brief": "渡劫前交代门中杂事",
+   "heart": "钱伯说交给老朽，是硬着头皮说的。他这辈子没批过一张帖子，怕批错了让你出关笑话。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "x": 6,
     "m": -2
@@ -5803,6 +6459,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "x": -8,
     "d": 3
@@ -5817,7 +6474,12 @@ export const AFTER = {
   }
  },
  "xa_pre_will": {
+  "_card": {
+   "brief": "渡劫前留不留遗书",
+   "heart": "守灯弟子铺纸时手在抖。上一封压在香炉底下的书，是他亲手放的，后来一直没人来取。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": 2,
     "m": -4
@@ -5831,6 +6493,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": 6
    },
@@ -5844,7 +6507,12 @@ export const AFTER = {
   }
  },
  "xa_pre_spot": {
+  "_card": {
+   "brief": "选青崖顶还是荒谷渡劫",
+   "heart": "教习想去荒谷，是因为他老家就是被雷劈成荒地的。他不想再看见青崖顶也变成那样。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 8,
     "l": -8
@@ -5858,6 +6526,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 5,
     "m": -6
@@ -5872,7 +6541,12 @@ export const AFTER = {
   }
  },
  "xa_r1_ears": {
+  "_card": {
+   "brief": "筑基后听见弟子背后议论",
+   "heart": "说话的那两个是同一年上山的。一个是想激你多看他一眼，另一个只是怕你。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "x": 5
    },
@@ -5886,6 +6560,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "x": -3,
     "d": 3
@@ -5900,7 +6575,12 @@ export const AFTER = {
   }
  },
  "xa_r1_years": {
+  "_card": {
+   "brief": "钱伯排了一本百年账",
+   "heart": "排到第四十年那一页，钱伯在角上写了“禄儿接”三个字，又拿墨涂掉了。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": 8
    },
@@ -5913,6 +6593,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "l": -4
    },
@@ -5926,7 +6607,12 @@ export const AFTER = {
   }
  },
  "xa_r1_fist": {
+  "_card": {
+   "brief": "铁拳门为筑基来送礼",
+   "heart": "铁拳门的码头生意快被人挤垮了。这箱灵石是门主押上的最后一笔，买的是青崖的旗号。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": 10,
     "m": -4
@@ -5940,6 +6626,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 6
    },
@@ -5952,7 +6639,12 @@ export const AFTER = {
   }
  },
  "xa_r2_ask": {
+  "_card": {
+   "brief": "外门弟子求问结丹之法",
+   "heart": "他不缺法子，缺的是有人告诉他还值得练。八年里同屋的都下山了，只剩他一个。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": 4,
     "x": -8
@@ -5966,6 +6658,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 4
    },
@@ -5979,7 +6672,12 @@ export const AFTER = {
   }
  },
  "xa_r2_ty": {
+  "_card": {
+   "brief": "天衍宗送侄孙来拜师",
+   "heart": "孩子临走前，宗主只交代一句：每月写信，写青崖掌门几时打坐、几时出门。孩子不懂为什么。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "m": 6,
     "p": 1
@@ -5992,6 +6690,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": -4,
     "l": -6
@@ -6006,7 +6705,12 @@ export const AFTER = {
   }
  },
  "xa_r2_fire": {
+  "_card": {
+   "brief": "葛老要把丹房交出来",
+   "heart": "葛老交钥匙那晚一夜没睡。他怕的不是老，是丹房里往后再没人等他开炉。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": 12,
     "x": -6
@@ -6021,6 +6725,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "l": -2
    },
@@ -6033,7 +6738,12 @@ export const AFTER = {
   }
  },
  "xa_r3_history": {
+  "_card": {
+   "brief": "元婴后续修青崖门史",
+   "heart": "门史断在那一任，是那位掌门写到自己时下不了笔。他把笔一扔，后头的人就都没再接。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": 6,
     "l": -8,
@@ -6048,6 +6758,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 6
    },
@@ -6060,7 +6771,12 @@ export const AFTER = {
   }
  },
  "xa_r3_league": {
+  "_card": {
+   "brief": "正道盟请你坐副盟主",
+   "heart": "盟主的寿数快到了。他找你，是想死前把盟里那几笔烂账找个人接过去。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 10,
     "l": 6,
@@ -6075,6 +6791,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -6,
     "x": 6
@@ -6089,7 +6806,12 @@ export const AFTER = {
   }
  },
  "xa_hurt_salve": {
+  "_card": {
+   "brief": "渡劫重伤，买不买续脉膏",
+   "heart": "葛老嘴上说三五年，心里没底。他见过慢慢养的，养着养着，人就养没了。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": -22,
     "x": 8
@@ -6103,6 +6825,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": -4,
     "m": -6
@@ -6117,7 +6840,12 @@ export const AFTER = {
   }
  },
  "xa_hurt_guests": {
+  "_card": {
+   "brief": "邻派借探病来摸底",
+   "heart": "领头那家去年刚跟青崖争过地界。他们带了两份帖子，一份贺你康复，一份商量接手地界。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 8,
     "x": -4
@@ -6131,6 +6859,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -6,
     "x": 4,
@@ -6146,7 +6875,12 @@ export const AFTER = {
   }
  },
  "xa_d_scroll": {
+  "_card": {
+   "brief": "货郎兜售半卷旧功法",
+   "heart": "货郎根本不知道这是什么，是拿两斤盐从收破烂的手里换来的。五十灵石，是看你衣裳开的价。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "l": -8,
     "x": 10
@@ -6160,6 +6894,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "l": -8,
     "m": 3
@@ -6174,7 +6909,12 @@ export const AFTER = {
   }
  },
  "xa_d_neck": {
+  "_card": {
+   "brief": "修为卡关，下山还是硬磨",
+   "heart": "葛老年轻时选的是硬磨，磨坏了一条经脉，后来再没破过境。他没说自己选的哪条。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "x": 6,
     "l": -6
@@ -6189,6 +6929,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": 12
    },
@@ -6202,7 +6943,12 @@ export const AFTER = {
   }
  },
  "xa_d_qi": {
+  "_card": {
+   "brief": "半夜走火叫不叫葛老",
+   "heart": "值夜弟子没见过掌门手抖。他吓的不是走火，是怕你真出了事，山上没人拿主意。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -6,
     "x": -2
@@ -6218,6 +6964,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": 8,
     "d": 3
@@ -6233,7 +6980,12 @@ export const AFTER = {
   }
  },
  "xa_d_trypill": {
+  "_card": {
+   "brief": "葛老请你试新丹",
+   "heart": "葛老自己先吃过一颗，拉了三天肚子，脸色才缓过来。他想看看在你身上灵不灵。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": 12
    },
@@ -6246,6 +6998,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 12,
     "m": -3
@@ -6260,7 +7013,12 @@ export const AFTER = {
   }
  },
  "xa_d_vein": {
+  "_card": {
+   "brief": "去不去灵脉脉眼打坐",
+   "heart": "葛老还说过一句，矿洞弟子没学：在脉眼上坐久了的人，往后到别处就坐不住了。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "x": 12,
     "l": -10
@@ -6274,6 +7032,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "l": 10
    },
@@ -6287,7 +7046,12 @@ export const AFTER = {
   }
  },
  "xa_d_teach": {
+  "_card": {
+   "brief": "每早去演武场点拨弟子",
+   "heart": "教习不是教不动，是那几个弟子嫌他外门出身，不服他。他请你去，是借你的脸面。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": -6,
     "d": 3
@@ -6302,6 +7066,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 5
    },
@@ -6316,7 +7081,12 @@ export const AFTER = {
   }
  },
  "xa_d_channel": {
+  "_card": {
+   "brief": "外门弟子求你冲经脉",
+   "heart": "家里已经给他说了门亲，冲不开就回去成亲。他跪在这里，一半是求你，一半是跟家里赌气。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": -10,
     "d": 5
@@ -6331,6 +7101,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "p": -1,
     "l": 4
@@ -6346,7 +7117,12 @@ export const AFTER = {
   }
  },
  "xa_d_life0": {
+  "_card": {
+   "brief": "寿数将尽，闭不闭死关",
+   "heart": "葛老把脉时算的是日子。他没说，这个月他已经替你压过两回药性了。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "x": 15
    },
@@ -6360,6 +7136,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "x": -6,
     "d": 5
@@ -6375,7 +7152,12 @@ export const AFTER = {
   }
  },
  "xa_d_life1": {
+  "_card": {
+   "brief": "筑基寿尽前再冲金丹",
+   "heart": "丹房弟子早算过，库里的药材够你冲一回，也只够一回。冲完了，下一任就没得用了。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "x": 15,
     "l": -10
@@ -6390,6 +7172,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "x": -6,
     "m": 4,
@@ -6405,7 +7188,12 @@ export const AFTER = {
   }
  },
  "xa_d_notes": {
+  "_card": {
+   "brief": "旧笔记说心法错了字",
+   "heart": "那个字不是抄错的，是那一任掌门故意改的。改了难练，他觉得门里就不会有人练得太快、走得太早。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "x": 10
    },
@@ -6419,6 +7207,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": -2,
     "d": 2
@@ -6433,7 +7222,12 @@ export const AFTER = {
   }
  },
  "xa_d_core": {
+  "_card": {
+   "brief": "巡山打回一颗妖丹",
+   "heart": "那头山魈是从北边被人赶过来的。赶它的人在找这颗丹，迟早会顺着血迹找上山。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "x": 12,
     "d": -2
@@ -6448,6 +7242,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 18
    },
@@ -6461,7 +7256,12 @@ export const AFTER = {
   }
  },
  "xa_d_sword": {
+  "_card": {
+   "brief": "本命剑要拿灵石温养",
+   "heart": "剑生分不全怪灵石。你这几年拔剑，十回有九回是为了吓人，剑是知道的。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "l": -10,
     "x": 8
@@ -6476,6 +7276,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": -3
    },
@@ -6489,7 +7290,12 @@ export const AFTER = {
   }
  },
  "xb_shen1": {
+  "_card": {
+   "brief": "沈砚管的账少了四十灵石",
+   "heart": "钱伯其实知道钱的去处，那孩子的娘下葬时他也在。他要你问，是想让沈砚自己说出来。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "l": 6,
     "d": -2
@@ -6497,6 +7303,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "l": -6,
     "d": 2
@@ -6505,7 +7312,12 @@ export const AFTER = {
   }
  },
  "xb_shen2": {
+  "_card": {
+   "brief": "沈砚领来瘸腿的外门弟子",
+   "heart": "剩下那十块他记得，是给自己买了把伞。那年他淋了一夏天的雨，实在不好意思说。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -4,
     "d": 3
@@ -6519,6 +7331,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "l": 4,
     "m": 4,
@@ -6534,7 +7347,12 @@ export const AFTER = {
   }
  },
  "xb_shen3": {
+  "_card": {
+   "brief": "沈砚请你看他记的账",
+   "heart": "他学账不为管账。四十灵石那件事，他总觉得你还记着，想让你亲眼看看他改了。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": -6,
     "d": 3
@@ -6548,6 +7366,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "x": 3
    },
@@ -6560,7 +7379,12 @@ export const AFTER = {
   }
  },
  "xb_shen4": {
+  "_card": {
+   "brief": "山匪扣了外门三个弟子",
+   "heart": "被扣的三个里，有一个就是当年瘸腿的那孩子。沈砚背上剑，是因为答应过那孩子的娘。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 10,
     "d": 3
@@ -6575,6 +7399,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": -15,
     "m": -2,
@@ -6591,7 +7416,12 @@ export const AFTER = {
   }
  },
  "xb_shen5": {
+  "_card": {
+   "brief": "守后山的沈砚来讨冬衣",
+   "heart": "沈砚没说，他在北坡挖了个坑睡在上面。他怕地底那东西夜里出来，拿自己压着。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -5,
     "d": 3
@@ -6604,6 +7434,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": 4,
     "d": -2
@@ -6618,7 +7449,12 @@ export const AFTER = {
   }
  },
  "xb_heng1": {
+  "_card": {
+   "brief": "阿蘅偷馒头养破庙孩子",
+   "heart": "胖婶守了三夜，每夜都往阿蘅包袱里多塞两个。她来告状，是想让掌门点个头，好光明正大地蒸。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -6,
     "m": 3,
@@ -6627,6 +7463,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "l": 3,
     "d": -2
@@ -6635,7 +7472,12 @@ export const AFTER = {
   }
  },
  "xb_heng2": {
+  "_card": {
+   "brief": "阿蘅想下山办学堂",
+   "heart": "她小时候也在那座破庙住过半年，没人教她认字。纸上第七个名字，是她自己的小名。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -10,
     "m": 8
@@ -6649,6 +7491,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 4,
     "d": -2
@@ -6663,7 +7506,12 @@ export const AFTER = {
   }
  },
  "xb_heng3": {
+  "_card": {
+   "brief": "山下道人辱骂阿蘅",
+   "heart": "那道人是邻山小观里的。学堂开了以后，孩子们的爹娘不去他那儿求符了，观里的香火少了一半。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 6
    },
@@ -6675,6 +7523,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": 2,
     "d": 3
@@ -6689,7 +7538,12 @@ export const AFTER = {
   }
  },
  "xb_heng4": {
+  "_card": {
+   "brief": "阿蘅抱着孩子回山帮工",
+   "heart": "教书先生不知道她回了山，她只说回娘家。她怕他觉得，自己一家是被青崖养着的。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -6,
     "d": 4
@@ -6703,6 +7557,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": -12,
     "m": 3
@@ -6716,7 +7571,12 @@ export const AFTER = {
   }
  },
  "xb_heng5": {
+  "_card": {
+   "brief": "阿蘅说想试着管一年事",
+   "heart": "这话是钱伯在灶房说漏的。阿蘅来问，是怕你只是可怜她，想先看看你怎么答。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "m": -2
    },
@@ -6729,6 +7589,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "x": 4,
     "m": -2
@@ -6743,13 +7604,19 @@ export const AFTER = {
   }
  },
  "xb_lu1": {
+  "_card": {
+   "brief": "陆青拆招又伤了师弟",
+   "heart": "陆青不是收不住。那三个师弟背后叫他打铁匠的儿子，他剑上的狠，是冲着这句话去的。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": -2
    },
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 4,
     "d": -3
@@ -6758,7 +7625,12 @@ export const AFTER = {
   }
  },
  "xb_lu2": {
+  "_card": {
+   "brief": "金刀门请陆青做客卿",
+   "heart": "他压根没打算去。他拿帖子来，就想知道你肯不肯开口留他。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "m": 6
    },
@@ -6771,6 +7643,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": -3
    },
@@ -6783,7 +7656,12 @@ export const AFTER = {
   }
  },
  "xb_lu3": {
+  "_card": {
+   "brief": "陆青想改教挨打不死",
+   "heart": "去年下山的师弟死了一个。那一剑本来躲得开，是被教着去拆招，才没躲。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": -6,
     "d": 3
@@ -6797,6 +7675,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 6
    },
@@ -6809,7 +7688,12 @@ export const AFTER = {
   }
  },
  "xb_lu4": {
+  "_card": {
+   "brief": "天衍剑首约陆青比剑",
+   "heart": "剑首旧伤难愈，想在死前找个配得上的人。他挑陆青，是因为那年论剑会上陆青没给他面子。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 14
    },
@@ -6822,6 +7706,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -8,
     "d": 3
@@ -6835,7 +7720,12 @@ export const AFTER = {
   }
  },
  "xb_man1": {
+  "_card": {
+   "brief": "小满要把丹药分给师兄",
+   "heart": "小满心里明白，师兄们讨厌他不是为了丹药。他只是想不出别的法子。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": -4,
     "d": 3
@@ -6843,6 +7733,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 6,
     "d": -2
@@ -6851,7 +7742,12 @@ export const AFTER = {
   }
  },
  "xb_man2": {
+  "_card": {
+   "brief": "天衍宗要借小满三年",
+   "heart": "宗主要的不是小满这个人，是他天生灵根的吐纳法子。三年讲经，是想把他看个清楚。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "m": 6,
     "l": 4
@@ -6859,6 +7755,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": -6,
     "d": 2
@@ -6873,7 +7770,12 @@ export const AFTER = {
   }
  },
  "xb_man3": {
+  "_card": {
+   "brief": "小满来信问回不回山",
+   "heart": "写最后一行之前，他撕了三张纸。前两张写的都是“我想回”，他怕你嫌他没出息。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": -6,
     "p": 1
@@ -6888,6 +7790,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "m": 8,
     "p": -1
@@ -6896,7 +7799,12 @@ export const AFTER = {
   }
  },
  "xb_man4": {
+  "_card": {
+   "brief": "小满冲金丹没人护法",
+   "heart": "师兄师姐不是忙，是怕小满真结了金丹，往后青崖的事就轮不到他们了。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": -8,
     "m": 4,
@@ -6911,6 +7819,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "m": -3
    },
@@ -6924,7 +7833,12 @@ export const AFTER = {
   }
  },
  "xb_rs_shen1": {
+  "_card": {
+   "brief": "糊涂签了十年供米契",
+   "heart": "米行老板也没存心坑人，那契是照着跟县衙的旧契抄的，他自己都没细看那一条。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -12,
     "m": 6,
@@ -6939,6 +7853,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "l": 6,
     "m": -6,
@@ -6954,7 +7869,12 @@ export const AFTER = {
   }
  },
  "xb_rs_shen2": {
+  "_card": {
+   "brief": "老兄弟们仗着旧情占便宜",
+   "heart": "知客弟子的侄子也在那批塞进来的人里。他来报这事，是想先把自己摘干净。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "l": 8,
     "p": -1
@@ -6969,6 +7889,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "l": -8,
     "d": -3
@@ -6984,7 +7905,12 @@ export const AFTER = {
   }
  },
  "xb_rs_heng1": {
+  "_card": {
+   "brief": "山门外跪满来投奔的人",
+   "heart": "那两个贼不是来偷的。邻县在抓壮丁，他们是躲进来的，只是手上的老毛病还没改。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -8,
     "m": 4,
@@ -6999,6 +7925,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 4,
     "d": -2
@@ -7013,7 +7940,12 @@ export const AFTER = {
   }
  },
  "xb_rs_heng2": {
+  "_card": {
+   "brief": "正道盟大会排了末座",
+   "heart": "排座次的是天衍宗的人。他故意把青崖往后放，想看看新掌门坐不坐得住。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "m": 8,
     "l": -6,
@@ -7028,6 +7960,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -6,
     "d": 3
@@ -7042,7 +7975,12 @@ export const AFTER = {
   }
  },
  "xb_rs_lu1": {
+  "_card": {
+   "brief": "九个弟子嫌苦要退内门",
+   "heart": "九个里有三个不是嫌苦，是家里来信催着回去成亲，借这个由头好开口。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "x": 4,
     "m": 4,
@@ -7057,6 +7995,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "x": -3,
     "m": -2,
@@ -7072,7 +8011,12 @@ export const AFTER = {
   }
  },
  "xb_rs_lu2": {
+  "_card": {
+   "brief": "盟会上被大宗长老羞辱",
+   "heart": "那长老没醉，是盟主授意的。盟里想掂掂青崖新掌门的斤两，剑一出鞘，就好拿捏了。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "m": 6,
     "x": 4,
@@ -7086,6 +8030,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 10,
     "l": -6
@@ -7100,7 +8045,12 @@ export const AFTER = {
   }
  },
  "xb_rs_man1": {
+  "_card": {
+   "brief": "老执事退回改早课的帖子",
+   "heart": "老执事怕的不是退，是早课一停，他这个管早课的就没事做了。三十年他就这一样差事。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": -4
    },
@@ -7114,6 +8064,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": 6,
     "m": 4
@@ -7128,7 +8079,12 @@ export const AFTER = {
   }
  },
  "xb_rs_man2": {
+  "_card": {
+   "brief": "天衍宗主请你去论道",
+   "heart": "宗主后悔的不是没买成，是当年那一千灵石出少了。他想看看当年那块料，长成了什么样。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "m": 10,
     "x": 6
@@ -7141,6 +8097,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -6,
     "d": 3
@@ -7155,7 +8112,12 @@ export const AFTER = {
   }
  },
  "xb_outer1": {
+  "_card": {
+   "brief": "外门老同屋来求执事缺",
+   "heart": "师兄是被媳妇逼着上山的。他在门口转了三圈才进来，那两包点心是借钱买的。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": 6,
     "d": -2
@@ -7170,6 +8132,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": -3,
     "m": 2
@@ -7184,7 +8147,12 @@ export const AFTER = {
   }
  },
  "xb_outer2": {
+  "_card": {
+   "brief": "藏经阁问你补不补功法",
+   "heart": "内门的人等着看的不是你补不补，是你补完了，会不会也把这十门锁起来。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "x": 12,
     "m": -3
@@ -7199,6 +8167,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "m": -4,
     "d": 4
@@ -7214,7 +8183,12 @@ export const AFTER = {
   }
  },
  "xb_outer3": {
+  "_card": {
+   "brief": "内门首座要在祖师像前比剑",
+   "heart": "首座不是真想下山。他爹临终叫他守住内门的规矩，输了，他对他爹也算有个交代。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 6,
     "x": -4
@@ -7227,6 +8201,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "m": 6,
     "d": -2
@@ -7241,7 +8216,12 @@ export const AFTER = {
   }
  },
  "xb_qian1": {
+  "_card": {
+   "brief": "钱伯眼花，账上错了三回",
+   "heart": "三回里有一回其实没错，是钱伯故意错给你看的。他想让你开口给他找个帮手，他自己不好说。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": 4
    },
@@ -7253,6 +8233,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "l": -6,
     "d": 3
@@ -7266,7 +8247,12 @@ export const AFTER = {
   }
  },
  "xb_qian2": {
+  "_card": {
+   "brief": "钱伯捧来一辈子的旧账",
+   "heart": "蓝布包最底下一本，记的是老掌门欠钱伯的工钱。几十年他一文没领，也没打算让人知道。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "x": -6,
     "l": 8
@@ -7279,6 +8265,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 4,
     "d": -2
@@ -7292,7 +8279,12 @@ export const AFTER = {
   }
  },
  "xb_qian3": {
+  "_card": {
+   "brief": "钱禄想改他爹的记账法",
+   "heart": "新记法是钱伯病中口述的。他一辈子没敢改，只叮嘱儿子，别说是他的主意。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": 8
    },
@@ -7304,6 +8296,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "l": -4,
     "d": 2
@@ -7317,7 +8310,12 @@ export const AFTER = {
   }
  },
  "xb_qian4": {
+  "_card": {
+   "brief": "钱伯枕头里的一本私账",
+   "heart": "欠账的几家里，有一家是钱禄的岳家。他拿来问你，是不知道该不该先从自家收起。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": 8,
     "m": -3
@@ -7331,6 +8329,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "d": 4
    },
@@ -7343,13 +8342,19 @@ export const AFTER = {
   }
  },
  "xb_zu1a": {
+  "_card": {
+   "brief": "老祖说祖师没有坐化",
+   "heart": "老祖记得的远不止这些。他师父还说过一句：开那扇门的人，多半回不来。他不想说给你听。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "x": 6
    },
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": -3,
     "d": 2
@@ -7364,7 +8369,12 @@ export const AFTER = {
   }
  },
  "xb_zu1b": {
+  "_card": {
+   "brief": "祖师牌位里藏着绢书",
+   "heart": "匠人说没看见，其实他识字。他爷爷修上一回梁时也见过这卷绢，临死才跟他讲。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": -4,
     "x": 4
@@ -7372,6 +8382,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "l": -2
    },
@@ -7385,7 +8396,12 @@ export const AFTER = {
   }
  },
  "xb_zu2": {
+  "_card": {
+   "brief": "后山灵脉尽头的石壁",
+   "heart": "壁里那雷声，细听是有人在喘气。巡山弟子贴耳时听出来了，没敢说。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "l": -6,
     "d": 3
@@ -7393,6 +8409,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 15
    },
@@ -7400,7 +8417,12 @@ export const AFTER = {
   }
  },
  "xb_zu_tap": {
+  "_card": {
+   "brief": "引灵气的渠焦了灵田",
+   "heart": "焦田的是渠里漏出来的雷。壁里那位撑了六百年，这道渠一凿，等于替他开了个口子。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "l": -10,
     "d": 3
@@ -7408,6 +8430,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 12
    },
@@ -7422,7 +8445,12 @@ export const AFTER = {
   }
  },
  "xb_zu3": {
+  "_card": {
+   "brief": "天衍长老拿残卷换看门",
+   "heart": "老长老的师祖六百年前在山下看过那场劫云。他是来替师祖还愿的，看完这扇门，死也闭眼了。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": 6,
     "x": 4
@@ -7430,6 +8458,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": -12
    },
@@ -7437,13 +8466,19 @@ export const AFTER = {
   }
  },
  "xb_zu4": {
+  "_card": {
+   "brief": "后山石壁上的崖字裂了",
+   "heart": "裂缝不是雷要出来，是里头那位在往外看，看外头是不是有人来了。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "l": -18
    },
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": 10,
     "d": -2
@@ -7452,13 +8487,19 @@ export const AFTER = {
   }
  },
  "xb_zu5": {
+  "_card": {
+   "brief": "石壁里有人开口问代数",
+   "heart": "他问第几代，是在数自己还能等多久。每多一代，他就少一分把握。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "x": 8
    },
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "x": -2,
     "d": 3
@@ -7467,7 +8508,12 @@ export const AFTER = {
   }
  },
  "xb_zu6": {
+  "_card": {
+   "brief": "祖师说出六百年前的事",
+   "heart": "他说快撑不住，不全是真的。他想试试你，会不会也像他当年那样，头一个先想到弟子。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -6,
     "d": 3
@@ -7475,6 +8521,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "x": 6,
     "d": -2
@@ -7483,7 +8530,12 @@ export const AFTER = {
   }
  },
  "xb_zu7": {
+  "_card": {
+   "brief": "祖师要人接雷或举派下山",
+   "heart": "祖师心里盼你选下山。他吞雷六百年，最怕的，就是又有一个掌门像他一样坐进这洞里。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "x": 20,
     "l": -6
@@ -7491,6 +8543,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "l": -16,
     "p": -4,
@@ -7500,7 +8553,12 @@ export const AFTER = {
   }
  },
  "xb_zu8a": {
+  "_card": {
+   "brief": "后山石门开了，祖师成灰",
+   "heart": "地上那行字最后一笔划得很深，划完指甲断在了旁边。他把最后的力气都留给了这一句。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -6,
     "m": 4,
@@ -7509,6 +8567,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "x": 20,
     "d": -3
@@ -7517,7 +8576,12 @@ export const AFTER = {
   }
  },
  "xb_zu8b": {
+  "_card": {
+   "brief": "三道雷劈空了青崖顶",
+   "heart": "坑底那个焦印子是盘腿坐着的，脸朝着山腰，正是你们搬走的方向。巡山弟子看见了，没说。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "l": -18,
     "m": 8
@@ -7525,6 +8589,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "l": 4,
     "m": -6
@@ -7533,11 +8598,17 @@ export const AFTER = {
   }
  },
  "xb_zu_jie": {
+  "_card": {
+   "brief": "第三重劫里听见喊杀声",
+   "heart": "那喊杀声是六百年前的。祖师当年听见的就是这一阵，劫把它留了下来，等着再考一个人。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {},
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "d": 3
    },
@@ -7550,7 +8621,12 @@ export const AFTER = {
   }
  },
  "xc_gov1": {
+  "_card": {
+   "brief": "朝廷要修士领度牒",
+   "heart": "差官自己也不信这例推得下去。可领牒的门派越多，他的考绩越好看，所以头一个就来了青崖。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "l": -15,
     "m": 5
@@ -7558,6 +8634,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": -4,
     "d": 2
@@ -7566,7 +8643,12 @@ export const AFTER = {
   }
  },
  "xc_gov2": {
+  "_card": {
+   "brief": "税吏按度牒抽香火钱",
+   "heart": "税吏是夜里偷偷数的功德箱。多报一成就能落进他自己腰包，就看你的账做得厚还是薄。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "l": -10,
     "m": 6
@@ -7580,6 +8662,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 6,
     "m": -3,
@@ -7596,7 +8679,12 @@ export const AFTER = {
   }
  },
  "xc_gov2b": {
+  "_card": {
+   "brief": "两个弟子被枷在县门口",
+   "heart": "州府催得急，县令手下一个私度的都没抓着，正好撞上两个下山买盐的。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -14
    },
@@ -7609,6 +8697,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 8
    },
@@ -7622,7 +8711,12 @@ export const AFTER = {
   }
  },
  "xc_gov3": {
+  "_card": {
+   "brief": "朝廷征青崖弟子随军",
+   "heart": "征调使的儿子也在北边。他催得急，是盼着仙门的人去了，前头能少死几个凡人。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "p": -4,
     "m": 10,
@@ -7631,6 +8725,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": -12,
     "l": -5,
@@ -7640,7 +8735,12 @@ export const AFTER = {
   }
  },
  "xc_gov4": {
+  "_card": {
+   "brief": "随军弟子三年后回山",
+   "heart": "最小的那个，是替领头的挡了一刀。领头的少了两根指头，是想把他从土城底下拖回来。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -10,
     "d": 4
@@ -7654,6 +8754,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "m": 12,
     "p": -1,
@@ -7670,7 +8771,12 @@ export const AFTER = {
   }
  },
  "xc_gov4b": {
+  "_card": {
+   "brief": "里正夜里背米上山",
+   "heart": "新县尉要的军饷，有一半要进他自己口袋。里正知道，只是觉得再拖下去，村里人更难做。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": -14,
     "m": 8
@@ -7684,6 +8790,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": -6,
     "d": 3
@@ -7698,7 +8805,12 @@ export const AFTER = {
   }
  },
  "xc_yao1": {
+  "_card": {
+   "brief": "山下有东西偷猎户的鸡",
+   "heart": "它偷鸡是因为肚里怀着崽。后山的野兔，早被药铺雇的人套光了。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 4,
     "x": -2
@@ -7706,6 +8818,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "l": -6,
     "m": 4
@@ -7714,13 +8827,19 @@ export const AFTER = {
   }
  },
  "xc_yao2": {
+  "_card": {
+   "brief": "猞猁抓伤砍柴的孩子",
+   "heart": "老汉没说，是孩子先拿柴刀砍它。干粮里裹着块腊肉，它一冬没沾过荤了。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 8
    },
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "l": -8,
     "m": -2
@@ -7735,7 +8854,12 @@ export const AFTER = {
   }
  },
  "xc_yao3": {
+  "_card": {
+   "brief": "受伤的猞猁伏在山门",
+   "heart": "猎妖人追了它三天。内丹的事是听人说的，到底有没有，他们自己也没剖开过。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -4,
     "m": -6,
@@ -7744,6 +8868,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 12,
     "d": -4
@@ -7758,7 +8883,12 @@ export const AFTER = {
   }
  },
  "xc_yao3b": {
+  "_card": {
+   "brief": "跑掉的猞猁回来咬鹿",
+   "heart": "它咬死灵鹿不吃，是要你知道它回来了。那条腿一直没好，它撑不过这个冬天，自己也明白。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 8
    },
@@ -7771,6 +8901,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "l": -6,
     "x": 4,
@@ -7786,7 +8917,12 @@ export const AFTER = {
   }
  },
  "xc_yao4": {
+  "_card": {
+   "brief": "巡山的猞猁摔死了贼",
+   "heart": "抬尸的人里，有一个就是那晚的同伙。他在山门口喊得最响，是怕别人先说出他也在。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -12,
     "m": -4,
@@ -7801,6 +8937,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": 5
    },
@@ -7814,7 +8951,12 @@ export const AFTER = {
   }
  },
  "xc_mo1": {
+  "_card": {
+   "brief": "无相门来拉青崖入会",
+   "heart": "胖子箱底压着一本名册，收了丹药的门派都画了圈。青崖收不收，他都要记上一笔。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 4,
     "x": 2
@@ -7822,6 +8964,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 12,
     "m": -6
@@ -7830,7 +8973,12 @@ export const AFTER = {
   }
  },
  "xc_mo2": {
+  "_card": {
+   "brief": "外门弟子偷拜无相门",
+   "heart": "三个都是外门里考了五年进不了内门的。木牌是山下茶摊掌柜给的，说磕满百天就能考上。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "p": -3,
     "m": 4
@@ -7844,6 +8992,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "m": 6
    },
@@ -7857,7 +9006,12 @@ export const AFTER = {
   }
  },
  "xc_mo3": {
+  "_card": {
+   "brief": "正道盟约各派讨无相门",
+   "heart": "会师一半是为讨贼，一半是为分无相门的丹房。各家心里都有数，谁也不说破。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 10,
     "l": -5
@@ -7865,6 +9019,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -10,
     "d": -2
@@ -7873,7 +9028,12 @@ export const AFTER = {
   }
  },
  "xc_mo4": {
+  "_card": {
+   "brief": "讨伐回来带了一群药童",
+   "heart": "那些身契，有一半是爹娘自己按的手印，卖孩子换口粮。送回去，有的人家未必肯收。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "p": 10,
     "l": -14,
@@ -7889,6 +9049,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "m": 6,
     "l": -5,
@@ -7905,7 +9066,12 @@ export const AFTER = {
   }
  },
  "xc_shi1": {
+  "_card": {
+   "brief": "马帮请青崖入股盐栈",
+   "heart": "大锅头先去过北边那座山，那边要七成。他上青崖，是听说青崖缺钱，好谈。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": -10,
     "m": 4
@@ -7913,6 +9079,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 4
    },
@@ -7926,7 +9093,12 @@ export const AFTER = {
   }
  },
  "xc_shi2": {
+  "_card": {
+   "brief": "外门弟子想去盐栈当护卫",
+   "heart": "领头那个家里欠着药钱，不好意思一个人开口，才拉了十几个人一起来。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": 10,
     "m": -3
@@ -7941,6 +9113,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": 4
    },
@@ -7954,7 +9127,12 @@ export const AFTER = {
   }
  },
  "xc_shi3": {
+  "_card": {
+   "brief": "镖局设卡砸了盐栈",
+   "heart": "三家镖局里有一家的总镖头，当年是青崖外门出去的。他认得山上的剑，也知道山上缺钱。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": -8,
     "m": 8
@@ -7968,6 +9146,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "l": 12,
     "m": -5,
@@ -7984,7 +9163,12 @@ export const AFTER = {
   }
  },
  "xc_shi4": {
+  "_card": {
+   "brief": "青崖集想奉青崖为东家",
+   "heart": "会首自家跟盐井有桩旧官司，县衙断不清。他请你当东家，是想借青崖的名头压一压。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": 14,
     "m": 4,
@@ -8000,6 +9184,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "l": 7,
     "x": 2
@@ -8014,7 +9199,12 @@ export const AFTER = {
   }
  },
  "xc_zai1": {
+  "_card": {
+   "brief": "地动后先救山下还是山上",
+   "heart": "值夜弟子家就在镇上塌了的那半条街。他不敢说，怕你以为他徇私。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": 10,
     "l": -6,
@@ -8023,6 +9213,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "l": -8,
     "m": -6,
@@ -8032,7 +9223,12 @@ export const AFTER = {
   }
  },
  "xc_zai2": {
+  "_card": {
+   "brief": "镇上起疫，撤不撤救灾棚",
+   "heart": "发烧的三个里，有一个五天前就知道自己染上了。他瞒着不说，怕被撤回山上，棚里的孩子没人管。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": 12,
     "l": -10,
@@ -8049,6 +9245,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -10,
     "d": -4
@@ -8064,7 +9261,12 @@ export const AFTER = {
   }
  },
  "xc_zai3": {
+  "_card": {
+   "brief": "老秀才请人抬庙学大梁",
+   "heart": "老秀才的儿子死在地动那天。他不是来讨债的，只想青崖的人亲手抬一回梁，好跟死人交代。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "m": 8,
     "d": 3
@@ -8078,6 +9280,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": -10,
     "m": 4
@@ -8092,7 +9295,12 @@ export const AFTER = {
   }
  },
  "xc_zai4": {
+  "_card": {
+   "brief": "大旱，后山泉引不引回",
+   "heart": "井里冒水以后，王家村的人在井边给青崖立了个小牌位，偷偷上香。钱伯下山算账时看见了。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -14,
     "m": 10,
@@ -8107,6 +9315,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 12,
     "m": -12,
@@ -8123,7 +9332,12 @@ export const AFTER = {
   }
  },
  "xc_d_sword": {
+  "_card": {
+   "brief": "过路剑客上山求比剑",
+   "heart": "他不是没输过，是输了从来不提。背上那三把剑，有两把是别人输给他的，他自己也没用惯。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "m": 8,
     "x": -3
@@ -8136,6 +9350,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": -4,
     "x": 3
@@ -8149,7 +9364,12 @@ export const AFTER = {
   }
  },
  "xc_d_match": {
+  "_card": {
+   "brief": "布庄东家要招烧火弟子",
+   "heart": "是东家的闺女先看上的。她见过他一回，在山脚帮人推车，东家只好说是自己看上他老实。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "p": -1,
     "m": 4,
@@ -8164,6 +9384,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "x": 3,
     "d": -2
@@ -8178,7 +9399,12 @@ export const AFTER = {
   }
  },
  "xc_d_lecture": {
+  "_card": {
+   "brief": "书院请你下山讲经",
+   "heart": "心浮气躁的是山长自己，学子只是托词。他打算坐在最后一排，从头听到尾。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": 8,
     "m": 4,
@@ -8194,6 +9420,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 4,
     "m": -3
@@ -8207,7 +9434,12 @@ export const AFTER = {
   }
  },
  "xc_d_statue": {
+  "_card": {
+   "brief": "绸缎商捐金像要刻名",
+   "heart": "他的买卖去年亏了一半。捐像是他娘的主意，说祖师认得你的名字，就会保佑你。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": 15,
     "m": -5
@@ -8221,6 +9453,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "l": 8,
     "m": 4
@@ -8234,7 +9467,12 @@ export const AFTER = {
   }
  },
  "xc_d_brawl": {
+  "_card": {
+   "brief": "两个弟子为一把剑打架",
+   "heart": "两个人都没撒谎。一个听爹讲过这把剑，一个是真在后山捡的，谁也想不到对方说的也是真话。"
+  },
   "left": {
+   "dao": "ying",
    "fx": {
     "l": 2
    },
@@ -8246,6 +9484,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "x": -2,
     "d": 3
@@ -8260,7 +9499,12 @@ export const AFTER = {
   }
  },
  "xc_d_herb": {
+  "_card": {
+   "brief": "采回一株紫灵芝",
+   "heart": "为挖它，采药弟子在崖上吊了半天，绳子磨断了一股。他想让掌门知道，这东西是拼了命的。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": 12
    },
@@ -8272,6 +9516,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 6,
     "l": -3
@@ -8286,7 +9531,12 @@ export const AFTER = {
   }
  },
  "xc_d_bet": {
+  "_card": {
+   "brief": "紫阳观邀青崖押斗法",
+   "heart": "斗法是紫阳观坐庄，前头输光的几家，对手都是他们挑好的。来请青崖，是看青崖的弟子面生。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": 15,
     "m": 4
@@ -8300,6 +9550,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 3,
     "m": -2
@@ -8314,6 +9565,8 @@ export const AFTER = {
  },
  "xc_d_broke": {
   "_card": {
+   "brief": "库房见底，停月例或卖画",
+   "heart": "出停月例主意的，是几个家里宽裕的弟子。家里穷的那几个，这几天在饭堂都没吭声。",
    "req": {
     "v": {
      "l": [
@@ -8324,6 +9577,7 @@ export const AFTER = {
    }
   },
   "left": {
+   "dao": "ying",
    "fx": {
     "l": 10
    },
@@ -8337,6 +9591,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "l": 14,
     "m": -5
@@ -8352,6 +9607,8 @@ export const AFTER = {
  },
  "xc_d_lax": {
   "_card": {
+   "brief": "戒律堂要整顿宽松门风",
+   "heart": "在后山赌钱的几个里，有一个是执事自己的徒弟。他来告状，是想你出手，他自己下不去手。",
    "req": {
     "v": {
      "p": [
@@ -8362,6 +9619,7 @@ export const AFTER = {
    }
   },
   "left": {
+   "dao": "ying",
    "fx": {
     "l": 4,
     "m": 2
@@ -8375,6 +9633,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ren",
    "fx": {
     "l": -6
    },
@@ -8390,6 +9649,8 @@ export const AFTER = {
  },
  "xc_d_cold": {
   "_card": {
+   "brief": "冬衣旧了，做不做新的",
+   "heart": "管衣物的弟子来说，是因为他自己那件被人偷了，他实在冻得受不住。",
    "req": {
     "v": {
      "l": [
@@ -8400,6 +9661,7 @@ export const AFTER = {
    }
   },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -10,
     "d": 3
@@ -8412,6 +9674,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 2,
     "d": 4
@@ -8426,7 +9689,12 @@ export const AFTER = {
   }
  },
  "xc_d_guests": {
+  "_card": {
+   "brief": "拜山的帖子堆了半张桌",
+   "heart": "知客弟子嗓子哑不全是累的。有几家递帖时塞了钱给他，他收了，又不知该先替谁递。"
+  },
   "left": {
+   "dao": "yin",
    "fx": {
     "m": -8,
     "x": 6
@@ -8439,6 +9707,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "jing",
    "fx": {
     "m": 6,
     "l": 8,
@@ -8455,7 +9724,12 @@ export const AFTER = {
   }
  },
  "xc_d_fair": {
+  "_card": {
+   "brief": "县里庙会请青崖露脸",
+   "heart": "会首其实是来要份子的。庙会的台子各家寺观都出了钱，青崖这几年没出，他不好明说。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -10,
     "m": 10
@@ -8469,6 +9743,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": 8,
     "p": 2
@@ -8482,7 +9757,12 @@ export const AFTER = {
   }
  },
  "xc_d_mirror": {
+  "_card": {
+   "brief": "胡商兜售照灵脉的铜镜",
+   "heart": "镜子是真的，只是照的不是灵脉，是埋过灵石的地方。他在西边照出的那一条，是别人家的库。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": 15
    },
@@ -8494,6 +9774,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "x": 3
    },
@@ -8507,7 +9788,12 @@ export const AFTER = {
   }
  },
  "xc_d_contest": {
+  "_card": {
+   "brief": "年底小比定什么彩头",
+   "heart": "提议上三楼的，是守了三楼二十年的老弟子。他没见过几个人上去，想有人来看看那些书。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": -8,
     "m": 3
@@ -8521,6 +9807,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "yin",
    "fx": {
     "m": 6
    },
@@ -8533,7 +9820,12 @@ export const AFTER = {
   }
  },
  "xc_d_annals": {
+  "_card": {
+   "brief": "正道盟编修来讨润笔",
+   "heart": "老祖斩蛟的旧事，是编修从野史里翻出来添的。润笔给得多，他就肯多费这份心。"
+  },
   "left": {
+   "dao": "jing",
    "fx": {
     "l": -10,
     "m": 10,
@@ -8549,6 +9841,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "m": -5,
     "d": 3
@@ -8562,7 +9855,12 @@ export const AFTER = {
   }
  },
  "xc_d_pilgrim": {
+  "_card": {
+   "brief": "香客哭闹要开功德箱",
+   "heart": "他在南山寺是真投错过一回，寺里没还。他疑心天下的功德箱都不还，这回是来试的。"
+  },
   "left": {
+   "dao": "ren",
    "fx": {
     "l": -6,
     "m": 6
@@ -8576,6 +9874,7 @@ export const AFTER = {
    "v2": true
   },
   "right": {
+   "dao": "ying",
    "fx": {
     "l": 2,
     "m": -2

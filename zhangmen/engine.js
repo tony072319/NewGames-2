@@ -344,6 +344,8 @@ const R = (rng, list) => list[Math.floor(rng() * list.length)];
 // ---------- 一年 ----------
 const snap = (s) => ({ ...s.v, x: s.x, age: s.age, pills: s.pills });
 // 道：批语的倾向攒得最多、至少三回的那一种
+// 强硬的批语在日常帖里少，攒一回多算一点，免得这条路几乎走不出来
+const DAO_W = { ying: 1.6 };
 export function topDao(s) {
   const e = Object.entries(s.dao || {}).sort((a, b) => b[1] - a[1]);
   return e[0] && e[0][1] >= 3 && e[0][1] > (e[1]?.[1] || 0) ? e[0][0] : null;
@@ -552,7 +554,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   for (const [who, n] of Object.entries(opt.aff || {})) s.aff[who] = clamp((s.aff[who] || 0) + n, -4, 4);
   for (const f of [].concat(opt.set || [])) s.flags[f] = true;
   for (const f of [].concat(opt.unset || [])) delete s.flags[f];
-  if (opt.dao && s.dao && opt.dao in s.dao) s.dao[opt.dao] += 1;
+  if (opt.dao && s.dao && opt.dao in s.dao) s.dao[opt.dao] += DAO_W[opt.dao] || 1;
   markUsed(s, c);
   s.card = null;
   s.last = { who: c.who, label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', risky: isRisky(opt), failed, rolled: !!opt.fail, moved, trial: c.trial !== undefined, act: c.act || null, go: !!opt.go };
