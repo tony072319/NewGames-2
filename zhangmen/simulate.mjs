@@ -1,6 +1,6 @@
 // 自动玩很多代掌门：平均在位几年、修到什么境界、怎么死的、哪些卡没出现过。
 // 用法：node zhangmen/simulate.mjs 2000
-import { newReign, newMeta, deal, choose, plan, endYear, nextYear, prepState, startTrial, goalOptions, setGoals, roster, useSense, outcomes, candidates, close, REALMS, withAfter } from './engine.js';
+import { newReign, newMeta, choose, startYear, advance, nextYear, pickPair, prepState, goalOptions, setGoals, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME } from './engine.js';
 import { CARDS as RAW, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 
@@ -60,49 +60,58 @@ const steady = (s) => {
 };
 const coin = () => (rng() < 0.5 ? 'left' : 'right');
 const safeSide = (s) => (s.card.left.safe ? 'left' : 'right');
-const ALL = ['close', 'teach', 'down', 'manage', 'pill'];
-const shuffle = (a) => a.map((x) => [rng(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
-// 每种玩家：pick 选批语，year 安排三件事，go 修为满了以后要不要去渡劫
+const goSide = (s) => (s.card.left.go || s.card.left.trial ? 'left' : 'right');
+const waitSide = (s) => (goSide(s) === 'left' ? 'right' : 'left');
+const preps = (p) => [p.pill, p.heart, p.guard].filter(Boolean).length;
+// 日常帖两张里挑哪张：缺什么补什么
+const wantAct = (s) => {
+  if (s.v.p < 15) return ['manage', 'teach'];
+  if (s.v.l < 20) return ['down', 'manage'];
+  if (s.x > 60 && s.pills === 0 && s.v.l > 30) return ['pill', 'close'];
+  return ['close', 'teach', 'manage', 'down'];
+};
+const smartPair = (s) => {
+  const [a, b] = s.pair;
+  if (a.act && b.act) {
+    const w = wantAct(s);
+    const ra = w.indexOf(a.act), rb = w.indexOf(b.act);
+    return (ra < 0 ? 9 : ra) <= (rb < 0 ? 9 : rb) ? 0 : 1;
+  }
+  return a.urgent || a.once ? 0 : b.urgent || b.once ? 1 : rng() < 0.5 ? 0 : 1;
+};
+// 每种玩家：pair 两张挑哪张，pick 选批语
 const players = {
   乱点: {
-    pick: coin,
-    year: (s) => shuffle(ALL).slice(0, 3),
-    go: () => true,
+    pair: () => (rng() < 0.5 ? 0 : 1),
+    pick: (s) => coin(),
   },
-  // 常人：看不到加减，凭字面猜对六成五；常闭关，常讲道；有丹再去渡劫，寿快尽了就硬去
+  // 常人：看不到加减，凭字面猜对六成五；日常帖多半真去做；有丹有道心再去渡劫
   常人: {
-    pick: (s) => {
-      if (s.card.trial !== undefined) return rng() < 0.7 ? safeSide(s) : coin();
+    pair: (s) => (rng() < 0.6 ? smartPair(s) : rng() < 0.5 ? 0 : 1),
+    pick: (s, meta) => {
+      const c = s.card;
+      if (c.trial !== undefined) return rng() < 0.7 ? safeSide(s) : coin();
+      if (c.act === 'trial') { const p = prepState(s, meta, HEIRS); return (p.pill && p.heart) || REALMS[s.realm].life - s.age < 6 ? goSide(s) : waitSide(s); }
+      if (c.act) return rng() < 0.75 ? goSide(s) : waitSide(s);
       const danger = s.v.d < 25 || s.v.p < 12 || s.v.l < 10;
       if (danger && useSense(s)) return steady(s);
       return rng() < 0.65 ? steady(s) : coin();
     },
-    year: (s) => {
-      const a = ['close'];
-      a.push(rng() < 0.6 ? 'teach' : 'manage');
-      if (s.x > 60 && s.pills === 0 && s.v.l > 30) a.push('pill');
-      else if (s.v.l < 25) a.push('down');
-      else a.push(rng() < 0.5 ? 'manage' : 'down');
-      return [...new Set(a)].concat(['down', 'manage', 'teach']).filter((x, i, arr) => arr.indexOf(x) === i).slice(0, 3);
-    },
-    go: (s, prep) => (prep.pill && prep.heart) || REALMS[s.realm].life - s.age < 6,
   },
-  // 只修炼：每年闭关、炼丹、下山
+  // 只修炼：日常帖总挑闭关，满了就去渡劫
   只修炼: {
-    pick: (s) => (s.card.trial !== undefined ? safeSide(s) : coin()),
-    year: (s) => ['close', s.pills ? 'down' : 'pill', 'down'].filter((x, i, a) => a.indexOf(x) === i).concat(['manage']).slice(0, 3),
-    go: () => true,
+    pair: (s) => (s.pair[0].act === 'close' || (s.pair[0].act === 'pill' && !s.pills) ? 0 : s.pair[1].act === 'close' ? 1 : 0),
+    pick: (s) => (s.card.trial !== undefined ? safeSide(s) : s.card.act ? goSide(s) : coin()),
   },
   全知: {
-    pick: (s) => (s.card.trial !== undefined ? safeSide(s) : steady(s)),
-    year: (s) => {
-      const a = ['close'];
-      if (s.x > 50 && s.pills === 0) a.push('pill');
-      a.push(s.v.l < 30 ? 'down' : 'manage');
-      a.push('teach');
-      return [...new Set(a)].slice(0, 3);
+    pair: smartPair,
+    pick: (s, meta) => {
+      const c = s.card;
+      if (c.trial !== undefined) return safeSide(s);
+      if (c.act === 'trial') { const p = prepState(s, meta, HEIRS); return preps(p) >= 2 || REALMS[s.realm].life - s.age < 8 ? goSide(s) : waitSide(s); }
+      if (c.act) return goSide(s);
+      return steady(s);
     },
-    go: (s, prep) => [prep.pill, prep.heart, prep.guard].filter(Boolean).length >= 2 || REALMS[s.realm].life - s.age < 8,
   },
 };
 
@@ -111,7 +120,8 @@ for (const [name, P] of Object.entries(players)) {
   const deaths = {};
   const realms = [0, 0, 0, 0];
   const seen = {};
-  let ups = 0, falls = 0, lines = 0, goals = 0, reigns = 0;
+  let ups = 0, falls = 0, lines = 0, goals = 0, reigns = 0, picks = 0, pairs = 0, quiet = 0, winters = 0;
+  const daos = {};
   for (let i = 0; i < N / LINE; i++) {
     lines++;
     const meta = newMeta();
@@ -119,25 +129,20 @@ for (const [name, P] of Object.entries(players)) {
     for (let g = 0; g < LINE; g++) {
       const opts = goalOptions(s, meta, HEIRS);
       setGoals(s, opts.slice(0, 2));
-      s.phase = 'plan';
+      startYear(s, CARDS, meta, HEIRS, rng);
       while (!s.over && s.turn < 400) {
-        const prep = prepState(s, meta, HEIRS);
-        if (prep.full && P.go(s, prep)) {
-          startTrial(s, prep);
-          while (s.trial && !s.over) { const c = deal(s, CARDS, rng, meta); seen[c.id] = (seen[c.id] || 0) + 1; choose(s, P.pick(s), rng); }
-        } else {
-          const acts = P.year(s);
-          const ros = roster(s, meta, HEIRS);
-          const tgt = ros.length ? ros.sort((a, b) => b.tie - a.tie || b.x - a.x)[0].id : null;
-          plan(s, tgt ? acts : acts.filter((a) => a !== 'teach'), tgt, meta, HEIRS, rng);
-          const c = deal(s, CARDS, rng, meta);
-          seen[c.id] = (seen[c.id] || 0) + 1;
-          choose(s, P.pick(s), rng);
+        if (s.quiet) { quiet += s.quiet.years; s.quiet = null; }
+        if (s.pair) { pairs++; pickPair(s, P.pair(s), meta, HEIRS, rng); }
+        if (s.card) {
+          seen[s.card.id] = (seen[s.card.id] || 0) + 1;
+          picks++;
+          choose(s, P.pick(s, meta), rng, meta, HEIRS);
         }
         if (s.over) break;
-        if (endYear(s, meta, HEIRS, rng)) break;
-        nextYear(s);
+        if (advance(s, CARDS, meta, HEIRS, rng)) break;
+        if (s.phase === 'winter') { winters++; nextYear(s, CARDS, meta, HEIRS, rng); }
       }
+      daos[topDao(s) || 'none'] = (daos[topDao(s) || 'none'] || 0) + 1;
       reigns++;
       goals += (s.goals || []).filter((x) => x.done).length;
       years.push(s.turn);
@@ -155,6 +160,8 @@ for (const [name, P] of Object.entries(players)) {
   const pct = (v) => ((v / n) * 100).toFixed(0) + '%';
   console.log(`\n【${name}】${n} 任掌门，平均在位 ${(years.reduce((a, b) => a + b, 0) / n).toFixed(1)} 年，中位数 ${years[n >> 1]}，最长 ${years[n - 1]}；每任平均做成 ${(goals / reigns).toFixed(2)} 个目标`);
   console.log(`门派：${lines} 座青崖派里，${falls} 座在十代以内散了`);
+  console.log(`节奏：每任平均批 ${(picks / reigns).toFixed(0)} 张帖子（其中 ${(pairs / reigns).toFixed(0)} 次两张挑一张），看 ${(winters / reigns).toFixed(0)} 个冬天，一晃而过的太平年占 ${((quiet / years.reduce((a, b) => a + b, 1)) * 100).toFixed(0)}%`);
+  console.log('道：', Object.entries(daos).map(([k, v]) => `${DAO_NAME[k] || '无'} ${pct(v)}`).join('  '));
   console.log('境界：', REALMS.map((r, i) => `${r.name} ${pct(realms[i])}`).join('  '), ` 飞升 ${pct(ups)}`);
   console.log('死法：', Object.entries(deaths).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${ENDINGS[k]?.title || k} ${pct(v)}`).join('  '));
   const never = CARDS.filter((c) => !seen[c.id]).map((c) => c.id);

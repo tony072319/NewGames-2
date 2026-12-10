@@ -32,33 +32,24 @@ const has = (sel) => page.$(sel).then((e) => !!e);
 await page.goto(url);
 await page.click('#start');
 await page.waitForSelector('#play:not([hidden])');
-let years = 0, cards = 0, trials = 0, senses = 0;
+let years = 0, cards = 0, pairs = 0, quiets = 0, senses = 0;
 for (let reign = 0; reign < 3; reign++) {
   for (let step = 0; await page.isHidden('#end'); step++) {
-    if (step > 4000) throw new Error('一直没死');
+    if (step > 6000) throw new Error('一直没死');
     if (await has('[data-act=goal]')) {
       await once('goals');
-      const n = await page.$$eval('[data-act=goal]', (b) => b.length);
+      const n = await page.locator('[data-act=goal]').count();
       await page.click('[data-act=goal][data-i="0"]');
       if (n > 1) await page.click('[data-act=goal][data-i="1"]');
       await page.click('[data-act=goals]');
-    } else if (await has('[data-act=plan]')) {
-      if (await has('[data-act=prep]')) {
-        await page.click('[data-act=prep]');
-        await once('prep');
-        if (Math.random() < 0.6) { await page.click('[data-act=trial]'); trials++; continue; }
-        await page.click('[data-act=unprep]');
-      }
-      // 随手换一换安排
-      if (Math.random() < 0.3) while (await has('.slot.on')) await page.click('.slot.on');
-      while (await page.isDisabled('[data-act=plan]')) {
-        const free = page.locator('[data-act=pick]:not(.on):not([disabled])');
-        await free.nth(Math.floor(Math.random() * (await free.count()))).click();
-      }
-      if (await has('[data-act=target]') && Math.random() < 0.3) await page.click('[data-act=target]:last-child');
-      await once('plan');
-      await page.click('[data-act=plan]');
-      years++;
+    } else if (await has('[data-act=unquiet]')) {
+      await once('quiet');
+      quiets++;
+      await page.click('[data-act=unquiet]');
+    } else if (await has('[data-act=pick]')) {
+      await once('pair');
+      pairs++;
+      await page.locator('[data-act=pick]').nth(Math.random() < 0.5 ? 0 : 1).click();
     } else if (await has('#optL')) {
       if (!(await page.isDisabled('#sense')) && Math.random() < 0.15) { await page.click('#sense'); senses++; }
       const opt = Math.random() < 0.5 ? '#optL' : '#optR';
@@ -70,8 +61,9 @@ for (let reign = 0; reign < 3; reign++) {
       cards++;
       await page.click('#goon');
     } else if (await has('[data-act=nextyear]')) {
-      await once('year');
+      await once('winter');
       if (years === 6 && !taken.has('roster')) { await page.click('[data-act=roster]'); await once('roster'); await page.click('#r-close'); }
+      years++;
       await page.click('[data-act=nextyear]');
     } else {
       await page.waitForTimeout(100);
@@ -90,4 +82,4 @@ await page.waitForSelector('#play:not([hidden])');
 await browser.close();
 server.close();
 if (errors.length) { console.error('出错：', errors); process.exit(1); }
-console.log(`通过：过了 ${years} 年、批了 ${cards} 张帖子、渡劫 ${trials} 次、神识 ${senses} 次，传了三代；重新载入后标题显示「${t}」`);
+console.log(`通过：过了 ${years} 个冬天、批了 ${cards} 张帖子（两张挑一张 ${pairs} 次）、一晃而过 ${quiets} 回、神识 ${senses} 次，传了三代；重新载入后标题显示「${t}」`);

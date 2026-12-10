@@ -11,9 +11,11 @@ const dir = fileURLToPath(new URL('.', import.meta.url));
 const KINDS = ['fight', 'talk', 'money', 'people', 'mind'];
 const NAMES = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song' };
 const HEIR_IDS = [...Object.keys(HEIRS), 'outer', 'you'];
-const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', 'heir', 'notHeir'];
-const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src'];
-const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe'];
+const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', 'heir', 'notHeir', 'act', 'npc', 'dao'];
+const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src', 'act', 'hook', 'brief', 'heart', 'cause', 'skip'];
+const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe', 'dao', 'go', 'tx', 'pill', 'steady', 'trial'];
+const ACT_KEYS = ['close', 'teach', 'down', 'manage', 'pill', 'trial'];
+const DAOS = ['ren', 'ying', 'jing', 'yin'];
 const len = (t) => [...(t || '')].length;
 const files = (sub) => readdirSync(dir + sub).filter((f) => f.endsWith('.json')).map((f) => dir + sub + '/' + f);
 
@@ -59,11 +61,14 @@ function checkNames(where, card, text) {
 function checkOpt(where, card, o, isNew) {
   if (!o) return err(where, '缺批语');
   for (const k of Object.keys(o)) if (!OPT_KEYS.includes(k)) err(where, `不认识的字段 ${k}`);
+  if (o.dao !== undefined && !DAOS.includes(o.dao)) err(where, `dao 只能是 ${DAOS.join(' ')}`);
   if (isNew) {
     if (!o.label) err(where, '缺 label');
     else if (len(o.label) > 14) err(where, `批语太长（${len(o.label)} 字，最多 14）`);
     if (o.end && !ENDINGS[o.end]) err(where, `没有这个结局 ${o.end}`);
-    if (!o.end && card.trial === undefined) {
+    if (card.act && !o.after && !o.trial) err(where, '缺 after');
+    if ((card.act || card.hook) && !o.dao) err(where, '缺 dao');
+    if (!o.end && card.trial === undefined && !card.act) {
       if (!o.after) err(where, '缺 after');
       if (!o.kind) err(where, '缺 kind');
       if (!o.fail && !o.set && !o.unset) err(where, '缺 fail（没有 set/unset/end 的批语都要有失败分支）');
@@ -90,6 +95,14 @@ function checkOpt(where, card, o, isNew) {
 function checkCard(c, isNew) {
   const w = c.id;
   for (const k of Object.keys(c)) if (!CARD_KEYS.includes(k)) err(w, `不认识的字段 ${k}`);
+  if (c.act !== undefined) {
+    if (!ACT_KEYS.includes(c.act)) err(w, `act 只能是 ${ACT_KEYS.join(' ')}`);
+    const gos = ['left', 'right'].filter((k) => c[k]?.go || c[k]?.trial).length;
+    if (gos !== 1) err(w, '日常帖要恰好一句批语带 go（问渡劫帖带 trial）');
+    if (c.act === 'teach' && c.npc && !c[c.left?.go ? 'left' : 'right']?.tx) warn(w, '讲道帖的 go 批语没有 tx');
+  }
+  if (c.req?.act && !c.cause) err(w, '有 req.act 就要写 cause');
+  if (c.req?.act && c.req.act.some((a) => !ACT_KEYS.includes(a))) err(w, 'req.act 写错了');
   if (isNew) {
     if (!c.who) err(w, '缺 who');
     if (len(c.text) < 30 || len(c.text) > 200) err(w, `text ${len(c.text)} 字，要 30 到 200 字`);
