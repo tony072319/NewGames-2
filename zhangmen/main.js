@@ -2,13 +2,13 @@ import {
   METERS, REALMS, FIRST_HEIR, ACTS, PASSIVE, HEART_OK, PILL_COST, DAO, DAO_NAME,
   newMeta, newReign, choose, startYear, advance, nextYear, pickPair, prepState, trialChance,
   goalOptions, setGoals, roster, useSense, outcomes, isRisky, candidates, close, year, realm, withAfter,
-  fameWord, heartWord, tieWord, seasonName, topDao,
+  fameWord, heartWord, tieWord, seasonName, topDao, echoOf, RELICS, relicChoices, leaveRelic,
 } from './engine.js';
 import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 
 {
-  const KEY = 'zhangmen.v5';
+  const KEY = 'zhangmen.v6';
   const $ = (id) => document.getElementById(id);
   const DECK = withAfter([...CARDS, ...EXTRA], AFTER);
   const NAME = Object.fromEntries(METERS.map((m) => [m.key, m.name]));
@@ -97,7 +97,7 @@ import { AFTER, EXTRA } from './content.js';
       const low = (k === 'p' && v <= 10) || (k === 'd' && v <= 25) || (k === 'l' && v <= 5);
       return `<span class="val${low ? ' low' : ''}">${name}<br><b>${SHOW(k, v)}${unit(k)}</b>${word(k, v) ? ` <small>${word(k, v)}</small>` : ''}${d ? ` <i class="${d > 0 ? 'p' : 'n'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</i>` : ''}</span>`;
     }).join('');
-    $('more').innerHTML = `<span>破境丹 ${cn(run.pills)}颗</span>${topDao(run) ? `<span>为人${DAO_NAME[topDao(run)]}</span>` : ''}<button class="link" data-act="roster">弟子名册 ›</button>`;
+    $('more').innerHTML = `<span>破境丹 ${cn(run.pills)}颗</span>${topDao(run) ? `<span>为人${DAO_NAME[topDao(run)]}</span>` : ''}${(run.relics || []).length ? `<span title="传家之物">传家：${run.relics.map((r) => RELICS[r].name).join('、')}</span>` : ''}<button class="link" data-act="roster">弟子名册 ›</button>`;
   }
 
   // ---------- 各个画面 ----------
@@ -168,11 +168,18 @@ import { AFTER, EXTRA } from './content.js';
       <div class="pair">${run.pair.map((c, i) => `<button class="mini" data-act="pick" data-i="${i}">
         <span class="who">${esc(T(c.who))}</span>
         <span class="hook">“${esc(T(c.hook || firstLine(c.text)))}”</span>
-        ${c.cause ? `<span class="cause">缘起：${esc(T(c.cause))}</span>` : ''}
+        ${causeHtml(c)}
       </button>`).join('')}</div>`, '');
   }
   const firstLine = (t) => { const m = T(t).match(/^[^。！？]+[。！？]?/); const x = m ? m[0] : T(t); return x.length > 22 ? x.slice(0, 21) + '…' : x; };
 
+  // 缘起：伏笔帖写几年前批了什么；接着日常事来的写 cause
+  function causeHtml(c, cls = 'cause') {
+    const e = echoOf(run, c);
+    if (e) return `<span class="${cls}">缘起：${cn(Math.max(1, e.years))}年前，${e.mine ? '你' : '师父'}批了“${esc(T(e.label))}”</span>`;
+    if (c.world) return `<span class="${cls} big">江湖大事</span>`;
+    return c.cause ? `<span class="${cls}">缘起：${esc(T(c.cause))}</span>` : '';
+  }
   // 一张帖子
   function prepHtml() {
     const p = prepState(run, meta, HEIRS);
@@ -195,7 +202,7 @@ import { AFTER, EXTRA } from './content.js';
     const dg = run.delegated;
     const top = trial
       ? `<p class="sub2">渡劫 · 第${cn(c.trial + 1)}道劫（已过${cn(run.trial.safe)}道，过两道就成）</p>`
-      : `<p class="sub2">${seasonName(run.season)}${dg ? ` · ${esc(dg.short)}那张交给了执事` : ''}</p>`;
+      : `<p class="sub2">${seasonName(run.season)}${c.world ? ' · 江湖大事' : ''}${dg ? ` · ${esc(dg.short)}那张交给了执事` : ''}</p>`;
     const opt = (side, id) => {
       const o = c[side];
       return `<button id="${id}" class="opt" data-act="opt" data-side="${side}"><span class="lab">${esc(T(o.label))}${isRisky(o) ? '<span class="risk">险</span>' : ''}</span>${run.revealed ? `<span class="fx">${senseHtml(side)}</span>` : ''}</button>`;
@@ -203,7 +210,7 @@ import { AFTER, EXTRA } from './content.js';
     setView(`${top}
       <article class="card enter${trial ? ' trial' : ''}" id="card">
         <p class="who" id="who">${esc(T(c.who))}</p>
-        ${c.cause ? `<p class="cause">缘起：${esc(T(c.cause))}</p>` : ''}
+        ${causeHtml(c)}
         <p class="text">${esc(T(c.text))}</p>
         ${c.act === 'trial' ? prepHtml() : ''}
         ${run.revealed && c.heart ? `<p class="heart">神识一扫：${esc(T(c.heart))}</p>` : ''}
@@ -387,6 +394,9 @@ import { AFTER, EXTRA } from './content.js';
     $('e-text').textContent = e.text;
     $('e-years').textContent = `在位 ${last.years} 年 · ${REALMS[last.realm].name} · 享年${cn(last.age)}`;
     $('e-goals').innerHTML = last.life?.length ? `<span class="tag">生平</span>${lifeHtml(last)}` : '';
+    const rc = meta.fallen ? [] : relicChoices(meta);
+    $('e-relic').innerHTML = rc.length && !last.left ? `<h3>留给下一代</h3><p class="note">你这一辈子，能留下一样东西，一代代传下去。</p><div class="relics">${rc.map((r) => `<button class="relic" data-relic="${r}"><span class="nm">${RELICS[r].name}</span><span class="ds">${RELICS[r].desc}</span></button>`).join('')}</div>`
+      : last.left ? `<p class="note">你留下了${RELICS[last.left].name}。</p>` : '';
     $('e-will').textContent = meta.fallen ? '青崖派 · 散了' : '遗命 · 传位于';
     if (meta.fallen) {
       $('heirs').innerHTML = `<button class="heir" data-new="1"><span class="nm">重立山门</span><span class="ds">另起一座青崖派，从头再来。前面这些掌门，只留在这张名录里。</span></button>`;
@@ -408,6 +418,15 @@ import { AFTER, EXTRA } from './content.js';
     $('end').scrollTop = 0;
   }
 
+  $('e-relic').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-relic]');
+    if (!b) return;
+    leaveRelic(meta, b.dataset.relic);
+    save();
+    const y = $('end').scrollTop;
+    showEnd();
+    $('end').scrollTop = y;
+  });
   $('heirs').addEventListener('click', (e) => {
     const b = e.target.closest('.heir');
     if (!b || !meta.pending) return;

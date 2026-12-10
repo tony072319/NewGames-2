@@ -531,12 +531,12 @@ export const CARDS = [
 
 // 可能接班的弟子。gift 资质（讲道时修为长得快慢），fx 是接任时的开局偏向，need 需要的记号，not 有这个记号就不能接班。
 export const HEIRS = {
-  shen: { gift: 1, name: '沈砚', title: '大弟子', desc: '老成持重，弟子们服他；就是不会算账。', age: 34, realm: 0, x: 35, fx: { p: 4, l: -10, d: 6 } },
-  heng: { gift: 1, name: '阿蘅', title: '小师妹', desc: '心软爱笑，满山的人都疼她；江湖上没人听过她的名字。', age: 22, realm: 0, x: 15, fx: { p: 6, m: -8, d: 10 }, not: ['heng_wed'] },
-  lu: { gift: 1.3, name: '陆青', title: '二弟子', desc: '剑快，脾气也快。名声在外，人缘一般。', age: 29, realm: 0, x: 45, fx: { m: 8, p: -4, d: -4 } },
-  xie: { gift: 1.3, name: '谢孤', title: '魔修之徒', desc: '血衣客留下的孩子，刀比话快。弟子们怕他，也敬他。', age: 24, realm: 0, x: 50, fx: { m: -10, d: -10, l: 10 }, need: 'c_took_xie' },
-  song: { gift: 1, name: '松月', title: '青松观之女', desc: '青松观观主的独女，带着半个青松观投了青崖。外人服她，自家弟子未必。', age: 26, realm: 0, x: 40, fx: { m: 10, p: 8 }, need: 'c_songyue' },
-  man: { gift: 1.6, name: '小满', title: '天生灵根', desc: '年纪轻轻已经筑基，可师兄师姐们都不太服他。', age: 17, realm: 1, x: 5, fx: { p: -4, m: 5, d: -5 }, need: 'kept_genius' },
+  shen: { dao: 'ren', gift: 1, name: '沈砚', title: '大弟子', desc: '老成持重，弟子们服他；就是不会算账。', age: 34, realm: 0, x: 35, fx: { p: 4, l: -10, d: 6 } },
+  heng: { dao: 'ren', gift: 1, name: '阿蘅', title: '小师妹', desc: '心软爱笑，满山的人都疼她；江湖上没人听过她的名字。', age: 22, realm: 0, x: 15, fx: { p: 6, m: -8, d: 10 }, not: ['heng_wed'] },
+  lu: { dao: 'ying', gift: 1.3, name: '陆青', title: '二弟子', desc: '剑快，脾气也快。名声在外，人缘一般。', age: 29, realm: 0, x: 45, fx: { m: 8, p: -4, d: -4 } },
+  xie: { dao: 'ying', gift: 1.3, name: '谢孤', title: '魔修之徒', desc: '血衣客留下的孩子，刀比话快。弟子们怕他，也敬他。', age: 24, realm: 0, x: 50, fx: { m: -10, d: -10, l: 10 }, need: 'c_took_xie' },
+  song: { dao: 'jing', gift: 1, name: '松月', title: '青松观之女', desc: '青松观观主的独女，带着半个青松观投了青崖。外人服她，自家弟子未必。', age: 26, realm: 0, x: 40, fx: { m: 10, p: 8 }, need: 'c_songyue' },
+  man: { dao: 'yin', gift: 1.6, name: '小满', title: '天生灵根', desc: '年纪轻轻已经筑基，可师兄师姐们都不太服他。', age: 17, realm: 1, x: 5, fx: { p: -4, m: 5, d: -5 }, need: 'kept_genius' },
 };
 
 // 没有合适的亲传弟子时，从外门弟子里挑

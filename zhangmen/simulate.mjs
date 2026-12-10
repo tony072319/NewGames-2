@@ -1,6 +1,6 @@
 // 自动玩很多代掌门：平均在位几年、修到什么境界、怎么死的、哪些卡没出现过。
 // 用法：node zhangmen/simulate.mjs 2000
-import { newReign, newMeta, choose, startYear, advance, nextYear, pickPair, prepState, goalOptions, setGoals, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME } from './engine.js';
+import { newReign, newMeta, choose, startYear, advance, nextYear, pickPair, prepState, goalOptions, setGoals, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic } from './engine.js';
 import { CARDS as RAW, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 
@@ -120,7 +120,7 @@ for (const [name, P] of Object.entries(players)) {
   const deaths = {};
   const realms = [0, 0, 0, 0];
   const seen = {};
-  let ups = 0, falls = 0, lines = 0, goals = 0, reigns = 0, picks = 0, pairs = 0, quiet = 0, winters = 0;
+  let ups = 0, falls = 0, lines = 0, goals = 0, reigns = 0, picks = 0, pairs = 0, quiet = 0, winters = 0, echoes = 0, worlds = 0;
   const daos = {};
   for (let i = 0; i < N / LINE; i++) {
     lines++;
@@ -134,6 +134,8 @@ for (const [name, P] of Object.entries(players)) {
         if (s.quiet) { quiet += s.quiet.years; s.quiet = null; }
         if (s.pair) { pairs++; pickPair(s, P.pair(s), meta, HEIRS, rng); }
         if (s.card) {
+          if (s.card.echo) echoes++;
+          if (s.card.world && s.card.step === 0) worlds++;
           seen[s.card.id] = (seen[s.card.id] || 0) + 1;
           picks++;
           choose(s, P.pick(s, meta), rng, meta, HEIRS);
@@ -151,6 +153,7 @@ for (const [name, P] of Object.entries(players)) {
       if (s.over === 'up') ups++;
       const cands = candidates(s, meta, HEIRS, OUTER, rng);
       close(s, meta, cands);
+      { const rc = relicChoices(meta); if (rc.length) leaveRelic(meta, rc[Math.floor(rng() * rc.length)]); }
       if (meta.fallen) { falls++; break; }
       s = newReign(cands[0], meta);
     }
@@ -161,6 +164,7 @@ for (const [name, P] of Object.entries(players)) {
   console.log(`\n【${name}】${n} 任掌门，平均在位 ${(years.reduce((a, b) => a + b, 0) / n).toFixed(1)} 年，中位数 ${years[n >> 1]}，最长 ${years[n - 1]}；每任平均做成 ${(goals / reigns).toFixed(2)} 个目标`);
   console.log(`门派：${lines} 座青崖派里，${falls} 座在十代以内散了`);
   console.log(`节奏：每任平均批 ${(picks / reigns).toFixed(0)} 张帖子（其中 ${(pairs / reigns).toFixed(0)} 次两张挑一张），看 ${(winters / reigns).toFixed(0)} 个冬天，一晃而过的太平年占 ${((quiet / years.reduce((a, b) => a + b, 1)) * 100).toFixed(0)}%`);
+  console.log(`每任平均：伏笔回响 ${(echoes / reigns).toFixed(1)} 回，江湖大事 ${(worlds / reigns).toFixed(2)} 回`);
   console.log('道：', Object.entries(daos).map(([k, v]) => `${DAO_NAME[k] || '无'} ${pct(v)}`).join('  '));
   console.log('境界：', REALMS.map((r, i) => `${r.name} ${pct(realms[i])}`).join('  '), ` 飞升 ${pct(ups)}`);
   console.log('死法：', Object.entries(deaths).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${ENDINGS[k]?.title || k} ${pct(v)}`).join('  '));

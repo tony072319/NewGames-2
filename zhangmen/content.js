@@ -4,6 +4,7 @@ export const AFTER = {
   "left": {
    "after": "你翻了一夜账本，在一叠欠条底下翻出一张没人认领的存单，又在米仓夹墙里摸出一小袋碎灵石。钱伯揉着眼睛笑：“老掌门藏东西，就爱藏这种地方。”",
    "kind": "money",
+   "dao": "jing",
    "fx": {
     "l": 6
    },
@@ -12,16 +13,22 @@ export const AFTER = {
   "right": {
    "after": "你在灵前跪到天亮，香灰落了一袖子。弟子们起来做早课，看见你还在，没人说话，只是一个接一个跪在了你身后。",
    "kind": "people",
+   "dao": "ren",
    "fx": {
     "d": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "老掌门坐化，接过掌门令",
+   "heart": "抽屉里的欠条有一半是钱伯替老掌门签的字，他怕你一翻账本，头一个就要问他。"
   }
  },
  "open2": {
   "left": {
    "after": "账本比上回更薄了。你一页页对过去，从几笔前任没来得及收的旧账里抠出一点灵石。钱伯在旁边拨着算盘，拨着拨着，手就不抖了。",
    "kind": "money",
+   "dao": "jing",
    "fx": {
     "l": 5
    },
@@ -30,10 +37,15 @@ export const AFTER = {
   "right": {
    "after": "你给前任上了三炷香，又把灵位前的香灰擦干净。弟子们远远看着，有人小声说：“还是老样子。”第二天早课，一个都没迟到。",
    "kind": "people",
+   "dao": "ren",
    "fx": {
     "m": 2
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "前任新丧，再接掌门令",
+   "heart": "钱伯这回没打算劝，他早把自己的棺材本悄悄放进了库房，只是没往账上记。"
   }
  },
  "inherit": {
@@ -47,6 +59,7 @@ export const AFTER = {
      "m": -3
     }
    },
+   "dao": "ren",
    "fx": {
     "l": -10,
     "m": 7
@@ -63,11 +76,16 @@ export const AFTER = {
      "d": -3
     }
    },
+   "dao": "ying",
    "fx": {
     "m": 5,
     "d": -3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "接下前任的人情和旧仇",
+   "heart": "钱伯理账时撕掉了一页，记的是前任欠青松观的一笔，他觉得这笔不该落到你头上。"
   }
  },
  "grave": {
@@ -81,6 +99,7 @@ export const AFTER = {
      "m": -2
     }
    },
+   "dao": "ren",
    "fx": {
     "l": -8,
     "m": 2
@@ -97,11 +116,16 @@ export const AFTER = {
      "m": -4
     }
    },
+   "dao": "jing",
    "fx": {
     "l": 4,
     "m": -2
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "前任清明大祭还是简办",
+   "heart": "守墓弟子守了三年坟，平日没人跟他说话。他想大祭，是想那一天山上总有人记得他。"
   }
  },
  "tax": {
@@ -115,6 +139,7 @@ export const AFTER = {
      "m": -2
     }
    },
+   "dao": "ren",
    "fx": {
     "m": 8,
     "l": -4
@@ -133,11 +158,17 @@ export const AFTER = {
     }
    },
    "kind": "people",
+   "seed": "e_tax_collected",
+   "dao": "ying",
    "fx": {
     "l": 12,
     "m": -8
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "催讨山下七村的供奉",
+   "heart": "七个村子里有三个交得起，只是看别村不交也跟着拖。钱伯心里有数，没好意思点名。"
   }
  },
  "debt": {
@@ -151,6 +182,8 @@ export const AFTER = {
      "d": -3
     }
    },
+   "seed": "e_sword_sold",
+   "dao": "jing",
    "fx": {
     "m": -4,
     "d": -3
@@ -166,11 +199,16 @@ export const AFTER = {
      "l": -16
     }
    },
+   "dao": "ren",
    "fx": {
     "l": -14,
     "m": 2
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "当铺催赎老掌门的剑",
+   "heart": "刘掌柜早有买家出了两百，他来问你，是想先探探这把剑在青崖派心里值几个钱。"
   }
  },
  "loan": {
@@ -184,6 +222,7 @@ export const AFTER = {
      "l": -3
     }
    },
+   "dao": "yin",
    "fx": {
     "x": 3
    },
@@ -192,10 +231,15 @@ export const AFTER = {
   "right": {
    "after": "三百灵石装了满满两箱，抬上山时弟子们都出来看，灶房当天就添了荤菜。钱伯在借据上按了手印，把那张纸锁进抽屉最底下，一整晚没睡踏实。",
    "kind": "money",
+   "dao": "jing",
    "fx": {
     "l": 20
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "当铺上门放贷三百",
+   "heart": "刘掌柜图的不是利钱，是哪天青崖派还不上，好拿债逼你把山脚那片地抵给他。"
   }
  },
  "loan_due": {
@@ -209,6 +253,7 @@ export const AFTER = {
      "m": -12
     }
    },
+   "dao": "jing",
    "fx": {
     "m": -10
    },
@@ -217,10 +262,15 @@ export const AFTER = {
   "right": {
    "after": "库房搬空了大半，四百灵石一块一块数给刘掌柜。他把借据撕了扔在地上：“掌门爽快，下回还找小号。”钱伯弯腰把碎纸捡起来，扔进了灶膛。",
    "kind": "money",
+   "dao": "ren",
    "fx": {
     "l": -24
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "当铺带打手上门讨债",
+   "heart": "那四个打手是从码头临时雇的，一天三十文。真要动起手来，刘掌柜比你还怕。"
   }
  },
  "mine": {
@@ -235,6 +285,7 @@ export const AFTER = {
      "x": -2
     }
    },
+   "dao": "yin",
    "fx": {
     "l": 6,
     "x": -2
@@ -253,12 +304,17 @@ export const AFTER = {
     }
    },
    "kind": "people",
+   "dao": "jing",
    "fx": {
     "l": 18,
     "p": -2,
     "x": -4
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "后山挖出一条细灵脉",
+   "heart": "这条脉越往下越细，挖矿的弟子估摸撑死十来年。他没说，怕掌门听了就没了兴致。"
   }
  },
  "market": {
@@ -272,6 +328,7 @@ export const AFTER = {
      "x": 1
     }
    },
+   "dao": "yin",
    "fx": {
     "x": 5,
     "l": -2
@@ -289,12 +346,17 @@ export const AFTER = {
      "m": -4
     }
    },
+   "dao": "jing",
    "fx": {
     "l": 12,
     "x": -6,
     "m": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "胡商想在山门外摆集",
+   "heart": "商队里夹着几箱来路不明的皮货。胡商要的不是集市，是一块官差不敢上来查的地方。"
   }
  },
  "drought": {
@@ -309,6 +371,7 @@ export const AFTER = {
      "d": -3
     }
    },
+   "dao": "jing",
    "fx": {
     "l": 4,
     "p": -3,
@@ -325,10 +388,15 @@ export const AFTER = {
      "l": -16
     }
    },
+   "dao": "ren",
    "fx": {
     "l": -14
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "大旱歉收，账上亏空",
+   "heart": "灵田歉收一半怪天旱，一半怪看水渠的弟子去年偷懒没修，这话还没人敢报上来。"
   }
  },
  "rich": {
@@ -342,6 +410,7 @@ export const AFTER = {
      "p": -2
     }
    },
+   "dao": "ren",
    "fx": {
     "l": -20,
     "d": 4
@@ -358,6 +427,7 @@ export const AFTER = {
      "m": -6
     }
    },
+   "dao": "jing",
    "fx": {
     "l": -8,
     "m": -6
@@ -365,6 +435,8 @@ export const AFTER = {
    "v2": true
   },
   "_card": {
+   "brief": "库房灵石堆到了廊下",
+   "heart": "钱伯发现廊下的灵石每夜少一两块，还没查出是谁，所以先想着把库房修严实些。",
    "req": {
     "v": {
      "l": [
@@ -387,6 +459,7 @@ export const AFTER = {
      "x": -3
     }
    },
+   "dao": "jing",
    "fx": {
     "l": 14,
     "m": -6,
@@ -406,6 +479,7 @@ export const AFTER = {
     }
    },
    "kind": "mind",
+   "dao": "ren",
    "fx": {
     "l": 6,
     "m": -3,
@@ -415,6 +489,8 @@ export const AFTER = {
    "v2": true
   },
   "_card": {
+   "brief": "米只够三天，要当铜钟",
+   "heart": "钱伯提铜钟是想激你一下。他床底下还压着半袋米，打算留到最后几天再拿出来。",
    "req": {
     "v": {
      "l": [
@@ -437,6 +513,7 @@ export const AFTER = {
      "m": -5
     }
    },
+   "dao": "jing",
    "fx": {
     "l": 12,
     "x": -5
@@ -453,11 +530,16 @@ export const AFTER = {
      "l": -3
     }
    },
+   "dao": "ren",
    "fx": {
     "m": 7,
     "l": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "香客花钱求掌门摸顶",
+   "heart": "开口的是县里的富户，知客弟子已经收了他一份茶钱。这事办不成，钱得退回去。"
   }
  },
  "escort": {
@@ -471,6 +553,7 @@ export const AFTER = {
      "m": -4
     }
    },
+   "dao": "yin",
    "fx": {
     "l": -2
    },
@@ -489,10 +572,15 @@ export const AFTER = {
     }
    },
    "kind": "fight",
+   "dao": "jing",
    "fx": {
     "l": 15
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "镖局请弟子护镖过黑松岭",
+   "heart": "前年死在黑松岭的是赵镖头的亲弟弟。他借青崖派的人，一半是想顺路去收尸骨。"
   }
  },
  "pills_sell": {
@@ -506,6 +594,7 @@ export const AFTER = {
      "l": -2
     }
    },
+   "dao": "yin",
    "fx": {
     "x": 4,
     "l": -2
@@ -522,12 +611,17 @@ export const AFTER = {
      "m": -10
     }
    },
+   "dao": "jing",
    "fx": {
     "l": 13,
     "m": -5,
     "d": -2
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "丹药挂青崖的招牌出售",
+   "heart": "葛老想卖，是想让人知道他的丹还有人要。药铺掌柜却早打算往里掺别家的货。"
   }
  },
  "legacy": {
@@ -542,6 +636,7 @@ export const AFTER = {
      "d": -2
     }
    },
+   "dao": "jing",
    "fx": {
     "l": 18,
     "x": -4
@@ -551,17 +646,23 @@ export const AFTER = {
   "right": {
    "after": "你把地契和信原样放回木匣，供在祖师堂老掌门的灵位旁。那晚打坐，心里格外安稳。弟子们知道了，都说：“老掌门在天上看着呢。”",
    "kind": "mind",
+   "dao": "ren",
    "fx": {
     "x": 6,
     "d": 4
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "老掌门遗下地契和残信",
+   "heart": "信没写完，是老掌门写到一半咳了血。地契里有一块，是他年轻时被赶出来的祖宅。"
   }
  },
  "deeds": {
   "left": {
    "after": "你在文书上落了印，王县令当场点清了地价。河堤开工那天，县里在堤头立了块碑，碑上让地的人家里，也刻着青崖派的名字。",
    "kind": "money",
+   "dao": "jing",
    "fx": {
     "l": 20,
     "m": 4
@@ -571,12 +672,17 @@ export const AFTER = {
   "right": {
    "after": "你把地契交给县里，分文不取，还派弟子下山帮着打了几天夯。河堤修成那年发大水，下游一个村子都没淹。百姓抬着一块匾上山，上面写着“护佑一方”。",
    "kind": "talk",
+   "dao": "ren",
    "fx": {
     "m": 12,
     "l": -2,
     "d": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "县令要收老掌门的地修堤",
+   "heart": "一亩八十是朝廷给的价，到王县令手里要扣二十。你若白送出去，他就扣不着了。"
   }
  },
  "harvest": {
@@ -590,6 +696,7 @@ export const AFTER = {
      "m": -5
     }
    },
+   "dao": "jing",
    "fx": {
     "l": 12,
     "m": -2
@@ -606,11 +713,16 @@ export const AFTER = {
      "m": -2
     }
    },
+   "dao": "ren",
    "fx": {
     "l": 5,
     "m": 7
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "山下村民挑粮上山谢恩",
+   "heart": "这些粮是里正挨家凑的，有两户交的是口粮。他非要你收，是怕仙师哪天不护村了。"
   }
  },
  "cave": {
@@ -624,6 +736,7 @@ export const AFTER = {
      "m": -2
     }
    },
+   "dao": "jing",
    "fx": {
     "l": 14
    },
@@ -639,11 +752,16 @@ export const AFTER = {
      "m": -2
     }
    },
+   "dao": "ren",
    "fx": {
     "l": 4,
     "m": 2
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "后山古洞里得一匣灵石",
+   "heart": "骸骨衣襟上绣着青崖派的旧纹，是三百年前出走的一位长老，名字早从谱上抹了。"
   }
  },
  "recruit": {
@@ -658,6 +776,7 @@ export const AFTER = {
      "d": -8
     }
    },
+   "dao": "jing",
    "fx": {
     "l": 3,
     "m": -8,
@@ -676,6 +795,8 @@ export const AFTER = {
      "m": 2
     }
    },
+   "seed": "e_refugee_kids",
+   "dao": "ren",
    "fx": {
     "p": 12,
     "l": -12,
@@ -683,6 +804,10 @@ export const AFTER = {
     "d": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "收不收逃荒来的孩子",
+   "heart": "这些孩子是一个村的，大人都饿死在路上。最大的那个跪在最前头，一路教小的磕头。"
   }
  },
  "pill": {
@@ -695,6 +820,7 @@ export const AFTER = {
      "x": -4
     }
    },
+   "dao": "ren",
    "fx": {
     "x": -4,
     "d": 4
@@ -711,11 +837,16 @@ export const AFTER = {
      "d": -4
     }
    },
+   "dao": "yin",
    "fx": {
     "x": 18,
     "d": -4
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "九颗凝元丹怎么分",
+   "heart": "这炉丹真正成了的只有七颗，另两颗葛老心里没底，分给弟子前想先悄悄挑出来。"
   }
  },
  "bribe": {
@@ -731,6 +862,7 @@ export const AFTER = {
      "d": -4
     }
    },
+   "dao": "yin",
    "fx": {
     "l": 3,
     "d": -4
@@ -740,17 +872,23 @@ export const AFTER = {
   "right": {
    "after": "你在演武场当众宣了罚，大师兄跪了一个时辰，收的孝敬一块块退给外门弟子。外门弟子捧着灵石，眼睛都亮了。陆青站在人群里，腰板挺得笔直。",
    "kind": "people",
+   "dao": "ying",
    "fx": {
     "m": 3,
     "d": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "陆青告发沈砚收孝敬",
+   "heart": "陆青说的是实话，可他忍到今天才说，是因为上个月沈砚没让他带队下山。"
   }
  },
  "shen_grudge": {
   "left": {
    "after": "沈砚当天就收拾了铺盖，背着一把剑去了后山，走到山门口站了一会儿，没回头。山上一下子清静了。弟子们夜里小声说：“大师兄走了，往后谁管我们？”",
    "kind": "mind",
+   "dao": "yin",
    "fx": {
     "x": 3
    },
@@ -766,17 +904,23 @@ export const AFTER = {
      "m": -2
     }
    },
+   "dao": "ren",
    "fx": {
     "x": -4,
     "m": 2
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "沈砚受罚后求去守后山",
+   "heart": "沈砚收的孝敬一块没花，全托人带给山下的老娘治病。他宁可去后山，也不想让人知道。"
   }
  },
  "shen_return": {
   "left": {
    "after": "你当着全派的面，把大弟子的腰牌重新挂回沈砚身上。那张雪狼皮钉在山门上，山下猎户都跑来看。弟子们围着沈砚问后山的事，他只笑了笑：“冷。”",
    "kind": "people",
+   "dao": "ren",
    "fx": {
     "m": 6,
     "p": 2
@@ -794,12 +938,17 @@ export const AFTER = {
      "d": -3
     }
    },
+   "dao": "ying",
    "fx": {
     "l": -6,
     "m": 8,
     "d": -2
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "沈砚斩了雪狼妖回山",
+   "heart": "前两年他天天想下山回来，没走，是怕你以为他认输了。雪狼妖是他第三年才斩的。"
   }
  },
  "shen_travel": {
@@ -813,6 +962,7 @@ export const AFTER = {
      "m": -2
     }
    },
+   "dao": "ren",
    "fx": {
     "p": -1,
     "m": 5
@@ -829,8 +979,13 @@ export const AFTER = {
      "d": -2
     }
    },
+   "dao": "jing",
    "fx": {},
    "v2": true
+  },
+  "_card": {
+   "brief": "沈砚请下山历练三年",
+   "heart": "他的剑法卡在一处三年没动，怕再待下去，这辈子就只是个大师兄了。"
   }
  },
  "runaway": {
@@ -844,6 +999,7 @@ export const AFTER = {
      "l": -6
     }
    },
+   "dao": "yin",
    "fx": {
     "p": -5,
     "l": 3
@@ -862,10 +1018,15 @@ export const AFTER = {
     }
    },
    "kind": "people",
+   "dao": "ying",
    "fx": {
     "m": -5
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "五个弟子连夜下了山",
+   "heart": "那五个人把这月的月例原封不动压在铺盖底下。他们不是嫌穷，是在山上看不到出路。"
   }
  },
  "rain": {
@@ -879,6 +1040,7 @@ export const AFTER = {
      "p": -1
     }
    },
+   "dao": "ying",
    "fx": {
     "x": 3
    },
@@ -894,10 +1056,15 @@ export const AFTER = {
      "m": -3
     }
    },
+   "dao": "ren",
    "fx": {
     "x": -2
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "下雨天练不练剑",
+   "heart": "阿蘅其实不怕雨。她是想趁放假去山下赶庙会，已经跟两个师姐约好了。"
   }
  },
  "peach": {
@@ -910,6 +1077,7 @@ export const AFTER = {
      "d": -4
     }
    },
+   "dao": "yin",
    "fx": {
     "d": -2
    },
@@ -924,12 +1092,17 @@ export const AFTER = {
      "l": -6
     }
    },
+   "dao": "ren",
    "fx": {
     "x": 4,
     "l": -3,
     "d": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "陪阿蘅去看桃花",
+   "heart": "阿蘅在最大那棵桃树下埋了一坛酒，说好等你哪天不当掌门了，再一起挖出来。"
   }
  },
  "heng_cake": {
@@ -943,6 +1116,7 @@ export const AFTER = {
      "d": -2
     }
    },
+   "dao": "yin",
    "fx": {
     "x": 4
    },
@@ -957,17 +1131,23 @@ export const AFTER = {
      "x": -3
     }
    },
+   "dao": "ren",
    "fx": {
     "x": -2,
     "d": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "尝阿蘅做的桂花糕",
+   "heart": "这是她做的第七碟。前六碟都烧糊了，她趁天黑偷偷倒给了后山的野狗。"
   }
  },
  "heng_wed": {
   "left": {
    "after": "出嫁那天，弟子们从山门一直送到镇口。阿蘅穿着红衣裳，走几步就回头看一眼。临上轿前，她把一包桂花糕塞进你手里：“往后没人给你做了，省着吃。”",
    "kind": "people",
+   "dao": "ren",
    "fx": {
     "p": -1,
     "m": 4,
@@ -985,10 +1165,15 @@ export const AFTER = {
      "m": -5
     }
    },
+   "dao": "jing",
    "fx": {
     "d": -4
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "阿蘅来问该不该嫁人",
+   "heart": "阿蘅连那教书先生的面都还没见过。她来问你，只是想听你开口留她一句。"
   }
  },
  "council": {
@@ -1002,6 +1187,7 @@ export const AFTER = {
      "p": -5
     }
    },
+   "dao": "ying",
    "fx": {
     "x": 3,
     "p": -2,
@@ -1020,6 +1206,7 @@ export const AFTER = {
      "p": -2
     }
    },
+   "dao": "yin",
    "fx": {
     "l": -6,
     "m": 3
@@ -1027,6 +1214,8 @@ export const AFTER = {
    "v2": true
   },
   "_card": {
+   "brief": "弟子联名请设长老会",
+   "heart": "起头联名的是两个老执事，他们真正想要的，是往后库房的钥匙也归长老会管。",
    "req": {
     "v": {
      "p": [
@@ -1048,6 +1237,7 @@ export const AFTER = {
      "d": -3
     }
    },
+   "dao": "yin",
    "fx": {
     "x": 4,
     "d": 2
@@ -1064,12 +1254,15 @@ export const AFTER = {
      "d": -3
     }
    },
+   "dao": "jing",
    "fx": {
     "l": -12
    },
    "v2": true
   },
   "_card": {
+   "brief": "阿蘅报信有人背后议论",
+   "heart": "柴房里说得最响的，是那年你从雪地里捡回来的孩子。阿蘅听出了他的声音，没敢说。",
    "req": {
     "v": {
      "p": [
@@ -1092,6 +1285,7 @@ export const AFTER = {
      "d": -3
     }
    },
+   "dao": "ying",
    "fx": {
     "x": 3
    },
@@ -1106,16 +1300,22 @@ export const AFTER = {
      "m": -4
     }
    },
+   "dao": "ren",
    "fx": {
     "m": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "沈砚劝早定接班的人",
+   "heart": "沈砚不是想当掌门。他夜里听见你咳嗽，咳得跟老掌门最后那一年一模一样。"
   }
  },
  "genius": {
   "left": {
    "after": "天衍宗的人把银票收回袖子里，冷笑一声走了。小满躲在门后全听见了，那天晚上偷偷把自己的那碗饭省下一半，端到你门口。灶房为了给他补身子，多买了几斤肉。",
    "kind": "people",
+   "dao": "ren",
    "fx": {
     "l": -4,
     "d": 5,
@@ -1135,6 +1335,8 @@ export const AFTER = {
      "d": -8
     }
    },
+   "seed": "e_sold_genius",
+   "dao": "jing",
    "fx": {
     "l": 25,
     "p": -1,
@@ -1142,6 +1344,10 @@ export const AFTER = {
     "d": -8
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "天衍宗出千石买小满",
+   "heart": "这话是葛老替天衍宗传的，他收了人家一株老参。可一转过身，他又盼着你不卖。"
   }
  },
  "genius2": {
@@ -1154,6 +1360,7 @@ export const AFTER = {
      "x": -2
     }
    },
+   "dao": "ying",
    "fx": {
     "x": 4
    },
@@ -1169,12 +1376,17 @@ export const AFTER = {
      "l": -10
     }
    },
+   "dao": "ren",
    "fx": {
     "m": 10,
     "l": -8,
     "p": 2
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "小满筑基来报喜",
+   "heart": "小满跑来之前，先去祖师堂磕了三个头，小声跟祖师说：我替掌门争气了。"
   }
  },
  "man_ask": {
@@ -1188,6 +1400,7 @@ export const AFTER = {
      "m": -2
     }
    },
+   "dao": "ren",
    "fx": {
     "d": 3
    },
@@ -1203,10 +1416,15 @@ export const AFTER = {
      "d": -2
     }
    },
+   "dao": "yin",
    "fx": {
     "x": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "小满问自己是不是捡来的",
+   "heart": "说这话的是他最要好的师兄。小满不是来告状的，他就想听你亲口说一句。"
   }
  },
  "lu_duel": {
@@ -1220,6 +1438,7 @@ export const AFTER = {
      "l": -3
     }
    },
+   "dao": "yin",
    "fx": {
     "m": -6
    },
@@ -1235,10 +1454,15 @@ export const AFTER = {
     }
    },
    "kind": "fight",
+   "dao": "ying",
    "fx": {
     "m": 10
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "陆青请命去会青松观",
+   "heart": "人家说的花架子，指的其实是陆青自己的剑。他咽不下的是这口气，不是门派的脸面。"
   }
  },
  "lu_sword": {
@@ -1251,6 +1475,7 @@ export const AFTER = {
      "m": -3
     }
    },
+   "dao": "ren",
    "fx": {
     "m": 6
    },
@@ -1265,10 +1490,15 @@ export const AFTER = {
      "d": -3
     }
    },
+   "dao": "yin",
    "fx": {
     "x": 4
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "陆青请给新剑招赐名",
+   "heart": "这一式是照着你当年救他那一剑琢磨出来的。他不好意思说，只盼你自己认得出。"
   }
  },
  "hunt": {
@@ -1282,6 +1512,7 @@ export const AFTER = {
      "l": -3
     }
    },
+   "dao": "ren",
    "fx": {},
    "v2": true
   },
@@ -1297,11 +1528,16 @@ export const AFTER = {
     }
    },
    "kind": "fight",
+   "dao": "ying",
    "fx": {
     "l": 14,
     "m": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "陆青要去猎铁背熊",
+   "heart": "陆青想要的不是那二百灵石。葛老说过，熊胆入药能压住他那咳了好几年的喘。"
   }
  },
  "county": {
@@ -1316,6 +1552,7 @@ export const AFTER = {
     }
    },
    "kind": "fight",
+   "dao": "ren",
    "fx": {
     "m": 10
    },
@@ -1331,12 +1568,18 @@ export const AFTER = {
      "d": -3
     }
    },
+   "seed": "e_county_haggle",
+   "dao": "jing",
    "fx": {
     "l": 12,
     "m": -6,
     "d": -3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "县令上山请除妖",
+   "heart": "王县令带了五十两银子，藏在轿子里没拿出来。他想先看你肯不肯白干，再定给不给。"
   }
  },
  "plague": {
@@ -1351,6 +1594,8 @@ export const AFTER = {
      "d": -6
     }
    },
+   "seed": "e_plague_shut",
+   "dao": "yin",
    "fx": {
     "m": -14,
     "d": -6
@@ -1368,12 +1613,17 @@ export const AFTER = {
      "d": 2
     }
    },
+   "dao": "ren",
    "fx": {
     "m": 14,
     "l": -14,
     "d": 4
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "镇上瘟疫，开不开药库",
+   "heart": "瘟疫是从镇东那口井起的，郎中已经猜到了。可井是县令家修的，他不敢说。"
   }
  },
  "duel": {
@@ -1387,6 +1637,7 @@ export const AFTER = {
      "x": -2
     }
    },
+   "dao": "yin",
    "fx": {
     "m": -10,
     "x": 3
@@ -1405,11 +1656,16 @@ export const AFTER = {
     }
    },
    "kind": "fight",
+   "dao": "ying",
    "fx": {
     "m": 14,
     "x": -6
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "青松观下战帖争集市",
+   "heart": "观主自己旧伤没好，下这战帖是硬撑门面。他打听过，青崖派这几年没人接得住三十招。"
   }
  },
  "marriage": {
@@ -1423,6 +1679,7 @@ export const AFTER = {
      "x": 2
     }
    },
+   "dao": "yin",
    "fx": {
     "x": 5,
     "m": -3
@@ -1439,11 +1696,16 @@ export const AFTER = {
      "l": -14
     }
    },
+   "dao": "jing",
    "fx": {
     "m": 8,
     "l": -10
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "青松观主上门提亲",
+   "heart": "观主的闺女未必看上了谁，是观主看上了青崖派山下那块集市的地契。"
   }
  },
  "bandit": {
@@ -1458,6 +1720,7 @@ export const AFTER = {
      "d": -3
     }
    },
+   "dao": "yin",
    "fx": {
     "m": -8,
     "d": -3
@@ -1476,12 +1739,17 @@ export const AFTER = {
     }
    },
    "kind": "fight",
+   "dao": "ying",
    "fx": {
     "m": 10,
     "p": -2,
     "x": -4
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "黑风寨劫了采买马车",
+   "heart": "黑风寨今年换了寨主，是早年被青崖派逐出的一个外门弟子，他认得青崖派的车。"
   }
  },
  "tournament": {
@@ -1494,6 +1762,7 @@ export const AFTER = {
      "m": -12
     }
    },
+   "dao": "yin",
    "fx": {
     "m": -8
    },
@@ -1510,11 +1779,16 @@ export const AFTER = {
     }
    },
    "kind": "fight",
+   "dao": "ying",
    "fx": {
     "m": 12,
     "l": -6
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "正道盟请去论剑大会",
+   "heart": "帖子本没写青崖派。是信使路过看山门破旧，顺手添上的，想看个热闹。"
   }
  },
  "storyteller": {
@@ -1528,6 +1802,7 @@ export const AFTER = {
      "x": -4
     }
    },
+   "dao": "yin",
    "fx": {
     "m": -10,
     "x": 3
@@ -1545,12 +1820,17 @@ export const AFTER = {
      "l": -3
     }
    },
+   "dao": "jing",
    "fx": {
     "m": 8,
     "x": -6,
     "p": 2
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "说书人编了个青崖剑仙",
+   "heart": "说书先生从没见过你。这些段子是从一个老香客嘴里听来的，香客讲的其实是老掌门。"
   }
  },
  "scorn": {
@@ -1565,6 +1845,7 @@ export const AFTER = {
     }
    },
    "kind": "fight",
+   "dao": "ying",
    "fx": {
     "m": 8,
     "x": -5
@@ -1581,6 +1862,7 @@ export const AFTER = {
      "l": -3
     }
    },
+   "dao": "ren",
    "fx": {
     "m": 4,
     "x": 4,
@@ -1588,6 +1870,10 @@ export const AFTER = {
     "d": 2
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "散修在山门口吐唾沫",
+   "heart": "这散修年轻时来青崖派拜过师，被当年的知客挡在门外，一直记恨到现在。"
   }
  },
  "spy": {
@@ -1601,6 +1887,8 @@ export const AFTER = {
      "l": -8
     }
    },
+   "seed": "e_spy_freed",
+   "dao": "jing",
    "fx": {
     "m": -6
    },
@@ -1617,12 +1905,17 @@ export const AFTER = {
      "d": -3
     }
    },
+   "dao": "ying",
    "fx": {
     "m": 8,
     "x": -4,
     "d": -4
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "抓到天衍宗的探子",
+   "heart": "那腰牌是捡来的。他其实是山下的猎户，被人雇来数一数青崖派有几口灶。"
   }
  },
  "zhuji_fame": {
@@ -1636,6 +1929,7 @@ export const AFTER = {
      "x": -2
     }
    },
+   "dao": "yin",
    "fx": {
     "m": -6,
     "x": 5
@@ -1653,6 +1947,7 @@ export const AFTER = {
      "x": -8
     }
    },
+   "dao": "jing",
    "fx": {
     "m": 10,
     "l": 8,
@@ -1660,6 +1955,10 @@ export const AFTER = {
     "p": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "结成道基，拜山的人多了",
+   "heart": "拜山的人一半是来看青崖派是不是真起来了，另一半是替各家门派来摸底的。"
   }
  },
  "jindan_call": {
@@ -1673,6 +1972,7 @@ export const AFTER = {
      "x": 2
     }
    },
+   "dao": "yin",
    "fx": {
     "m": -10,
     "x": 6
@@ -1690,18 +1990,24 @@ export const AFTER = {
      "x": -6
     }
    },
+   "dao": "jing",
    "fx": {
     "m": 14,
     "l": -10,
     "x": -6
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "正道盟请入长老席",
+   "heart": "除魔要各派出人出钱。长老席上多一个名字，盟主那里就多一份摊派。"
   }
  },
  "tianyan": {
   "left": {
    "after": "使者把茶喝完，站起身，掸了掸袍角：“掌门好气魄。”他走的时候又回头看了一眼灵田。消息传开，山下的人都说青崖派骨头硬。只有钱伯摇头：“他们记仇。”",
    "kind": "talk",
+   "dao": "ying",
    "fx": {
     "m": 8,
     "d": 3
@@ -1711,12 +2017,17 @@ export const AFTER = {
   "right": {
    "after": "你在盟约上落了印。当年秋天，三成的灵石装了车，由天衍宗的人押着下山。弟子们站在路边看着，没人说话。山下的人说起青崖派，从此都要加一句：“天衍宗养的。”",
    "kind": "money",
+   "dao": "jing",
    "fx": {
     "l": -12,
     "m": -8,
     "d": -4
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "天衍宗来逼签附庸约",
+   "heart": "天衍宗自家灵田去年遭了虫灾，宗主急着找地方补口粮，这份底气是硬撑出来的。"
   }
  },
  "ty_revenge": {
@@ -1731,6 +2042,7 @@ export const AFTER = {
      "d": -3
     }
    },
+   "dao": "yin",
    "fx": {
     "l": -14,
     "m": -6,
@@ -1741,11 +2053,16 @@ export const AFTER = {
   "right": {
    "after": "你的剑还没出鞘，弟子们已经把使者围住了。使者看了一圈，冷笑着退下山去：“好，好。”当晚，弟子们自发去加固山门，打铁铺连夜赶出了几十把刀。",
    "kind": "fight",
+   "dao": "ying",
    "fx": {
     "m": 12,
     "l": -6
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "天衍宗要强占灵脉",
+   "heart": "这回是使者自己请命来的。上次回去，他被宗主罚跪了三天，这口气要在你这儿找回来。"
   }
  },
  "ty_war": {
@@ -1759,6 +2076,7 @@ export const AFTER = {
      "p": -12
     }
    },
+   "dao": "yin",
    "fx": {
     "m": -12,
     "p": -6
@@ -1768,11 +2086,16 @@ export const AFTER = {
   "right": {
    "after": "大阵一开，青崖顶上亮了七天七夜，天衍宗的人一波一波撞上来，全被弹了回去。第八天他们撤了。库房也空了，可弟子们站在城垛上，一边哭一边笑，把嗓子都喊哑了。",
    "kind": "money",
+   "dao": "ying",
    "fx": {
     "l": -25,
     "m": 16
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "天衍宗围山，撤还是守",
+   "heart": "围山的人看着多，一半是天衍宗花钱雇来的散修，拿钱办事，见势不好就会先跑。"
   }
  },
  "ty_tribute": {
@@ -1786,6 +2109,7 @@ export const AFTER = {
      "d": -2
     }
    },
+   "dao": "yin",
    "fx": {
     "l": -14,
     "d": -2
@@ -1795,17 +2119,23 @@ export const AFTER = {
   "right": {
    "after": "你当着使者的面把盟约撕成两半。使者的脸白了又青，拂袖下山。那天晚上，弟子们在院子里点了篝火，喝了几坛酒，说青崖派总算又是自己的了。钱伯却一夜没合眼。",
    "kind": "talk",
+   "dao": "ying",
    "fx": {
     "m": 6,
     "d": 4
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "天衍宗要再加两成贡",
+   "heart": "加贡是使者自己的主意，多出的两成他要截下一半，宗主那边根本没开过这个口。"
   }
  },
  "ty_peace": {
   "left": {
    "after": "年轻宗主又上了一炷香，带着人下山了。山下的人都说，青崖派和天衍宗化干戈为玉帛，是件好事。可当年守过山的老弟子们在祠堂里坐了一夜，谁也不肯先说话。",
    "kind": "talk",
+   "dao": "ren",
    "fx": {
     "m": 8,
     "d": 4
@@ -1822,11 +2152,16 @@ export const AFTER = {
      "d": -2
     }
    },
+   "dao": "ying",
    "fx": {
     "m": -5,
     "d": 2
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "天衍宗新宗主上山议和",
+   "heart": "新宗主的父亲就死在当年那一仗里。他上这三炷香，是先替自己把这笔账放下了。"
   }
  },
  "xueyi": {
@@ -1840,6 +2175,7 @@ export const AFTER = {
      "d": -3
     }
    },
+   "dao": "yin",
    "fx": {
     "m": 4,
     "d": -3
@@ -1849,17 +2185,23 @@ export const AFTER = {
   "right": {
    "after": "你把他藏进后山柴房，三天没让人靠近。第四天一早人不见了，草堆上留着一袋灵石和一摊干了的血。没过几天，山下就有人说，看见个血人往青崖派后山去了。",
    "kind": "people",
+   "dao": "ren",
    "fx": {
     "l": 14,
     "m": -6
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "浑身是血的人求藏三天",
+   "heart": "他身上的血大半是别人的。追他的不是仇家，是正道盟的巡察使。"
   }
  },
  "xueyi2": {
   "left": {
    "after": "巡察使没再问，只在本子上写了几个字。“掌门的话，在下会带回去。”他走后，正道盟里开始有人说青崖派不干净。你一连几夜打坐，总听见那人翻墙的声音。",
    "kind": "talk",
+   "dao": "ren",
    "fx": {
     "m": -4,
     "x": -4,
@@ -1870,11 +2212,16 @@ export const AFTER = {
   "right": {
    "after": "你领巡察使进了后山。血衣客没有跑，只看着你笑了一下。正道盟的嘉奖帖子第二个月就到了；可那一笑你记了很久，打坐时总浮上来。有弟子背地里说，那袋灵石倒是收得心安。",
    "kind": "talk",
+   "dao": "yin",
    "fx": {
     "m": 12,
     "x": -4
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "正道盟巡察使来查魔修",
+   "heart": "巡察使早知道人在后山。他来问你，是想看青崖派肯不肯低头，好往上记一笔。"
   }
  },
  "xueyi3": {
@@ -1888,6 +2235,7 @@ export const AFTER = {
      "d": -4
     }
    },
+   "dao": "yin",
    "fx": {
     "x": 4,
     "m": 3,
@@ -1898,18 +2246,24 @@ export const AFTER = {
   "right": {
    "after": "你把册子锁进枕边的木匣。当夜只翻了一页，经脉里就像灌进一股热汤，一夜冲开两处关窍。可血衣客出山门时被人瞧见了，山下的话越传越难听。",
    "kind": "mind",
+   "dao": "jing",
    "fx": {
     "x": 22,
     "m": -10,
     "d": -8
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "血衣客送来一本血河经",
+   "heart": "这本经血衣客自己只练到第五层，再不敢往下翻。他送来，未必全是为了报恩。"
   }
  },
  "blood_book": {
   "left": {
    "after": "你在静室里坐了七天，一点一点把那股血气逼出来，吐了半盆黑血。功力退回了好几年前，人却清醒了。你把册子扔进丹炉，葛老问是什么，你没答。",
    "kind": "mind",
+   "dao": "yin",
    "fx": {
     "x": -20,
     "d": 8
@@ -1919,18 +2273,24 @@ export const AFTER = {
   "right": {
    "after": "你又翻开了第四页。气血翻涌，功力一日千里，眼睛却越来越红。弟子们来回事，站得离你越来越远。有个小弟子给你端茶，手一抖，洒了半桌。",
    "kind": "mind",
+   "dao": "ying",
    "fx": {
     "x": 20,
     "d": -8,
     "p": -2
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "练血河经练出了邪",
+   "heart": "经脉里爬的那东西会说话，头一句叫的是你的乳名，这名字你从没跟山上任何人提过。"
   }
  },
  "blood_deep": {
   "left": {
    "after": "你用剑柄敲碎了自己三处经脉，在地上滚了一夜。天亮开门，院里的弟子没有一个敢上前。最后是钱伯过来扶你起身：“回来了就好。”窗外那哭声的事，没人再提。",
    "kind": "mind",
+   "dao": "yin",
    "fx": {
     "x": -25,
     "d": 6,
@@ -1941,8 +2301,13 @@ export const AFTER = {
   "right": {
    "after": "",
    "kind": "mind",
+   "dao": "ying",
    "fx": {},
    "v2": true
+  },
+  "_card": {
+   "brief": "练血河经练得手上沾血",
+   "heart": "窗外哭的是守夜的小弟子。他看见了你，可谁也没告诉，天亮前把门口的血擦了。"
   }
  },
  "xueyi_grudge": {
@@ -1956,6 +2321,7 @@ export const AFTER = {
      "d": -3
     }
    },
+   "dao": "ying",
    "fx": {
     "m": 6,
     "d": -3
@@ -1965,18 +2331,24 @@ export const AFTER = {
   "right": {
    "after": "你把他领进了外门。少年头一个月不说话，第二个月开始抢着挑水劈柴，弟子们都护着他。山下却有人传，青崖派连魔头的徒弟都收，往后谁还敢送孩子上山。",
    "kind": "people",
+   "dao": "ren",
    "fx": {
     "p": 1,
     "m": -8,
     "d": 4
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "血衣客的徒弟上门问罪",
+   "heart": "那把锈刀是血衣客临刑前托人带给他的，刀柄里塞着张字条，写的是别报仇。"
   }
  },
  "lamp": {
   "left": {
    "after": "你拨了五个弟子、一袋盘缠，让他们沿后山一个洞一个洞地找。山上人手一下子紧了，留下的人活多了一倍，嘴上不说，吃饭时都闷着头。",
    "kind": "people",
+   "dao": "ren",
    "fx": {
     "l": -6
    },
@@ -1992,11 +2364,16 @@ export const AFTER = {
      "p": -2
     }
    },
+   "dao": "jing",
    "fx": {
     "x": -3,
     "d": -2
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "老祖的魂灯忽明忽暗",
+   "heart": "魂灯三个月前就开始晃了。守灯弟子怕挨骂，拿灯罩挡着，一直瞒到昨夜。"
   }
  },
  "lamp2": {
@@ -2011,6 +2388,7 @@ export const AFTER = {
      "m": -2
     }
    },
+   "dao": "jing",
    "fx": {
     "x": -3,
     "d": -5
@@ -2020,11 +2398,16 @@ export const AFTER = {
   "right": {
    "after": "你把库房翻了个底朝天，连祖师堂的铜香炉都押了出去，才凑够五百灵石。续命草送进洞府那夜，魂灯稳稳地亮了。弟子们说起这事，都说这个掌门认祖宗。",
    "kind": "money",
+   "dao": "ren",
    "fx": {
     "l": -25,
     "d": 4
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "花五百石给老祖续命",
+   "heart": "卖药的知道老祖等不起，一开口就翻了三倍。守灯弟子听出来了，却没敢还价。"
   }
  },
  "lamp3": {
@@ -2037,6 +2420,7 @@ export const AFTER = {
      "x": 12
     }
    },
+   "dao": "yin",
    "fx": {
     "x": 25
    },
@@ -2052,11 +2436,16 @@ export const AFTER = {
      "p": -3
     }
    },
+   "dao": "jing",
    "fx": {
     "m": 15,
     "p": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "老祖出洞，传功或坐镇",
+   "heart": "老祖那口真气已经不多。传给你，他自己就撑不过三年，这话他谁也不打算告诉。"
   }
  },
  "zu_bless": {
@@ -2069,6 +2458,7 @@ export const AFTER = {
      "x": 10
     }
    },
+   "dao": "yin",
    "fx": {
     "x": 25
    },
@@ -2083,11 +2473,16 @@ export const AFTER = {
      "m": -3
     }
    },
+   "dao": "ren",
    "fx": {
     "m": 5,
     "d": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "老祖出关来看新掌门",
+   "heart": "老祖已经记不清前任的模样了。他看你的根骨，其实是想从你脸上找一找上一个人。"
   }
  },
  "fox": {
@@ -2100,6 +2495,7 @@ export const AFTER = {
      "m": -5
     }
    },
+   "dao": "ying",
    "fx": {
     "m": 4
    },
@@ -2108,12 +2504,17 @@ export const AFTER = {
   "right": {
    "after": "第二天一早，牌坊下就摆了一坛酒。狐女抱着坛子喝了一口，眯起眼：“淡了，下回换好的。”小弟子们抢着去看她，山下却有人说，青崖派养起妖来了。",
    "kind": "talk",
+   "dao": "jing",
    "fx": {
     "l": -4,
     "m": -5,
     "d": 2
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "狐女要当护山灵兽",
+   "heart": "狐女是被北山的猎户撵出来的。她要的是一个能安心睡觉的地方，酒只是个说法。"
   }
  },
  "fox2": {
@@ -2127,6 +2528,7 @@ export const AFTER = {
      "l": -4
     }
    },
+   "dao": "jing",
    "fx": {
     "x": 3
    },
@@ -2142,11 +2544,16 @@ export const AFTER = {
      "m": -4
     }
    },
+   "dao": "ren",
    "fx": {
     "l": -8,
     "m": 4
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "狐女赶跑狼妖来讨酒",
+   "heart": "那狼妖是她的老相识，赶它走时她挨了一口，肩上的伤还没好，所以多要了一坛。"
   }
  },
  "fox_gen": {
@@ -2160,6 +2567,7 @@ export const AFTER = {
      "d": 2
     }
    },
+   "dao": "ren",
    "fx": {
     "l": -8,
     "d": 4
@@ -2169,11 +2577,16 @@ export const AFTER = {
   "right": {
    "after": "狐女把酒坛往坟头一放，站起身：“行，人走账清。”她走下山去，再没回来。弟子们扫牌坊时，在檐角找到一撮红毛。山下人说，青崖派总算跟妖物断了。",
    "kind": "talk",
+   "dao": "jing",
    "fx": {
     "m": 4,
     "d": -3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "狐女在前任坟头讨酒债",
+   "heart": "那两坛是前任临走前答应陪她喝的。她来讨账，其实是想找个人坐下来陪她喝一口。"
   }
  },
  "meditate": {
@@ -2187,6 +2600,7 @@ export const AFTER = {
      "l": -3
     }
    },
+   "dao": "ren",
    "fx": {
     "x": -6,
     "l": 5
@@ -2204,11 +2618,16 @@ export const AFTER = {
     }
    },
    "kind": "mind",
+   "dao": "yin",
    "fx": {
     "x": 14,
     "l": -4
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "想闭关却总有人敲门",
+   "heart": "敲门的事一半执事就能办，只是大家习惯了先找掌门，从没人想过替你挡一挡。"
   }
  },
  "demon": {
@@ -2222,6 +2641,7 @@ export const AFTER = {
      "d": -3
     }
    },
+   "dao": "yin",
    "fx": {
     "x": 6,
     "d": 4
@@ -2238,11 +2658,16 @@ export const AFTER = {
      "d": -8
     }
    },
+   "dao": "ying",
    "fx": {
     "x": 10,
     "d": -6
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "心魔夜里贴着耳朵说话",
+   "heart": "这声音说的也不全是假话：账上确有一笔对不上，只是那笔瞒着你的，是件好事。"
   }
  },
  "trance": {
@@ -2256,6 +2681,7 @@ export const AFTER = {
      "m": -4
     }
    },
+   "dao": "ren",
    "fx": {
     "x": -8,
     "m": 5
@@ -2273,11 +2699,16 @@ export const AFTER = {
      "d": -3
     }
    },
+   "dao": "yin",
    "fx": {
     "x": 12,
     "d": -3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "入定太久，险些忘了自己",
+   "heart": "你入定那几天，弟子们在门外轮流守着，谁都不敢叫醒你，怕你醒来不认得他们。"
   }
  },
  "mother": {
@@ -2291,6 +2722,8 @@ export const AFTER = {
      "d": -6
     }
    },
+   "seed": "e_mother_unseen",
+   "dao": "jing",
    "fx": {
     "x": -8,
     "d": -4
@@ -2308,12 +2741,17 @@ export const AFTER = {
      "d": -2
     }
    },
+   "dao": "ren",
    "fx": {
     "x": 6,
     "l": -5,
     "d": 5
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "凡间老母病重想见一面",
+   "heart": "信是你弟弟托人写的。母亲其实早已认不得人，只是每天傍晚都要坐到门口去等。"
   }
  },
  "monk": {
@@ -2327,6 +2765,7 @@ export const AFTER = {
      "m": -4
     }
    },
+   "dao": "yin",
    "fx": {
     "x": -3
    },
@@ -2343,12 +2782,17 @@ export const AFTER = {
     }
    },
    "kind": "mind",
+   "dao": "jing",
    "fx": {
     "x": 8,
     "l": -5,
     "d": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "云游和尚说眉心有黑气",
+   "heart": "和尚是真看出了东西，可他也说不清那黑气是什么，只是不说出口，夜里睡不着。"
   }
  },
  "library": {
@@ -2361,6 +2805,7 @@ export const AFTER = {
      "x": -10
     }
    },
+   "dao": "jing",
    "fx": {
     "x": -6
    },
@@ -2376,11 +2821,16 @@ export const AFTER = {
      "x": 1
     }
    },
+   "dao": "ren",
    "fx": {
     "l": -8,
     "x": 5
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "藏经阁漏雨泡坏秘籍",
+   "heart": "那三本里有一本根本没有抄本，是藏经阁弟子当年偷懒没抄完的，他一直没敢报。"
   }
  },
  "ghost": {
@@ -2394,6 +2844,7 @@ export const AFTER = {
      "m": -2
     }
    },
+   "dao": "ren",
    "fx": {
     "x": 4,
     "d": 3
@@ -2411,11 +2862,16 @@ export const AFTER = {
     }
    },
    "kind": "money",
+   "dao": "jing",
    "fx": {
     "l": -8,
     "m": -5
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "祖师堂半夜传出哭声",
+   "heart": "哭的是灶房的小丫头。她爹死在今年的旱灾里，她没处哭，就躲进了最没人去的祖师堂。"
   }
  },
  "sword": {
@@ -2429,6 +2885,7 @@ export const AFTER = {
      "m": -3
     }
    },
+   "dao": "yin",
    "fx": {
     "x": 3
    },
@@ -2445,12 +2902,17 @@ export const AFTER = {
     }
    },
    "kind": "money",
+   "dao": "ying",
    "fx": {
     "l": -15,
     "m": 8,
     "x": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "独眼铸剑师上山打剑",
+   "heart": "铸剑师那只眼就是被后山的寒铁崩瞎的。他来打这把剑，是想把那块铁打服。"
   }
  },
  "pill_big": {
@@ -2464,6 +2926,7 @@ export const AFTER = {
      "l": -3
     }
    },
+   "dao": "jing",
    "fx": {
     "x": -2
    },
@@ -2480,11 +2943,16 @@ export const AFTER = {
     }
    },
    "kind": "money",
+   "dao": "ren",
    "fx": {
     "l": -18,
     "x": 20
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "葛老想赌一炉破境丹",
+   "heart": "这炉丹葛老已经炼废过两回，没跟你说。他想在死前成一炉，给自己一个交代。"
   }
  },
  "jie_heart": {
@@ -2499,6 +2967,10 @@ export const AFTER = {
    "kind": "mind",
    "fx": {},
    "v2": true
+  },
+  "_card": {
+   "brief": "心魔劫里见到老掌门",
+   "heart": "幻境里的老掌门问的不是你，是他自己临死前一直没想通的那句话。"
   }
  },
  "jie_heart2": {
@@ -2513,12 +2985,17 @@ export const AFTER = {
    "kind": "mind",
    "fx": {},
    "v2": true
+  },
+  "_card": {
+   "brief": "心魔劫里见到自己的脸",
+   "heart": "那张脸比你老得多，是你守不住道心时会变成的样子。它在等你先拔剑。"
   }
  },
  "jie_thunder": {
   "left": {
    "after": "钱伯带着弟子把一箱箱灵石抬上山顶，围着你摆成一圈。天雷落下来，被阵法吞了大半，灵石一块块碎成白粉。雷停了，你坐在一圈白灰中间，只焦了一片衣角。",
    "kind": "mind",
+   "dao": "jing",
    "fx": {
     "l": -18
    },
@@ -2527,14 +3004,20 @@ export const AFTER = {
   "right": {
    "after": "你没让人搬灵石。天雷直直劈在你身上，半边身子都麻了，头发烧焦了一片。你吐出一口黑血，人还坐着，可气息已经乱了。",
    "kind": "fight",
+   "dao": "ying",
    "fx": {},
    "v2": true
+  },
+  "_card": {
+   "brief": "天雷劫里要不要布阵",
+   "heart": "钱伯喊着要搬灵石，怀里其实已经抱着一匣了，那是他攒着给你办后事用的。"
   }
  },
  "jie_thunder2": {
   "left": {
    "after": "弟子们手拉手围成一圈，替你挡下好几道余雷。雷云散后，三个弟子被抬下山顶，到现在还躺着。你稳稳过了这一关，可伤了的弟子们见了你，都不太说话。",
    "kind": "mind",
+   "dao": "jing",
    "fx": {
     "p": -2,
     "d": -3
@@ -2544,16 +3027,22 @@ export const AFTER = {
   "right": {
    "after": "你一声喝退了他们。弟子们退到山腰，眼睁睁看着雷一道道落在你身上。最后一道打得你跪了下去，肋骨断了两根。弟子们冲上来扶你，哭成一片。",
    "kind": "fight",
+   "dao": "ren",
    "fx": {
     "d": 3
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "弟子围成圈要替扛雷",
+   "heart": "站在最前头的几个，是平日最怕你的弟子。他们商量过，挨雷劈总比没了掌门强。"
   }
  },
  "jie_enemy": {
   "left": {
    "after": "你没睁眼。喊杀声响了半夜，山门被砸开，库房也被抢了一回。等你收功，敌人早走了。这一关你过得稳，可山下都在说，青崖派掌门眼看着门派被人欺负。",
    "kind": "mind",
+   "dao": "yin",
    "fx": {
     "m": -12,
     "l": -8
@@ -2563,16 +3052,22 @@ export const AFTER = {
   "right": {
    "after": "你半道收功，提剑冲出山门，把来犯的人打了回去。回来再坐下时，体内那股气已经岔了，压了半天才压住，嘴角一直在淌血。山下人倒都说，这掌门渡劫也护着门派。",
    "kind": "fight",
+   "dao": "ying",
    "fx": {
     "m": 8
    },
    "v2": true
+  },
+  "_card": {
+   "brief": "渡劫时有人打上山来",
+   "heart": "打上山的不过十几个人，领头的是你早年得罪过的一个散修，他只敢挑这一天。"
   }
  },
  "jie_enemy2": {
   "left": {
    "after": "你服下护心丹，一股暖流护住心脉，这一关过得出奇地顺。天衍宗的使者在山门外候着，笑着拱手：“恭喜掌门。往后的事，咱们慢慢说。”",
    "kind": "mind",
+   "dao": "jing",
    "fx": {
     "m": -10,
     "d": -3
@@ -2582,9 +3077,291 @@ export const AFTER = {
   "right": {
    "after": "你把丹药原样奉还，使者脸色一沉，拂袖走了。第三劫压下来时，你心口像挨了一铁锤，昏过去半个时辰才醒，气息断断续续。",
    "kind": "fight",
+   "dao": "ying",
    "fx": {
     "m": 6,
     "d": 3
+   },
+   "v2": true
+  },
+  "_card": {
+   "brief": "天衍宗送护心丹贺劫",
+   "heart": "这颗护心丹是真的，没下毒。天衍宗算准了，一个人情比一颗毒药好使。"
+  }
+ },
+ "d3_road_cultivator": {
+  "left": {
+   "seed": "e_saved_cultivator"
+  },
+  "right": {
+   "seed": "e_left_cultivator"
+  }
+ },
+ "d3_road_bandits": {
+  "right": {
+   "seed": "e_spared_bandits"
+  }
+ },
+ "d3_road_child": {
+  "left": {
+   "seed": "e_road_child"
+  }
+ },
+ "d1_cc_thief": {
+  "left": {
+   "seed": "e_jailed_thief"
+  },
+  "right": {
+   "seed": "e_freed_thief"
+  }
+ },
+ "d1_cc_oldman": {
+  "left": {
+   "seed": "e_oldman_kept"
+  },
+  "right": {
+   "seed": "e_oldman_sent"
+  }
+ },
+ "d1_cc_vault": {
+  "left": {
+   "seed": "e_vault_expelled"
+  }
+ },
+ "d1_cm_iou": {
+  "right": {
+   "seed": "e_iou_burned"
+  }
+ },
+ "d2_s_outer_brawl": {
+  "right": {
+   "seed": "e_brawl_expelled"
+  }
+ },
+ "d3_road_plague": {
+  "left": {
+   "seed": "e_plague_town"
+  }
+ },
+ "d3_road_tianyan": {
+  "left": {
+   "seed": "e_ty_cup"
+  }
+ },
+ "xc_d_temple": {
+  "left": {
+   "seed": "e_temple_gift",
+   "fx": {
+    "l": -16,
+    "m": 8,
+    "d": 3
+   },
+   "fail": {
+    "fx": {
+     "l": -16,
+     "m": 2
+    }
+   },
+   "v2": true
+  },
+  "_card": {
+   "req": {
+    "v": {
+     "l": [
+      ">",
+      120
+     ]
+    }
+   }
+  },
+  "right": {
+   "fx": {
+    "l": -2,
+    "m": -3
+   },
+   "fail": {
+    "fx": {
+     "l": -2,
+     "m": -8
+    }
+   },
+   "v2": true
+  }
+ },
+ "xc_d_seed": {
+  "left": {
+   "seed": "e_seed_loan",
+   "fx": {
+    "l": -10,
+    "m": 8,
+    "d": 3
+   },
+   "fail": {
+    "fx": {
+     "l": -12,
+     "m": 2
+    }
+   },
+   "v2": true
+  },
+  "right": {
+   "fx": {
+    "l": 6,
+    "m": -3
+   },
+   "fail": {
+    "fx": {
+     "l": -8,
+     "m": -6
+    }
+   },
+   "v2": true
+  }
+ },
+ "xc_d_scholar": {
+  "left": {
+   "seed": "e_scholar_kept",
+   "fx": {
+    "l": -3,
+    "m": 4
+   },
+   "fail": {
+    "fx": {
+     "l": -3,
+     "m": -6
+    }
+   },
+   "v2": true
+  },
+  "right": {
+   "seed": "e_scholar_turned",
+   "fx": {
+    "m": -3
+   },
+   "fail": {
+    "fx": {
+     "m": -6
+    }
+   },
+   "v2": true
+  }
+ },
+ "xc_d_filial": {
+  "left": {
+   "seed": "e_filial_home",
+   "fx": {
+    "l": -6,
+    "p": -1,
+    "m": 2,
+    "d": 3
+   },
+   "fail": {
+    "fx": {
+     "l": -8,
+     "p": -4
+    }
+   },
+   "v2": true
+  },
+  "right": {
+   "fx": {
+    "x": 3,
+    "d": -3
+   },
+   "fail": {
+    "fx": {
+     "d": -6
+    }
+   },
+   "v2": true
+  }
+ },
+ "xc_d_fake": {
+  "left": {
+   "seed": "e_fake_denied",
+   "fx": {
+    "m": 5,
+    "d": -2
+   },
+   "fail": {
+    "fx": {
+     "m": -8,
+     "d": -4
+    }
+   },
+   "v2": true
+  },
+  "right": {
+   "seed": "e_fake_owned",
+   "fx": {
+    "m": -6,
+    "l": -6,
+    "d": 4
+   },
+   "fail": {
+    "fx": {
+     "m": -12,
+     "l": -8,
+     "d": -2
+    }
+   },
+   "v2": true
+  }
+ },
+ "xa_d_lodger": {
+  "left": {
+   "seed": "e_lodger",
+   "fx": {
+    "l": 10,
+    "x": -4
+   },
+   "fail": {
+    "fx": {
+     "l": -6,
+     "m": -2
+    }
+   },
+   "v2": true
+  },
+  "right": {
+   "fx": {
+    "x": 3,
+    "m": -4
+   },
+   "fail": {
+    "fx": {
+     "m": -6
+    }
+   },
+   "v2": true
+  }
+ },
+ "xc_mo4b": {
+  "left": {
+   "seed": "e_hid_wuxiang",
+   "fx": {
+    "l": 10,
+    "d": -3
+   },
+   "fail": {
+    "fx": {
+     "m": -14,
+     "l": -4,
+     "d": -3
+    }
+   },
+   "v2": true
+  },
+  "right": {
+   "fx": {
+    "m": 10,
+    "d": -2
+   },
+   "fail": {
+    "fx": {
+     "m": 2,
+     "d": -5
+    }
    },
    "v2": true
   }
@@ -5627,33 +6404,6 @@ export const AFTER = {
    "v2": true
   }
  },
- "xa_d_lodger": {
-  "left": {
-   "fx": {
-    "l": 10,
-    "x": -4
-   },
-   "fail": {
-    "fx": {
-     "l": -6,
-     "m": -2
-    }
-   },
-   "v2": true
-  },
-  "right": {
-   "fx": {
-    "x": 3,
-    "m": -4
-   },
-   "fail": {
-    "fx": {
-     "m": -6
-    }
-   },
-   "v2": true
-  }
- },
  "xa_d_notes": {
   "left": {
    "fx": {
@@ -7154,35 +7904,6 @@ export const AFTER = {
    "v2": true
   }
  },
- "xc_mo4b": {
-  "left": {
-   "fx": {
-    "l": 10,
-    "d": -3
-   },
-   "fail": {
-    "fx": {
-     "m": -14,
-     "l": -4,
-     "d": -3
-    }
-   },
-   "v2": true
-  },
-  "right": {
-   "fx": {
-    "m": 10,
-    "d": -2
-   },
-   "fail": {
-    "fx": {
-     "m": 2,
-     "d": -5
-    }
-   },
-   "v2": true
-  }
- },
  "xc_shi1": {
   "left": {
    "fx": {
@@ -7512,35 +8233,6 @@ export const AFTER = {
    "v2": true
   }
  },
- "xc_d_seed": {
-  "left": {
-   "fx": {
-    "l": -10,
-    "m": 8,
-    "d": 3
-   },
-   "fail": {
-    "fx": {
-     "l": -12,
-     "m": 2
-    }
-   },
-   "v2": true
-  },
-  "right": {
-   "fx": {
-    "l": 6,
-    "m": -3
-   },
-   "fail": {
-    "fx": {
-     "l": -8,
-     "m": -6
-    }
-   },
-   "v2": true
-  }
- },
  "xc_d_brawl": {
   "left": {
    "fx": {
@@ -7615,75 +8307,6 @@ export const AFTER = {
    "fail": {
     "fx": {
      "m": -6
-    }
-   },
-   "v2": true
-  }
- },
- "xc_d_fake": {
-  "left": {
-   "fx": {
-    "m": 5,
-    "d": -2
-   },
-   "fail": {
-    "fx": {
-     "m": -8,
-     "d": -4
-    }
-   },
-   "v2": true
-  },
-  "right": {
-   "fx": {
-    "m": -6,
-    "l": -6,
-    "d": 4
-   },
-   "fail": {
-    "fx": {
-     "m": -12,
-     "l": -8,
-     "d": -2
-    }
-   },
-   "v2": true
-  }
- },
- "xc_d_temple": {
-  "_card": {
-   "req": {
-    "v": {
-     "l": [
-      ">",
-      120
-     ]
-    }
-   }
-  },
-  "left": {
-   "fx": {
-    "l": -16,
-    "m": 8,
-    "d": 3
-   },
-   "fail": {
-    "fx": {
-     "l": -16,
-     "m": 2
-    }
-   },
-   "v2": true
-  },
-  "right": {
-   "fx": {
-    "l": -2,
-    "m": -3
-   },
-   "fail": {
-    "fx": {
-     "l": -2,
-     "m": -8
     }
    },
    "v2": true
@@ -7853,61 +8476,6 @@ export const AFTER = {
    "fail": {
     "fx": {
      "m": -8
-    }
-   },
-   "v2": true
-  }
- },
- "xc_d_scholar": {
-  "left": {
-   "fx": {
-    "l": -3,
-    "m": 4
-   },
-   "fail": {
-    "fx": {
-     "l": -3,
-     "m": -6
-    }
-   },
-   "v2": true
-  },
-  "right": {
-   "fx": {
-    "m": -3
-   },
-   "fail": {
-    "fx": {
-     "m": -6
-    }
-   },
-   "v2": true
-  }
- },
- "xc_d_filial": {
-  "left": {
-   "fx": {
-    "l": -6,
-    "p": -1,
-    "m": 2,
-    "d": 3
-   },
-   "fail": {
-    "fx": {
-     "l": -8,
-     "p": -4
-    }
-   },
-   "v2": true
-  },
-  "right": {
-   "fx": {
-    "x": 3,
-    "d": -3
-   },
-   "fail": {
-    "fx": {
-     "d": -6
     }
    },
    "v2": true
@@ -12066,6 +12634,5151 @@ export const EXTRA = [
    "fx": {}
   },
   "src": "d3.json"
+ },
+ {
+  "id": "e1_cultivator_gift",
+  "who": "背剑的中年修士",
+  "hook": "“道友，可还记得乱葬岗？”",
+  "brief": "乱葬岗的修士回来了",
+  "heart": "追他的仇家是天衍宗的人。他这回来，一半是报恩，一半是想借青崖的山门躲一躲。",
+  "text": "山门口来了个中年修士，胸口一道疤从领口露出一截，正是当年乱葬岗边上那个血窟窿。他放下一只沉甸甸的木匣：“那年要不是青崖的仙长，我早喂了野狗。匣子里是我这些年攒的，不多。”他顿了顿，“还有一件事：当年追我的那伙人，前些日子在打听青崖。”",
+  "echo": {
+   "flag": "e_saved_cultivator",
+   "min": 4,
+   "max": 18
+  },
+  "once": true,
+  "left": {
+   "label": "收下匣子，留他住下",
+   "fx": {
+    "l": 14,
+    "m": -4
+   },
+   "kind": "talk",
+   "dao": "ren",
+   "after": "匣子里是三十多块灵石和一张兽皮地图。他在客房住了一个月，替外门弟子磨了一个月的剑。打听青崖的那伙人到底没找上山来，他走时冲着山门跪了一跪。",
+   "fail": {
+    "after": "他住下的第七天，三个天衍宗弟子堵在山门口要人。你没交人，他们也不走，最后是拿灵石把人打发了。匣子里的东西，差不多都赔了进去。",
+    "fx": {
+     "l": -4,
+     "m": -5
+    }
+   }
+  },
+  "right": {
+   "label": "匣子收下，人请走",
+   "fx": {
+    "l": 12,
+    "d": -3
+   },
+   "kind": "talk",
+   "dao": "jing",
+   "after": "你收了匣子，请他天黑前下山。他愣了一下，笑笑，说应该的。后来听说他在南边的山里被人追上了，到死也没把那伙人往青崖这边引一步。",
+   "fail": {
+    "after": "他下山时撞见了打听青崖的那伙人，被认了出来。那伙人一路追到山脚，在山门外骂了半夜，说青崖收了贼赃，骂完还往山门上泼了狗血。",
+    "fx": {
+     "l": 8,
+     "m": -6,
+     "d": -3
+    }
+   }
+  },
+  "skip": {
+   "after": "执事收了匣子，客客气气留他吃了顿饭，把人送下了山。匣子里的灵石入了库，那人走时说了声谢，别的什么也没说。",
+   "fx": {
+    "l": 8
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_cultivator_late",
+  "who": "南边来的年轻剑修",
+  "hook": "“家师临终说，欠青崖一条命。”",
+  "brief": "恩人的徒弟来还命",
+  "heart": "他师父后来做了一方剑宗之主，门下都嫌这笔旧账，这趟差事是他自己求来的。",
+  "text": "一个年轻剑修跪在山门外，背上背着一口长长的剑匣。“家师前年过世了。他说几十年前他在乱葬岗边上躺着等死，是青崖的仙长停下来给他止的血。”他把剑匣推上台阶，“家师一身本事都在这里头。他交代，青崖要什么，弟子给什么，给一回，就两清。”",
+  "echo": {
+   "flag": "e_saved_cultivator",
+   "min": 25,
+   "max": 60
+  },
+  "once": true,
+  "left": {
+   "label": "请他留下教三年剑",
+   "fx": {
+    "p": 4,
+    "m": 6,
+    "l": -6
+   },
+   "kind": "people",
+   "dao": "jing",
+   "after": "他在演武场教了三年，教得很严，外门弟子哭着骂他，剑却一个比一个稳。三年满了，他走时说：“账两清了。”底下站着的弟子齐齐冲他作了个揖。",
+   "fail": {
+    "after": "他教得太狠，头一个月就打伤了三个弟子，又嫌青崖的剑法土，当众说要全改。内门的老弟子联名告到你这里，他听说了，留下剑匣走了。",
+    "fx": {
+     "p": -3,
+     "l": -6
+    }
+   }
+  },
+  "right": {
+   "label": "恩不图报，请回",
+   "fx": {
+    "d": 5,
+    "m": 4
+   },
+   "kind": "mind",
+   "dao": "ren",
+   "after": "你说那一回止血，图的不是今天。他在山门外又跪了半天，最后把剑匣背了回去。后来南边那家剑宗，每逢青崖有事，总会先派人来问一声。",
+   "fail": {
+    "after": "他不肯走，说两不清就没法向师父交代，在山门外搭了个草棚住下。住了半年，山下都在传青崖仗着旧恩拿捏人家。",
+    "fx": {
+     "m": -4,
+     "d": 2
+    }
+   }
+  },
+  "skip": {
+   "after": "执事收下剑匣，回了一封客气信。匣子里是一部剑谱，藏经阁抄了一份，原本又送了回去。",
+   "fx": {
+    "m": 2
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_cultivator_son",
+  "who": "攥着剑穗的少年",
+  "hook": "“那年乱葬岗，你们的人路过吗？”",
+  "brief": "死者的儿子来寻人",
+  "heart": "他不是来报仇的。他走了五年，只想找个人告诉他，父亲死前是什么样子。",
+  "text": "少年手里攥着半截剑穗，在山门口拦住每个下山的弟子问话。知客弟子带他上来，他跪下就问：“家父那年死在乱葬岗边上，身上被搜得精光。有人说，那天看见一个穿青崖道袍的人从岗子边上走过。”他抬起头，“我只想知道，你们的人看见了什么。”",
+  "echo": {
+   "flag": "e_left_cultivator",
+   "min": 5,
+   "max": 25
+  },
+  "once": true,
+  "left": {
+   "label": "照实说：路过，没救",
+   "fx": {
+    "d": 4,
+    "m": -6
+   },
+   "kind": "mind",
+   "dao": "ren",
+   "after": "你告诉他：那天确实有青崖的人路过，看了一眼，走开了，东西不是青崖拿的。少年听完半天没说话，磕了个头走了。你在门口站到天黑。",
+   "fail": {
+    "after": "你照实说了。少年脸色煞白，冲上来就是一刀，被弟子拦下，刀口划破了你的袖子。他被架下山时一路喊：青崖的人见死不救。",
+    "fx": {
+     "m": -10,
+     "d": 2
+    }
+   },
+   "seed": "e_told_son"
+  },
+  "right": {
+   "label": "青崖没人去过那里",
+   "fx": {
+    "m": 2,
+    "d": -6
+   },
+   "kind": "talk",
+   "dao": "jing",
+   "after": "你说那一年青崖没人走过乱葬岗。少年道了谢，又问去县城的路，攥着那截剑穗走了。弟子们都说掌门答得干脆，只有你知道，这句话要跟着你很多年。",
+   "fail": {
+    "after": "少年走了，没过几个月又回来了，身后跟着当年在镇上开客栈的掌柜。掌柜认得青崖的道袍。少年在山门口站了一会儿，什么都没说，转身走了。",
+    "fx": {
+     "m": -8,
+     "d": -6
+    }
+   }
+  },
+  "skip": {
+   "after": "知客弟子回他说，青崖没人记得这回事，留他吃了顿饭。少年吃完饭，又在山门口问了三天，问不出什么，才走了。",
+   "fx": {}
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_cultivator_son2",
+  "who": "挂着客卿牌的剑客",
+  "hook": "“我替家父，来谢那一句实话。”",
+  "brief": "寻父的少年长成了剑客",
+  "heart": "他找到货郎以后，没有杀他。这件事他谁也没说过，只想让说过实话的人知道。",
+  "text": "当年攥着剑穗来问话的少年，如今已是个三十来岁的剑客，腰里挂着北边一家大宗的客卿牌。他没进客堂，就站在院子里：“那年青崖说了实话。后来我找到了搜我爹身的人，是个货郎。”他把一个布包放在石阶上，“这是从货郎那里要回来的，我爹的东西。我想放在青崖，替他听听经。”",
+  "echo": {
+   "flag": "e_told_son",
+   "min": 10,
+   "max": 40
+  },
+  "once": true,
+  "left": {
+   "label": "供在祖师堂侧屋",
+   "fx": {
+    "m": 8,
+    "d": 6
+   },
+   "kind": "mind",
+   "dao": "ren",
+   "after": "布包里是一枚旧玉佩和半本手札。你让人供在侧屋，点了一盏灯。那剑客在灯前坐了一夜，天亮就走了。后来北边那家大宗提起青崖，口气总是客客气气的。",
+   "fail": {
+    "after": "东西供上了，可侧屋那盏灯夜夜被风吹灭。弟子们私下说，是死人不肯受青崖的香火。剑客听说了，派人把东西取了回去，什么也没说。",
+    "fx": {
+     "m": 2,
+     "d": -2
+    }
+   }
+  },
+  "right": {
+   "label": "青崖受不起，请带回",
+   "fx": {
+    "d": 2,
+    "m": 3
+   },
+   "kind": "talk",
+   "dao": "yin",
+   "after": "你说他父亲的东西，该放在他自己身边。他愣了愣，把布包重新揣进怀里，冲你一揖到地。几年后北边那家大宗来青崖结交，引荐的人就是他。",
+   "fail": {
+    "after": "他以为青崖还在避讳当年的事，脸色冷了下来，收起布包就走了。从此北边那家大宗跟青崖，再没有往来。",
+    "fx": {
+     "m": -4
+    }
+   }
+  },
+  "skip": {
+   "after": "执事把布包收下，放进库房的柜子里，登了一笔账。剑客走的时候问东西放在哪了，执事答不上来。",
+   "fx": {
+    "m": -2
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_bandits_come",
+  "who": "黑脸汉子 · 当年的山匪",
+  "hook": "“仙长，俺们来劈柴了。”",
+  "brief": "黑松岭的山匪来投",
+  "heart": "里头有两个人身上背着命案，他没说。他打算让他们在山上干几年活，把这事熬过去。",
+  "text": "山门外蹲着十几个汉子，扛着锄头扁担。领头的黑脸汉子一笑，露出一口黄牙：“当年在黑松岭，青崖的仙长分了俺们半包盘缠。县里那块田没要回来，这些年俺们东一口西一口地混。”他挠了挠头，“听说山上缺劈柴挑水的。俺们不要工钱，给口饭就行。”",
+  "echo": {
+   "flag": "e_spared_bandits",
+   "min": 3,
+   "max": 15
+  },
+  "once": true,
+  "left": {
+   "label": "都收下，做杂役",
+   "fx": {
+    "p": 6,
+    "l": -8,
+    "d": 3
+   },
+   "kind": "people",
+   "dao": "ren",
+   "after": "十几个汉子在后山搭了一溜草棚，挑水劈柴，一个顶仨。灶房说柴从没堆得这么高过。只是夜里他们喝酒划拳，声音传到经堂，听经的弟子总要笑场。",
+   "fail": {
+    "after": "收下不到半年，县里的捕快就上了山，从草棚里拖走两个人，说身上有命案。山下都传青崖派窝藏山匪，黑脸汉子在你门口磕了一夜的头。",
+    "fx": {
+     "p": 3,
+     "m": -8
+    }
+   },
+   "seed": "e_bandit_joined"
+  },
+  "right": {
+   "label": "给些钱粮，请回",
+   "fx": {
+    "l": -6,
+    "m": 3
+   },
+   "kind": "talk",
+   "dao": "jing",
+   "after": "你让钱伯装了两车米，又写信给县里，请县令给他们分几亩荒地。黑脸汉子捧着信走了。后来黑松岭那一片的荒坡上，开出了好几块新田。",
+   "fail": {
+    "after": "米拿走了，信也拿走了。县里没给荒地，那伙人又回了黑松岭。过往的客商被劫时，听见他们说：“青崖派的米，吃完了。”",
+    "fx": {
+     "l": -6,
+     "m": -6
+    }
+   }
+  },
+  "skip": {
+   "after": "执事给他们吃了一顿饱饭，说山上不缺人。汉子们抹了抹嘴，扛着锄头下了山，谁也不知道去了哪儿。",
+   "fx": {
+    "l": -2
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_bandit_old",
+  "who": "守柴房的老杂役",
+  "hook": "“掌门，有件事俺瞒了好些年。”",
+  "brief": "老山匪临终的话",
+  "heart": "当年被劫的商队，东家的儿子如今是县里最大的米商。这包东西送过去，青崖就得替他认这笔账。",
+  "text": "当年来投的那伙山匪，如今只剩黑脸汉子一个，背驼了，在后山守柴房。他托人把你请进草棚，从枕头底下摸出一个油布包：“俺们在黑松岭那些年，劫过一个商队，死了一个人。这是那人身上的东西。”他喘了口气，“俺没脸去他家。掌门，你替俺送去吧。”",
+  "echo": {
+   "flag": "e_bandit_joined",
+   "min": 12,
+   "max": 40
+  },
+  "once": true,
+  "left": {
+   "label": "替他送去，认这笔账",
+   "fx": {
+    "m": 4,
+    "l": -10,
+    "d": 5
+   },
+   "kind": "talk",
+   "dao": "ren",
+   "after": "你亲自把油布包送到了米商家里。米商捧着他父亲的玉扳指，在灵前哭了一场，没要赔偿，只说别让那老汉再来。你回山时，老汉已经去了，草棚收拾得干干净净。",
+   "fail": {
+    "after": "米商认出了扳指，当场翻了脸，告到县衙，说青崖派养了一个杀人凶手好些年。县衙来人时，老汉已经咽了气，账全落在了青崖头上。",
+    "fx": {
+     "m": -12,
+     "l": -8
+    }
+   }
+  },
+  "right": {
+   "label": "人死账消，烧了吧",
+   "fx": {
+    "d": -5
+   },
+   "kind": "mind",
+   "dao": "yin",
+   "after": "你把油布包扔进了灶膛，老汉看着火苗，眼泪顺着皱纹往下淌。三天后他去了，弟子们把他埋在柴房边上。那块地方，从此没人愿意去砍柴。",
+   "fail": {
+    "after": "你烧了油布包，可烧剩的玉扳指被灶房的弟子扒了出来，拿到山下去换钱。米铺的掌柜一眼认出，那是他家老爷的东西。",
+    "fx": {
+     "m": -10,
+     "d": -5
+    }
+   }
+  },
+  "skip": {
+   "after": "执事听了半天，说这事要等掌门定夺。第二天老汉就去了，油布包压在他枕头底下，没人再动过。",
+   "fx": {
+    "d": -2
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_child_grown",
+  "who": "劈柴的半大小子",
+  "hook": "“掌门，我想下山去找我爹。”",
+  "brief": "土地庙的孩子要寻亲",
+  "heart": "他其实记得，那天是他爹自己走的，头也没回。他想去问一句为什么。",
+  "text": "当年从土地庙里带回来的孩子，如今十几岁了，劈柴劈得两条胳膊跟铁一样。他把斧子靠在门边，憋了半天才开口：“我梦见我爹了，他还在那个庙里等穿好衣裳的人。掌门，我想下山去找他。找着了，我回来；找不着，也回来。”",
+  "echo": {
+   "flag": "e_road_child",
+   "min": 8,
+   "max": 22
+  },
+  "once": true,
+  "left": {
+   "label": "去吧，带两个师兄",
+   "fx": {
+    "l": -6,
+    "d": 3
+   },
+   "kind": "people",
+   "dao": "ren",
+   "after": "他找了大半年，在三百里外的砖窑找到一个瘸腿的老汉。老汉认出他，扔下砖就跑。他没追，回来后照旧劈柴，只是那年冬天劈柴的时候，不再哼曲了。",
+   "fail": {
+    "after": "他下山不到一个月，跟去的师兄回来报信：人在渡口跟人起了争执，被一伙贩私盐的扣下了。青崖花了一大笔灵石，才把人赎回来。",
+    "fx": {
+     "l": -14,
+     "d": 1
+    }
+   }
+  },
+  "right": {
+   "label": "等你筑基了再去",
+   "fx": {
+    "p": 1
+   },
+   "kind": "mind",
+   "dao": "yin",
+   "after": "他点点头，回去接着劈柴，劈得更狠了。几年后他筑了基，却再也没提下山的事。有一回你路过柴房，看见他对着一只缺口的碗发呆。",
+   "fail": {
+    "after": "他嘴上答应了，半个月后却偷偷下了山，留下一张字条，写着“我还回来”。那一年他没回来，柴房的活落到了外门几个孩子身上，叫苦连天。",
+    "fx": {
+     "p": -1,
+     "d": -2
+    }
+   }
+  },
+  "skip": {
+   "after": "执事说掌门事忙，叫他再等等。他等了一年，又来问，执事还是那句话。第二年开春，柴房里只剩下那把斧子。",
+   "fx": {
+    "p": -1
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_child_late",
+  "who": "管灶房的老执事",
+  "hook": "“柴房那把斧子，该换人了。”",
+  "brief": "土地庙的孩子老了",
+  "heart": "他算过，自己还有十来年好活，想在死前把这件事立成青崖的规矩。",
+  "text": "当年在土地庙里抱着破碗的孩子，如今是管着整个灶房的老执事，胡子都白了。他把一本册子放在案上，里头密密记着这些年山上每一个捡来的孩子：哪年来的，从哪捡的。“都跟我一样。”他咳了两声，“我想在山脚盖间屋，专收这样的孩子。”",
+  "echo": {
+   "flag": "e_road_child",
+   "min": 30,
+   "max": 60
+  },
+  "once": true,
+  "left": {
+   "label": "盖，立成规矩",
+   "fx": {
+    "l": -14,
+    "p": 6,
+    "m": 8,
+    "d": 4
+   },
+   "kind": "money",
+   "dao": "ren",
+   "after": "山脚的屋子盖起来，取名“碗堂”，门口供着那只缺口的碗。来的孩子一年比一年多，有的长大上了山，有的学了手艺下山。老执事每天坐在门口剥豆子，谁来都给一把。",
+   "fail": {
+    "after": "屋子盖起来了，可来的孩子太多，账本一年比一年薄。第三年冬天，碗堂里出了痘，死了两个孩子。老执事在门口坐了一夜，第二天就病倒了。",
+    "fx": {
+     "l": -18,
+     "p": 3,
+     "d": -2
+    }
+   }
+  },
+  "right": {
+   "label": "山上收，不另立门户",
+   "fx": {
+    "p": 2,
+    "l": -4
+   },
+   "kind": "people",
+   "dao": "jing",
+   "after": "你说青崖的门本来就开着，不必另立一间屋。老执事想了想，点了点头，把册子收回去，接着往上记名字。那本册子后来记满了三本，都收在藏经阁里。",
+   "fail": {
+    "after": "老执事没再争，只是那以后常一个人下山，把捡来的孩子送到各个村子里，自己贴钱。他走的那年，册子的最后一页是空的。",
+    "fx": {
+     "d": -3,
+     "m": -2
+    }
+   }
+  },
+  "skip": {
+   "after": "执事把册子收了，说等掌门得空再议。老执事等了一冬，开春就去了。那本册子放在灶房柜子里，后来被当成引火纸烧了半本。",
+   "fx": {
+    "d": -2
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_thief_back",
+  "who": "少了两根手指的散修",
+  "hook": "“当年翻藏经阁的贼，又来了。”",
+  "brief": "当年的小贼回山",
+  "heart": "黑风寨要杀他灭口。这张图是真的，他也是真的没地方去了。",
+  "text": "来人三十出头，左手少了两根指头，自己报上了来历：当年翻进青崖藏经阁、在柴房里被问了一夜又放走的小贼，就是他。“那回青崖没打断我的腿。后来我给黑风寨探过路，给天衍宗看过门，干过的坏事比你们想的多。”他从怀里摸出一张图，“黑风寨的暗道。拿它，换我在青崖扫地。”",
+  "echo": {
+   "flag": "e_freed_thief",
+   "min": 6,
+   "max": 25
+  },
+  "once": true,
+  "left": {
+   "label": "收下图，也收下人",
+   "fx": {
+    "m": 8,
+    "l": 10,
+    "p": 1
+   },
+   "kind": "fight",
+   "dao": "jing",
+   "after": "你照着图带人端了黑风寨的老窝，缴了一库房的赃物。那人留在青崖扫地，扫得很干净，从不上藏经阁。有小弟子问他手指怎么没的，他说年轻时手太快。",
+   "fail": {
+    "after": "照着图摸进去，暗道里早埋了伏，弟子们折了三个才退出来。那人跪在山门外，说他不知道。你信不信，他都在门外跪了三天。",
+    "fx": {
+     "p": -3,
+     "m": -6
+    }
+   }
+  },
+  "right": {
+   "label": "图留下，人送走",
+   "fx": {
+    "l": 4,
+    "m": 3,
+    "d": -4
+   },
+   "kind": "talk",
+   "dao": "ying",
+   "after": "你收了图，给他一点盘缠，让他走远些。半个月后，山下河里漂上来一具少了两根指头的尸首。图上的暗道你派人去看过，是真的。",
+   "fail": {
+    "after": "你收了图，送走了人。他前脚刚走，黑风寨后脚就知道图丢了，连夜改了暗道。图成了废纸，人也没了下落。",
+    "fx": {
+     "d": -4
+    }
+   }
+  },
+  "skip": {
+   "after": "执事说青崖不收来历不明的人。那人把图塞给执事，自己下了山。那张图后来压在账本底下，没人看过。",
+   "fx": {}
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_thief_grudge",
+  "who": "黑风寨 · 二当家",
+  "hook": "“二十板子，我一板一板记着。”",
+  "brief": "送官的小贼当了二当家",
+  "heart": "他其实怕青崖。这封信是写给寨里人看的，他刚坐上二当家，得立个威。",
+  "text": "黑风寨换了二当家，是个瘦长脸的汉子，据说年轻时翻过青崖藏经阁的墙，被青崖绑了送官。他让人往山门上钉了一封信：“青崖下山采买的车，从今往后，过一回黑松岭，留一成货。不留，就留人。”信的末尾画了二十道杠。",
+  "echo": {
+   "flag": "e_jailed_thief",
+   "min": 6,
+   "max": 25
+  },
+  "once": true,
+  "left": {
+   "label": "一成就一成，花钱买路",
+   "fx": {
+    "l": -12,
+    "m": -4
+   },
+   "kind": "money",
+   "dao": "jing",
+   "after": "往后青崖的车过岭，就留下一成货。二当家倒也守规矩，再没动过车上的人。只是弟子们每回从岭上回来，脸色都不好看，说那伙人在路边嗑着瓜子数货。",
+   "fail": {
+    "after": "头一回交了一成，第二回他要两成，第三回连车也扣了。黑松岭成了青崖的一道口子，越撕越大，钱伯一算，比当初一成翻了三倍。",
+    "fx": {
+     "l": -18,
+     "m": -6
+    }
+   }
+  },
+  "right": {
+   "label": "上岭去，把信还给他",
+   "fx": {
+    "m": 10,
+    "p": -2,
+    "d": -2
+   },
+   "kind": "fight",
+   "dao": "ying",
+   "after": "你带人上了黑松岭，把那封信钉回他寨子的大门上，钉信用的是他自己的刀。二当家没露面。那一年青崖的车过岭，路边连个人影都没有。",
+   "fail": {
+    "after": "寨子里早有准备，滚木礌石一齐下来。你们冲到寨门口，折了好几个人，只好退下来。山下都说，青崖当年打得过小贼，如今打不过山匪了。",
+    "fx": {
+     "m": -8,
+     "p": -4
+    },
+    "odds": 0.65
+   }
+  },
+  "skip": {
+   "after": "执事派人给寨子送了些灵石，说是贺二当家上位。那人收了，回了一句话：“青崖的执事，比青崖的掌门懂事。”",
+   "fx": {
+    "l": -8
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_oldman_gourd",
+  "who": "挂着酒葫芦的少年",
+  "hook": "“我爷爷说，青崖的酒太淡。”",
+  "brief": "老散修的孙子捎话来",
+  "heart": "少年也不知道底下是什么。他只是答应过爷爷，话要带到，带到了就走。",
+  "text": "一个十四五岁的少年，腰里挂着一只磨得发亮的酒葫芦，进门先把葫芦放在案上：“我爷爷当年在青崖住过一阵，喝了你们好些日子的淡酒。他有句话没说完，让我长大了来补上。”少年清了清嗓子，“他说：后山第三棵老松底下，埋着老掌门年轻时欠他的东西。”",
+  "echo": {
+   "flag": "e_oldman_kept",
+   "min": 5,
+   "max": 30
+  },
+  "once": true,
+  "left": {
+   "label": "当着他的面挖",
+   "fx": {
+    "l": 14,
+    "m": 4,
+    "d": 2
+   },
+   "kind": "people",
+   "dao": "ren",
+   "after": "老松底下挖出一只铁盒，里头是一柄短剑、一沓地契，还有老掌门的手书：“欠酒一坛，以此为抵。”你把短剑给了少年，地契留下。少年抱着剑，在老松底下喝了一口葫芦里的酒。",
+   "fail": {
+    "after": "挖了三尺，挖出一只空铁盒，盒底刻着一行字：“酒钱已付。”少年愣了半天，忽然哈哈大笑，笑着笑着又哭了，说他爷爷到死都在骗人。",
+    "fx": {
+     "l": -2,
+     "d": 2
+    }
+   }
+  },
+  "right": {
+   "label": "东西归他，青崖不挖",
+   "fx": {
+    "d": 4,
+    "m": 4
+   },
+   "kind": "mind",
+   "dao": "yin",
+   "after": "你说老松底下的东西是他爷爷的，让他自己去挖。少年挖了一下午，抱着一只铁盒下了山，临走把葫芦里的酒倒了一半在树底下。后来山下有人说，那少年做了个镖师。",
+   "fail": {
+    "after": "少年挖出铁盒就走了，没打开给你看。几个月后青崖才听说，盒子里是一沓青崖的旧地契，被他卖给了山下的地主，那几块地从此姓了别人的姓。",
+    "fx": {
+     "l": -8,
+     "d": 2
+    }
+   }
+  },
+  "skip": {
+   "after": "执事派两个弟子陪他去挖，挖出一只铁盒，里头是几块碎银子和一封看不清的信。银子给了少年，信收进了藏经阁。",
+   "fx": {
+    "l": 2
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_oldman_letter",
+  "who": "山脚破庙的庙祝",
+  "hook": "“那老人家的包袱，我一直留着。”",
+  "brief": "破庙庙祝送来遗物",
+  "heart": "庙祝认得几个字。他偷看过那封信，知道里头写了什么，所以才拖了这么久。",
+  "text": "山脚破庙的庙祝提着一只旧包袱上山，包袱皮上落满了灰。“前些年有个白头发的老散修，死在了我庙里。包袱里有封信，写的是‘青崖掌门亲启’。我不识字，一直等着你们来人问。”他把包袱放下，“没人来问，我就自己送来了。”",
+  "echo": {
+   "flag": "e_oldman_sent",
+   "min": 3,
+   "max": 20
+  },
+  "once": true,
+  "left": {
+   "label": "当着庙祝拆开",
+   "fx": {
+    "x": 12,
+    "d": 3
+   },
+   "kind": "mind",
+   "dao": "ren",
+   "after": "信里是一页心法，字迹潦草：老掌门年轻时跟他换过一招剑，他这辈子没用上，想还回来。你在灯下读了三遍，第二天打坐，经脉里通了一处堵了很久的地方。",
+   "fail": {
+    "after": "信纸早让潮气泡烂了，只剩最后一行还认得：“……别让他们挖。”你拿着那一行字想了很多年，到底不知道他说的是哪里。",
+    "fx": {
+     "d": -4
+    }
+   }
+  },
+  "right": {
+   "label": "先替他修了那座庙",
+   "fx": {
+    "l": -10,
+    "m": 6,
+    "x": 6
+   },
+   "kind": "money",
+   "dao": "jing",
+   "after": "你没当场拆信，先让人拿灵石去修了破庙的屋顶。庙祝千恩万谢地走了。那封信你夜里才拆，读完以后在灯上烧了，从此再没提过那个老人。",
+   "fail": {
+    "after": "庙修好了，庙祝却到处跟人说，青崖欠了那老人一条命，拿钱堵他的嘴。山下越传越邪，说青崖当年把老掌门的旧友赶下山冻死了。",
+    "fx": {
+     "l": -10,
+     "m": -6
+    }
+   }
+  },
+  "skip": {
+   "after": "执事收了包袱，给了庙祝几块灵石。信放在掌门的案头，压在一摞帖子底下，再也没人翻到。",
+   "fx": {
+    "d": -2
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_vault_back",
+  "who": "赌坊的东家",
+  "hook": "“掌门，我回来还那一袋灵石。”",
+  "brief": "当年的值夜弟子回来",
+  "heart": "他的赌坊里出了人命，官府在查。他想要的不是回青崖，是一件青崖的道袍。",
+  "text": "来人穿着绸袍，戴着两个金戒指，是县城最大那家赌坊的东家。他进门就跪下，把一袋灵石放在地上：“当年库房少了一袋灵石，那年下山的值夜弟子，就是我。”他抬起头，眼睛是红的，“我如今有钱了。这一袋是还的，外头还有十袋，求掌门让我回青崖，哪怕扫地。”",
+  "echo": {
+   "flag": "e_vault_expelled",
+   "min": 5,
+   "max": 25
+  },
+  "once": true,
+  "left": {
+   "label": "灵石收下，人不收",
+   "fx": {
+    "l": 15,
+    "m": -3
+   },
+   "kind": "talk",
+   "dao": "jing",
+   "after": "你收了那一袋，外头的十袋让他抬回去。他在山门外跪了半天，最后起身走了。没过多久，县衙封了他的赌坊，他被押上囚车的时候，还穿着那件绸袍。",
+   "fail": {
+    "after": "你收了那一袋，他却在外头逢人便说，青崖收了他的钱，认了他这个弟子。官府查赌坊的命案，先派人上了青崖的山门。",
+    "fx": {
+     "l": 8,
+     "m": -10
+    }
+   }
+  },
+  "right": {
+   "label": "他的钱，一块不要",
+   "fx": {
+    "d": 4,
+    "m": 4
+   },
+   "kind": "mind",
+   "dao": "ying",
+   "after": "你让他把灵石都抬走，连那一袋也不收：“当年那袋，你下山那天就还清了。”他愣在原地，脸上的笑一点一点没了。后来听说他的赌坊被封，人逃去了南边。",
+   "fail": {
+    "after": "他抬着灵石走了，走到半山腰，把一袋灵石倒进了山涧，说青崖不要的东西他也不要。山下的人捡了三天，都说是青崖派扔的钱。",
+    "fx": {
+     "m": -4,
+     "d": 2
+    }
+   }
+  },
+  "skip": {
+   "after": "执事收了他十一袋灵石，说要等掌门定夺。没过半个月县衙来人，说那是赌坊的赃款，全抬走了，还罚了青崖一笔。",
+   "fx": {
+    "l": -8,
+    "m": -4
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_iou_son",
+  "who": "李家村 · 磨坊的后生",
+  "hook": "“俺爹说，那张借据烧得好。”",
+  "brief": "磨坊家的儿子来拜师",
+  "heart": "他根骨很差，自己也知道。他来，是怕一辈子推磨，对不起他爹念叨了一辈子的那句话。",
+  "text": "李家村磨坊家的儿子扛着一袋面上了山，十七八岁，手掌粗得像老树皮。“当年青崖烧了俺家那张借据，俺爹念叨了一辈子。去年他走了，走前说，那三十灵石，得有人替他还上。”他把面袋放下，“俺没钱，就有一把力气。俺想拜师。”",
+  "echo": {
+   "flag": "e_iou_burned",
+   "min": 6,
+   "max": 30
+  },
+  "once": true,
+  "left": {
+   "label": "收下，从外门做起",
+   "fx": {
+    "p": 1,
+    "l": -3,
+    "d": 3
+   },
+   "kind": "people",
+   "dao": "ren",
+   "after": "他在外门待了十年，没练出什么名堂，却把青崖的水车、磨盘、灵田的沟渠全修了一遍。灶房的面从此再没断过。有人笑他是来修磨的，他也跟着笑。",
+   "fail": {
+    "after": "他练功太拼，三个月就伤了经脉，躺在床上起不来。丹房的人说根骨不够，硬冲伤了底子。他养好伤，扛着空面袋回了村，说没脸见他爹。",
+    "fx": {
+     "l": -4,
+     "d": -2
+    }
+   }
+  },
+  "right": {
+   "label": "情已还清，回去推磨",
+   "fx": {
+    "d": 2,
+    "m": 3
+   },
+   "kind": "talk",
+   "dao": "yin",
+   "after": "你说那三十灵石，烧借据那天就两清了，让他回去好好推磨。他挠了挠头，把面留下走了。往后每年秋天，李家村都送一袋新面上山，袋子上缝着一个“李”字。",
+   "fail": {
+    "after": "他回去了，可村里人笑他让仙山撵了回来，媳妇都说不上。第二年他又上山，在山门外跪了三天，知客弟子劝不走，只好又来请你。",
+    "fx": {
+     "m": -3,
+     "d": -2
+    }
+   }
+  },
+  "skip": {
+   "after": "执事收下那袋面，说外门今年人满了。后生没说什么，下山去了。第二年秋天，没人再送面上来。",
+   "fx": {}
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_brawl_three",
+  "who": "镖局的镖头",
+  "hook": "“您赶下山的人，在我这儿走镖。”",
+  "brief": "被逐的弟子想回来",
+  "heart": "那三个人里，有一个前年死在了路上。镖头没说，怕青崖以为他是来要抚恤的。",
+  "text": "镖局的镖头是个爽快人，上山先自报家门：“当年青崖赶下山的三个外门弟子，如今在我镖局吃饭。功夫是青崖教的，规矩也是青崖教的，这些年没丢过一趟镖。”他搓了搓手，“他们托我来问一句：青崖，还认不认他们？”",
+  "echo": {
+   "flag": "e_brawl_expelled",
+   "min": 4,
+   "max": 20
+  },
+  "once": true,
+  "left": {
+   "label": "认，让他们回来磕头",
+   "fx": {
+    "p": 2,
+    "m": 4,
+    "d": 3
+   },
+   "kind": "people",
+   "dao": "ren",
+   "after": "三个人只回来两个，跪在山门外磕了头。第三个前年护镖死在了半道上，他们把他的腰牌带了回来。你让人把那块腰牌，挂回了外门的名牌墙上。",
+   "fail": {
+    "after": "两个人回来磕了头，可外门弟子们不服，说打了人就该赶走，回来算什么。闹了几天，又有三个外门弟子卷了铺盖。",
+    "fx": {
+     "p": -3,
+     "d": 1
+    }
+   }
+  },
+  "right": {
+   "label": "赶出去的，不认",
+   "fx": {
+    "m": 2,
+    "d": -4
+   },
+   "kind": "mind",
+   "dao": "ying",
+   "after": "你说青崖说过的话，不收回。镖头叹了口气走了。后来那家镖局在断龙谷出了事，倒了。那几个人去了哪里，再没人知道。",
+   "fail": {
+    "after": "镖头回去说了。那两个人连夜上山，在山门外跪了一夜，天亮时被守门弟子劝走了。外门弟子们都看见了，私下说掌门的心是石头做的。",
+    "fx": {
+     "p": -2,
+     "d": -4
+    }
+   }
+  },
+  "skip": {
+   "after": "执事说这事掌门没空过问，请镖头喝了一壶茶。镖头喝完茶，什么也没说，下山去了。那几个人后来再没托人来问过。",
+   "fx": {}
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_plague_town",
+  "who": "镇上的老郎中",
+  "hook": "“镇上的人，凑了一块匾给您。”",
+  "brief": "疫镇的人来还情",
+  "heart": "抬价的药铺里，有一家是天衍宗外门开的。老郎中知道，怕说了青崖就不肯管。",
+  "text": "当年起疫病的那个镇子，如今比从前还热闹。老郎中领着十几个人上山，抬着一块新匾，红布还没揭。“镇上记着，那年是青崖的仙长翻过木栅，熬了半个月的药。”他擦了擦眼睛，“今年几家药铺联手抬价，大家想请青崖出个面、挂个名，镇上的药价，就压得住。”",
+  "echo": {
+   "flag": "e_plague_town",
+   "min": 4,
+   "max": 30
+  },
+  "once": true,
+  "left": {
+   "label": "挂名，压药价",
+   "fx": {
+    "m": 10,
+    "l": -4
+   },
+   "kind": "talk",
+   "dao": "ren",
+   "after": "你让人在镇口贴了张告示，盖着青崖的印：药价照疫年前的旧例。药铺东家骂了几句，到底照办了。镇上把匾挂在了药铺街口，路过的人都要抬头看一眼。",
+   "fail": {
+    "after": "告示贴出去第三天就被人撕了。带头抬价的那家药铺是天衍宗外门开的，根本不认青崖的印。匾挂上了，药价没压下来，镇上人看匾的眼神也变了。",
+    "fx": {
+     "m": -6,
+     "l": -4
+    }
+   }
+  },
+  "right": {
+   "label": "匾领了，事不插手",
+   "fx": {
+    "m": 4
+   },
+   "kind": "mind",
+   "dao": "yin",
+   "after": "你收了匾，说凡间的买卖，仙门不好伸手。老郎中有些失望，还是千恩万谢地下了山。那块匾挂在青崖的客堂里，来客都要问一句来历。",
+   "fail": {
+    "after": "你收了匾，没管药价。那年冬天镇上药价翻了三倍，有人买不起药，死在了家里。镇上的人再说起青崖，只说一句：“当年是当年。”",
+    "fx": {
+     "m": -6
+    }
+   }
+  },
+  "skip": {
+   "after": "执事替你收了匾，又从库里拨了些药材让老郎中带回去。药价的事，他说要等掌门定夺，后来也就没了下文。",
+   "fx": {
+    "l": -4,
+    "m": 3
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_ty_cup",
+  "who": "天衍宗 · 执法长老",
+  "hook": "“客栈那一回，我记了好些年。”",
+  "brief": "天衍宗长老讨面子",
+  "heart": "他想要青崖当着宗里人给他赔个礼。他自己知道当年理亏，可面子比理要紧。",
+  "text": "天衍宗新任的执法长老来拜山，身后跟着四个弟子。他在客堂坐下，先给自己倒了杯茶：“当年在山下客栈，我喝多了，说了句混账话，被青崖的人当着满堂的人下了面子。”他笑了笑，“宗里笑了我好些年。如今我当了长老，头一件事，就是来青崖把这个面子讨回来。”",
+  "echo": {
+   "flag": "e_ty_cup",
+   "min": 6,
+   "max": 30
+  },
+  "once": true,
+  "left": {
+   "label": "斟一杯酒，给他台阶",
+   "fx": {
+    "m": 3,
+    "l": -4
+   },
+   "kind": "talk",
+   "dao": "jing",
+   "after": "你让人摆了酒，亲手给他斟了一杯，说那天青崖的人手也重了些。他接过杯子一饮而尽，哈哈大笑。往后天衍宗那边，青崖的事他总肯帮着说句话。",
+   "fail": {
+    "after": "酒是斟了，话却没说到点上。他觉得青崖是拿他当年的丑事打趣，脸一沉，起身就走。回去以后，天衍宗卡了青崖下山采买的那条道。",
+    "fx": {
+     "m": -6,
+     "l": -8
+    }
+   }
+  },
+  "right": {
+   "label": "是他理亏，不赔",
+   "fx": {
+    "m": 6,
+    "d": 2
+   },
+   "kind": "fight",
+   "dao": "ying",
+   "after": "你说那天的话，是他先说的。他盯着你看了很久，把茶杯放下：“好，青崖还是青崖。”他走后，天衍宗传出话来，说青崖的掌门脾气硬，碰不得。",
+   "fail": {
+    "after": "他拍案而起，当场要比划。客堂的桌子掀了，你虽压住了他，自己也挨了一掌。他回去后四处说青崖仗着旧事欺人，天衍宗上下都记了这一笔。",
+    "fx": {
+     "m": -8,
+     "l": -6
+    },
+    "odds": 0.7
+   }
+  },
+  "skip": {
+   "after": "执事好茶好饭陪了他一天，赔着笑说掌门在闭关。他喝了茶，走的时候冷着脸，一句话也没留。",
+   "fx": {
+    "m": -3
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_temple_return",
+  "who": "山下寺 · 年轻的住持",
+  "hook": "“功德簿头一页，还写着青崖。”",
+  "brief": "山下寺来还香火情",
+  "heart": "寺里也不宽裕，这些香火是攒着修后殿的。他心里打鼓，怕青崖真开口要很多。",
+  "text": "山下那座寺换了住持，是个三十来岁的和尚，捧着一本发黄的功德簿上山，头一页写的就是青崖派。“老师父圆寂前交代：大殿是青崖捐的，青崖哪天有难，寺里的门要开着。”他合了个十，从怀里取出一包灵石，“今年香火多了些。小僧想问，青崖缺什么？”",
+  "echo": {
+   "flag": "e_temple_gift",
+   "min": 5,
+   "max": 40
+  },
+  "once": true,
+  "left": {
+   "label": "什么也不缺，留着修殿",
+   "fx": {
+    "m": 6,
+    "d": 4
+   },
+   "kind": "mind",
+   "dao": "ren",
+   "after": "你说青崖什么也不缺，让他把香火留着修后殿。住持合十谢了，下山时脚步轻快了许多。那年冬天山下闹雪灾，寺里开了门，头一批住进去的，是青崖下山采买被困的弟子。",
+   "fail": {
+    "after": "你推辞了，他却以为青崖看不上寺里这点香火，回去跟香客说了几句，话传走了样，山下都说青崖派如今眼界高了。",
+    "fx": {
+     "m": -4,
+     "d": 2
+    }
+   }
+  },
+  "right": {
+   "label": "收下，替寺里理账",
+   "fx": {
+    "l": 12,
+    "m": -2
+   },
+   "kind": "money",
+   "dao": "jing",
+   "after": "你收下那包灵石，转手让钱伯替寺里把账理了一遍，查出管库的和尚手脚不干净。寺里少丢的，比你收的还多。住持下山时，回头冲山门合了三次十。",
+   "fail": {
+    "after": "灵石收下了。香客们听说青崖收了寺里的香火钱，议论了好一阵，说仙山连和尚的钱都要。住持上山来澄清，越描越黑。",
+    "fx": {
+     "l": 10,
+     "m": -8
+    }
+   }
+  },
+  "skip": {
+   "after": "执事收了一半，退了一半，回了一封客气信。住持带着另一半下了山，觉得这事办得不清不楚。",
+   "fx": {
+    "l": 5
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_refugees_grown",
+  "who": "内门 · 几个执事",
+  "hook": "“当年那二十几个，都出息了。”",
+  "brief": "逃荒的孩子长大了",
+  "heart": "领头的私下还想着：设了粥棚，就能挑有根骨的孩子上山，往后内门就是他们这些人的了。",
+  "text": "当年山门外跪着的那二十几个逃荒孩子，如今一半成了内门弟子，三个当了执事。他们今天一起来，领头的说：“我们商量好了，往后每人的月例拿出一成，在山下设个粥棚。那年要不是青崖开门，我们都饿死在山门口了。”其余几个都点头。",
+  "echo": {
+   "flag": "e_refugee_kids",
+   "min": 10,
+   "max": 25
+  },
+  "once": true,
+  "left": {
+   "label": "准，库里再添一份",
+   "fx": {
+    "l": -10,
+    "m": 10,
+    "p": 3,
+    "d": 3
+   },
+   "kind": "money",
+   "dao": "ren",
+   "after": "粥棚设在山脚的老槐树下，一天两锅。逃荒的人喝着粥，抬头就能看见青崖的山门。几年里，又有十几个孩子从粥棚走上了山。",
+   "fail": {
+    "after": "粥棚一开，四乡八县的人都来了，一天两锅变成一天十锅，月例那一成早就不够，库房跟着往里填。钱伯说，再这么下去，青崖也得去喝粥了。",
+    "fx": {
+     "l": -18,
+     "m": 6
+    }
+   }
+  },
+  "right": {
+   "label": "心意领了，月例照发",
+   "fx": {
+    "d": 2,
+    "m": 3
+   },
+   "kind": "mind",
+   "dao": "jing",
+   "after": "你说他们的月例是他们自己的，粥棚的事，青崖自有安排。几个人对看了一眼，没再说什么。那年冬天，他们自己凑钱，在山脚悄悄支了一口锅。",
+   "fail": {
+    "after": "他们没再提。可内门里渐渐有了说法：当年逃荒来的那一批抱成了一团，跟别的弟子不来往。有两回比武，两边差点动了真格的。",
+    "fx": {
+     "p": -2,
+     "d": -2
+    }
+   }
+  },
+  "skip": {
+   "after": "执事准了，月例里扣了一成，可粥棚设在哪、谁来管，没人说得清。半年后，扣下的灵石还压在库房里。",
+   "fx": {
+    "m": -2
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_refugees_old",
+  "who": "白发的长老",
+  "hook": "“那年跪在门外的，就剩我一个了。”",
+  "brief": "最后一个逃荒的孩子",
+  "heart": "他快不行了。门外这几个孩子是他自己从山下领来的，怕青崖不收，才站在这儿等。",
+  "text": "长老是当年逃荒上山的那批孩子里最小的一个，如今头发全白了，拄着拐杖站在山门口，看着门外跪着的几个新来的孩子。“那年我也跪在这里。那时候灶上多二十张嘴，是要命的事。”他回过头，“如今灶上多几张嘴，还要命吗？”",
+  "echo": {
+   "flag": "e_refugee_kids",
+   "min": 35,
+   "max": 60
+  },
+  "once": true,
+  "left": {
+   "label": "都收下",
+   "fx": {
+    "p": 5,
+    "l": -8,
+    "d": 4
+   },
+   "kind": "money",
+   "dao": "ren",
+   "after": "你说都收下。长老点点头，亲手把孩子们一个个拉起来，领去灶房洗脸。那年冬天他走了，走前把自己的道袍改小了，给最小的那个孩子穿上。",
+   "fail": {
+    "after": "收下的孩子里有一个是逃兵的儿子，官府追上山来要人。长老拄着拐杖挡在门口，跟差役吵了半天，回去就病倒了，没熬过那个冬天。",
+    "fx": {
+     "p": 4,
+     "l": -12,
+     "m": -4
+    }
+   }
+  },
+  "right": {
+   "label": "挑一两个有根骨的",
+   "fx": {
+    "p": 1,
+    "l": -2,
+    "d": -3
+   },
+   "kind": "people",
+   "dao": "jing",
+   "after": "你挑了一个，其余的给了盘缠。长老没说话，把那几个孩子送到了山脚，回来以后很久没出门。他死后，弟子们在他屋里找到一本册子，记的全是当年那二十几个人的名字。",
+   "fail": {
+    "after": "你挑了一个，其余的送走了。长老一句话没说，第二天就搬到了山脚，跟那几个孩子住在一起。那年冬天，他死在了山门外头。",
+    "fx": {
+     "d": -6,
+     "m": -4
+    }
+   }
+  },
+  "skip": {
+   "after": "执事按规矩，先管顿饭，再查来历。长老等不及，自己把孩子领进了灶房，回头说了一句：“青崖的规矩，怎么越来越多了。”",
+   "fx": {
+    "p": 2,
+    "l": -4
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_sold_child",
+  "who": "天衍宗 · 年轻的执事",
+  "hook": "“当年卖掉的孩子，回来看看。”",
+  "brief": "卖掉的孩子回来了",
+  "heart": "他夜里还会梦见那根柱子。他恨的不是天衍宗，是那天青崖没有一个人出来拦一下。",
+  "text": "天衍宗来的执事很年轻，修为却已不浅，袖口绣着内门的金线。他不坐，也不喝茶，在院子里慢慢走了一圈，在山门的柱子前停下，伸手摸了摸。“我小时候抓过这根柱子，被人一根根掰开了手指。”他回头笑了笑，“宗主让我来送帖子。我自己想来，看看卖了我的地方。”",
+  "echo": {
+   "flag": "e_sold_genius",
+   "min": 8,
+   "max": 20
+  },
+  "once": true,
+  "left": {
+   "label": "当面认错",
+   "fx": {
+    "d": 8,
+    "m": -4
+   },
+   "kind": "mind",
+   "dao": "ren",
+   "after": "你说那件事，是青崖做错了。他愣了很久，说你不必这样，他如今过得很好。临走他在柱子上刻了一道浅浅的痕，没说是什么意思。往后天衍宗来的帖子，措辞都软了些。",
+   "fail": {
+    "after": "你认了错。他听完却冷笑一声：“认错不值钱，当年的灵石才值钱。”他把帖子拍在桌上走了，帖子里是天衍宗要收青崖一条灵脉的文书。",
+    "fx": {
+     "m": -8,
+     "l": -6,
+     "d": 2
+    }
+   }
+  },
+  "right": {
+   "label": "接帖子，旧事不提",
+   "fx": {
+    "m": 2,
+    "d": -4
+   },
+   "kind": "talk",
+   "dao": "jing",
+   "after": "你接过帖子，跟他谈了一盏茶的公事，旧事一句没提。他也没提。走的时候他在山门口站了一下，像是在等什么，最后什么也没等到，下山去了。",
+   "fail": {
+    "after": "他等你提，你没提。回去以后，天衍宗跟青崖的往来都由他一个人经手，每一件都卡得死死的。钱伯说，这个人，是冲着青崖来的。",
+    "fx": {
+     "l": -10,
+     "m": -4,
+     "d": -4
+    }
+   }
+  },
+  "skip": {
+   "after": "执事收了帖子，请他喝茶，他没喝。走的时候他问执事：“当年卖我的，是哪一位掌门？”执事答不上来。",
+   "fx": {}
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_sold_child_late",
+  "who": "天衍宗 · 宗主",
+  "hook": "“我来买青崖，这回不讲价。”",
+  "brief": "卖掉的孩子做了宗主",
+  "heart": "他其实想听青崖说一个“不”字。当年没有人替他说，他想听一回。",
+  "text": "天衍宗的新宗主只带了一个随从，上山时天正下雪。他就是当年被青崖卖掉的那个孩子，如今已是元婴修士。他在祖师堂外站了很久，开口时声音很平：“当年青崖拿我换了灵石。如今我出十倍的价，买青崖并入天衍宗。弟子们有饭吃，祖师堂，我替你们供着。”",
+  "echo": {
+   "flag": "e_sold_genius",
+   "min": 30,
+   "max": 60
+  },
+  "once": true,
+  "left": {
+   "label": "青崖不卖",
+   "fx": {
+    "m": 12,
+    "d": 6
+   },
+   "kind": "talk",
+   "dao": "ying",
+   "after": "你说青崖不卖，当年不该卖，如今也不卖。他看了你很久，点了点头，说这就够了。他走后，天衍宗撤了青崖山下所有的暗桩，往后再没上过门。",
+   "fail": {
+    "after": "你说不卖。他笑了笑，说那就按市价来。第二年起，天衍宗压低了山下所有灵谷的价钱，青崖的灵田白种了一年。",
+    "fx": {
+     "l": -15,
+     "m": 4
+    },
+    "odds": 0.7
+   }
+  },
+  "right": {
+   "label": "请他坐下，谈个价",
+   "fx": {
+    "l": 20,
+    "m": -12,
+    "d": -6
+   },
+   "kind": "money",
+   "dao": "jing",
+   "after": "你请他坐下，谈了三天。最后青崖没卖，只卖了后山一条灵脉，价钱是十倍。他签完契书起身就走，一句话没说。弟子们都说掌门谈得好，只有你看见他攥紧的手。",
+   "fail": {
+    "after": "谈到第二天，他忽然起身：“原来青崖还是那个青崖。”契书被他撕成两半扔在雪里。山下都听说了，说青崖派又想卖一回。",
+    "fx": {
+     "m": -14,
+     "d": -6
+    }
+   }
+  },
+  "skip": {
+   "after": "执事不敢做主，把他请进客房，说等掌门出来。他在客房坐了一夜，天亮雪停了，人也走了，桌上留着一块小孩戴的长命锁。",
+   "fx": {
+    "d": -3
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_spy_freed",
+  "who": "跛脚的天衍宗管事",
+  "hook": "“当年那个探子，来谢青崖不杀。”",
+  "brief": "放走的探子来报信",
+  "heart": "信是真的，可他也想青崖收留他。天衍宗，他是回不去了。",
+  "text": "一个跛脚的中年人趁着夜色上山，在你窗下敲了三下。他就是当年被青崖抓住又放走的那个天衍宗探子，如今在天衍宗管库房。“青崖放了我，宗里却当我是废物，打断了我一条腿。”他压低声音，“下个月，天衍宗要派人来量青崖的灵田。名单在这里，我只说一遍。”",
+  "echo": {
+   "flag": "e_spy_freed",
+   "min": 5,
+   "max": 25
+  },
+  "once": true,
+  "left": {
+   "label": "记下名单，留他在山上",
+   "fx": {
+    "m": 8,
+    "p": 1
+   },
+   "kind": "people",
+   "dao": "ren",
+   "after": "你照着名单早做了准备，天衍宗来量地的人见青崖早有防备，量了两天就走了。他留在青崖管库房，管得比钱伯还细，只是从不下山。",
+   "fail": {
+    "after": "名单是真的，可他留在山上的事，没过半年就传回了天衍宗。天衍宗来要人，说青崖窝藏叛徒，一直闹到了正道盟。",
+    "fx": {
+     "m": -8,
+     "l": -6
+    }
+   }
+  },
+  "right": {
+   "label": "名单收下，送他走",
+   "fx": {
+    "m": 5,
+    "d": -3
+   },
+   "kind": "talk",
+   "dao": "jing",
+   "after": "你记下名单，塞给他一袋盘缠，让他连夜下山。天衍宗来量地那天，青崖的人早在田边站好了。那人去了哪里，你没打听。",
+   "fail": {
+    "after": "你送他下山，他没走多远就被天衍宗的人截住了。名单的事被问了出来，来量地的人换了一拨，青崖白准备了一场。",
+    "fx": {
+     "m": -4,
+     "d": -3
+    }
+   }
+  },
+  "skip": {
+   "after": "执事听完，说要请示掌门，让他在客房歇一夜。第二天客房里没人了，窗户开着，名单也被他带走了。",
+   "fx": {
+    "m": -2
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_county_silver",
+  "who": "新到任的县令",
+  "hook": "“这回，银子我先带来了。”",
+  "brief": "放牛娃的弟弟当了县令",
+  "heart": "他不是来出气的。他只是怕，怕这回再谈价钱，又要多死一个人。",
+  "text": "新到任的县令上山，身后两个衙役抬着一只箱子，箱盖一掀，满满一箱银子。“县里又闹妖了。”他把箱子推过来，“当年也闹过一回，死了三头牛、一个放牛娃。青崖的仙师来之前，先谈了价钱。”他顿了顿，“那个放牛娃，是我哥。这回银子先到，请仙师早些动身。”",
+  "echo": {
+   "flag": "e_county_haggle",
+   "min": 8,
+   "max": 40
+  },
+  "once": true,
+  "left": {
+   "label": "银子退回，即刻下山",
+   "fx": {
+    "m": 12,
+    "d": 5
+   },
+   "kind": "fight",
+   "dao": "ren",
+   "after": "你把箱子合上推了回去，当天就带人下了山。三天后，妖物的皮挂在了县衙门口。县令站在门口看了很久，回头冲你深深作了个揖，什么也没说。",
+   "fail": {
+    "after": "你当天就下了山，可这回的妖物比当年凶得多。弟子折了一个、伤了三个，妖到底是除了。县令又把银子送上来，你没收，他就在山门口跪着不走。",
+    "fx": {
+     "m": 6,
+     "p": -3,
+     "d": 2
+    },
+    "odds": 0.7
+   }
+  },
+  "right": {
+   "label": "银子收下，照价办事",
+   "fx": {
+    "l": 15,
+    "m": -6,
+    "d": -4
+   },
+   "kind": "fight",
+   "dao": "jing",
+   "after": "你收了银子，派几个弟子下山，妖除得干干净净。县令验过妖尸，在文书上盖了印，一句多话也没有。往后县里的事，再没上过青崖的山门。",
+   "fail": {
+    "after": "你收了银子，派去的弟子却扑了个空，妖物换了地方，又吃了两个人。县令把文书拍在桌上：“青崖派的价钱，还是这么准。”",
+    "fx": {
+     "l": 10,
+     "m": -12,
+     "d": -4
+    }
+   }
+  },
+  "skip": {
+   "after": "执事收了银子，按规矩派人下山，妖除了。县令派人送来一张收据，上头只写了数目，连个谢字也没有。",
+   "fx": {
+    "l": 8,
+    "m": -3
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_plague_shut",
+  "who": "镇上的年轻郎中",
+  "hook": "“那年山门落了锁，我在山下。”",
+  "brief": "疫年的孤儿来治病",
+  "heart": "他恨过青崖，后来不恨了。他只是不想欠青崖，一个子儿也不想。",
+  "text": "青崖有几个弟子出了怪疹，丹房治不了，只好请了镇上新开医馆的年轻郎中。他一个个号完脉、开了方子，才坐下来：“那年镇上闹瘟疫，青崖封了山。我爹娘就死在山脚下，离山门不到一里。”他把方子放在桌上，“诊金按镇上的规矩，一个子儿也不少。”",
+  "echo": {
+   "flag": "e_plague_shut",
+   "min": 5,
+   "max": 30
+  },
+  "once": true,
+  "left": {
+   "label": "照付诊金，再赔一礼",
+   "fx": {
+    "l": -8,
+    "m": 6,
+    "d": 5
+   },
+   "kind": "talk",
+   "dao": "ren",
+   "after": "你照付了诊金，又让人在镇外当年的乱坟岗边立了一块碑，刻上那年死去的人名。郎中去看了碑，回来没说什么，只是往后青崖弟子去医馆，他总是先看。",
+   "fail": {
+    "after": "碑立起来了，镇上却有人说青崖拿块石头抵人命，夜里把碑推倒了。郎中没掺和，可也没再上过青崖的山门。",
+    "fx": {
+     "l": -8,
+     "m": -4
+    }
+   }
+  },
+  "right": {
+   "label": "照付诊金，旧事不提",
+   "fx": {
+    "l": -4
+   },
+   "kind": "mind",
+   "dao": "yin",
+   "after": "你让钱伯照数付了诊金，客客气气送他下山。弟子们的疹子半个月就好了。往后青崖有请他就来，诊完就走，从不多留一盏茶的工夫。",
+   "fail": {
+    "after": "诊金付了，旧事没提。弟子们的疹子好了又发，再去请他，他推说医馆忙。镇上人都说，那郎中谁都治，就是不爱治青崖的人。",
+    "fx": {
+     "l": -6,
+     "p": -2,
+     "m": -3
+    }
+   }
+  },
+  "skip": {
+   "after": "执事付了诊金，又多包了一份谢礼。郎中把谢礼退了回来，只收诊金，留了一句：“青崖的谢礼，我不收。”",
+   "fx": {
+    "l": -5
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_mother_parcel",
+  "who": "凡间来的后生",
+  "hook": "“老太太走前，纳了一双鞋。”",
+  "brief": "凡间老家捎来遗物",
+  "heart": "他路上饿了好几天，包袱里那双鞋，他一下都没舍得碰。",
+  "text": "一个后生背着个旧包袱，走了半个月才到山上。“俺是老太太隔壁家的。老太太走那年，托俺娘收着这个包袱，说她那个在山上当掌门的孩子，总有一天会回来取。”他把包袱放在案上，“俺娘前年也走了。没人来取，俺就送来了。”包袱里是一双没纳完的布鞋。",
+  "echo": {
+   "flag": "e_mother_unseen",
+   "min": 3,
+   "max": 25
+  },
+  "once": true,
+  "left": {
+   "label": "留他歇几天，送他回家",
+   "fx": {
+    "l": -5,
+    "d": 6
+   },
+   "kind": "mind",
+   "dao": "ren",
+   "after": "你把那双没纳完的布鞋收在枕边，给后生包了盘缠和一袋米，又派了个弟子送他回去。那年冬天打坐，你入定得格外快，像是心里有块地方落了地。",
+   "fail": {
+    "after": "你收下了鞋，那一夜却怎么也入不了定，眼前全是一个看不清脸的老人在灯下纳鞋底。一口气没走顺，伤了经脉，躺了好些天。",
+    "fx": {
+     "l": -5,
+     "x": -8,
+     "d": -2
+    }
+   }
+  },
+  "right": {
+   "label": "鞋烧了，了却尘缘",
+   "fx": {
+    "x": 8,
+    "d": -4
+   },
+   "kind": "mind",
+   "dao": "yin",
+   "after": "你在后山把那双布鞋烧了，看着它一点点化成灰。修道之人，尘缘总要断的。那年修为涨得快，只是有时候走在山路上，会觉得脚底下空空的。",
+   "fail": {
+    "after": "鞋烧了一半，你又把它从火里扒了出来，手烫起了泡。弟子们看见了，都没敢问。那半只焦了的鞋，后来一直压在你的枕头底下。",
+    "fx": {
+     "x": -3,
+     "d": -2
+    }
+   }
+  },
+  "skip": {
+   "after": "执事收下包袱，给后生包了些盘缠，打发他回去了。那只包袱放在掌门屋里的柜顶上，一直没人打开过。",
+   "fx": {
+    "l": -2
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_seed_village",
+  "who": "东沟村 · 新村长",
+  "hook": "“当年那笔种子钱，村里还记着。”",
+  "brief": "东沟村来帮青崖挖渠",
+  "heart": "村里今年其实也旱。他们自家的地还没浇完，是先来的青崖。",
+  "text": "东沟村换了村长，是当年在借据上按过手印的人家的儿子。他领着四十来个壮劳力上山，人人扛着一把锄头。“听说青崖的灵田今年旱了，沟渠堵了一半。”他把锄头往地上一杵，“当年仙山借种子不要利，村里人都记着。我们不懂仙法，挖沟还行，管两顿饭就成。”",
+  "echo": {
+   "flag": "e_seed_loan",
+   "min": 5,
+   "max": 30
+  },
+  "once": true,
+  "left": {
+   "label": "收下好意，管饭",
+   "fx": {
+    "l": 10,
+    "m": 4,
+    "d": 2
+   },
+   "kind": "people",
+   "dao": "jing",
+   "after": "四十个人在灵田里干了七天，把沟渠一直挖通到后山泉眼。灵田当年就缓了过来。你让人给每家装了一袋灵米，村长推了半天才收下。",
+   "fail": {
+    "after": "沟渠挖通了，可村里人回去才发现，自家的田旱死了一半。村长什么也没说，青崖弟子下山时，却听见村里有人在骂：“都怪去给仙山挖沟。”",
+    "fx": {
+     "l": 8,
+     "m": -4
+    }
+   }
+  },
+  "right": {
+   "label": "先浇你们的，青崖去帮",
+   "fx": {
+    "l": -4,
+    "m": 8,
+    "d": 4
+   },
+   "kind": "people",
+   "dao": "ren",
+   "after": "你让弟子们扛上锄头，跟着村里人先下山，把东沟村的田浇透了，才回头挖自家的渠。灵田晚了半个月，收成差了些，东沟村却是那一带唯一没歉收的村子。",
+   "fail": {
+    "after": "弟子们帮村里浇完了田，回山时青崖的灵田已经旱裂了。那一季颗粒无收，钱伯对着账本叹了一夜的气。",
+    "fx": {
+     "l": -12,
+     "m": 4
+    }
+   }
+  },
+  "skip": {
+   "after": "执事管了饭，让他们挖了三天沟。三天后村长带人回去了，沟只挖了一半，剩下的弟子们自己挖了一个月。",
+   "fx": {
+    "l": 3
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_scholar_prefect",
+  "who": "州府 · 知府",
+  "hook": "“当年抄书的书生，来还饭钱了。”",
+  "brief": "抄书的书生当了知府",
+  "heart": "他想帮青崖少报几亩。可他也怕，这件事若被人捅出去，乌纱就没了。",
+  "text": "州里新来的知府，轿子停在山脚，自己走上来的。进了山门，他先去了藏经阁，在当年抄书的那张桌子前站了很久。“下官当年落第，在贵派借住一冬，吃了一冬的饭。”他回到客堂，取出一卷公文，“朝廷要清查各州寺观的田产。青崖那一份，下官想亲自来问一问，该怎么写。”",
+  "echo": {
+   "flag": "e_scholar_kept",
+   "min": 6,
+   "max": 25
+  },
+  "once": true,
+  "left": {
+   "label": "照实写，不必关照",
+   "fx": {
+    "m": 8,
+    "l": -6,
+    "d": 4
+   },
+   "kind": "talk",
+   "dao": "ying",
+   "after": "你说青崖有多少田，就写多少。知府愣了愣，笑着收起了公文。那年清查，好几家寺观被查出瞒报，罚得倾家荡产，唯独青崖的册子干干净净，知府在州里拿它当了样子。",
+   "fail": {
+    "after": "照实写了，青崖的田产在州里排了前几，赋税跟着翻了一番。钱伯拿着税单直叹气：“人家来帮忙，咱们自己把门关上了。”",
+    "fx": {
+     "l": -12,
+     "m": 3
+    }
+   }
+  },
+  "right": {
+   "label": "劳烦大人关照",
+   "fx": {
+    "l": 12,
+    "m": -4,
+    "d": -4
+   },
+   "kind": "talk",
+   "dao": "jing",
+   "after": "知府提笔，把青崖的田少写了三成，往后几年青崖的赋税轻了不少。他调任那年来辞行，说这辈子只做过这一件不干净的事，做在青崖身上，算是还了那一冬的饭。",
+   "fail": {
+    "after": "田是少写了，第二年州里来了巡按，一查就查出了青崖的册子。知府被参了一本，降了三级。青崖补了税，还挨了罚。",
+    "fx": {
+     "l": -10,
+     "m": -8,
+     "d": -4
+    }
+   }
+  },
+  "skip": {
+   "after": "执事把田册交给知府，一句多话也没说。知府看了看，照着写了，走的时候又去藏经阁站了一会儿。",
+   "fx": {}
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_scholar_books",
+  "who": "州里书院的老山长",
+  "hook": "“我老师说，他最好的一冬在青崖。”",
+  "brief": "书生的学生来求书",
+  "heart": "书院想借青崖的名头招学生。老山长自己也知道，这话说出口有些不好意思。",
+  "text": "州里书院的老山长坐着小轿上山，进门先作揖：“我老师年轻时落第，在贵派藏经阁抄了一冬的书，后来做到了尚书。他临终说，这辈子读得最好的一冬书，是在青崖。”他取出一张单子，“书院想把贵派不涉功法的藏书抄一套去，润笔照付，书院里给青崖留一间屋。”",
+  "echo": {
+   "flag": "e_scholar_kept",
+   "min": 30,
+   "max": 60
+  },
+  "once": true,
+  "left": {
+   "label": "让他们抄",
+   "fx": {
+    "l": 8,
+    "m": 10
+   },
+   "kind": "talk",
+   "dao": "ren",
+   "after": "书院派来十几个学生，在藏经阁抄了一整年。书抄完了，书院里多了一间“青崖斋”，挂着青崖送去的一把旧剑。往后州里的读书人提起青崖，都说是个讲理的地方。",
+   "fail": {
+    "after": "抄书的学生里混进了两个天衍宗的人，夹带抄走了半本青崖心法。事情败露，老山长亲自上山赔罪，书院那间屋子也就没设成。",
+    "fx": {
+     "l": 4,
+     "m": -6
+    }
+   }
+  },
+  "right": {
+   "label": "藏书不外传",
+   "fx": {
+    "m": -4,
+    "d": 2
+   },
+   "kind": "mind",
+   "dao": "yin",
+   "after": "你说藏经阁的书，青崖自家弟子都还没读完。老山长没再说什么，喝了杯茶就下山了。他走后，你在藏经阁里翻出那书生当年抄的书，字迹工整，一笔不错。",
+   "fail": {
+    "after": "老山长回去以后，书院里有人写了篇文章，说青崖当年肯留落第书生，如今却把书锁得死死的。文章抄了好多份，州里的读书人都看过。",
+    "fx": {
+     "m": -8
+    }
+   }
+  },
+  "skip": {
+   "after": "执事让他们抄了三本，说其余的要请示掌门。老山长带着三本书下了山，书院那间屋子，后来挂了别家的匾。",
+   "fx": {
+    "l": 3,
+    "m": 2
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_scholar_cold",
+  "who": "州府 · 学政",
+  "hook": "“仙门不留读书人，下官记得。”",
+  "brief": "被拒的书生做了学政",
+  "heart": "新例本来管不到青崖。是他提的，提的时候，想起了那一年冬天的柴房。",
+  "text": "州里新任的学政巡视各县，顺路上了青崖。他在山门口站了一会儿，对随从说：“当年我背着书箱来过这里，想借住一冬，被请下了山。那一冬我是在县城书院的柴房里过的。”进了客堂，他把一张公文放在桌上：“朝廷新例，各州寺观子弟要考经义，不通的，不许领度牒。”",
+  "echo": {
+   "flag": "e_scholar_turned",
+   "min": 6,
+   "max": 30
+  },
+  "once": true,
+  "left": {
+   "label": "当年失礼，设宴赔罪",
+   "fx": {
+    "l": -6,
+    "m": 6,
+    "d": 3
+   },
+   "kind": "talk",
+   "dao": "ren",
+   "after": "你设了一桌素斋，说当年山上挤，亏待了他。学政吃了几口，放下筷子笑了，说那一冬的柴房他倒是读了不少书。新例照旧下了，可青崖弟子考经义时，题目出得格外宽。",
+   "fail": {
+    "after": "他吃了饭，说了几句客气话，公文照旧压在桌上。那年考经义，青崖十几个弟子没过，领不到度牒，只好下了山。",
+    "fx": {
+     "l": -6,
+     "p": -3,
+     "m": -2
+    }
+   }
+  },
+  "right": {
+   "label": "青崖的弟子，照考",
+   "fx": {
+    "l": -6,
+    "m": 8
+   },
+   "kind": "people",
+   "dao": "ying",
+   "after": "你让藏经阁腾出一间屋，请山下的老秀才来教经义。弟子们一边练剑一边背书，叫苦连天。那年考试，青崖的弟子一个没落下，学政看了名册，半天没说话。",
+   "fail": {
+    "after": "弟子们背了一年书，剑都生疏了，考试还是落了一半。领不到度牒的，有的下了山，有的成了没名分的修士，出门都得躲着官差。",
+    "fx": {
+     "l": -6,
+     "p": -5,
+     "m": -4
+    }
+   }
+  },
+  "skip": {
+   "after": "执事收了公文，照章办了，没多说一句话。那年考经义，青崖有七八个弟子没考过，领不到度牒，悄悄下了山。",
+   "fx": {
+    "p": -3
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_filial_son",
+  "who": "背着米袋的汉子",
+  "hook": "“我爹走了，我把儿子送来。”",
+  "brief": "回家尽孝的弟子送子上山",
+  "heart": "孩子没什么根骨，他心里有数。他只是想让孩子在青崖，替他看看当年没看完的东西。",
+  "text": "一个四十来岁的汉子背着一袋新米，领着一个八九岁的孩子上山。他是当年拿着家书下山回家的那个外门弟子。“我爹瘫了好些年才走，我娘也走了。”他把孩子往前推了推，“这是我儿子。我这辈子没修成，想让他替我把那几年修完。”",
+  "echo": {
+   "flag": "e_filial_home",
+   "min": 10,
+   "max": 35
+  },
+  "once": true,
+  "left": {
+   "label": "收下孩子",
+   "fx": {
+    "p": 1,
+    "l": -2,
+    "d": 4
+   },
+   "kind": "people",
+   "dao": "ren",
+   "after": "孩子留了下来，住的正是他爹当年那间屋。汉子在山门口站到天黑才走。孩子练功不快，却最肯吃苦，后来在外门当了执事，管的就是每年秋天收米的事。",
+   "fail": {
+    "after": "孩子留下了，可根骨实在差，三年还在炼气一层。同屋的孩子笑他是拿米换来的，他打了一架，自己收拾包袱回了家。",
+    "fx": {
+     "l": -2,
+     "d": -2
+    }
+   }
+  },
+  "right": {
+   "label": "让孩子先在山下读书",
+   "fx": {
+    "l": -4,
+    "m": 5
+   },
+   "kind": "talk",
+   "dao": "jing",
+   "after": "你说孩子还小，先在山下书院读几年书，青崖替他出束脩。汉子想了想，答应了。那孩子后来考了秀才，在县里当了书吏，青崖在县里的事，没少他帮忙。",
+   "fail": {
+    "after": "汉子以为青崖嫌他儿子，脸涨得通红，背着米袋领着孩子下了山。那年秋天，再没人往山上捎米。",
+    "fx": {
+     "m": -2,
+     "d": -2
+    }
+   }
+  },
+  "skip": {
+   "after": "执事看了孩子的根骨，说不太合适，给了些盘缠让他们回去。汉子没争，只是那袋米，他还是留在了山门口。",
+   "fx": {
+    "l": 2
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_fake_owned",
+  "who": "邻县的老汉",
+  "hook": "“那个画符的人，救了我孙子。”",
+  "brief": "苦主来问一个人",
+  "heart": "老汉其实已经谢过了。他来，是想听青崖说一句：当年认他，没认错。",
+  "text": "邻县来了个老汉，是当年被那冒名画符的年轻人治死的人的父亲。他在客堂坐了半天才开口：“前年我孙子烧得快没气了，村里来了个游方郎中，一副药救了回来。我认出他了，就是当年那个人。”他攥着衣角，“青崖当年认下了他。我想问问，这个人，我该不该谢。”",
+  "echo": {
+   "flag": "e_fake_owned",
+   "min": 5,
+   "max": 25
+  },
+  "once": true,
+  "left": {
+   "label": "该谢，也该记",
+   "fx": {
+    "d": 5,
+    "m": 5
+   },
+   "kind": "mind",
+   "dao": "ren",
+   "after": "你说谢的是救孙子的郎中，记的是害了儿子的骗子，两样都没错。老汉想了很久，点点头走了。后来听说他请那郎中到家里吃了顿饭，饭桌上谁也没提当年。",
+   "fail": {
+    "after": "老汉听完忽然哭了，说仙门的人说话两头圆。他回去以后到处说那郎中是青崖的人，郎中在邻县待不下去，又走了。",
+    "fx": {
+     "m": -4,
+     "d": -2
+    }
+   }
+  },
+  "right": {
+   "label": "青崖当年认错了",
+   "fx": {
+    "m": 3,
+    "d": -4
+   },
+   "kind": "talk",
+   "dao": "jing",
+   "after": "你说青崖当年不该认他，护短害了人。老汉反倒怔住了，半天没说话，最后起身走了。那郎中后来听说了这句话，再没在邻县露过面。",
+   "fail": {
+    "after": "你说青崖当年认错了。老汉回去学给村里人听，有人去郎中铺子里砸了药柜，说连青崖都不认的人。郎中连夜走了，村里病了的人，又没处求医了。",
+    "fx": {
+     "m": -4,
+     "d": -5
+    }
+   }
+  },
+  "skip": {
+   "after": "执事说青崖不过问山下的事，送了老汉一包点心。老汉拿着点心坐了一会儿，自己下山了。",
+   "fx": {}
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_fake_denied",
+  "who": "巡山弟子",
+  "hook": "“邻县新起了一座‘小青崖’。”",
+  "brief": "不被认的人自立门户",
+  "heart": "那观主心里一直想回青崖。立这座观，是想让青崖看见他。",
+  "text": "巡山弟子打听回来：邻县山上新起了一座道观，叫“小青崖”，观主自称青崖弃徒，门下已收了二十几个弟子，香火比青崖还旺。观主就是当年冒青崖名号画符、被押下山的那个年轻人。他捎来一句话：“当年青崖说不认得我。如今，青崖认不认得小青崖？”",
+  "echo": {
+   "flag": "e_fake_denied",
+   "min": 5,
+   "max": 25
+  },
+  "once": true,
+  "left": {
+   "label": "认他，并进外门",
+   "fx": {
+    "p": 8,
+    "m": -4,
+    "d": 4
+   },
+   "kind": "people",
+   "dao": "ren",
+   "after": "你亲自去了一趟小青崖。他见你来，跪在观门口哭了。观里二十几个人都并进了青崖外门，那块“小青崖”的匾摘下来，劈了当柴烧。",
+   "fail": {
+    "after": "他跪下认了，观里的弟子却不肯，说观主是被青崖逼着跪的。二十几个人散了一大半，剩下的进了青崖，也和老弟子处不来。",
+    "fx": {
+     "p": 3,
+     "m": -6
+    }
+   }
+  },
+  "right": {
+   "label": "让他摘了青崖二字",
+   "fx": {
+    "m": 6
+   },
+   "kind": "fight",
+   "dao": "ying",
+   "after": "你派人送去一封信，限他一个月摘匾。他摘了，把观名改成了“无崖观”，香火照旧旺。往后两家各过各的，偶尔有香客走错门，两边都笑。",
+   "fail": {
+    "after": "他不摘。你派人去摘，观里的弟子护着匾跟青崖的人打了起来，伤了好几个。官府来调停，说两边都有不是。",
+    "fx": {
+     "m": -6,
+     "p": -2
+    },
+    "odds": 0.7
+   }
+  },
+  "skip": {
+   "after": "执事回信说青崖不认得什么小青崖。那观主收到信，在匾底下站了一夜，第二天把匾刷了一遍新漆。",
+   "fx": {
+    "m": -3
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_lodger_return",
+  "who": "背破葫芦的散修",
+  "hook": "“当年后山那个洞府，还空着吗？”",
+  "brief": "借住的散修回来了",
+  "heart": "他想要那个洞府，打算在那儿坐化。他没说，想先看看青崖如今是什么样的人。",
+  "text": "来人穿一身旧道袍，背上那只破葫芦还是当年那只，修为却已经深不见底。“当年在贵派后山借过一回洞府。那几个月的事，我一直记着。”他把葫芦摘下来放在桌上，“如今我结了金丹。这份情我想还。贵派要什么，开口。”",
+  "echo": {
+   "flag": "e_lodger",
+   "min": 5,
+   "max": 30
+  },
+  "once": true,
+  "left": {
+   "label": "请他坐镇后山",
+   "fx": {
+    "m": 12,
+    "x": 8,
+    "l": -4
+   },
+   "kind": "talk",
+   "dao": "jing",
+   "after": "他在后山住了下来，不收弟子，也不管事，只是每天傍晚在山崖上坐一会儿。往后几年，再没有哪路人敢打青崖的主意。他坐化那天，洞府里留下了一卷金丹心得。",
+   "fail": {
+    "after": "他在后山住下了，可他的仇家跟着找上了青崖。金丹的仇家，自然也是金丹。两人在后山斗了一夜，半座山崖塌了。",
+    "fx": {
+     "m": -4,
+     "l": -15,
+     "p": -2
+    }
+   }
+  },
+  "right": {
+   "label": "请他指点修行",
+   "fx": {
+    "x": 15
+   },
+   "kind": "mind",
+   "dao": "yin",
+   "after": "他在客堂里坐了三天，跟你谈了三天。临走时他说，你卡的那一关，不在经脉里，在心里。那一年打坐，你觉得周身轻了不少。",
+   "fail": {
+    "after": "他讲得太深，你听得似懂非懂，回去照着练，走岔了一口气，躺了半个月。他听说了，叹了口气，说是他讲急了。",
+    "fx": {
+     "x": -6,
+     "d": -2
+    }
+   }
+  },
+  "skip": {
+   "after": "执事请他喝了茶，说掌门事忙，改日再见。他喝完茶，往后山的方向看了一眼，背起葫芦走了，再没来过。",
+   "fx": {}
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_wuxiang_debt",
+  "who": "灰袍的瘦子",
+  "hook": "“那年冬天，后山石洞。”",
+  "brief": "无相门余孽来报信",
+  "heart": "他手上也沾过血，盟里认得他的脸。他来，是想拿这张纸换自己一个清白。",
+  "text": "一个灰袍瘦子在山门外等了三天。他没报名字，只说了一句：“那年冬天，后山石洞。”他从怀里摸出一张纸：“无相门剩下的几个人，在北边又起了炉子，还是那个方子，这回炼的是孩子。我是当年石洞里年纪最小的一个。”他咳了一声，“我不能去盟里报。你们能。”",
+  "echo": {
+   "flag": "e_hid_wuxiang",
+   "min": 5,
+   "max": 30
+  },
+  "once": true,
+  "left": {
+   "label": "报给正道盟，带他去",
+   "fx": {
+    "m": 14,
+    "d": 3
+   },
+   "kind": "talk",
+   "dao": "ying",
+   "after": "你带着他去了盟里，把纸摊在盟主面前。北边的炉子当月就被端了，救出来四十多个孩子。他在盟里作了证，挨了三十杖，放出来时冲你磕了个头。",
+   "fail": {
+    "after": "你带他去了盟里，盟里认出了他的脸，当场把人扣了，连带着查起了后山石洞那个冬天的事。北边的炉子是端了，青崖却被记了一笔窝藏的旧账。",
+    "fx": {
+     "m": -8,
+     "d": 2
+    }
+   }
+  },
+  "right": {
+   "label": "青崖自己去端",
+   "fx": {
+    "m": 10,
+    "p": -3,
+    "d": 4
+   },
+   "kind": "fight",
+   "dao": "ren",
+   "after": "你挑了十个弟子，照着纸上画的路连夜北上。炉子端了，炉边的孩子救出来三十多个，都带回了青崖。瘦子没跟来，后来有人说在北边的山里见过他，一个人在坟前烧纸。",
+   "fail": {
+    "after": "炉子在一座废矿里，守炉的人比纸上写的多。弟子们折了四个，炉子只砸了一半，有几个孩子没能救出来。回山的路上，谁也没说话。",
+    "fx": {
+     "m": 2,
+     "p": -6,
+     "d": -3
+    },
+    "odds": 0.7
+   }
+  },
+  "skip": {
+   "after": "执事收了纸，说要请示掌门。那张纸在抽屉里压了一冬，等翻出来时，北边的炉子早搬走了。",
+   "fx": {
+    "d": -4
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_tax_boy",
+  "who": "县衙的捕头",
+  "hook": "“那年收供奉，我躲在门后头。”",
+  "brief": "村里的孩子当了捕头",
+  "heart": "他娘还活着，还在骂。他自己倒想替青崖说句话，只是怕回村被人戳脊梁骨。",
+  "text": "县衙新来的捕头是本地人，生得膀大腰圆。他带着两个捕快上山，坐下来先笑了：“那年青崖下山收供奉，我七岁，躲在门后头，听我娘骂了一夜‘青崖的狗’。”他放下茶碗，“如今山下七个村子要重新划地界，县太爷让我来问，青崖那几块供奉田，还要不要。”",
+  "echo": {
+   "flag": "e_tax_collected",
+   "min": 8,
+   "max": 35
+  },
+  "once": true,
+  "left": {
+   "label": "供奉田退给村里",
+   "fx": {
+    "l": -12,
+    "m": 14,
+    "d": 4
+   },
+   "kind": "talk",
+   "dao": "ren",
+   "after": "你说那几块地，青崖不要了。捕头愣了好一会儿，咧嘴笑了，说他娘这回该骂不出口了。第二年七个村子凑钱，在山脚修了一座小亭子，给上山的人歇脚。",
+   "fail": {
+    "after": "地退了，可七个村子为了怎么分这几块地吵翻了天，还打伤了好几个人。有人说青崖是故意扔块骨头让他们抢。捕头来回跑了半年，人瘦了一圈。",
+    "fx": {
+     "l": -12,
+     "m": -4
+    }
+   }
+  },
+  "right": {
+   "label": "照旧，一亩不让",
+   "fx": {
+    "l": 8,
+    "m": -6
+   },
+   "kind": "talk",
+   "dao": "ying",
+   "after": "你说地契在青崖，一亩不让。捕头点了点头，照实回了县里。地界划下来，青崖的田一亩没少，可那七个村子往后的供奉，一年比一年迟，一年比一年薄。",
+   "fail": {
+    "after": "你一亩不让，村里人便告到了州府，说青崖的地契是当年强收来的。官司打了两年，地保住了，讼费却比地还贵。",
+    "fx": {
+     "l": -8,
+     "m": -8
+    }
+   }
+  },
+  "skip": {
+   "after": "执事拿出地契，让捕头照着抄了一份回去。地界划下来，青崖的田没少，可村里没人来道过一声谢。",
+   "fx": {
+    "l": 3,
+    "m": -3
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "e1_sword_back",
+  "who": "佩着旧剑的少年",
+  "hook": "“这把剑，是你们家的吧？”",
+  "brief": "老掌门的剑回来了",
+  "heart": "剑是他从一个病得起不来的老武师床头偷的。他想拿这把剑，换一个家。",
+  "text": "一个十六七岁的少年在山门口拔出一把剑，剑鞘磨得发白，剑身上有一道细细的蛟纹。“这把剑在山下转了好几道手，人人都说，是青崖派老掌门的佩剑，青崖当年不要了。”少年把剑横托在手上，“我想拜师。剑，算是我的拜师礼。”",
+  "echo": {
+   "flag": "e_sword_sold",
+   "min": 10,
+   "max": 50
+  },
+  "once": true,
+  "left": {
+   "label": "剑收下，人也收下",
+   "fx": {
+    "p": 1,
+    "m": 6,
+    "l": -4,
+    "d": 3
+   },
+   "kind": "people",
+   "dao": "ren",
+   "after": "剑挂回了祖师堂正中，弟子们又轮流去擦。少年进了外门，练剑最狠。好些年后他跪在你面前说剑是偷的。你说那老武师你早派人去看过，药钱，青崖替他付了。",
+   "fail": {
+    "after": "剑挂回去没几天，山下来了个拄拐的老武师，说剑是他的，被这孩子偷了。少年当场跪下认了。剑还了回去，少年被赶下山，弟子们又好几天抬不起头。",
+    "fx": {
+     "m": -6,
+     "d": -2
+    }
+   }
+  },
+  "right": {
+   "label": "剑买回来，人不收",
+   "fx": {
+    "l": -15,
+    "m": 4
+   },
+   "kind": "money",
+   "dao": "jing",
+   "after": "你照当年的价钱翻了一倍，把剑买了下来，又给了少年一笔盘缠，让他去别处拜师。少年掂着钱袋走了。剑挂回了祖师堂，剑鞘上的灰，弟子们擦了三天。",
+   "fail": {
+    "after": "你出了钱，少年拿了钱却不走，在山门外嚷着青崖买了剑就翻脸。后来才知道剑是偷的，失主找上门来，青崖又赔了一份钱。",
+    "fx": {
+     "l": -22,
+     "m": -4
+    }
+   }
+  },
+  "skip": {
+   "after": "执事看了剑，说青崖不收来历不明的东西。少年把剑插回鞘里下山去了。后来山下的武馆里，挂出了一把有蛟纹的剑。",
+   "fx": {
+    "m": -2
+   }
+  },
+  "src": "e1.json"
+ },
+ {
+  "id": "f1_shen_cough",
+  "who": "沈砚 · 大弟子",
+  "req": {
+   "dis": {
+    "shen": {
+     "age": [
+      ">",
+      44
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，弟子这咳嗽不碍事",
+  "brief": "沈砚咳血",
+  "heart": "他已经咳了半年血，一直瞒着。他怕的是你把大弟子的担子交给别人。",
+  "text": "早课上沈砚咳了一声，用袖子掩着，袖口红了一片。他把袖子往背后一藏，照旧喊口令。散了课你叫住他，他笑笑：“老毛病，入秋就犯。葛老开的方子太贵，弟子扛一扛就过去了。”",
+  "left": {
+   "label": "用库里的老参",
+   "kind": "money",
+   "dao": "ren",
+   "fx": {
+    "l": -12,
+    "d": 2
+   },
+   "after": "葛老把库里那支压箱底的老参切了片，熬了七天。沈砚喝药时皱着眉算账，说这一支够全山吃半个月的米。入冬他不咳了，早课的口令喊得比谁都响。",
+   "fail": {
+    "fx": {
+     "l": -12,
+     "d": -2
+    },
+    "after": "老参熬了，沈砚却把药偷偷倒给了灶房一个也咳嗽的小弟子。小弟子好了，他自己拖到开春，咳得下不了床，大弟子的事分给了三个人，谁也管不齐。"
+   },
+   "aff": {
+    "shen": 1
+   }
+  },
+  "right": {
+   "label": "把担子卸一半",
+   "kind": "people",
+   "dao": "jing",
+   "fx": {
+    "x": 2
+   },
+   "after": "你把早课和杂事分给了另外两个老弟子，让沈砚只管看山门。他头一个月天天在你门口转，第二个月不转了，人胖了些，咳得也少了，只是见了你话少了。",
+   "fail": {
+    "fx": {
+     "p": -2
+    },
+    "after": "早课分给了别人，没过两个月就乱了套，两个老弟子为谁站前排吵了一架。沈砚拖着病又站回了头一排，咳着喊完口令，回屋躺了三天。"
+   },
+   "aff": {
+    "shen": -1
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_shen_leave",
+  "who": "沈砚 · 大弟子",
+  "req": {
+   "dis": {
+    "shen": {
+     "tie": [
+      "<",
+      0
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，弟子想下山了",
+  "brief": "沈砚负气下山",
+  "heart": "他不是想走，是想听你说一句留他的话。他也知道，你多半不会说。",
+  "text": "沈砚把大弟子的腰牌放在你案上，擦得很亮。“弟子在青崖二十多年，账算不清，剑也教不好，掌门这些年也没正眼看过弟子几回。”他跪下磕了个头，“县城有家武馆缺个教头。弟子去那儿，饿不死。”",
+  "left": {
+   "label": "腰牌你拿回去",
+   "kind": "talk",
+   "dao": "ren",
+   "fx": {
+    "d": 2
+   },
+   "after": "你把腰牌塞回他手里，说青崖的早课离不开他那副嗓子。沈砚攥着腰牌站了半天，转身出去。第二天天还没亮，院子里又响起了他喊口令的声音。",
+   "fail": {
+    "fx": {
+     "p": -2,
+     "d": -2
+    },
+    "after": "你留了，话却说得硬，像在下令。沈砚应了一声，留下了，可从那以后喊完口令就回屋，弟子们找他问事，他只说“去问掌门”。跟他最久的两个，开春下了山。"
+   },
+   "aff": {
+    "shen": 2
+   }
+  },
+  "right": {
+   "label": "去吧，常回来看看",
+   "kind": "people",
+   "dao": "yin",
+   "fx": {
+    "p": -3,
+    "d": -3
+   },
+   "after": "沈砚走那天，十几个弟子送到山脚，有三个跟他最久的，干脆跟着一起走了。后来听说县城武馆的教头很凶，徒弟却一个也没跑，逢年过节都朝青崖磕头。",
+   "set": "c_shen_left",
+   "fate": {
+    "shen": "gone"
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_shen_back",
+  "who": "沈砚 · 县城武馆",
+  "req": {
+   "has": [
+    "c_shen_left"
+   ]
+  },
+  "once": true,
+  "hook": "掌门，弟子回来看看",
+  "brief": "沈砚回山",
+  "heart": "武馆被人砸了，他无处可去。可他想回来，不全是为了这个。",
+  "text": "山门外站着一个人，鬓角白了，腰里还是那把旧剑。是沈砚。他没进门，在牌坊下朝祖师堂的方向磕了三个头。“武馆让人砸了，徒弟们都散了。”他搓着手，“弟子不求回大弟子的位子，灶房缺个烧火的也行。”",
+  "left": {
+   "label": "回来，位子还是你的",
+   "kind": "people",
+   "dao": "ren",
+   "fx": {
+    "p": 2,
+    "d": 3
+   },
+   "after": "你让人把他当年住的屋子收拾出来，被褥都是新晒的。沈砚第二天就站回了早课的头一排，嗓子哑了些，口令照旧喊得响。跟着他回来的，还有两个武馆的徒弟。",
+   "unset": "c_shen_left",
+   "fate": {
+    "shen": "back"
+   },
+   "aff": {
+    "shen": 2
+   }
+  },
+  "right": {
+   "label": "山上没有你的位子了",
+   "kind": "mind",
+   "dao": "yin",
+   "fx": {
+    "d": -3,
+    "x": 2
+   },
+   "after": "你让人给他包了一包干粮、一串钱。沈砚接过去，又朝山上磕了个头，下山去了。那年冬天，山门口的石阶不知被谁扫得干干净净，一连扫了好几回。",
+   "fail": {
+    "fx": {
+     "d": -5,
+     "m": -3
+    },
+    "after": "沈砚走了。半个月后山下传来话，说青崖以前的大弟子在县城街口摆摊卖艺，被几个泼皮打断了腿。山下的人都说，青崖派连自己人都不认。"
+   },
+   "aff": {
+    "shen": -1
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_shen_shield",
+  "who": "沈砚 · 大弟子",
+  "req": {
+   "dis": {
+    "shen": {
+     "tie": [
+      ">",
+      1
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，这事弟子来扛",
+  "brief": "沈砚替你认罪",
+  "heart": "他知道那批符是你批的。他想的是：大弟子的名声坏了不要紧，掌门的不行。",
+  "text": "王县令带着衙役上山，说青崖去年卖给县里的护符一张也不灵，要讨个说法。那批符是你批的。沈砚抢在你前头跪下：“是弟子贪便宜，从山下买了劣符，冒了青崖的名。要罚，罚弟子。”",
+  "left": {
+   "label": "让他扛",
+   "kind": "talk",
+   "dao": "jing",
+   "fx": {
+    "l": -8,
+    "m": -3,
+    "d": -5
+   },
+   "after": "王县令罚了一笔钱，又让沈砚当众挨了二十板子。山下都说青崖大弟子贪财，青崖的名头倒是保住了。沈砚趴了半个月，你去看他，他还在笑：“这顿板子打得值。”",
+   "fail": {
+    "fx": {
+     "l": -8,
+     "m": -8,
+     "d": -6
+    },
+    "after": "沈砚认了，王县令却不信，派人查到账房，账上清清楚楚是掌门的批条。县里贴了告示，说青崖掌门推徒弟顶罪。沈砚那顿板子白挨了，弟子们看你的眼神也变了。"
+   },
+   "aff": {
+    "shen": 1
+   }
+  },
+  "right": {
+   "label": "符是我批的",
+   "kind": "talk",
+   "dao": "ren",
+   "fx": {
+    "l": -8,
+    "m": -6,
+    "d": 4
+   },
+   "after": "你把沈砚拉起来，对王县令说符是你批的，钱你赔。王县令愣了，倒客气起来，只收了一半的钱。沈砚出门时眼圈红了，嘴上只说：“掌门这又是何必。”",
+   "fail": {
+    "fx": {
+     "l": -12,
+     "m": -10
+    },
+    "after": "你认了，王县令却得寸进尺，说既然是掌门批的，往年的符也都得退。县里的人排着队上山退符，退了整整一个月，钱伯天天唉声叹气。"
+   },
+   "aff": {
+    "shen": 1
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_shen_old",
+  "who": "沈砚 · 大弟子",
+  "req": {
+   "dis": {
+    "shen": {
+     "age": [
+      ">",
+      54
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，弟子想回老家看看",
+  "brief": "沈砚告老还乡",
+  "heart": "他算过自己的日子，大概就剩一两年了。他想死在生他的地方，又怕你觉得他不要青崖了。",
+  "text": "沈砚的头发全白了，早课口令喊到一半要歇口气。他来找你，手里捏着一张发黄的路引：“弟子十二岁上山，就没回过老家。听说村口那棵槐树还在。”他顿了顿，“弟子想回去看一眼。看完了……就不回来了。”",
+  "left": {
+   "label": "去吧，我送你到山脚",
+   "kind": "people",
+   "dao": "ren",
+   "fx": {
+    "p": -1,
+    "d": 3
+   },
+   "after": "你送他到山脚，他执意不让再送了。第二年开春，一个陌生后生上山送来一把旧剑和一封信，信上只有一句：“槐树还在，弟子也埋在树下了。青崖保重。”",
+   "fate": {
+    "shen": "gone"
+   },
+   "aff": {
+    "shen": 1
+   }
+  },
+  "right": {
+   "label": "青崖就是你的家",
+   "kind": "people",
+   "dao": "ying",
+   "fx": {
+    "p": 1,
+    "d": -1
+   },
+   "after": "沈砚把路引收了起来，没再提。他搬去了后山向阳的那间屋，每天坐在门口看小弟子们练剑，谁的步子错了就喊一嗓子。弟子们都说，有大师兄在，山上才像山上。",
+   "fail": {
+    "fx": {
+     "d": -4
+    },
+    "after": "沈砚留下了。那年冬天他病了一场，夜里说胡话，一会儿喊娘，一会儿喊槐树。病好了他什么也没说，只是开春以后，常一个人站在山门口朝东边望。"
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_heng_plague",
+  "who": "葛老 · 丹房",
+  "also": [
+   "heng"
+  ],
+  "req": {
+   "not": [
+    "heng_wed"
+   ]
+  },
+  "once": true,
+  "hook": "掌门，阿蘅烧得认不出人了",
+  "brief": "阿蘅染了疫病",
+  "heart": "葛老心里清楚：那颗续命丹给了阿蘅，他这辈子再也炼不出第二颗了。",
+  "text": "阿蘅偷偷下山给镇上染疫的人送药，送了一个月，自己也倒下了。葛老从她屋里出来，摘了蒙脸的布：“烧了七天，退不下去。库里还有一颗续命丹，是留给掌门渡劫用的。给不给，掌门定。”",
+  "left": {
+   "label": "给她",
+   "kind": "mind",
+   "dao": "ren",
+   "fx": {
+    "x": -6,
+    "d": 4
+   },
+   "after": "续命丹化在温水里，一勺一勺灌下去。第三天夜里阿蘅退了烧，睁眼头一句是问镇上那几户人家还活着几个。她瘦了一大圈，开春又背着药篓下山了。",
+   "fail": {
+    "fx": {
+     "x": -6,
+     "d": -2
+    },
+    "after": "丹灌下去，烧退了，人却落了病根，一到阴天就咳，剑也提不久了。阿蘅没哭，只说往后就在药房帮葛老，药房正缺人手。"
+   },
+   "aff": {
+    "heng": 2
+   }
+  },
+  "right": {
+   "label": "丹留着，听天由命",
+   "kind": "mind",
+   "dao": "jing",
+   "fx": {
+    "p": -1,
+    "d": -8,
+    "m": 3
+   },
+   "after": "葛老把丹收回匣子里，什么也没说。阿蘅是第九天夜里走的，走前清醒了一会儿，问的还是镇上的事。出殡那天，山下来了好多人，跪了一路，你一个也不认识。",
+   "fate": {
+    "heng": "dead"
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_heng_lure",
+  "who": "阿蘅 · 小师妹",
+  "req": {
+   "not": [
+    "heng_wed"
+   ],
+   "dis": {
+    "heng": {
+     "tie": [
+      "<",
+      0
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，药王谷的人来找我",
+  "brief": "药王谷请阿蘅去",
+  "heart": "她盼你说一句“别去”。可这些年，你连一次桃花都没陪她看过。",
+  "text": "阿蘅站在门口，没进来。“药王谷的大医女下山时见我治过病，说我手稳，想收我进谷学医，管吃管住。”她看着自己的鞋尖，“我在青崖，好像也没什么用处。掌门要是不说话，我明天就跟她走了。”",
+  "left": {
+   "label": "你在青崖有用",
+   "kind": "talk",
+   "dao": "ren",
+   "fx": {
+    "d": 2
+   },
+   "after": "你说灶房的饭是她来了才好吃的，后山的伤药也是她采的。阿蘅听着听着笑了，又哭了，说你从来没跟她说过这么多话。药王谷的人第二天自己走了。",
+   "fail": {
+    "fx": {
+     "p": -2,
+     "d": -2
+    },
+    "after": "你说了，可说得干巴巴的，像在念账本。阿蘅点点头，留下了，只是不再往你屋里送点心。那年山上有两个小师妹，跟着药王谷的人走了。"
+   },
+   "aff": {
+    "heng": 2
+   }
+  },
+  "right": {
+   "label": "去吧，学门好手艺",
+   "kind": "people",
+   "dao": "yin",
+   "fx": {
+    "p": -1,
+    "m": 2,
+    "d": -2
+   },
+   "after": "阿蘅走那天早上，灶房多蒸了一笼桂花糕，谁也不知道是谁做的。她背着小包袱，走到山门口回了一次头。后来江湖上有人说起药王谷新出的一位女医，诊金收得最少。",
+   "set": "c_heng_left",
+   "fate": {
+    "heng": "gone"
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_heng_back",
+  "who": "阿蘅 · 药王谷医女",
+  "req": {
+   "not": [
+    "heng_wed"
+   ],
+   "has": [
+    "c_heng_left"
+   ]
+  },
+  "once": true,
+  "hook": "掌门，青崖还缺看病的吗",
+  "brief": "阿蘅学成回山",
+  "heart": "药王谷要留她当执事，她推了。这些年她一直记着青崖后山的桃花。",
+  "text": "来人背着一只半人高的药箱，进门先把箱子放下，揉了揉肩膀，才抬起头来。是阿蘅，眉眼没怎么变，手上全是采药磨出的茧。“药王谷那边，我学完了。”她笑了笑，“青崖还缺不缺一个看病的？”",
+  "left": {
+   "label": "缺，一直缺",
+   "kind": "people",
+   "dao": "ren",
+   "fx": {
+    "p": 2,
+    "d": 3
+   },
+   "after": "阿蘅在药房隔壁开了间小屋，门上挂块木牌写着“看病”。山上谁磕了碰了都往那跑，山下的人也来，她一概不收钱。葛老嘴上嫌她抢生意，背地里把方子都抄给了她。",
+   "unset": "c_heng_left",
+   "fate": {
+    "heng": "back"
+   },
+   "aff": {
+    "heng": 2
+   }
+  },
+  "right": {
+   "label": "药王谷待你更好",
+   "kind": "talk",
+   "dao": "jing",
+   "fx": {
+    "m": 3,
+    "d": -3
+   },
+   "after": "你劝她回药王谷，那里有她的前程。阿蘅愣了很久，说：“好。”她留下了药箱里一半的药，第二天一早走了。后来药王谷每年都往青崖送一车药材，不收钱。",
+   "fail": {
+    "fx": {
+     "d": -5
+    },
+    "after": "阿蘅走了，没回药王谷，在山下镇上开了家小药铺。你下山路过两回，铺子都关着门。镇上人说掌柜的去采药了，说青崖后山的药最好，可从没见她上过山。"
+   },
+   "aff": {
+    "heng": -1
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_heng_name",
+  "who": "阿蘅 · 小师妹",
+  "req": {
+   "not": [
+    "heng_wed"
+   ],
+   "dis": {
+    "heng": {
+     "tie": [
+      ">",
+      1
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，山下给我送了块匾",
+  "brief": "阿蘅得了块匾",
+  "heart": "她想把匾挂出去让你也高兴，又怕别人说她显摆。",
+  "text": "山下七个村子凑钱做了块匾，敲锣打鼓抬上山来，上书四个大字：“妙手仁心”。落款写的是“青崖阿蘅”。阿蘅躲在你身后，脸红到耳根：“我就是给他们看了几回病……这匾，挂哪儿啊？”",
+  "left": {
+   "label": "挂山门上",
+   "kind": "talk",
+   "dao": "jing",
+   "fx": {
+    "m": 6,
+    "p": 2
+   },
+   "after": "匾挂在了山门牌坊底下。往后上山拜师的人里，十个有三个是冲着这块匾来的，说要学青崖的医术。阿蘅直摆手：“青崖是练剑的！”可她还是收了两个徒弟。",
+   "fail": {
+    "fx": {
+     "m": 2,
+     "p": -1
+    },
+    "after": "匾挂上去没几天，路过的剑客指着笑：“练剑的门派，挂个郎中的匾。”这话传得飞快。阿蘅自己爬上梯子把匾摘了，搬回药房，再没提这事。"
+   },
+   "aff": {
+    "heng": 1
+   }
+  },
+  "right": {
+   "label": "挂你药房门口",
+   "kind": "people",
+   "dao": "ren",
+   "fx": {
+    "m": 2,
+    "d": 2
+   },
+   "after": "匾挂在了药房门口，阿蘅每天进出都要踮脚擦一擦。山下来看病的人进门先给匾鞠个躬，再给她鞠个躬，弄得她手足无措。那一年，药房的门槛被踩低了一寸。",
+   "fail": {
+    "fx": {
+     "d": -1
+    },
+    "after": "匾挂上没几天，就有师兄阴阳怪气：“掌门偏心，郎中也能挂匾。”阿蘅听见了，拿块布把匾蒙上了。山下的人再来，只看见一块蒙着布的木头。"
+   },
+   "aff": {
+    "heng": 2
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_heng_realm",
+  "who": "阿蘅 · 小师妹",
+  "req": {
+   "not": [
+    "heng_wed"
+   ],
+   "dis": {
+    "heng": {
+     "realm": [
+      ">",
+      0
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，我不想去边关",
+  "brief": "阿蘅筑基后被征去边关",
+  "heart": "她筑基那天的头一个念头是：这下能多活好些年，能陪青崖久一点。",
+  "text": "阿蘅筑基了，谁也没想到是她。正道盟来了帖子，说新筑基的弟子都该去边关轮守三年，斩妖立功。阿蘅捏着帖子：“我杀不了东西的。可是不去，青崖要被人说闲话。”",
+  "left": {
+   "label": "替你回了",
+   "kind": "talk",
+   "dao": "yin",
+   "fx": {
+    "m": -5,
+    "d": 2
+   },
+   "after": "你回信说青崖新筑基的弟子正在闭关，去不了。盟里的人嘀咕了几句，也没再追。阿蘅留在山上，把筑基后长出来的力气全用在了采药上，一天能翻三座山。",
+   "fail": {
+    "fx": {
+     "m": -10
+    },
+    "after": "正道盟不信，派人上山来查，正撞见阿蘅在后山背药。来人回去就说青崖欺瞒盟里，筑基弟子躲在山上挖草根。那年青崖在盟里的位次，降了一等。"
+   },
+   "aff": {
+    "heng": 2
+   }
+  },
+  "right": {
+   "label": "去，只管救人",
+   "kind": "talk",
+   "dao": "jing",
+   "fx": {
+    "m": 5
+   },
+   "after": "你写信给盟里，说青崖的筑基弟子去边关只管救人。阿蘅在营里待了三年，没杀过一只妖，救下的人却记满了一整本名册。她回来时又黑又瘦，修为倒涨了一截。",
+   "fail": {
+    "fx": {
+     "m": -3,
+     "d": -3
+    },
+    "after": "阿蘅去了边关，营里不缺郎中，缺能上阵的。她被硬派上了一回城头，回来手抖了半年，夜夜做噩梦。她没怪你，只是从那以后，再没碰过剑。"
+   },
+   "aff": {
+    "heng": 1
+   },
+   "dx": {
+    "heng": 10
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_lu_hurt",
+  "who": "陆青 · 二弟子",
+  "req": {},
+  "once": true,
+  "hook": "掌门，弟子这只手还能练",
+  "brief": "陆青伤了右手",
+  "heart": "葛老私下跟他说过，这只手再硬练下去就彻底废了。他没告诉你。",
+  "text": "陆青在黑松岭跟一伙劫道的散修动了手，一个人砍翻了五个，右手却被削去两根手指。他用布条缠着手进来，血还在往外渗：“弟子没给青崖丢人。”他把剑换到左手，“左手也能练。下个月论剑，弟子还去。”",
+  "left": {
+   "label": "去，左手也是青崖剑",
+   "kind": "fight",
+   "dao": "ying",
+   "fx": {
+    "m": 6,
+    "d": -1
+   },
+   "after": "陆青用了一个月把左手练顺，论剑那天连胜四场，第五场才输。山下传他“青崖独臂剑”，其实他两只手都在。他听了也不恼，反倒说这名字好听。",
+   "fail": {
+    "fx": {
+     "m": -6,
+     "d": -2
+    },
+    "after": "左手剑还没练熟，陆青头一场就被人挑落了剑。对面的人捡起剑递还给他，当众说了句“可惜”。陆青回山后把那柄剑挂上了墙，一整年没碰。",
+    "odds": 0.65
+   },
+   "aff": {
+    "lu": 2
+   }
+  },
+  "right": {
+   "label": "养好再说",
+   "kind": "mind",
+   "dao": "yin",
+   "fx": {
+    "m": -3,
+    "x": 2
+   },
+   "after": "你把论剑的帖子退了。陆青在屋里闷了一个月，后来开始用左手写字，歪歪扭扭写满了一摞纸。等伤好了，他的左手剑竟比右手还稳些。",
+   "fail": {
+    "fx": {
+     "m": -3,
+     "d": -2
+    },
+    "after": "你不许他去，陆青嘴上应了，夜里却偷偷去后山练，伤口崩开好几回。等你知道时，那只手已经肿得发黑。葛老救回来了，剑却再也握不稳。"
+   },
+   "aff": {
+    "lu": -1
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_lu_poach",
+  "who": "陆青 · 二弟子",
+  "req": {
+   "dis": {
+    "lu": {
+     "tie": [
+      "<",
+      0
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，天衍宗请弟子去当剑首",
+  "brief": "天衍宗挖走陆青",
+  "heart": "他想的不是天衍宗给的钱，是这些年你一次也没让他出过头。",
+  "text": "陆青把一封烫金的帖子放在案上，是天衍宗的聘书：剑堂首座，一座独院，月例是青崖的十倍。“弟子在青崖十几年，掌门叫忍，弟子就忍。”他抬起头，眼睛很亮，“可剑是要见天日的。掌门给句话，弟子听。”",
+  "left": {
+   "label": "青崖的剑堂归你",
+   "kind": "people",
+   "dao": "jing",
+   "fx": {
+    "l": -6,
+    "m": 3
+   },
+   "after": "你当着全山的面，把剑堂的钥匙交给了陆青。他接钥匙的时候手有点抖。天衍宗的聘书被他折成了一只纸鹤，挂在剑堂门口，谁来都能看见。",
+   "fail": {
+    "fx": {
+     "l": -6,
+     "p": -3
+    },
+    "after": "钥匙给了陆青，剑堂几个老师兄不服，说一个二弟子凭什么爬到头上。陆青脾气上来，当场跟他们比剑，伤了两个。那两个人伤好了就下了山。"
+   },
+   "aff": {
+    "lu": 2
+   }
+  },
+  "right": {
+   "label": "要走便走",
+   "kind": "talk",
+   "dao": "ying",
+   "fx": {
+    "p": -2,
+    "m": -6,
+    "d": -2
+   },
+   "after": "陆青走得很干脆，连铺盖都没带。走前他去祖师堂磕了三个头，跟着他下山的还有两个师弟。没两年，江湖上都知道天衍宗出了个快剑剑首，没人提他是青崖出来的。",
+   "set": "c_lu_left",
+   "fate": {
+    "lu": "gone"
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_lu_back",
+  "who": "陆青 · 天衍宗剑首",
+  "req": {
+   "has": [
+    "c_lu_left"
+   ]
+  },
+  "once": true,
+  "hook": "掌门，弟子回来请罪",
+  "brief": "陆青从天衍宗回来",
+  "heart": "天衍宗要他领人来打青崖，他把剑首令牌扔在了宗主脚下。",
+  "text": "陆青是半夜翻墙进来的，身上的天衍宗剑袍撕了一半。“天衍宗要拿青崖的灵脉，点了弟子领头。”他把剑解下来放在地上，“弟子没答应，逃出来的，他们后脚就到。掌门要是还认弟子，弟子替青崖守山门。”",
+  "left": {
+   "label": "守吧，你还是青崖人",
+   "kind": "fight",
+   "dao": "ren",
+   "fx": {
+    "m": 4,
+    "p": 1,
+    "d": 3
+   },
+   "after": "天衍宗的人追到山门口，看见陆青抱剑坐在牌坊底下，没一个敢先动手。僵了一夜，他们退了。陆青回了剑堂，身上的剑袍换回了青崖的旧灰布。",
+   "unset": "c_lu_left",
+   "fate": {
+    "lu": "back"
+   },
+   "aff": {
+    "lu": 2
+   }
+  },
+  "right": {
+   "label": "你走吧，别连累青崖",
+   "kind": "talk",
+   "dao": "jing",
+   "fx": {
+    "d": -4
+   },
+   "after": "你给了他一匹马、一袋干粮，让他往北走。天衍宗的人第二天到了，你说没见过什么陆青。他们搜了一圈，悻悻走了。后来听说北边边关多了个快剑，从不报门派。",
+   "fail": {
+    "fx": {
+     "m": -8,
+     "d": -5
+    },
+    "after": "你让他走，他没走远，在半山腰被天衍宗的人截住了。打斗声传到山上，一直到天亮才停。你派人下去，只捡回半截剑鞘。听说他被押回去，关进了剑冢。"
+   },
+   "aff": {
+    "lu": -2
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_lu_name",
+  "who": "陆青 · 二弟子",
+  "req": {
+   "dis": {
+    "lu": {
+     "tie": [
+      ">",
+      1
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，他们管弟子叫青崖一剑",
+  "brief": "陆青闯出名号",
+  "heart": "他高兴得一夜没睡，又怕你嫌他张扬，在门外转了三圈才进来。",
+  "text": "陆青从南边回来，一路连挑了七家剑馆。消息比他走得还快，山下的说书人已经编好了段子，叫“青崖一剑”。他站在你面前，努力板着脸：“有三家剑馆的弟子想来拜山，说要学青崖剑。弟子没敢答应。”",
+  "left": {
+   "label": "开山门，都收",
+   "kind": "people",
+   "dao": "jing",
+   "fx": {
+    "p": 5,
+    "l": -6,
+    "m": 4
+   },
+   "after": "来拜山的一共十九个人，陆青亲自挑了十二个留下。他带新弟子比待自己还狠，可也耐心，一招一式掰开了教。那一年青崖剑堂的木桩，换了三回。",
+   "fail": {
+    "fx": {
+     "p": -1,
+     "m": -4,
+     "l": -6
+    },
+    "after": "新收的人里混进了一个被挑了馆子的少东家，住了三个月，摸清了青崖剑法的路数，半夜卷了剑谱跑了。陆青追了三百里，没追上。"
+   },
+   "aff": {
+    "lu": 1
+   }
+  },
+  "right": {
+   "label": "名声是虚的",
+   "kind": "mind",
+   "dao": "yin",
+   "fx": {
+    "x": 3,
+    "d": 2
+   },
+   "after": "你让来拜山的人都回去了。陆青没说什么，把说书人那块醒木买了下来，放在你案头当镇纸。他说：“名声是虚的，这块木头是实的。”你用了很多年。",
+   "fail": {
+    "fx": {
+     "m": -5,
+     "d": -1
+    },
+    "after": "来人被挡在山门外，三家剑馆都觉得青崖瞧不起人。没过多久，山下又多了个段子，叫“青崖一剑，只敢一剑”。陆青听过一回，再没去过那家茶馆。"
+   },
+   "aff": {
+    "lu": -1
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_lu_realm",
+  "who": "陆青 · 二弟子",
+  "req": {
+   "dis": {
+    "lu": {
+     "realm": [
+      ">",
+      0
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，弟子想去北边斩妖",
+  "brief": "陆青北上斩妖",
+  "heart": "他筑基以后，山上再没有能跟他过三招的人。他闷得慌。",
+  "text": "陆青筑基以后，剑堂里再没人接得住他三剑。他夜夜在后山对着石壁练。这天他来请命：“北边妖潮又起了，正道盟在招人守关。弟子想去三年。”他顿了顿，“回来时，弟子给青崖带一把更快的剑。”",
+  "left": {
+   "label": "去吧",
+   "kind": "fight",
+   "dao": "ying",
+   "fx": {
+    "m": 6,
+    "p": -1
+   },
+   "after": "陆青在北边待了三年，回来时左脸多了一道疤，剑更快了，话却少了。他把一面守关的旧旗挂进剑堂，跟师弟们说：“出去走走，比对着石壁强。”",
+   "fail": {
+    "fx": {
+     "m": -4,
+     "p": -2
+    },
+    "after": "第二年冬天，北边来信说关破了。陆青带着一身伤回来，跟他去的两个师弟只回来一个。他把没回来的那个葬在后山，在坟前坐了七天。",
+    "odds": 0.7
+   },
+   "aff": {
+    "lu": 2
+   },
+   "dx": {
+    "lu": 15
+   }
+  },
+  "right": {
+   "label": "青崖更需要你",
+   "kind": "people",
+   "dao": "ren",
+   "fx": {
+    "p": 2,
+    "x": -2
+   },
+   "after": "陆青留下了，把剑堂的规矩重新定了一遍，早课加了一个时辰。弟子们叫苦连天，可一年下来，剑堂出了三个能跟他过五招的人。他嘴上不说，那年笑得多些。",
+   "fail": {
+    "fx": {
+     "p": -2,
+     "d": -2
+    },
+    "after": "陆青留下了，脾气却一天比一天坏，剑堂里的小弟子被他骂哭了好几个，有两个半夜卷了铺盖走了。他知道以后，一个人在后山石壁前站了一夜。"
+   },
+   "aff": {
+    "lu": -1
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_xie_blood",
+  "who": "谢孤 · 魔修之徒",
+  "req": {
+   "has": [
+    "c_took_xie"
+   ],
+   "dis": {
+    "xie": {
+     "tie": [
+      "<",
+      0
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，弟子的眼睛没事",
+  "brief": "谢孤偷练魔功",
+  "heart": "他练血河经，是想证明他师父的东西不比青崖差。他自己也知道，快收不住了。",
+  "text": "守夜的弟子说，后山的狗这个月死了三条，喉咙上都是细细的血线。你去谢孤屋里，他正在打坐，眼白里全是红丝，桌上压着一本发黑的册子。他没藏，也没起身：“掌门早不信弟子了。弟子练什么，有什么分别。”",
+  "left": {
+   "label": "废了这门功",
+   "kind": "fight",
+   "dao": "ren",
+   "fx": {
+    "d": 2
+   },
+   "after": "你按住他的后心，一寸一寸把那股血气逼了出来。谢孤吐了一大口黑血，昏了三天。醒来他看着自己的手，说了一句：“轻了。”那本册子，你当着他的面烧了。",
+   "fail": {
+    "fx": {
+     "x": -8,
+     "d": -3
+    },
+    "after": "血气逼到一半反冲回来，你自己也伤了经脉。谢孤趁乱冲了出去，在后山崖上吼了一夜。天亮时他回来了，跪在你门口，眼睛还是红的。那门功只废了一半。",
+    "odds": 0.7
+   },
+   "aff": {
+    "xie": -1
+   },
+   "dx": {
+    "xie": -30
+   }
+  },
+  "right": {
+   "label": "逐出青崖",
+   "kind": "talk",
+   "dao": "ying",
+   "fx": {
+    "p": -1,
+    "m": 4,
+    "d": -3
+   },
+   "after": "谢孤站起来，把青崖的灰布袍脱下，叠好放在床上，揣着那本册子出了山门。守门的弟子说，他走到牌坊底下停了一下，没回头。后来江湖上，又有了一个血衣客。",
+   "set": "c_xie_left",
+   "fate": {
+    "xie": "gone"
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_xie_back",
+  "who": "谢孤 · 血衣客",
+  "req": {
+   "has": [
+    "c_xie_left"
+   ]
+  },
+  "once": true,
+  "hook": "掌门，弟子来还一样东西",
+  "brief": "谢孤回山散功",
+  "heart": "血河经快把他吃干净了。他想趁自己还认得人，回来见你一面。",
+  "text": "雪夜，山门外跪着一个人，满身是血，大半不是他自己的。谢孤把那本发黑的册子举过头顶：“弟子杀了不该杀的人，也杀了该杀的。这东西，弟子压不住了。”他抬头，一只眼红一只眼黑，“掌门肯收，弟子就散功。”",
+  "left": {
+   "label": "进来，我替你护法",
+   "kind": "mind",
+   "dao": "ren",
+   "fx": {
+    "m": -6,
+    "d": 4
+   },
+   "after": "你替他护了七天法。第七天，他把那本册子扔进火盆，散了一身魔功，修为跌回了炼气初层。他重新换上灰布袍，头一件事是去灶房挑水，一直挑到天黑。",
+   "unset": "c_xie_left",
+   "fate": {
+    "xie": "back"
+   },
+   "aff": {
+    "xie": 3
+   },
+   "dx": {
+    "xie": -40
+   }
+  },
+  "right": {
+   "label": "走远些再散",
+   "kind": "mind",
+   "dao": "yin",
+   "fx": {
+    "m": 2,
+    "d": -4
+   },
+   "after": "谢孤磕了个头，起身走进了雪里。第二年开春，有猎户在北边山谷里看见一座新坟，没有碑，坟前插着一把刀，刀柄上缠着青崖的灰布。",
+   "fail": {
+    "fx": {
+     "m": -6,
+     "d": -6
+    },
+    "after": "谢孤走了，却没走远。半个月后，正道盟在离青崖三十里的地方围住了一个发了疯的魔修，杀了，尸首挂在镇口示众。有人认出来，说那是青崖养大的。"
+   },
+   "aff": {
+    "xie": -2
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_xie_shield",
+  "who": "谢孤 · 魔修之徒",
+  "req": {
+   "has": [
+    "c_took_xie"
+   ],
+   "dis": {
+    "xie": {
+     "tie": [
+      ">",
+      1
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，弟子出去见他们",
+  "brief": "正道盟上山拿谢孤",
+  "heart": "他早想好了会有这一天。他只怕你为了他，跟整个正道盟翻脸。",
+  "text": "正道盟来了三十多人，堵在山门口，说柳镇一桩灭门案是血河刀法所为，要青崖交出谢孤。谢孤已经把刀擦好了，站在你门外：“案子不是弟子做的。可他们要的不是真凶，是一个魔修。弟子出去，青崖就没事。”",
+  "left": {
+   "label": "青崖的人谁也带不走",
+   "kind": "fight",
+   "dao": "ying",
+   "fx": {
+    "m": -10,
+    "p": -2
+   },
+   "after": "你一个人走到山门口，把巡察使的帖子撕了。三十多人僵了半天，没人敢先动手。三个月后柳镇的真凶落网，是个山贼。正道盟没有道歉，只是再没来过。",
+   "fail": {
+    "fx": {
+     "m": -14,
+     "p": -5
+    },
+    "after": "你撕了帖子，对面拔了剑。打了半个时辰，青崖伤了好几个弟子，正道盟也死了一个人。这下有理也说不清了，盟里记了青崖一笔，山下的香火断了大半年。",
+    "odds": 0.65
+   },
+   "aff": {
+    "xie": 2
+   }
+  },
+  "right": {
+   "label": "让他去",
+   "kind": "talk",
+   "dao": "jing",
+   "fx": {
+    "p": -1,
+    "m": 6,
+    "d": -8
+   },
+   "after": "谢孤走出山门，把刀扔在地上。正道盟押走了他，七天后在柳镇问斩。行刑那天他一句话也没说。又过了一年，柳镇的真凶落网，是个山贼。没有人上山来道歉。",
+   "fate": {
+    "xie": "dead"
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_xie_wed",
+  "who": "谢孤 · 魔修之徒",
+  "req": {
+   "has": [
+    "c_took_xie"
+   ],
+   "dis": {
+    "xie": {
+     "tie": [
+      ">",
+      0
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，弟子想……娶个人",
+  "brief": "谢孤要娶猎户的女儿",
+  "heart": "他怕的是人家姑娘知道他是谁，更怕她不知道。",
+  "text": "谢孤在门口站了半天才进来，耳朵是红的。山下猎户家的姑娘，他打猎时救过一回，后来常去帮着修篱笆。“她爹说，要青崖的掌门来提亲，他才信弟子不是坏人。”他攥着拳头，“掌门觉得不妥，就当弟子没说。”",
+  "left": {
+   "label": "我去提亲",
+   "kind": "talk",
+   "dao": "ren",
+   "fx": {
+    "l": -6,
+    "m": 2,
+    "d": 3
+   },
+   "after": "你提着两坛酒、一匹布下了山。猎户把你让到上座，问了半天，你只说：“他是青崖的人。”成亲那天，谢孤穿着新衣裳，一晚上都在笑，弟子们头一回见他笑。",
+   "fail": {
+    "fx": {
+     "l": -6,
+     "m": -4
+    },
+    "after": "亲提成了，可成亲前三天，村里有人翻出了血衣客的旧事，满村传谢孤是魔头，猎户把礼退了。姑娘半夜跑上山来，在山门口站了一夜，天亮又被她爹拉了回去。"
+   },
+   "aff": {
+    "xie": 2
+   }
+  },
+  "right": {
+   "label": "修道之人，断了吧",
+   "kind": "mind",
+   "dao": "yin",
+   "fx": {
+    "x": 3,
+    "d": -2
+   },
+   "after": "谢孤点了点头，出去了。那以后他打猎都绕开那个村子。只是有一回你下山，看见那家的篱笆修得又高又齐整，不像是一个老猎户修得出来的。",
+   "fail": {
+    "fx": {
+     "d": -4
+    },
+    "after": "谢孤应了，那姑娘却自己找上山来，说要见青崖掌门。你没见。她在山门口哭了一场，走了。谢孤那年冬天，一句话也没跟你说过。"
+   },
+   "aff": {
+    "xie": -2
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_xie_law",
+  "who": "谢孤 · 魔修之徒",
+  "req": {
+   "has": [
+    "c_took_xie"
+   ],
+   "dis": {
+    "xie": {
+     "realm": [
+      ">",
+      0
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，门规该有人管了",
+  "brief": "谢孤请掌执法堂",
+  "heart": "他要的不是权，是一个让人不得不敬他、而不只是怕他的位置。",
+  "text": "谢孤筑基了。他来请命，要管青崖的执法堂：“偷灵石的、欺负新弟子的、半夜溜下山赌钱的，这些年没人管。弟子来管。”他说话时没抬头，“弟子知道他们怕我。怕，正好。”",
+  "left": {
+   "label": "执法堂交给你",
+   "kind": "people",
+   "dao": "ying",
+   "fx": {
+    "l": 4,
+    "p": -2,
+    "d": -1
+   },
+   "after": "谢孤上任头一个月，罚了十一个人，赶走了两个偷库房的。山上没人敢再赌钱，库房的账也清了。弟子们背后叫他“阎王”，见了他就绕路走。他不在乎。",
+   "fail": {
+    "fx": {
+     "p": -5,
+     "m": -3
+    },
+    "after": "谢孤罚得太狠，一个偷了块灵石的小弟子挨了三十鞭，抬回去烧了三天。十几个弟子联名告到你这里，说魔修的徒弟拿青崖的规矩杀人。有五个等不到回音，下了山。"
+   },
+   "aff": {
+    "xie": 2
+   }
+  },
+  "right": {
+   "label": "你去教新弟子刀",
+   "kind": "people",
+   "dao": "ren",
+   "fx": {
+    "p": 2
+   },
+   "after": "你让他去带新来的孩子。谢孤板着脸教了一年，孩子们起先怕他，后来发现他练完刀会偷偷往每人手里塞一块糖。到了年底，他身后总跟着一串小尾巴。",
+   "fail": {
+    "fx": {
+     "p": -1,
+     "d": -1
+    },
+    "after": "新弟子见了谢孤就哭。有个孩子的娘听说青崖让魔修的徒弟教孩子，上山把人领走了。谢孤把木刀收进柜子里，又回去一个人练刀了。"
+   },
+   "aff": {
+    "xie": -1
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_song_hurt",
+  "who": "松月 · 青松观之女",
+  "req": {
+   "has": [
+    "c_songyue"
+   ]
+  },
+  "once": true,
+  "hook": "掌门，是我爹的旧仇家",
+  "brief": "松月遇刺",
+  "heart": "她认出了刺客的刀法，是她爹当年亲手逐出去的弟子。她不想让青崖背这笔账。",
+  "text": "松月下山采买，在镇口被人当街刺了一刀，离心口只差两寸。她躺在床上，脸白得像纸，还撑着说话：“刺客我认得，是青松观当年的叛徒，冲我爹来的。我爹不在了，就冲我。”她咳了一声，“这是我家的账，别让青崖沾手。”",
+  "left": {
+   "label": "青崖替你讨",
+   "kind": "fight",
+   "dao": "ying",
+   "fx": {
+    "m": 4,
+    "p": -1
+   },
+   "after": "你派人追了半个月，在邻县一间破庙里堵住了那人。他跪着喊冤，说当年是被冤枉逐出去的，可刀口在松月身上，没人听。松月伤好后，头一回在青崖祖师堂上了香。",
+   "fail": {
+    "fx": {
+     "m": -5,
+     "p": -3
+    },
+    "after": "追的人在破庙里中了埋伏，那叛徒早纠集了一伙亡命徒。青崖去了五个，回来两个带伤，另外三个再没上山。松月听说了，把自己关在屋里三天没出来。"
+   },
+   "aff": {
+    "song": 2
+   }
+  },
+  "right": {
+   "label": "依你，先养伤",
+   "kind": "mind",
+   "dao": "yin",
+   "fx": {
+    "m": -2,
+    "d": 1
+   },
+   "after": "你没派人去追，只让人守着松月的院子。她养了三个月，下地头一天就自己下了山，回来时什么也没说，剑鞘上多了一道新刻痕。镇口那件事，从此没人再提。",
+   "fail": {
+    "fx": {
+     "m": -6
+    },
+    "after": "你没去追，刺客便当青崖怕了，隔了半年又来了一回，这次伤了守院子的两个弟子。山下传开了，说青崖收了青松观的人，却护不住。"
+   },
+   "aff": {
+    "song": 1
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_song_leave",
+  "who": "松月 · 青松观之女",
+  "req": {
+   "has": [
+    "c_songyue"
+   ],
+   "dis": {
+    "song": {
+     "tie": [
+      "<",
+      0
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，青松观的牌子我想挂回去",
+  "brief": "松月带人自立门户",
+  "heart": "她的人这些年受的白眼，她都记着。她恨的不是你，是你从没替他们说过一句话。",
+  "text": "松月身后站着十几个原青松观的弟子，都换下了青崖的灰袍。“青松观的旧山门还在，屋顶塌了半边，修一修能住。”她把西院的钥匙放在案上，“多谢掌门这些年收留。可我的人在青崖吃饭都要看脸色。我带他们回去。”",
+  "left": {
+   "label": "留下，西院归你",
+   "kind": "talk",
+   "dao": "jing",
+   "fx": {
+    "l": -8,
+    "p": 2
+   },
+   "after": "你答应把西院划给她，月例跟青崖弟子一样，账房专设一本青松观的账。松月看了你很久，说：“好。”那十几个人当天就把灰袍换了回去，西院门口多了块小木牌。",
+   "fail": {
+    "fx": {
+     "l": -8,
+     "p": -6
+    },
+    "after": "你开了价，松月却笑了：“掌门以为我是来讨价钱的。”她走前把青崖这些年给西院的东西一件件点清留下，只带走了六个最铁了心的人。"
+   },
+   "aff": {
+    "song": 2
+   }
+  },
+  "right": {
+   "label": "好聚好散",
+   "kind": "people",
+   "dao": "yin",
+   "fx": {
+    "p": -8,
+    "m": -4
+   },
+   "after": "松月带着十四个人下了山。走前她去祖师堂给青崖祖师磕了头，又从西院小屋里抱出她爹的牌位。没过两年，山那边的青松观又冒了炊烟，香火比当年还旺些。",
+   "set": "c_song_left",
+   "fate": {
+    "song": "gone"
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_song_back",
+  "who": "松月 · 青松观观主",
+  "req": {
+   "has": [
+    "c_song_left"
+   ]
+  },
+  "once": true,
+  "hook": "掌门，青松观撑不下去了",
+  "brief": "松月带人回青崖",
+  "heart": "她宁可饿着也不想回来低头。是那几个孩子饿哭了，她才来的。",
+  "text": "松月瘦了许多，观主的道袍洗得发白。“去年冬天雪压塌了正殿，今年又闹了一回山匪。”她说得很平，像在报账，“我带了九个人，剩下的都散了。青崖若还肯收，我们就回来；不肯，我也不怪。”",
+  "left": {
+   "label": "回来，还住西院",
+   "kind": "people",
+   "dao": "ren",
+   "fx": {
+    "p": 6,
+    "l": -8,
+    "d": 3
+   },
+   "after": "西院这几年一直空着，没人去住，也没人去拆。松月推门进去，看见她当年落下的那个蒲团还在原处，只是落了一层灰。她站了好久，回头说了句：“多谢。”",
+   "unset": "c_song_left",
+   "fate": {
+    "song": "back"
+   },
+   "aff": {
+    "song": 2
+   }
+  },
+  "right": {
+   "label": "只收人，不收观",
+   "kind": "talk",
+   "dao": "ying",
+   "fx": {
+    "p": 4,
+    "m": -3
+   },
+   "after": "你说青崖收这九个人，青松观的名号就别再提了。九个人换上了青崖的灰袍。松月把他们送进门，自己没进，转身下了山。听说她去了南边，再没回来。",
+   "fail": {
+    "fx": {
+     "p": 2,
+     "m": -5
+    },
+    "after": "你话说得太硬，九个人里有五个不肯换袍，跟着松月又走了。剩下四个留在青崖，夜里常凑在一起，小声说青松观的事。"
+   },
+   "aff": {
+    "song": -1
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_song_good",
+  "who": "松月 · 青松观之女",
+  "req": {
+   "has": [
+    "c_songyue"
+   ],
+   "dis": {
+    "song": {
+     "tie": [
+      ">",
+      1
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，正道盟那边我去说",
+  "brief": "松月替你去正道盟",
+  "heart": "她爹当年在盟里有几个老交情。她要拿这些人情，给青崖换一个位子。",
+  "text": "正道盟要重排各派的位次，青崖本来排不上。松月翻出她爹当年的几封旧信，一封封摊在案上：“这几位长老，都欠青松观的人情。我爹不在了，人情还在。我替青崖去走一趟。”她顿了顿，“只是这人情，用了就没了。”",
+  "left": {
+   "label": "去吧，辛苦你",
+   "kind": "talk",
+   "dao": "jing",
+   "fx": {
+    "m": 8,
+    "l": -5
+   },
+   "after": "松月在盟里住了一个月，拜了七家门。回来时带着新排的位次帖，青崖从末席挪到了中间。她把那叠旧信都烧了，说：“我爹会高兴的，青松观的人情，用在了自家。”",
+   "fail": {
+    "fx": {
+     "m": -4,
+     "l": -5
+    },
+    "after": "松月去了，那几位长老却换了脸色，说青松观都没了，旧账不认。她在盟里被晾了半个月，回来一句话不说，把旧信收进箱底锁上了。"
+   },
+   "aff": {
+    "song": 2
+   }
+  },
+  "right": {
+   "label": "你爹的人情你留着",
+   "kind": "mind",
+   "dao": "ren",
+   "fx": {
+    "d": 3
+   },
+   "after": "你把信推了回去。松月看了你半天，把信一封封重新叠好。青崖的位次还是末席，可她后来跟人说起青崖，总说“我们青崖”，再没说过“你们”。",
+   "fail": {
+    "fx": {
+     "m": -3,
+     "d": -1
+    },
+    "after": "你没让她去，松月却当你瞧不上青松观的人情。那一年她话少了许多，西院的人也跟着冷了下来，早课总是来得最晚。"
+   },
+   "aff": {
+    "song": 1
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_song_wed",
+  "who": "松月 · 青松观之女",
+  "req": {
+   "has": [
+    "c_songyue"
+   ],
+   "dis": {
+    "song": {
+     "age": [
+      ">",
+      31
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "掌门，有人来给我提亲",
+  "brief": "剑庐来向松月提亲",
+  "heart": "她想有个人分担担子。可她更怕自己一嫁，西院那些人就没了主心骨。",
+  "text": "南边剑庐的少庄主托了媒人上山，指名要娶松月，聘礼单子拉开有三尺长。松月拿着单子来找你：“他要我嫁过去。我说要嫁也是他入赘青崖，他竟答应了。”她把单子放下，“掌门，青崖收不收这个女婿？”",
+  "left": {
+   "label": "收，热热闹闹办",
+   "kind": "money",
+   "dao": "jing",
+   "fx": {
+    "l": 10,
+    "m": 5
+   },
+   "after": "婚事办了三天，剑庐的聘礼堆满了半个库房。少庄主住进了西院，起先笨手笨脚，后来跟着早课练剑，倒也认真。松月那年笑的次数，比前几年加起来都多。",
+   "fail": {
+    "fx": {
+     "l": -4,
+     "m": -3
+    },
+    "after": "成亲没到半年，少庄主就嫌山上清苦，三天两头回剑庐。剑庐放出话来，说青崖骗了他家的聘礼。松月把聘礼原样退了，自己去剑庐门口站了一整天。"
+   },
+   "aff": {
+    "song": 2
+   }
+  },
+  "right": {
+   "label": "你自己定",
+   "kind": "mind",
+   "dao": "yin",
+   "fx": {
+    "d": 2
+   },
+   "after": "你说这是她自己的事。松月想了三天，把聘礼单子退了：“我还是先把西院的事理清楚。”那一年她把两家剑法合成了一册，扉页上写着两位观主的名字。",
+   "fail": {
+    "fx": {
+     "p": -1,
+     "d": -2
+    },
+    "after": "你不表态，松月便当你不愿意，把亲事回了。少庄主不死心，在山下住了半年，最后带走了西院一个跟松月最久的师妹。"
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_man_fire",
+  "who": "小满 · 天生灵根",
+  "req": {
+   "has": [
+    "kept_genius"
+   ]
+  },
+  "once": true,
+  "hook": "师父，我身上有火在烧",
+  "brief": "小满偷丹走火",
+  "heart": "他偷了葛老炉子里还没炼成的丹，想早一步结丹。他知道自己闯了祸。",
+  "text": "半夜小满拍你的门，脸烧得通红，指尖往外冒白气。“我从葛老炉子里拿了两颗丹。”他浑身发抖，“我想快一点。师父，我身上有火在烧。”葛老披着衣服赶来，摸了一把脉：“得有人拿真气给他压，压的人要伤元气。”",
+  "left": {
+   "label": "我来压",
+   "kind": "mind",
+   "dao": "ren",
+   "fx": {
+    "x": -8,
+    "d": 3
+   },
+   "after": "你按着他的后心坐了一夜，天亮时那股火终于退了，你自己吐了口血。小满醒来看见你的脸色，哭得说不出话。他后来再没偷过丹，练功也慢了些、稳了些。",
+   "fail": {
+    "fx": {
+     "x": -10,
+     "d": -2
+    },
+    "after": "你压了一夜，火退了一半，另一半钻进了他的丹田。小满的命保住了，人却变得迟钝，练功时常常一坐下就发呆，修为跌了一截。"
+   },
+   "aff": {
+    "man": 2
+   }
+  },
+  "right": {
+   "label": "让葛老想办法",
+   "kind": "money",
+   "dao": "jing",
+   "fx": {
+    "l": -12
+   },
+   "after": "葛老翻出压箱底的冰魄散，一包下去，小满打着摆子冻了三天，火是退了。他醒来头一句问：“师父呢？”葛老说掌门在打坐。小满没说话，翻身对着墙。",
+   "fail": {
+    "fx": {
+     "l": -12,
+     "d": -3
+    },
+    "after": "冰魄散用多了，小满的火退了，两条腿却冻坏了，躺了大半年才下地。他再也跑不快了。从前那个一路跑进来、鞋都跑掉的孩子，没有了。"
+   },
+   "aff": {
+    "man": -1
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_man_poach",
+  "who": "小满 · 天生灵根",
+  "req": {
+   "has": [
+    "kept_genius"
+   ],
+   "dis": {
+    "man": {
+     "tie": [
+      "<",
+      0
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "师父，天衍宗又来找我了",
+  "brief": "天衍宗请走小满",
+  "heart": "他想去天衍宗不是为了功法，是想让你后悔当年没把他当回事。",
+  "text": "天衍宗的长老亲自上门，这回不是买，是请：“令徒天资，在青崖可惜了。我宗藏经楼、丹房、洞府，任他挑。”小满站在长老身后，没看你，看着地。“师父，”他说，“您这些年也没教过我几回。我去天衍宗，您别拦我。”",
+  "left": {
+   "label": "去吧，那里更好",
+   "kind": "talk",
+   "dao": "yin",
+   "fx": {
+    "l": 6,
+    "m": -4,
+    "d": -3
+   },
+   "after": "长老临走留下一袋灵石，说是谢礼。小满跟着他走出山门，走得很快，一次也没回头。后来山下常有人说，天衍宗出了个二十出头的金丹，至于他是哪儿来的，没人记得。",
+   "set": "c_man_left",
+   "fate": {
+    "man": "gone"
+   }
+  },
+  "right": {
+   "label": "青崖的人，不卖",
+   "kind": "talk",
+   "dao": "ying",
+   "fx": {
+    "m": 4,
+    "d": 2
+   },
+   "after": "你当着长老的面说：“这孩子当年我没卖，今天也不卖。”长老冷笑着走了。小满在门口站了很久，进来时眼睛红红的：“我以为您早不记得那一千灵石的事了。”",
+   "fail": {
+    "fx": {
+     "m": -3,
+     "d": -2
+    },
+    "after": "长老走了，小满留下了，可那以后见了你只行礼。半夜他常一个人坐在山门口，朝天衍宗的方向看。那一年，他的修为一寸也没长。"
+   },
+   "aff": {
+    "man": 2
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_man_back",
+  "who": "小满 · 天衍宗弟子",
+  "req": {
+   "has": [
+    "c_man_left"
+   ]
+  },
+  "once": true,
+  "hook": "师父，我能不能回来",
+  "brief": "小满从天衍宗回来",
+  "heart": "天衍宗要他去争宗主之位，他才明白自己只是一把好用的刀。",
+  "text": "小满回来了，穿着天衍宗的白袍，修为比走时高了一大截，人却瘦得脱了形。“他们要我去跟宗主的儿子争位，赢了是他们的，输了是我的。”他跪在你面前，声音很轻，“师父，我在那边才知道，当年您不卖我，是真不卖。”",
+  "left": {
+   "label": "回来就好",
+   "kind": "people",
+   "dao": "ren",
+   "fx": {
+    "m": -4,
+    "d": 4
+   },
+   "after": "小满脱了白袍，换上当年那件灰布袍，已经短了一截，袖口露出半截手腕。天衍宗派人来要了两回人，你都说没见过。他后来话少了，练功却比谁都早。",
+   "unset": "c_man_left",
+   "fate": {
+    "man": "back"
+   },
+   "aff": {
+    "man": 3
+   }
+  },
+  "right": {
+   "label": "天衍宗的人，回不来了",
+   "kind": "mind",
+   "dao": "ying",
+   "fx": {
+    "m": 2,
+    "d": -4
+   },
+   "after": "小满跪了一夜，天亮时自己站起来走了。几年后听说天衍宗换了宗主，新宗主身边有个很年轻的金丹长老，从不笑，也从不提自己是从哪座山上来的。",
+   "fail": {
+    "fx": {
+     "d": -6
+    },
+    "after": "小满走了，没回天衍宗。天衍宗的人在山下截住他，一场恶斗，他断了一条胳膊，逃进了深山，再没有消息。那年冬天，后山常有人看见一个独臂的影子。"
+   },
+   "aff": {
+    "man": -2
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_man_name",
+  "who": "小满 · 天生灵根",
+  "req": {
+   "has": [
+    "kept_genius"
+   ],
+   "dis": {
+    "man": {
+     "tie": [
+      ">",
+      1
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "师父，我拿了头名！",
+  "brief": "小满大比夺魁",
+  "heart": "他头一个想告诉的人是你，第二个是当年往他饭里撒沙子的那几个师兄。",
+  "text": "小满从三州大比上回来，抱着一面头名的锦旗，一路跑进来，跟当年一样跑掉了一只鞋。“二十几个门派，我一场也没输！”他把锦旗铺在你案上，“天衍宗那个首徒输了还不服，说青崖不配。师父，我想把锦旗挂到山门上。”",
+  "left": {
+   "label": "挂，让他们看",
+   "kind": "talk",
+   "dao": "ying",
+   "fx": {
+    "m": 8,
+    "p": 3
+   },
+   "after": "锦旗挂上了山门，三州的人都知道青崖有个少年天才。那一年来拜师的孩子排到了山腰，小满每天散了课就站在山门口，挨个给他们讲大比上的那一剑。",
+   "fail": {
+    "fx": {
+     "m": -3,
+     "p": -1
+    },
+    "after": "锦旗挂上去第七天，半夜被人一箭射穿了。天衍宗放出话来，说青崖的天才是井底之蛙。小满憋着气要去找人比剑，被师兄们拉住，反手打伤了一个。"
+   },
+   "aff": {
+    "man": 1
+   }
+  },
+  "right": {
+   "label": "收进祖师堂",
+   "kind": "mind",
+   "dao": "yin",
+   "fx": {
+    "x": 3,
+    "m": 2,
+    "d": 2
+   },
+   "after": "你让他把锦旗叠好，收进祖师堂的柜子里，跟老掌门的遗物放在一起。小满嘟着嘴叠了半天。后来他又拿过好些头名，也都悄悄收进了那个柜子，从没往外挂过。",
+   "fail": {
+    "fx": {
+     "m": -2,
+     "d": -1
+    },
+    "after": "小满叠锦旗时手在抖。他嘴上答应了，可那以后再有人来挑战，他一律不接，只说“师父不让”。山下人都说，青崖的天才被掌门压着，出不了头。"
+   },
+   "aff": {
+    "man": 1
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "f1_man_core",
+  "who": "小满 · 天生灵根",
+  "req": {
+   "has": [
+    "kept_genius"
+   ],
+   "dis": {
+    "man": {
+     "realm": [
+      ">",
+      1
+     ]
+    }
+   }
+  },
+  "once": true,
+  "hook": "师父，我想去问天台",
+  "brief": "小满结丹后要闯秘境",
+  "heart": "他结丹以后，头一回觉得自己能替师父做点什么。他想给你挣几年寿元。",
+  "text": "小满结丹了，青崖几百年来最年轻的金丹。问天台的秘境三十年一开，各派金丹都往里去，进去十个，出来的不到一半。小满来找你，眼睛亮亮的：“师父，秘境里有一株延寿的灵芝。我去给您拿回来。”",
+  "left": {
+   "label": "去，活着回来",
+   "kind": "fight",
+   "dao": "ying",
+   "fx": {
+    "x": 10,
+    "m": 6
+   },
+   "after": "小满在秘境里待了四十天，出来时浑身是伤，怀里死死护着一个木匣，里面是那株灵芝，还带着土。他把匣子往你手里一塞，倒头就睡，一睡就是三天三夜。",
+   "fail": {
+    "fx": {
+     "m": -4,
+     "d": -6
+    },
+    "after": "小满是被人抬出来的，丹田裂了一道缝，金丹差点散了。灵芝没拿到，他一路昏着，醒来第一句是：“师父，对不起。”葛老说，他这辈子大概就停在金丹了。",
+    "odds": 0.6
+   },
+   "aff": {
+    "man": 2
+   },
+   "dx": {
+    "man": 15
+   }
+  },
+  "right": {
+   "label": "我不要灵芝",
+   "kind": "mind",
+   "dao": "yin",
+   "fx": {
+    "d": 4
+   },
+   "after": "你说你不要灵芝，只要他好好在青崖待着。小满不太高兴，还是没去。那年问天台里死了七个金丹，消息传回来，他在你门口坐了一下午，什么也没说。",
+   "fail": {
+    "fx": {
+     "d": -2
+    },
+    "after": "你不让他去，小满却觉得你看不起他，闭关不出，谁敲门都不应。出关那天他头一句话是：“师父，我已经比您强了。”说完他就后悔了，可话收不回来。"
+   },
+   "aff": {
+    "man": 1
+   }
+  },
+  "src": "f1.json"
+ },
+ {
+  "id": "h1_shen_ledger",
+  "who": "钱伯 · 账房",
+  "req": {
+   "heir": [
+    "shen"
+   ],
+   "gens": 1
+  },
+  "perReign": true,
+  "hook": "掌门，这账老朽实在平不了",
+  "brief": "钱伯为账本发愁",
+  "heart": "钱伯不怕亏钱，怕的是你心太软，青崖哪天被人吃干抹净。",
+  "text": "钱伯把账本摊开，指着一行行红字：“去年谁家孩子病了，掌门批了钱；谁家房子塌了，掌门也批了钱。山下都知道，青崖掌门好说话。”他叹了口气，“您当大弟子时就算不清账，老朽不怪。可如今这本账，是青崖的命。”",
+  "left": {
+   "label": "批钱的印交给你",
+   "kind": "money",
+   "dao": "jing",
+   "fx": {
+    "l": 8,
+    "m": -3,
+    "d": -2
+   },
+   "after": "你把批钱的印交给了钱伯。山下来求的人都被他挡了回去，账上头一年就见了黑字。只是你每回路过山门，看见那些被挡回去的人，都要绕个远路。",
+   "fail": {
+    "fx": {
+     "l": 3,
+     "m": -6
+    },
+    "after": "钱伯管得太死，连弟子的冬衣钱都卡着不批。几个老弟子来找你诉苦，你又悄悄从自己的月例里贴了出去。账没平，钱伯气得三天没跟你说话。"
+   }
+  },
+  "right": {
+   "label": "钱花在人身上不亏",
+   "kind": "people",
+   "dao": "ren",
+   "fx": {
+    "l": -6,
+    "p": 3,
+    "d": 3
+   },
+   "after": "你照旧批钱，钱伯照旧叹气。那一年上山拜师的多了，都是受过青崖接济的人家的孩子。钱伯一边记账一边嘀咕：“亏是亏了，人倒是赚了。”",
+   "fail": {
+    "fx": {
+     "l": -12,
+     "m": -2
+    },
+    "after": "消息传开，山下不止穷人来求，骗子也来了。一个说老娘病了的汉子，拿了钱转身就进了赌坊。钱伯把那张批条钉在账房墙上，说要你天天看着。"
+   }
+  },
+  "src": "h1.json"
+ },
+ {
+  "id": "h1_shen_mercy",
+  "who": "执法弟子",
+  "req": {
+   "heir": [
+    "shen"
+   ],
+   "gens": 1
+  },
+  "perReign": true,
+  "hook": "掌门，求情的人排到门口了",
+  "brief": "满山弟子来求情",
+  "heart": "执法弟子心里想的是：前任在的时候，这种事一句话就定了。",
+  "text": "两个弟子半夜下山赌钱，输光了，还把青崖的剑押在了赌坊。按门规该逐出山门。执法弟子把人押来，门外却跪了一排求情的，都是当年跟你一起练剑的师兄弟。“掌门，”他压低了声音，“您以前是他们的大师兄。可如今，您是掌门。”",
+  "left": {
+   "label": "按门规办",
+   "kind": "people",
+   "dao": "ying",
+   "fx": {
+    "p": -2,
+    "m": 2,
+    "d": -3
+   },
+   "after": "两个人被逐出了山门。你送到山脚，把自己的盘缠塞给了他们。回来的路上没人说话。那以后山上没人再赌钱，只是师兄弟们见了你，再不叫“大师兄”了。",
+   "fail": {
+    "fx": {
+     "p": -4,
+     "d": -4
+    },
+    "after": "两个人被逐出山门，跪着求情的那一排人里，有三个当晚也收拾了铺盖，说青崖变了。你站在山门口看着他们下山，一句话也没说出来。"
+   }
+  },
+  "right": {
+   "label": "罚去后山守一年",
+   "kind": "people",
+   "dao": "ren",
+   "fx": {
+    "p": 1,
+    "d": 2
+   },
+   "after": "两个人去后山守了一年，回来时黑瘦了一圈，见了你就跪。执法弟子嘴上不说，那年把门规抄了三十遍贴在各处。山上的人都知道，掌门心软，可也不是没底线。",
+   "fail": {
+    "fx": {
+     "p": -1,
+     "m": -3
+    },
+    "after": "两个人去了后山，没守满三个月又溜下山去了赌坊，这回押的是你给的旧袍子。执法弟子来报，脸上没有表情，只说了一句：“掌门，门规还在墙上。”"
+   }
+  },
+  "src": "h1.json"
+ },
+ {
+  "id": "h1_heng_nobody",
+  "who": "正道盟 · 信使",
+  "req": {
+   "heir": [
+    "heng"
+   ],
+   "gens": 1
+  },
+  "perReign": true,
+  "hook": "请问贵派掌门何在？",
+  "brief": "信使认不出新掌门",
+  "heart": "信使回去要禀报青崖换了个无名的掌门。他在掂量这一派还值不值得拉拢。",
+  "text": "正道盟的信使进了山门，四处张望，把帖子递给了钱伯：“请贵派掌门出来接帖。”钱伯指了指你。信使愣了一下，上下打量你一遍，赔着笑：“恕罪恕罪，在下只听说青崖有位采药的小师妹……原来已是掌门了。”",
+  "left": {
+   "label": "笑着接帖",
+   "kind": "talk",
+   "dao": "ren",
+   "fx": {
+    "m": 2,
+    "d": 2
+   },
+   "after": "你笑着接了帖，留他吃了饭，饭后还送了一包山上采的安神茶。信使回去以后，盟里传开了，说青崖新掌门是个和气人。往后青崖的帖子，总比别家早到几天。",
+   "fail": {
+    "fx": {
+     "m": -4
+    },
+    "after": "你笑着接了帖。信使回去以后，盟里却传开了，说青崖换了个没见过世面的小姑娘当家，好拿捏。没过多久，就有人来打青崖那几亩灵田的主意。"
+   }
+  },
+  "right": {
+   "label": "去论剑会上露个面",
+   "kind": "fight",
+   "dao": "ying",
+   "fx": {
+    "m": 6,
+    "l": -5,
+    "x": -3
+   },
+   "after": "那年论剑会，你上台只出了三剑，就把一个大派的首徒逼下了台。台下一片哗然，没人知道这个新掌门是谁。散场时有人追着问，你只答了三个字：“青崖派。”",
+   "fail": {
+    "fx": {
+     "m": -6,
+     "l": -5
+    },
+    "after": "论剑会上你第二场就输了，输给一个比你小十岁的少年。台下有人笑：“青崖的掌门，原来是采药的。”你下台时没低头，回山后在后山练了一整个冬天。",
+    "odds": 0.7
+   }
+  },
+  "src": "h1.json"
+ },
+ {
+  "id": "h1_heng_shimei",
+  "who": "老弟子",
+  "req": {
+   "heir": [
+    "heng"
+   ],
+   "gens": 1
+  },
+  "perReign": true,
+  "hook": "小师妹……不，掌门",
+  "brief": "弟子们改不了口",
+  "heart": "他叫小师妹叫惯了。他更怕的是，你自己也还拿自己当小师妹。",
+  "text": "早课散了，一个老弟子来回事，开口就是“小师妹”，叫完自己先红了脸，赶紧改口叫掌门。满山的人都这样：有事来找你，说着说着就成了跟小师妹商量。前天还有人把要你批的帖子，直接塞进了药房的门缝。",
+  "left": {
+   "label": "立规矩，叫掌门",
+   "kind": "people",
+   "dao": "ying",
+   "fx": {
+    "m": 3,
+    "p": -1,
+    "d": -1
+   },
+   "after": "你在祖师堂当众说了一回：往后叫掌门。说完你自己手心全是汗。弟子们愣了愣，都改了口，帖子再没塞进过药房门缝。只是灶房再没人给你多留一碗甜汤。",
+   "fail": {
+    "fx": {
+     "p": -2,
+     "d": -2
+    },
+    "after": "你立了规矩，可说的时候声音发虚，后排有人笑出了声。规矩立是立了，弟子们当面叫掌门，背后照旧叫小师妹，还添了一句：“当了掌门，脾气见长。”"
+   }
+  },
+  "right": {
+   "label": "叫什么都行",
+   "kind": "people",
+   "dao": "ren",
+   "fx": {
+    "p": 2,
+    "m": -2,
+    "d": 2
+   },
+   "after": "你笑着说叫什么都行。山上的人还是叫你小师妹，有事照样来药房找你，一边说一边帮你碾药。青崖的规矩松了些，可那一年，没有一个弟子下山。",
+   "fail": {
+    "fx": {
+     "p": -1,
+     "m": -4
+    },
+    "after": "称呼没改，规矩也跟着松了。有几个老弟子拿你的话不当回事，你批过的事，他们转头又找执事改。外人来了一看，都说青崖如今谁说了都算。"
+   }
+  },
+  "src": "h1.json"
+ },
+ {
+  "id": "h1_lu_duel",
+  "who": "执事",
+  "req": {
+   "heir": [
+    "lu"
+   ],
+   "gens": 1
+  },
+  "perReign": true,
+  "hook": "掌门，您不能亲自去",
+  "brief": "新掌门要亲自应战",
+  "heart": "执事怕的不是你输，是你赢了以后，青崖又多一个仇家。",
+  "text": "天衍宗的人在山下放话，说青崖换了个只会舞剑的莽夫当掌门。你已经提着剑走到山门口了，执事追上来拦住：“掌门，您如今不是二弟子了。您去应战，赢了是结仇，输了是丢整个青崖的脸。”",
+  "left": {
+   "label": "那我也去",
+   "kind": "fight",
+   "dao": "ying",
+   "fx": {
+    "m": 8,
+    "d": -2
+   },
+   "after": "你一个人下了山，在天衍宗那几个人面前站定，只出了一剑，为首那人的发冠被削掉了一半。你收剑说：“青崖掌门，就会舞剑。”那以后，山下再没人说这话。",
+   "fail": {
+    "fx": {
+     "m": -8,
+     "x": -4
+    },
+    "after": "你下了山，对面来的却不是放话那几个，是天衍宗的一位长老。你撑了二十招，被一掌震伤了经脉。回山时执事扶着你，一句话也没说。",
+    "odds": 0.65
+   }
+  },
+  "right": {
+   "label": "派个弟子去",
+   "kind": "people",
+   "dao": "jing",
+   "fx": {
+    "m": 3,
+    "p": -1
+   },
+   "after": "你挑了剑堂里最稳的一个弟子，亲手给他指点了三招。他下山赢了一场，回来时腰杆挺得笔直。你在剑堂门口站着看了好一会儿，头一回觉得当掌门也不坏。",
+   "fail": {
+    "fx": {
+     "m": -6,
+     "p": -1
+    },
+    "after": "你派去的弟子输了，一瘸一拐地回来。你没骂他，可那天夜里，剑堂的木桩被人一剑一剑劈成了柴火。执事第二天看见了，什么也没问。"
+   }
+  },
+  "src": "h1.json"
+ },
+ {
+  "id": "h1_lu_drill",
+  "who": "剑堂弟子",
+  "req": {
+   "heir": [
+    "lu"
+   ],
+   "gens": 1
+  },
+  "perReign": true,
+  "hook": "掌门，大家实在练不动了",
+  "brief": "弟子嫌早课太苦",
+  "heart": "他是被大家推出来说话的。他自己其实想练，只是怕被人说讨好掌门。",
+  "text": "你当了掌门，头一件事就是把早课从一个时辰改成两个时辰，每月还要比一回剑，末三名去挑水。三个月下来，剑堂的弟子瘦了一圈。一个弟子被大家推出来说话，声音越说越小：“掌门，有几个师弟……夜里偷偷哭。”",
+  "left": {
+   "label": "练剑哪有不苦的",
+   "kind": "people",
+   "dao": "ying",
+   "fx": {
+    "p": -3,
+    "m": 4,
+    "x": 2
+   },
+   "after": "你没改规矩，只是每天比他们早起半个时辰，在剑堂里等着。半年下来，喊苦的少了，青崖剑堂出去比剑，连赢了好几家。只是那一年，也走了三个弟子。",
+   "fail": {
+    "fx": {
+     "p": -6,
+     "m": -2
+    },
+    "after": "你没改。月底比剑，有个弟子累得昏在场上，抬回去躺了半个月，他家里人上山把他领走了，走时骂了一句：“青崖这是练兵还是练人？”跟着走的还有五个。"
+   }
+  },
+  "right": {
+   "label": "改回一个时辰",
+   "kind": "people",
+   "dao": "ren",
+   "fx": {
+    "p": 2,
+    "m": -2,
+    "d": 2
+   },
+   "after": "你把早课改了回去，比剑也改成三个月一回。宣布那天，剑堂里一片欢呼。你回屋坐了很久，心里空了一块。后来你常一个人去后山练剑，一练就到天黑。",
+   "fail": {
+    "fx": {
+     "m": -4,
+     "d": -2
+    },
+    "after": "规矩改回去了，弟子们却松得太快，下个月比剑，青崖输给了一个小门派。山下的人笑：“青崖的掌门是快剑，青崖的弟子是慢剑。”你听了，咬着牙没说话。"
+   }
+  },
+  "src": "h1.json"
+ },
+ {
+  "id": "h1_xie_league",
+  "who": "正道盟 · 巡察使",
+  "req": {
+   "heir": [
+    "xie"
+   ],
+   "gens": 1
+  },
+  "perReign": true,
+  "hook": "魔修之徒，也配当掌门？",
+  "brief": "正道盟不认新掌门",
+  "heart": "巡察使是奉命来逼青崖低头的。盟里早有人盯上了青崖那条灵脉。",
+  "text": "正道盟的巡察使带着四个人上山，站在祖师堂门口不进来：“血衣客的徒弟当了青崖掌门，盟里不认。要么另选掌门，要么你当着天下人自废血河刀法，立誓与魔道两清。”他看着你腰间的刀，“三天，给个回话。”",
+  "left": {
+   "label": "刀可以封，人不换",
+   "kind": "talk",
+   "dao": "jing",
+   "fx": {
+    "m": 4,
+    "x": -6,
+    "d": 2
+   },
+   "after": "你当着巡察使的面，把那把刀封进了祖师堂的柜子，说往后青崖掌门只用青崖剑。巡察使看了半天，没话可说，回去复了命。只是那以后，你夜里常握着空拳醒来。",
+   "fail": {
+    "fx": {
+     "m": -6,
+     "x": -6
+    },
+    "after": "刀封了，巡察使却不依不饶，又要查你这些年见过谁、去过哪。查了半年，什么也没查出来，可青崖的名声，已经被他查臭了。"
+   }
+  },
+  "right": {
+   "label": "青崖的掌门青崖定",
+   "kind": "fight",
+   "dao": "ying",
+   "fx": {
+    "m": -8,
+    "p": 3,
+    "d": 2
+   },
+   "after": "你把巡察使请出了山门，话说得很平：“青崖的事，不劳盟里操心。”盟里记了青崖一笔，香火少了许多。可山上的弟子们，头一回觉得这个掌门是在护着他们。",
+   "fail": {
+    "fx": {
+     "m": -12,
+     "p": -2
+    },
+    "after": "巡察使回去添油加醋，盟里给青崖发了一道“查办”的牌子。山下的香客不来了，有几个弟子的家里人上山，把孩子领了回去。"
+   }
+  },
+  "src": "h1.json"
+ },
+ {
+  "id": "h1_xie_tea",
+  "who": "小弟子",
+  "req": {
+   "heir": [
+    "xie"
+   ],
+   "gens": 1
+  },
+  "perReign": true,
+  "hook": "掌、掌门……我不是故意的",
+  "brief": "小弟子见了你就哭",
+  "heart": "这孩子被师兄们吓唬过，说新掌门夜里要吃小孩。",
+  "text": "新来的小弟子端茶进来，你一抬眼，他手一抖，茶全泼在了你的袍子上。他扑通跪下就哭，哭得上气不接下气。门外几个师兄探头探脑，没一个敢进来。你当掌门半年了，山上还没有一个人敢在你屋里多待一盏茶的工夫。",
+  "left": {
+   "label": "扶他起来，教他倒茶",
+   "kind": "people",
+   "dao": "ren",
+   "fx": {
+    "p": 2,
+    "d": 3
+   },
+   "after": "你把他扶起来，自己拎起茶壶，教他怎么倒才不洒。他抽抽噎噎学了三回。第二天他又来送茶，这回没洒。后来他逢人就说：“掌门的手好大，可是不打人。”",
+   "fail": {
+    "fx": {
+     "d": -1
+    },
+    "after": "你伸手去扶，孩子吓得往后一缩，撞翻了门边的灯台，火苗窜上了帘子，满山的人都跑来救火。火灭了，孩子也不见了，第二天才在柴房里找到，抱着膝盖睡着了。"
+   }
+  },
+  "right": {
+   "label": "怕就怕吧",
+   "kind": "mind",
+   "dao": "yin",
+   "fx": {
+    "x": 3,
+    "m": 2,
+    "d": -2
+   },
+   "after": "你挥挥手让他出去，自己擦了袍子。怕就怕吧，怕也有怕的好处：那一年山上没人偷懒，也没人敢在外头惹事。只是你屋里的茶，后来都是自己倒的。",
+   "fail": {
+    "fx": {
+     "p": -2,
+     "d": -2
+    },
+    "after": "孩子回去说掌门瞪了他一眼，师兄们就说他命大。这话越传越邪，开春有两个新弟子的爹娘听说了，上山把孩子领了回去。"
+   }
+  },
+  "src": "h1.json"
+ },
+ {
+  "id": "h1_song_rules",
+  "who": "老执事",
+  "req": {
+   "heir": [
+    "song"
+   ],
+   "gens": 1
+  },
+  "perReign": true,
+  "hook": "掌门，祖师堂的规矩不能改",
+  "brief": "老弟子不服新掌门",
+  "heart": "他在青崖待了四十年，心里那句话是：青崖到底让青松观吞了。",
+  "text": "你想把青松观的早课法子用到青崖来，在祖师堂一说，老执事就站了出来，胡子一翘一翘：“青崖的规矩是祖师爷定的。掌门是青松观出来的，青松观的规矩，还请留在西院。”他身后十几个青崖老弟子都没说话，可也都没低头。",
+  "left": {
+   "label": "规矩照改",
+   "kind": "people",
+   "dao": "ying",
+   "fx": {
+    "p": -3,
+    "m": 4
+   },
+   "after": "你没跟他争，第二天照新法子上早课，自己站头一排。头一个月来的人不到一半，第三个月满了。老执事最后一个来，站在角落里，一句话没说，跟着练完了。",
+   "fail": {
+    "fx": {
+     "p": -6,
+     "m": -2
+    },
+    "after": "你照改了，老执事带着七八个老弟子不来早课，后来干脆下了山，说要去找青崖的老人评理。山下的人传：青崖让青松观的女儿占了。"
+   }
+  },
+  "right": {
+   "label": "先照青崖的来",
+   "kind": "people",
+   "dao": "jing",
+   "fx": {
+    "p": 2,
+    "d": 1
+   },
+   "after": "你说规矩不改，只在青崖早课后头加半个时辰，愿意来的就来。起先只有西院的人来，后来青崖的年轻弟子也来了。老执事看在眼里，哼了一声，没再说什么。",
+   "fail": {
+    "fx": {
+     "m": -3,
+     "d": -2
+    },
+    "after": "规矩没改，西院的人却不乐意了，说你当了掌门就忘了自己是谁。两边都不满意，早课上站成两拨，中间隔着一条过道，谁也不跨过去。"
+   }
+  },
+  "src": "h1.json"
+ },
+ {
+  "id": "h1_song_plaque",
+  "who": "青松观旧人",
+  "req": {
+   "heir": [
+    "song"
+   ],
+   "gens": 1
+  },
+  "perReign": true,
+  "hook": "掌门，这块旧匾找个地方吧",
+  "brief": "旧部想挂青松观的匾",
+  "heart": "他们不是要占青崖，是怕青松观这三个字，有一天被所有人忘了。",
+  "text": "几个青松观的老人捧着一块旧匾进来，是从青松观塌了的山门上拆下来的，漆都掉了。“掌门如今是青崖之主，可您也是观主的女儿。”领头的老道士声音发颤，“我们不求换匾，只求在青崖的牌坊底下，给它挂个地方。”",
+  "left": {
+   "label": "挂在青崖匾下面",
+   "kind": "talk",
+   "dao": "ren",
+   "fx": {
+    "m": 4,
+    "p": -2,
+    "d": 2
+   },
+   "after": "青松观的旧匾挂在了青崖牌坊底下，矮了一截。老道士们在匾下磕了头，哭得像孩子。青崖的老弟子有几个不痛快，下了山，可来拜山的人都多说了一句：“青崖仁义。”",
+   "fail": {
+    "fx": {
+     "p": -4,
+     "m": -3
+    },
+    "after": "匾挂上去第三天，就被人夜里摘下来扔进了沟里。查不出是谁，两边的人都疑心对方。老道士们把匾捡回来擦干净，抱回了西院，再没提过。"
+   }
+  },
+  "right": {
+   "label": "收进祖师堂",
+   "kind": "mind",
+   "dao": "jing",
+   "fx": {
+    "p": 1,
+    "d": 1
+   },
+   "after": "你把旧匾收进了祖师堂，跟青崖历代的旧物摆在一起，一同供香火。老道士们没说什么，每月初一都来上一炷香。青崖的人起先别扭，后来也就习惯了。",
+   "fail": {
+    "fx": {
+     "d": -2
+    },
+    "after": "老道士们觉得你嫌那块匾丢人，回去哭了一夜。领头的那个第二年冬天就走了，临终让人把他葬在青松观的旧址上，不葬在青崖。"
+   }
+  },
+  "src": "h1.json"
+ },
+ {
+  "id": "h1_man_council",
+  "who": "钱伯 · 账房",
+  "req": {
+   "heir": [
+    "man"
+   ],
+   "gens": 1
+  },
+  "perReign": true,
+  "hook": "掌门，老弟子们想替您分忧",
+  "brief": "老弟子要设长老会",
+  "heart": "钱伯其实盼着你点头。他怕你年轻，一不小心把青崖败了。",
+  "text": "钱伯捧着一封联名信进来，上面签了七个名字，都是在青崖待了几十年的老弟子。“他们说掌门年纪轻，修为虽高，经的事少，想设个长老会，大事一起商量。”钱伯把信放下，没敢看你，“老朽……也签了。”",
+  "left": {
+   "label": "准，我也听听",
+   "kind": "people",
+   "dao": "jing",
+   "fx": {
+    "p": 3,
+    "m": 2,
+    "d": 2
+   },
+   "after": "长老会设起来了，七个老人每月初一坐在一起，吵得面红耳赤。你坐在上首，起先插不上话，后来插得上了，再后来他们吵完了，都看着你。钱伯说：“这才像个掌门。”",
+   "fail": {
+    "fx": {
+     "l": -6,
+     "p": -2
+    },
+    "after": "长老会设起来没半年，大事小事都要商量，商量来商量去什么也定不下。账房要修的屋顶拖过了雨季，塌了半边。钱伯站在废墟边上，说是老朽错了。"
+   }
+  },
+  "right": {
+   "label": "掌门令只有一块",
+   "kind": "talk",
+   "dao": "ying",
+   "fx": {
+    "p": -3,
+    "x": 3,
+    "d": -1
+   },
+   "after": "你把联名信退了回去，只说了一句：“掌门令只有一块。”七个老人里，三个下了山，剩下四个从此见了你规规矩矩行礼。山上安静了，可你知道，他们心里还没服。",
+   "fail": {
+    "fx": {
+     "p": -6,
+     "m": -3
+    },
+    "after": "你退了信，七个老人一起去了祖师堂，跪在前任灵位前，说新掌门不敬尊长。这事传了出去，山下都说青崖出了个目无尊长的少年掌门。"
+   }
+  },
+  "src": "h1.json"
+ },
+ {
+  "id": "h1_man_guest",
+  "who": "知客弟子",
+  "req": {
+   "heir": [
+    "man"
+   ],
+   "gens": 1
+  },
+  "perReign": true,
+  "hook": "掌门，客人让您去沏茶",
+  "brief": "来客把你当小道童",
+  "heart": "知客弟子差点笑出来，又想：换了前任，这客人早被请出去了。",
+  "text": "邻县一个小门派的掌门来拜山，进门看见你站在廊下，招手就叫：“小道童，去沏壶茶来，再请你家掌门出来。”知客弟子在一旁憋得满脸通红，不知该说什么。那人已经大剌剌在上首坐下，翘着腿等。",
+  "left": {
+   "label": "沏了茶再说",
+   "kind": "talk",
+   "dao": "yin",
+   "fx": {
+    "m": 3,
+    "d": 3
+   },
+   "after": "你真去沏了壶茶，端上来，在他对面坐下：“青崖掌门在此，请用茶。”那人手一抖，茶洒了半杯。后来他逢人就说，青崖的掌门年纪小，气量却大。",
+   "fail": {
+    "fx": {
+     "m": -4
+    },
+    "after": "你沏了茶，那人喝完才知道你是谁，嘴上赔礼，回去却到处说青崖的掌门是个给人端茶的孩子。这话传得比真事还快，好几家门派的帖子都改了称呼。"
+   }
+  },
+  "right": {
+   "label": "放一放威压",
+   "kind": "fight",
+   "dao": "ying",
+   "fx": {
+    "m": 5,
+    "d": -2
+   },
+   "after": "你没说话，只是把修为放出来一线。那人手里的茶杯裂了，人从椅子上滑了下来。他走时一步三回头。山下从此再没人敢叫青崖的掌门小道童。",
+   "fail": {
+    "fx": {
+     "m": -5,
+     "p": -1
+    },
+    "after": "你放了威压，却没收住，把知客弟子也压得吐了血。来客吓跑了，到处说青崖新掌门是个管不住修为的孩子。知客弟子养好伤，就下了山。"
+   }
+  },
+  "src": "h1.json"
+ },
+ {
+  "id": "h1_prev_mo",
+  "who": "守禁地弟子",
+  "req": {
+   "prev": [
+    "mo"
+   ],
+   "gens": 1
+  },
+  "perReign": true,
+  "hook": "掌门，禁地那扇门还开着",
+  "brief": "前任入魔留下的禁地",
+  "heart": "他见过前任入魔那一夜，到今天还会梦见。他怕你哪天也走进那扇门。",
+  "text": "守禁地的弟子把一串钥匙放在你案上，手在抖。“前任掌门走进后山禁地那天，把这串钥匙丢在了门口。里头的剑痕、血迹，还有他夜里一直在看的那本册子，都没人敢动。”他低着头，“掌门，那扇门，要不要封了？”",
+  "left": {
+   "label": "封了，谁也不许进",
+   "kind": "mind",
+   "dao": "yin",
+   "fx": {
+    "x": -2,
+    "d": 3
+   },
+   "after": "禁地的门被铁水浇死了。弟子们松了口气，山上夜里的灯也比从前多了几盏。只是你偶尔走过那扇门，还是会停一下，伸手摸一摸那冰凉的铁。",
+   "fail": {
+    "fx": {
+     "d": -3
+    },
+    "after": "门封了，可那一年山上的弟子总说，夜里听见禁地里有人在念经。有人说是前任的魂，有人说是心魔。你不信，却也有好几夜没睡着。"
+   }
+  },
+  "right": {
+   "label": "我进去看看",
+   "kind": "mind",
+   "dao": "jing",
+   "fx": {
+    "x": 8,
+    "d": -4
+   },
+   "after": "你一个人进了禁地，待了三天。出来时什么也没带，只说：“他不是坏人，他是太想守住青崖。”那本册子你烧了，可里面写的东西，你记住了几句。",
+   "fail": {
+    "fx": {
+     "x": 4,
+     "d": -10
+    },
+    "after": "你翻了那本册子，只看了几页就合上了。可那几页像钉子一样钉在你脑子里，夜里打坐时，总有个声音在念。你开始明白前任最后那几年是怎么过的。",
+    "odds": 0.7
+   }
+  },
+  "src": "h1.json"
+ },
+ {
+  "id": "h1_prev_jie",
+  "who": "守山弟子",
+  "req": {
+   "prev": [
+    "jie"
+   ],
+   "gens": 1
+  },
+  "perReign": true,
+  "hook": "掌门，那个蒲团还在顶上",
+  "brief": "前任渡劫留下的焦蒲团",
+  "heart": "弟子们私下赌你敢不敢上青崖顶渡劫。赌不敢的，多了一倍。",
+  "text": "青崖顶上那个焦黑的蒲团，没人敢收，风吹雨打了好些日子，还在原地。守山弟子来问，要不要收进祖师堂供起来。“前任掌门就是在那儿……”他没说下去，“弟子们说，往后掌门渡劫，换个地方吧。”",
+  "left": {
+   "label": "我就在那儿渡",
+   "kind": "mind",
+   "dao": "ying",
+   "fx": {
+    "m": 3,
+    "d": 4
+   },
+   "after": "你上了青崖顶，在焦蒲团旁坐了一夜，天亮下山时说：“往后我就在这儿渡劫，蒲团留着。”弟子们看你的眼神变了，像看一个不怕死的人，又像看一个要去送死的人。",
+   "fail": {
+    "fx": {
+     "d": -4
+    },
+    "after": "话说出去了，那一夜你在顶上却怎么也坐不住，总觉得雷云就压在头顶。天亮下山，弟子们都看见了你的脸色。那以后，再没人提渡劫的事。"
+   }
+  },
+  "right": {
+   "label": "收进祖师堂",
+   "kind": "people",
+   "dao": "ren",
+   "fx": {
+    "p": 2,
+    "d": 1
+   },
+   "after": "你亲手把蒲团抱下了山，放在祖师堂前任灵位旁边。弟子们给它上香，比给灵位还勤。有个小弟子说，蒲团上的焦痕，像一个人盘腿坐着的样子。",
+   "fail": {
+    "fx": {
+     "x": -3,
+     "d": -3
+    },
+    "after": "蒲团抱下来，一碰就碎了一角。你捧着碎下来的那块，在祖师堂站了好久。那一年你打坐总是心神不宁，修为一寸也没长。"
+   }
+  },
+  "src": "h1.json"
+ },
+ {
+  "id": "h1_prev_up",
+  "who": "说书人",
+  "req": {
+   "prev": [
+    "up"
+   ],
+   "gens": 1
+  },
+  "perReign": true,
+  "hook": "掌门，您打算什么时候飞？",
+  "brief": "活在飞升前任的影子里",
+  "heart": "说书人想讨个新段子。他心里觉得，真仙走了，这一代多半没戏。",
+  "text": "山下的说书人上山来，想讨个新段子。前任掌门飞升那天的事，他已经讲了几百遍，镇上的孩子都会背了。“掌门，您是真仙亲手选的人。”他搓着手，“您给句话，您打算什么时候也飞一回？”",
+  "left": {
+   "label": "我是我，前任是前任",
+   "kind": "mind",
+   "dao": "yin",
+   "fx": {
+    "m": -2,
+    "d": 4
+   },
+   "after": "你请他喝了茶，说你没打算飞，只打算把灶房的屋顶修好。说书人失望地走了，后来编了个新段子，叫“真仙之后修屋顶”。镇上的人听了都笑，你听了也笑。",
+   "fail": {
+    "fx": {
+     "m": -3,
+     "d": -3
+    },
+    "after": "说书人照你的话编了段子，镇上的人却听歪了，都说青崖这一代没出息，只会修屋顶。来拜师的人少了，说要等下一个真仙。"
+   }
+  },
+  "right": {
+   "label": "等着看吧",
+   "kind": "talk",
+   "dao": "ying",
+   "fx": {
+    "m": 6,
+    "d": -3
+   },
+   "after": "说书人眼睛一亮，回去就编了“青崖再出真仙”的段子，场场爆满，来拜师的人又多了。只是你每回打坐，都觉得背后有几千双眼睛在看。",
+   "fail": {
+    "fx": {
+     "m": 2,
+     "d": -6
+    },
+    "after": "段子传遍了三州，人人都在等你飞升。几年过去，你的修为还没动静，山下的人开始笑：“青崖的真仙，还在地上走呢。”这话，你听见过好几回。"
+   }
+  },
+  "src": "h1.json"
+ },
+ {
+  "id": "r1_jian_know",
+  "req": {
+   "relic": "jian",
+   "gens": 1
+  },
+  "once": true,
+  "who": "白发剑客",
+  "hook": "这把剑，我三十年前见过",
+  "brief": "白发剑客认出先师的剑",
+  "heart": "他这辈子只输过那一回，输了半招。他不是来报仇，是来了一桩心事的",
+  "text": "山下茶棚里，一个白发剑客盯着你腰间的剑看了半盏茶的工夫，才开口：“落雁坡，三十年前，我跟拿这把剑的人交过手，输了半招。”他把自己的剑横在桌上，“那人不在了吧？我想跟这把剑再比一回。你拿着它，就算是他。”",
+  "left": {
+   "label": "拔剑，替先师应战",
+   "dao": "ying",
+   "kind": "fight",
+   "fx": {
+    "m": 8,
+    "x": 6
+   },
+   "after": "你们在茶棚外的空地上打了三十招。最后一剑，他收了手，看着你的剑尖笑了：“还是差半招。”他把自己那柄旧剑留在了茶棚，说用不着了。山下的人传了好几年。",
+   "fail": {
+    "after": "第十招上，你的剑被他挑飞，插进了茶棚的柱子。他拔出来，双手递还给你：“剑是好剑。”说完就走了。茶棚里看热闹的人，第二天就把这事传上了山。",
+    "fx": {
+     "m": -6,
+     "x": 3
+    }
+   }
+  },
+  "right": {
+   "label": "请他喝一壶茶",
+   "dao": "ren",
+   "kind": "talk",
+   "fx": {
+    "d": 5,
+    "m": 3
+   },
+   "after": "你给他斟了茶，问起落雁坡那一回。他讲了一个下午，讲先师年轻时怎么出剑、怎么骂人、怎么半夜偷他的酒喝。临走他说：“这把剑，你好好用。”",
+   "fail": {
+    "after": "他没喝你的茶，只冷笑一声：“拿着他的剑，却不敢拔。”起身走了。那句话不知怎么传回了山上，几个年轻弟子私下嘀咕了好些天。",
+    "fx": {
+     "m": -4,
+     "d": -2
+    }
+   }
+  },
+  "src": "r1.json"
+ },
+ {
+  "id": "r1_jian_feud",
+  "req": {
+   "relic": "jian",
+   "gens": 1
+  },
+  "once": true,
+  "who": "穿孝的女子",
+  "hook": "这把剑上，有我爹的血",
+  "brief": "剑上的旧仇找上门",
+  "heart": "她爹当年是黑风寨的二当家，她知道，但她从小只记得爹给她扎过风筝",
+  "text": "一个穿孝的女子站在山门口，二十来岁，手里没拿兵器。“二十年前，青崖派的掌门拿这把剑，在黑风寨杀了我爹。”她的声音很平，“我不是来报仇的，我打不过。我只要这把剑，埋到我爹坟里去。”",
+  "left": {
+   "label": "剑不能给",
+   "dao": "ying",
+   "kind": "talk",
+   "fx": {
+    "m": 4,
+    "d": -4
+   },
+   "after": "你告诉她，黑风寨当年劫的是山下的商队，死了不止一个人。她听完，没争，在山门口站到天黑，朝着山上磕了一个头，走了。第二年清明，山门口多了一把纸钱。",
+   "fail": {
+    "after": "她走了，可没走远，在山下镇上住了下来，逢人就讲青崖派掌门当年怎么杀的她爹。讲得多了，山下有些人看青崖派弟子的眼神，就不一样了。",
+    "fx": {
+     "m": -8,
+     "d": -4
+    }
+   }
+  },
+  "right": {
+   "label": "陪她去坟前上炷香",
+   "dao": "ren",
+   "kind": "mind",
+   "fx": {
+    "d": 7,
+    "m": -2
+   },
+   "after": "你佩着剑，跟她走了两天山路，在一座野坟前上了香。她看着你腰间的剑，看了很久，最后说：“算了。”回来的路上下了雨，你没撑伞，剑鞘湿透了。",
+   "fail": {
+    "after": "上完香，她忽然从坟边的草里抽出一把柴刀朝你砍来。你侧身躲过，刀砍在剑鞘上，留了一道深痕。她跪在地上哭，你没追究。那道痕一直留着。",
+    "fx": {
+     "d": 2,
+     "m": -2
+    }
+   }
+  },
+  "src": "r1.json"
+ },
+ {
+  "id": "r1_jian_crack",
+  "req": {
+   "relic": "jian",
+   "gens": 1
+  },
+  "perReign": true,
+  "who": "铸剑师",
+  "hook": "剑身里有道裂，得回炉",
+  "brief": "先师的剑裂了",
+  "heart": "铸剑师眼热这块老铁，回炉时能偷偷截下一指，够他打一把好匕首",
+  "text": "你练剑时听见剑身里有一声轻响。独眼铸剑师拿到灯下看了半天：“里头裂了一道，再用三五年，就断。回炉重铸，能比原来还利，就是……熔了再打，就不是原来那把了。”他用指头弹了弹剑身，“另一个法子，用金丝缠住裂口，凑合着用。”",
+  "left": {
+   "label": "回炉重铸",
+   "dao": "jing",
+   "kind": "money",
+   "fx": {
+    "l": -12,
+    "m": 4,
+    "x": 3
+   },
+   "after": "剑回炉烧了七天七夜，出来时亮得照人，剑脊上的旧缺口没了。你握着它，手感有些生。只有剑柄还是原来那截，缠柄的布是先师亲手缠的，你没让换。",
+   "fail": {
+    "after": "剑重铸出来，利是利了，可铸剑师交剑时眼神躲闪，剑身短了一指。你没追问。那把剑使起来总觉得轻了一点，像是少了什么东西。",
+    "fx": {
+     "l": -12,
+     "d": -3
+    }
+   }
+  },
+  "right": {
+   "label": "缠金丝，凑合着用",
+   "dao": "ren",
+   "kind": "mind",
+   "fx": {
+    "l": -4,
+    "d": 4
+   },
+   "after": "铸剑师在裂口上缠了七圈金丝，剑看着丑了些。你照旧每天早上拿它练剑，出剑时收着三分力。弟子们说掌门的剑法变柔了，你没解释。",
+   "fail": {
+    "after": "金丝缠了，可那年冬天跟山下的狼妖交手，剑在裂口处断成了两截。你提着半截剑回了山，把断剑供在了先师的灵位前，换了一把寻常的铁剑用。",
+    "fx": {
+     "l": -4,
+     "d": -5,
+     "m": -3
+    }
+   }
+  },
+  "src": "r1.json"
+ },
+ {
+  "id": "r1_jian_buy",
+  "req": {
+   "relic": "jian",
+   "gens": 1
+  },
+  "perReign": true,
+  "who": "天衍宗 · 长老",
+  "hook": "贵派那把剑，天衍宗想求一观",
+  "brief": "天衍宗出高价求剑",
+  "heart": "长老听说剑里养着一缕剑意，他的独子卡在筑基多年，就差这个",
+  "text": "天衍宗的一位长老亲自上山，带了两箱礼。“听说前任掌门留下一把剑，剑里养着一缕剑意。”他笑得很和气，“老夫愿出这个数。”他伸出五根手指，“贵派的灵田、屋顶、弟子的月例，都用得上。”钱伯在你身后咳了一声。",
+  "left": {
+   "label": "卖了",
+   "dao": "jing",
+   "kind": "money",
+   "fx": {
+    "l": 25,
+    "m": -6,
+    "d": -6
+   },
+   "after": "长老捧着剑走了，脚步都轻了。库房那年终于不用拆东墙补西墙。只是祖师堂里先师灵位旁边那个剑架空了，弟子们打扫时，总会多擦一下。",
+   "fail": {
+    "after": "剑交出去了，长老却说剑意不如传闻，只肯付三成，剩下的说是“交个朋友”。你再去讨，天衍宗的门房连通报都不肯。剑和钱，两头都没落着。",
+    "fx": {
+     "l": 8,
+     "m": -8,
+     "d": -6
+    }
+   }
+  },
+  "right": {
+   "label": "先师的东西，不卖",
+   "dao": "ying",
+   "kind": "talk",
+   "fx": {
+    "m": 4,
+    "d": 3,
+    "l": -2
+   },
+   "after": "你把两箱礼原样退了回去。长老也不恼，临走说了句“掌门有骨气”。钱伯在账本上叹了口气，可那天晚饭，他给你多添了一碗饭。",
+   "fail": {
+    "after": "长老走时脸色难看。不出一个月，天衍宗管的几处集市就不收青崖派的符了。钱伯算了算，一年少进的，比那两箱礼还多。",
+    "fx": {
+     "l": -10,
+     "m": 2
+    }
+   }
+  },
+  "src": "r1.json"
+ },
+ {
+  "id": "r1_sz_letter",
+  "req": {
+   "relic": "shouzha",
+   "gens": 1
+  },
+  "once": true,
+  "who": "钱伯 · 账房",
+  "hook": "手札里夹着一封没寄出的信",
+  "brief": "手札里夹着旧信",
+  "heart": "钱伯知道这户人家。先师年轻时下山，在那里养过一回伤，后来就再没去过",
+  "text": "钱伯翻手札时，从最后一页的夹层里抖出一封信，信封发黄，没封口，上面写着山下柳溪镇一户人家的门牌。信只有几行：“当年说好的事，我没做到。山上走不开，不是借口。”钱伯捏着信：“这家人……老朽打听过，还在。”",
+  "left": {
+   "label": "我亲自送去",
+   "dao": "ren",
+   "kind": "talk",
+   "fx": {
+    "d": 7,
+    "l": -4
+   },
+   "after": "开门的是个白头发的老妇人。她看完信，在门口站了很久，最后把你让进屋，端出一碟腌梅子。她说，那人年轻时最爱吃这个。你走时，她托你在坟前替她说一声：知道了。",
+   "fail": {
+    "after": "开门的是那户人家的孙子，说奶奶去年冬天走了。他接过信看了看，不知道是什么，随手放在了灶台上。你回山的路上，一直在想那封信会不会被拿去引火。",
+    "fx": {
+     "d": -2,
+     "l": -4
+    }
+   }
+  },
+  "right": {
+   "label": "原样夹回去",
+   "dao": "yin",
+   "kind": "mind",
+   "fx": {
+    "d": 2,
+    "x": 3
+   },
+   "after": "你把信原样夹回了手札的最后一页。先师没寄的信，你不替他寄。往后每回翻到那一页，你都会停一下，然后接着往下读。",
+   "fail": {
+    "after": "信夹回去了，可这件事在你心里放不下。好几回打坐到一半，你就想起那几行字，想起自己是不是也有什么说好了却没做到的事。",
+    "fx": {
+     "d": -4
+    }
+   }
+  },
+  "src": "r1.json"
+ },
+ {
+  "id": "r1_sz_method",
+  "req": {
+   "relic": "shouzha",
+   "gens": 1
+  },
+  "once": true,
+  "who": "你自己",
+  "hook": "手札里有一段看不懂的心法",
+  "brief": "参悟手札里的残缺心法",
+  "heart": "先师写这段时字迹潦草，旁边画了个叉，又被划掉了，他自己也没想好",
+  "text": "手札中间有两页，字是倒着写的，要对着镜子才能读。是一段引气的法子，跟青崖派的心法全反着来：气走背脊，逆冲百会。旁边有先师的小字：“试过一回，吐了血。可那一刻，看见了。”后面的字被划掉了，看不清。",
+  "left": {
+   "label": "照着练一回",
+   "dao": "ying",
+   "kind": "mind",
+   "fx": {
+    "x": 15,
+    "d": -2
+   },
+   "after": "你照着倒写的字逆行了一周天，喉头一甜，吐了口血，可那一刻眼前一亮，经脉里通了一处堵了多年的地方。你明白了先师说的“看见了”是什么意思。",
+   "fail": {
+    "after": "气冲到百会就散了，你一头栽倒在蒲团上，醒来已是第三天。经脉伤了，养了大半年。你在那两页旁边也写了一行小字：“试过一回，没看见。”",
+    "fx": {
+     "x": -8,
+     "d": -4
+    },
+    "odds": 0.6
+   }
+  },
+  "right": {
+   "label": "抄下来，留给后人",
+   "dao": "yin",
+   "kind": "mind",
+   "fx": {
+    "d": 4,
+    "x": 3
+   },
+   "after": "你把那两页工工整整地正着抄了一遍，又在后面添了一句：“此法凶险，非心定者勿试。”抄完，你觉得先师那潦草的字，好像在跟你说话。",
+   "fail": {
+    "after": "你抄的时候没留神，有一个字抄反了。后来一个弟子偷看了抄本，照着练，伤了经脉。你把他扶起来时才发现那个字，从此不许任何人碰那份抄本。",
+    "fx": {
+     "d": -3,
+     "p": -1
+    }
+   }
+  },
+  "src": "r1.json"
+ },
+ {
+  "id": "r1_sz_debt",
+  "req": {
+   "relic": "shouzha",
+   "gens": 1
+  },
+  "perReign": true,
+  "who": "陌生的老道",
+  "hook": "手札上记着，他欠我一个人情",
+  "brief": "老道拿着手札来讨人情",
+  "heart": "老道算准了手札里有这一笔，他是来讨人情的，也是来看青崖派认不认账的",
+  "text": "一个老道上山，指名要看前任掌门的手札。“第二十三页，”他说，“你翻翻。”你翻到那页，上面写着：“欠清风观玄一道长一条命，日后但有所求，青崖派不可推。”老道捋着胡子：“我徒孙被人扣了，要拿灵石赎。我没钱。”",
+  "left": {
+   "label": "认，青崖派替他赎",
+   "dao": "ren",
+   "kind": "money",
+   "fx": {
+    "l": -15,
+    "m": 6,
+    "d": 5
+   },
+   "after": "你派人拿灵石把那徒孙赎了回来，是个瘦得皮包骨的小道士。老道在手札那一页上按了个手印，说：“两清了。”你看着那个手印，觉得先师大概会点头。",
+   "fail": {
+    "after": "灵石送去了，扣人的那伙人收了钱却又加价。老道急得要去拼命，你只好再贴一回。人是赎回来了，库房也空了一角。老道走时，连说了三声对不住。",
+    "fx": {
+     "l": -22,
+     "m": 4,
+     "d": 3
+    }
+   }
+  },
+  "right": {
+   "label": "前任的账，前任已了",
+   "dao": "jing",
+   "kind": "talk",
+   "fx": {
+    "d": -6,
+    "l": 2
+   },
+   "after": "你合上手札，说先师已经不在，这笔账不好算。老道看了你很久，没再说话，起身走了。后来你再翻到第二十三页，那几个字总觉得比别的字黑一些。",
+   "fail": {
+    "after": "老道下山后，在山下各处说青崖派的掌门不认前任的账。话传到别的门派耳朵里，往后谁跟青崖派做买卖，都要先立字据。",
+    "fx": {
+     "d": -6,
+     "m": -8
+    }
+   }
+  },
+  "src": "r1.json"
+ },
+ {
+  "id": "r1_sz_copy",
+  "req": {
+   "relic": "shouzha",
+   "gens": 1
+  },
+  "perReign": true,
+  "who": "藏经阁弟子",
+  "hook": "手札能不能抄进藏经阁",
+  "brief": "手札要不要公开",
+  "heart": "藏经阁弟子已经偷偷翻过几页，看到先师骂过几个长辈的名字，他怕惹事",
+  "text": "藏经阁弟子来求：“前任掌门的手札，满山的弟子都想看看。能不能抄一份放进经阁？”他压低了声音，“只是……里头有些私话，骂过谁，欠过谁，还有几页写的是半夜睡不着时想的事。抄进去，就人人都能看了。”",
+  "left": {
+   "label": "全抄，一字不改",
+   "dao": "ying",
+   "kind": "people",
+   "fx": {
+    "p": 3,
+    "x": -2,
+    "m": -3
+   },
+   "after": "手札抄本放进了经阁，弟子们排着队看。有人看到先师骂人的话哈哈大笑，有人看到半夜那几页，眼圈红了。往后弟子们说起先师，不再只是祖师堂里那块牌位。",
+   "fail": {
+    "after": "抄本里骂过的那几个人，有一个是青松观的老观主。不知谁把话传了出去，青松观派人来讨说法，要你当众赔罪。你赔了，脸上很不好看。",
+    "fx": {
+     "m": -8,
+     "p": 1
+    }
+   }
+  },
+  "right": {
+   "label": "只抄修行的部分",
+   "dao": "jing",
+   "kind": "mind",
+   "fx": {
+    "x": 3,
+    "p": 1
+   },
+   "after": "你一页一页挑过，把修行的心得抄给了经阁，私话的那几页撕下来，夹在你自己的枕头底下。弟子们得了好处，谁也不知道少了几页。",
+   "fail": {
+    "after": "抄本放进去没几天，就有弟子发现页码对不上，私下传说掌门藏了先师的秘法不给人看。你解释了两回，越描越黑，只好随他们去说。",
+    "fx": {
+     "p": -2,
+     "d": -2
+    }
+   }
+  },
+  "src": "r1.json"
+ },
+ {
+  "id": "r1_mg_doubt",
+  "req": {
+   "relic": "mengui",
+   "gens": 1
+  },
+  "perReign": true,
+  "who": "年轻弟子们",
+  "hook": "那条门规，弟子们不服",
+  "brief": "弟子质疑先师门规",
+  "heart": "带头的弟子不是真不服门规，他是想看看新掌门压不压得住",
+  "text": "祖师堂的柱子上刻着前任掌门临终留下的那条门规。今早柱子底下跪了一排年轻弟子，带头的举着一张纸，上面写满了这条门规不合时宜的地方。“掌门，”他说，“规矩是死人定的，日子是活人过的。弟子们只求改一改。”",
+  "left": {
+   "label": "门规不改",
+   "dao": "ying",
+   "kind": "people",
+   "fx": {
+    "d": 4,
+    "p": -2
+   },
+   "after": "你把那张纸接过来看完，叠好，压在了门规底下。“先师定的，我守。你们觉得不对，等你们当了掌门，再改。”弟子们起身散了。有两个，当月就下了山。",
+   "fail": {
+    "after": "你不改，带头的那个当场站了起来，说青崖派是守着死人过日子。跟着他走的有六个。走前，他们在柱子上那条门规旁边，用剑刻了一道印子。",
+    "fx": {
+     "p": -6,
+     "d": 2
+    }
+   }
+  },
+  "right": {
+   "label": "坐下来，一条条议",
+   "dao": "jing",
+   "kind": "talk",
+   "fx": {
+    "p": 3,
+    "d": -2
+   },
+   "after": "你让他们起来，搬了凳子，在祖师堂里一条条议到天黑。门规的字没改，你在旁边添了两行注，说清了什么时候可以通融。弟子们走时，比来时安静。",
+   "fail": {
+    "after": "议了三天，没议出个结果，倒议出了两派人，见面就吵。最后你拍了桌子，门规照旧。可那三天里说过的话，弟子们都记着。",
+    "fx": {
+     "p": -3,
+     "d": -3,
+     "m": -2
+    }
+   }
+  },
+  "src": "r1.json"
+ },
+ {
+  "id": "r1_mg_save",
+  "req": {
+   "relic": "mengui",
+   "gens": 1
+  },
+  "once": true,
+  "who": "守夜弟子",
+  "hook": "昨夜山上走水，幸好有那条门规",
+  "brief": "门规救了一次急",
+  "heart": "守夜弟子平日最烦这条规矩，背了三年，昨夜头一回觉得它有用",
+  "text": "昨夜三更，藏经阁走了水。你赶到时，火已经被扑灭了大半：守夜的、挑水的、搬书的，各在各的位置上，没一个人乱跑。守夜弟子满脸黑灰：“是照着前任掌门那条门规来的，平时背得烦，昨夜一出事，脑子里就只剩它了。”他顿了顿，“只是……火是有人放的。”",
+  "left": {
+   "label": "彻查放火的人",
+   "dao": "ying",
+   "kind": "people",
+   "fx": {
+    "m": 4,
+    "p": -2,
+    "d": -2
+   },
+   "after": "查了半个月，查出是一个犯了门规被罚的外门弟子，怀恨放的火。你按门规把他逐出了山门。他走的时候，回头看了一眼祖师堂的柱子。",
+   "fail": {
+    "after": "查来查去，查得人人自危，弟子们互相疑心，最后也没查出是谁。藏经阁的门从此上了两道锁，夜里守夜的也加到了四个。",
+    "fx": {
+     "p": -4,
+     "d": -3
+    }
+   }
+  },
+  "right": {
+   "label": "不查了，赏救火的人",
+   "dao": "ren",
+   "kind": "people",
+   "fx": {
+    "l": -6,
+    "p": 3,
+    "d": 3
+   },
+   "after": "你把救火的弟子都叫到祖师堂，一人赏了一份，当众念了一遍那条门规。没过几天，一个外门弟子半夜来敲你的门，跪下说火是他放的。你让他去守了三年藏经阁。",
+   "fail": {
+    "after": "你没查，放火的人也没露面。过了半年，柴房又起了一回火，这回没那么走运，烧掉了一冬的柴。弟子们私下说，掌门心太软。",
+    "fx": {
+     "l": -12,
+     "d": -2
+    }
+   }
+  },
+  "src": "r1.json"
+ },
+ {
+  "id": "r1_mg_kin",
+  "req": {
+   "relic": "mengui",
+   "gens": 1
+  },
+  "perReign": true,
+  "who": "钱伯 · 账房",
+  "hook": "犯门规的，是老朽的孙子",
+  "brief": "钱伯的孙子犯了门规",
+  "heart": "钱伯在账房里已经写好了辞呈，如果掌门罚得重，他就带孙子一起走",
+  "text": "钱伯进门就跪下了，你扶也扶不起来。“老朽那个不成器的孙子，犯了前任掌门定的那条门规，人证物证都在。按规矩，要逐出山门。”他抬起头，眼睛是红的，“老朽在青崖派管了一辈子账，没求过什么。就求这一回。”",
+  "left": {
+   "label": "按门规办",
+   "dao": "ying",
+   "kind": "people",
+   "fx": {
+    "p": 2,
+    "d": -5,
+    "l": -4
+   },
+   "after": "那孩子被送下了山。钱伯一连三天没进账房，第四天来了，什么也没说，把算盘拨得很响。弟子们私下说，掌门连钱伯的面子都不给，往后谁也别想走门路。",
+   "fail": {
+    "after": "孩子被逐下山，钱伯也递了辞呈，说老了，想去山下陪孙子。你留了三回才留住。可往后账房里的事，他再不多说一句话，账也算得慢了。",
+    "fx": {
+     "l": -10,
+     "d": -5
+    }
+   }
+  },
+  "right": {
+   "label": "罚他去守三年山门",
+   "dao": "ren",
+   "kind": "talk",
+   "fx": {
+    "d": 3,
+    "p": -2,
+    "m": -2
+   },
+   "after": "你没逐他，改罚守三年山门，风雨不歇。钱伯磕了三个头。有几个弟子私下说门规也看人，可那孩子守山门守得规规矩矩，三年后再没人提这事。",
+   "fail": {
+    "after": "你从轻罚了，弟子们不服，说门规到了钱伯家就变了样。有两个以前被这条门规罚过的弟子，当月就下了山，临走在山门口说了很难听的话。",
+    "fx": {
+     "p": -5,
+     "m": -3
+    }
+   }
+  },
+  "src": "r1.json"
+ },
+ {
+  "id": "r1_mg_borrow",
+  "req": {
+   "relic": "mengui",
+   "gens": 1
+  },
+  "once": true,
+  "who": "青松观 · 观主",
+  "hook": "贵派那条门规，借我抄一份",
+  "brief": "青松观来借门规",
+  "heart": "观主门下最近乱了套，他借门规是真心的，只是拉不下脸说门里出了事",
+  "text": "青松观观主破天荒上了山，喝了半壶茶才开口：“听说贵派前任掌门留了一条门规，这些年青崖派上下齐整，就是靠它。”他咳了一声，“老夫想抄一份回去，挂在青松观。当然，不白抄。”",
+  "left": {
+   "label": "送他，分文不取",
+   "dao": "ren",
+   "kind": "talk",
+   "fx": {
+    "m": 8,
+    "d": 3
+   },
+   "after": "你亲手抄了一份，盖了掌门印，送到他手上。观主拿着它看了半天，说了声“多谢”，声音有点哑。第二年开春，青松观送来一车新茶，车上插着一面青崖派的旗。",
+   "fail": {
+    "after": "观主抄回去挂了，可青松观的弟子不认外人定的规矩，闹了一场，把那张纸撕了。观主再见你时，脸上讪讪的，好一阵没往来。",
+    "fx": {
+     "m": -3,
+     "d": 1
+    }
+   }
+  },
+  "right": {
+   "label": "拿青松观的剑谱来换",
+   "dao": "jing",
+   "kind": "talk",
+   "fx": {
+    "x": 6,
+    "m": -3
+   },
+   "after": "观主犹豫了很久，最后答应拿一本青松观的入门剑谱来换。你们各抄一份，互相交了。那本剑谱放进藏经阁，弟子们看了，才知道隔壁的剑是怎么出的。",
+   "fail": {
+    "after": "观主听你要剑谱，脸色一变，茶也不喝了：“一条门规，也值一本剑谱？”拂袖走了。山下传开，说青崖派连规矩都要拿来做买卖。",
+    "fx": {
+     "m": -6
+    }
+   }
+  },
+  "src": "r1.json"
  },
  {
   "id": "s1_open_l0",
@@ -21492,5 +27205,1126 @@ export const EXTRA = [
    }
   },
   "src": "s3c.json"
+ },
+ {
+  "id": "w1_dabi0",
+  "world": "dabi",
+  "step": 0,
+  "who": "正道盟 · 信使",
+  "hook": "落霞台大比，三十年一回",
+  "brief": "宗门大比报名",
+  "heart": "信使收了青松观的茶钱，盟里早有人想把青崖派从名册上抹掉",
+  "text": "信使把一张朱红名帖放在案上：“落霞台大比，三十年一回。各派出三名弟子，前十名的门派，往后盟里分灵石、分收徒名额都靠前；榜尾的，地界供奉要重划。”他顿了顿，“上回大比，贵派没去。这回再不去，名册上怕是要挪一挪了。”",
+  "left": {
+   "label": "挑最好的三个去",
+   "dao": "ying",
+   "kind": "people",
+   "fx": {
+    "l": -10,
+    "m": 6
+   },
+   "set": "dabi_go",
+   "after": "你把全派弟子拉到演武场比了三天，挑出三个最能打的。钱伯咬牙置办了三套新道袍、三柄新剑。出发那天，满山弟子送到山脚，三人一步三回头。"
+  },
+  "right": {
+   "label": "报个名，不争名次",
+   "dao": "yin",
+   "kind": "talk",
+   "fx": {
+    "l": -4,
+    "m": -3
+   },
+   "after": "你只派了一个老实的外门弟子去，嘱咐他点个卯、看看就回。信使收了名帖，脸上没什么表情。山下有人说，青崖派这回是去凑数的。",
+   "fail": {
+    "after": "那外门弟子路上贪看热闹，误了报名的时辰，名帖递上去时已经封了榜。盟里记了一笔“青崖派迟到”，各派弟子传着笑了好几天。",
+    "fx": {
+     "l": -4,
+     "m": -8
+    }
+   }
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_dabi1a",
+  "world": "dabi",
+  "step": 1,
+  "req": {
+   "has": [
+    "dabi_go"
+   ]
+  },
+  "who": "带队执事",
+  "hook": "天衍宗的人递话，让咱们让一场",
+  "brief": "大比被人递话让场",
+  "heart": "执事心里想收这灵石，他知道自家弟子打不过对面，怕掌门脸上难看",
+  "text": "前两轮，青崖派三个弟子都赢了，台下有人开始打听青崖派在哪座山。第三轮抽签，对上天衍宗首徒。当夜，天衍宗的管事摸到客栈：“让一场，青崖派往后的灵石份额，我们出面替你们争。另有一份薄礼。”执事连夜写信回山：“掌门，怎么办？”",
+  "left": {
+   "label": "不让，堂堂正正打",
+   "dao": "ying",
+   "kind": "fight",
+   "fx": {
+    "m": 8,
+    "d": 4
+   },
+   "set": "dabi_fight",
+   "after": "你回信只有四个字：“上台，别让。”管事碰了一鼻子灰，走时撂下一句“那就台上见”。第二天一早，青崖派的弟子在客栈后院练了一个时辰的剑，谁也没说话。"
+  },
+  "right": {
+   "label": "收下礼，让一场",
+   "dao": "jing",
+   "kind": "talk",
+   "fx": {
+    "l": 18,
+    "m": -6,
+    "d": -5
+   },
+   "after": "台上，青崖派弟子走了十招就弃剑认输。台下嘘声一片。天衍宗的礼当夜送到客栈，一匣灵石压得箱底发弯。回山的路上，三个弟子一句话也没跟执事说。",
+   "fail": {
+    "after": "让是让了，可天衍宗管事酒后说漏了嘴，满落霞台都知道青崖派卖了一场。答应的份额没影，礼也只送来一半。三个弟子回山后，有一个当天就收拾了铺盖。",
+    "fx": {
+     "l": 8,
+     "m": -14,
+     "d": -5,
+     "p": -1
+    }
+   }
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_dabi1b",
+  "world": "dabi",
+  "step": 1,
+  "req": {
+   "not": [
+    "dabi_go"
+   ]
+  },
+  "who": "知客弟子",
+  "hook": "台上有人拿青崖派开涮",
+  "brief": "大比上被人当众取笑",
+  "heart": "去的外门弟子憋着一口气，信里没写，他已经在台下跟人动过手了",
+  "text": "落霞台捎回信来。青松观一个弟子赢了一场，站在台上冲台下喊：“听说青崖派也来了？派了个扫地的？”台下哄笑。咱们那个外门弟子在信里说，他想上台讨一场，就一场，求掌门准。“输了，我自己回来领罚。”",
+  "left": {
+   "label": "准他上台",
+   "dao": "ying",
+   "kind": "fight",
+   "fx": {
+    "m": 4
+   },
+   "set": "dabi_fight",
+   "after": "你回信只写了一个“准”字。他把信揣进怀里，第二天一早去盟里改了名帖。听说他上台之前，在台下给青崖山的方向磕了一个头。"
+  },
+  "right": {
+   "label": "忍了，叫他回山",
+   "dao": "yin",
+   "kind": "mind",
+   "fx": {
+    "m": -10,
+    "d": 3
+   },
+   "after": "他回来了，一路没说话，进门先去祖师堂跪了一夜。第二天照常扫地挑水。有人笑他，他也不还嘴，只是练剑练到很晚，灯油费了不少。",
+   "fail": {
+    "after": "他是回来了，可那句“扫地的”传遍了山上。几个年轻弟子嫌青崖派窝囊，凑钱下山投了青松观。走那天，他们没敢从山门走，翻的后墙。",
+    "fx": {
+     "m": -12,
+     "p": -3
+    }
+   }
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_dabi2a",
+  "world": "dabi",
+  "step": 2,
+  "req": {
+   "has": [
+    "dabi_fight"
+   ]
+  },
+  "who": "带队执事",
+  "hook": "最后一场，他左臂抬不起来了",
+  "brief": "落霞台最后一战",
+  "heart": "执事知道那孩子不会自己认输，这句话只能掌门替他说",
+  "text": "落霞台上，青崖派的弟子和对手打到第四十招。他左臂垂着，抬不起来了，剑换到右手，脚下全是血。对手也喘得厉害。他回头看了台下一眼，看的是青崖派的旗。执事的传音符烧得发烫：“掌门，认输就是一句话的事。再打下去，这条胳膊就废了。”",
+  "left": {
+   "label": "让他打完",
+   "dao": "ying",
+   "kind": "fight",
+   "fx": {
+    "m": 22,
+    "p": 8,
+    "d": -4
+   },
+   "set": "c_dabi_win",
+   "after": "第五十一招，他一剑挑飞了对手的剑，自己也跪倒在台上。那条左臂没保住。可从那天起，三州都知道青崖派出了个独臂剑客，第二年来拜山的孩子排到了半山腰。"
+  },
+  "right": {
+   "label": "认输，把人带回来",
+   "dao": "ren",
+   "kind": "mind",
+   "fx": {
+    "m": -4,
+    "d": 8,
+    "p": 2
+   },
+   "set": "c_dabi_yield",
+   "after": "执事在台下扔了认输的旗。他站在台上愣了很久，才被人扶下来。胳膊保住了。台下有人笑，也有个老剑客站起来说：“这一派的掌门，心疼弟子。”后来有两户人家专门送孩子上山。"
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_dabi2b",
+  "world": "dabi",
+  "step": 2,
+  "req": {
+   "not": [
+    "dabi_fight"
+   ]
+  },
+  "who": "正道盟 · 信使",
+  "hook": "榜贴出来了，咱们排在最后",
+  "brief": "大比榜尾，重划供奉",
+  "heart": "信使暗里替青松观传话，三个村子的供奉，青松观盯了好些年",
+  "text": "大比散了，名次榜贴在落霞台下。青崖派排在最后一行，字写得比别家都小。信使又上山了：“按规矩，榜尾的门派，山下三个村子的供奉要划给青松观。掌门若不服，三十年后再比一回就是。”他说这话时，眼睛一直看着门外。",
+  "left": {
+   "label": "认，让给他们",
+   "dao": "yin",
+   "kind": "talk",
+   "fx": {
+    "l": -15,
+    "m": -10,
+    "d": 4
+   },
+   "set": "c_dabi_shame",
+   "after": "三个村子的供奉从秋天起不往山上送了。里正来道别，说不是他们愿意。钱伯把账本上那三行用朱笔划掉，划得很慢。山上的饭桌上，少了一碗肉。"
+  },
+  "right": {
+   "label": "让，但立三十年之约",
+   "dao": "ying",
+   "kind": "talk",
+   "fx": {
+    "l": -15,
+    "m": 5,
+    "d": -3
+   },
+   "set": "c_dabi_vow",
+   "after": "你亲自去了落霞台，当着各派的面在石碑上刻了一行字：三十年后，青崖派来取回这三个村子。刻完你就走了。回山后你在演武场立了块木牌，上面写着剩下的年数。"
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_zhengmo0",
+  "world": "zhengmo",
+  "step": 0,
+  "who": "正道盟 · 巡察使",
+  "hook": "盟主有令，各派出人北上",
+  "brief": "正道盟征召打魔修",
+  "heart": "巡察使知道这一仗凶多吉少，盟里大派的弟子都排在后头",
+  "text": "巡察使的马在山门口喘着白气。“血河宗出世了，北边两座城一夜死绝，三个门派被灭了满门。”他把征召令拍在案上，“盟主有令，各派出弟子十人，随盟军北上。不出人的，出灵石。掌门，这不是商量。”",
+  "left": {
+   "label": "出十个弟子",
+   "dao": "ying",
+   "kind": "people",
+   "fx": {
+    "p": -10,
+    "m": 10
+   },
+   "set": "zm_men",
+   "after": "你挑了十个人，都是自愿的。出发前夜，灶房杀了两只鸡，钱伯把自己攒的符纸一人分了三张。第二天天没亮，他们就跟着巡察使下山了，山道上的脚印一直到中午还没被风吹平。"
+  },
+  "right": {
+   "label": "出灵石，人不去",
+   "dao": "jing",
+   "kind": "money",
+   "fx": {
+    "l": -22,
+    "m": -4
+   },
+   "after": "钱伯把库房里能凑的都凑了，装了满满两箱，派车送去盟里。巡察使清点完，在册子上青崖派那一栏写了几个字，没给你看。",
+   "fail": {
+    "after": "两箱灵石在半路被一伙散修劫了，押车的弟子挨了刀，空手回来。盟里不认账，又催一回。钱伯只好把祖师堂的铜香炉也当了，才补上一半。",
+    "fx": {
+     "l": -25,
+     "m": -10,
+     "p": -1
+    }
+   }
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_zhengmo1a",
+  "world": "zhengmo",
+  "step": 1,
+  "req": {
+   "has": [
+    "zm_men"
+   ]
+  },
+  "who": "前线来的弟子",
+  "hook": "盟主要咱们的人断后",
+  "brief": "盟军被围，奉命断后",
+  "heart": "他没说的是，盟主自己的亲传弟子，前天夜里已经先撤了",
+  "text": "来的是北上那十人里最小的一个，鞋底磨穿了，脚上全是血泡。“盟军在黑水河被围了。盟主下令，小门小派的弟子留下断后，大军先撤。咱们的人被排在最前头。”他从怀里掏出一封信，“师兄说，听掌门的。掌门说撤，我们就撤。”",
+  "left": {
+   "label": "听令，断后",
+   "dao": "ren",
+   "kind": "fight",
+   "fx": {
+    "p": -6,
+    "m": 12,
+    "d": -3
+   },
+   "set": "zm_rear",
+   "after": "你写了回信，让他带回去。他吃了一碗饭就走了，说师兄们在等。后来听说，黑水河边那一夜，青崖派的九个人守着一座木桥，守到了天亮。"
+  },
+  "right": {
+   "label": "撤回来，人要紧",
+   "dao": "jing",
+   "kind": "people",
+   "fx": {
+    "m": -14,
+    "d": 2
+   },
+   "after": "十个人趁夜从芦苇荡里摸出来，一个没少。回山那天，你站在山门口一个一个数。盟里很快传开，说青崖派临阵脱逃。山下的茶棚里有人当着面啐唾沫。",
+   "fail": {
+    "after": "撤的路上撞上了一队血河宗的人。十个人回来了六个，剩下四个，连尸首都没抢回来。盟里还是传青崖派临阵脱逃，一句也没提那四个人。",
+    "fx": {
+     "m": -14,
+     "p": -4,
+     "d": -4
+    },
+    "odds": 0.7
+   }
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_zhengmo1b",
+  "world": "zhengmo",
+  "step": 1,
+  "req": {
+   "not": [
+    "zm_men"
+   ]
+  },
+  "who": "巡山弟子",
+  "hook": "后山躲进来一群魔修的血奴",
+  "brief": "后山藏着魔门血奴",
+  "heart": "巡山弟子数过了，里头最小的那个，跟他山下的妹妹一般大",
+  "text": "仗打到了青崖附近。巡山弟子在后山石洞里堵住了七八个人，都是十来岁的孩子，眉心一点红，是被血河宗掳去炼成血奴的。盟里的追兵就在山下，领头的放话：“魔种一个不留，谁藏谁同罪。”孩子们缩在洞里，一声也不敢出。",
+  "left": {
+   "label": "把孩子藏起来",
+   "dao": "ren",
+   "kind": "mind",
+   "fx": {
+    "d": 6,
+    "l": -5
+   },
+   "set": "zm_hide",
+   "after": "你让巡山弟子把孩子们挪进了老祖闭关时用过的那个洞，洞口压上藤条。追兵上山搜了半天，只找到几滩血迹。夜里，你听见后山有孩子在哭，哭了很久。"
+  },
+  "right": {
+   "label": "交给盟里",
+   "dao": "ying",
+   "kind": "talk",
+   "fx": {
+    "m": 10,
+    "d": -8
+   },
+   "after": "追兵领头的在山门口谢了你，把孩子们一串绑着带下山去。最小的那个回头看了你一眼。盟里记了青崖派一功，可那一夜之后，巡山弟子再不肯去后山巡夜。",
+   "fail": {
+    "after": "交了人，追兵却不肯走，说青崖派后山怕还有，硬是搜了三天山，踩烂了半片灵田。临走时他们说，青崖派离魔种这么近，往后得多看着点。",
+    "fx": {
+     "m": 2,
+     "d": -8,
+     "l": -10
+    }
+   }
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_zhengmo2a",
+  "world": "zhengmo",
+  "step": 2,
+  "req": {
+   "has": [
+    "zm_rear"
+   ]
+  },
+  "who": "正道盟 · 巡察使",
+  "hook": "仗打完了，盟里来论功",
+  "brief": "正魔大战后论功行赏",
+  "heart": "巡察使这回是真心佩服，可他也知道盟里的席位比灵石难给得多",
+  "text": "血河宗退回了北边。巡察使又来了，这回下了马，在山门口站了一会儿。“黑水河那座桥，青崖派守住了。”他把一本功劳簿摊开，“盟主说，要赏。一是灵石，抚恤阵亡的弟子；二是让青崖派进盟里的议事席，往后正道大事，有你们一句话。两样只能挑一样。”",
+  "left": {
+   "label": "要议事席",
+   "dao": "ying",
+   "kind": "talk",
+   "fx": {
+    "m": 22,
+    "l": -5,
+    "d": -3
+   },
+   "set": "c_zm_seat",
+   "after": "议事席上，青崖派的牌子挂在最末一位，可总算挂上去了。各派来往的帖子多了，山下的人见了青崖派弟子也肯让路。只是那几户死了儿子的人家，抚恤是你从库房里自己挤出来的。"
+  },
+  "right": {
+   "label": "要灵石，抚恤弟子",
+   "dao": "ren",
+   "kind": "money",
+   "fx": {
+    "l": 24,
+    "p": 6,
+    "d": 6
+   },
+   "set": "c_zm_paid",
+   "after": "灵石一车一车拉上山，你亲自送到每一户阵亡弟子的家里。有个老母亲不要灵石，只要她儿子那柄剑。后来山下的人说，跟着青崖派的掌门，死了也有人管，送孩子来的多了。"
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_zhengmo2b",
+  "world": "zhengmo",
+  "step": 2,
+  "req": {
+   "has": [
+    "zm_hide"
+   ]
+  },
+  "who": "正道盟 · 巡察使",
+  "hook": "那几个孩子的事，盟里知道了",
+  "brief": "藏魔奴的事败露",
+  "heart": "巡察使不想把事做绝，他只要个台阶，回去好交差",
+  "text": "仗打完了，后山那几个孩子养好了伤，眉心的红点也淡了些。可风声还是漏了出去。巡察使带了六个人上山，开门见山：“人交出来，这事一笔勾销。不交，青崖派的名字就记进通魔册，往后正道各派，见了你们绕道走。”",
+  "left": {
+   "label": "把孩子交出去",
+   "dao": "jing",
+   "kind": "talk",
+   "fx": {
+    "m": 8,
+    "d": -12
+   },
+   "set": "c_zm_gave",
+   "after": "孩子们被带走那天没有哭，大概是哭够了。巡察使在册子上划掉了青崖派的名字，客客气气地告辞。那个洞后来空了，洞口的藤条一直没人去收。"
+  },
+  "right": {
+   "label": "不交，收作弟子",
+   "dao": "ren",
+   "kind": "mind",
+   "fx": {
+    "p": 7,
+    "m": -16,
+    "d": 8
+   },
+   "set": "c_zm_kids",
+   "after": "你把七个孩子领到祖师堂，当着巡察使的面给他们上了青崖派的名册。巡察使看了很久，摇摇头走了。青崖派进了通魔册，好几家断了往来。孩子们第二天一早，就抢着去挑水。"
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_zhengmo2c",
+  "world": "zhengmo",
+  "step": 2,
+  "req": {
+   "not": [
+    "zm_rear",
+    "zm_hide"
+   ]
+  },
+  "who": "正道盟 · 巡察使",
+  "hook": "盟里要算算，谁出了力谁缩了头",
+  "brief": "战后清算出力少的",
+  "heart": "巡察使心里清楚，这笔补役银一半会进盟主亲信的口袋",
+  "text": "血河宗退了。巡察使拿着一本册子上山，一页一页翻给你看：哪一派死了多少人，哪一派出了多少灵石。青崖派那一栏只有寥寥一行。“盟里议了，出力少的门派，要补交补役银，不然往后征召加倍。”他合上册子，“掌门，给个痛快话。”",
+  "left": {
+   "label": "交钱了事",
+   "dao": "jing",
+   "kind": "money",
+   "fx": {
+    "l": -20,
+    "m": -5
+   },
+   "set": "c_zm_shirk",
+   "after": "钱伯又凑了一箱，脸都是灰的。巡察使收了钱，在册子上补了一笔，走了。山下传的话不好听：青崖派的人金贵，打仗的时候是拿灵石垫出来的。"
+  },
+  "right": {
+   "label": "顶回去，不交",
+   "dao": "ying",
+   "kind": "talk",
+   "fx": {
+    "m": -14,
+    "l": 5,
+    "d": 3
+   },
+   "set": "c_zm_defy",
+   "after": "你说青崖派该出的已经出了，一分不多给。巡察使把册子往袖子里一塞，冷笑一声走了。从那以后，盟里发的帖子，青崖派总是最后一个收到，有时干脆收不到。"
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_lingmai0",
+  "world": "lingmai",
+  "step": 0,
+  "who": "巡山弟子",
+  "hook": "鹰嘴涧崖壁里露出一条灵脉",
+  "brief": "鹰嘴涧现灵脉",
+  "heart": "巡山弟子已经偷偷敲了一块灵石揣着，还没想好要不要交",
+  "text": "开春的山洪冲塌了鹰嘴涧的半面崖，崖壁里露出一道青白的石纹，摸上去是温的。涧边的草一夜长到齐腰。“是灵脉，比后山那条粗十倍。”巡山弟子喘着气，“可鹰嘴涧的地界，咱们、青松观、天衍宗，从来就没说清过。今早已经有人在对面插木桩了。”",
+  "left": {
+   "label": "先占住，派人守涧",
+   "dao": "ying",
+   "kind": "people",
+   "fx": {
+    "p": -3,
+    "m": 5,
+    "l": -6
+   },
+   "set": "lm_hold",
+   "after": "你派了二十个弟子去涧边搭棚子，把对面插的木桩拔了，换上青崖派的。弟子们夜里轮班守，火堆烧了一整夜。对面的山梁上，也亮起了火。"
+  },
+  "right": {
+   "label": "请正道盟来划界",
+   "dao": "jing",
+   "kind": "talk",
+   "fx": {
+    "l": -10,
+    "m": 3
+   },
+   "after": "你修书请盟里派人来量地，附了一份薄礼。盟里回信说会派人，只是要等。等的这些日子，对面的木桩又往前挪了十丈。",
+   "fail": {
+    "after": "礼送去了，回信也来了，可盟里派来的人先去天衍宗喝了三天酒，才到鹰嘴涧。他量地的时候，绳子总是往青崖这边多拉一截。",
+    "fx": {
+     "l": -12,
+     "m": -5
+    }
+   }
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_lingmai1a",
+  "world": "lingmai",
+  "step": 1,
+  "req": {
+   "has": [
+    "lm_hold"
+   ]
+  },
+  "who": "守涧弟子",
+  "hook": "天衍宗的人说，两家分了它",
+  "brief": "天衍宗提议平分灵脉",
+  "heart": "天衍宗的人许了守涧弟子好处，他这趟回山，嘴上替对面说了不少",
+  "text": "天衍宗来了二十多人，在涧对面扎了营，青松观的人也守在下游。天衍宗的管事过涧来说：“青崖、天衍两家，一家一半，把青松观挤出去。不然三家耗着，谁也挖不成。”他把一张画好的界图摊在石头上，线画得很直。",
+  "left": {
+   "label": "跟天衍宗分",
+   "dao": "jing",
+   "kind": "talk",
+   "fx": {
+    "l": 12,
+    "m": -5,
+    "d": -4
+   },
+   "set": "lm_split",
+   "after": "两家在界图上按了手印。青松观的人收拾营帐那天，观主站在涧边骂了半个时辰，最后往青崖这边吐了口唾沫。半条灵脉归了青崖派，开矿的锄头叮叮当当响了一个夏天。"
+  },
+  "right": {
+   "label": "联青松观，谁也不让",
+   "dao": "ying",
+   "kind": "fight",
+   "fx": {
+    "m": 10,
+    "p": -3
+   },
+   "after": "你过涧去见了青松观观主，两家合兵守住了下游。天衍宗的人试着冲了两回，没冲过去，营帐往后挪了三里。观主拍着你的肩说，这回欠青崖派一个人情。",
+   "fail": {
+    "after": "青松观答应得好好的，天衍宗的人一冲，他们先退了。青崖派的弟子被围在涧底，伤了好几个，有两个没抬回来。观主事后来赔罪，带了两坛酒。",
+    "fx": {
+     "m": -6,
+     "p": -6
+    },
+    "odds": 0.65
+   }
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_lingmai1b",
+  "world": "lingmai",
+  "step": 1,
+  "req": {
+   "not": [
+    "lm_hold"
+   ]
+  },
+  "who": "正道盟 · 巡察使",
+  "hook": "灵脉判给谁，看掌门的意思",
+  "brief": "巡察使暗示索贿",
+  "heart": "天衍宗出的价，巡察使已经收了一半，他是来看青崖派肯不肯加",
+  "text": "盟里派来的巡察使量了半个月的地，最后坐在你的客房里，慢慢喝茶。“地界嘛，怎么量都量得通。”他放下茶碗，“若是贵派肯把这条灵脉的一半，算作盟里的公产，另一半，我回去就判给青崖。天衍宗那边，自有盟里去说。”",
+  "left": {
+   "label": "让一半给盟里",
+   "dao": "jing",
+   "kind": "talk",
+   "fx": {
+    "l": 10,
+    "m": -3,
+    "d": -5
+   },
+   "set": "lm_split",
+   "after": "巡察使的判书第二天就贴在了涧边。半条灵脉归了青崖派，另一半挂上了盟里的牌子，由天衍宗代管。钱伯算了一夜的账，说不亏，就是心里膈应。"
+  },
+  "right": {
+   "label": "不让，按实丈量",
+   "dao": "ren",
+   "kind": "talk",
+   "fx": {
+    "m": 8,
+    "d": 4
+   },
+   "after": "你把老掌门留下的地契拿出来，一寸一寸跟他对。巡察使对不下去，判书拖了一个月，最后写的是“三家各守其界，暂不开采”。谁也没得着，可谁也没输。",
+   "fail": {
+    "after": "巡察使茶也不喝了，起身就走。三天后判书贴出来：鹰嘴涧灵脉，归天衍宗。青崖派的弟子去涧边看，天衍宗的人已经在崖下凿出了第一个矿口。",
+    "fx": {
+     "m": -10,
+     "d": 2
+    },
+    "odds": 0.6
+   }
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_lingmai2a",
+  "world": "lingmai",
+  "step": 2,
+  "req": {
+   "has": [
+    "lm_split"
+   ]
+  },
+  "who": "守矿弟子",
+  "hook": "对面的人挖过界了，抓了六个",
+  "brief": "灵脉越界，扣了人",
+  "heart": "守矿弟子手下有人挨了一镐，他巴不得掌门说扣",
+  "text": "半条灵脉开了矿。到了秋天，守矿弟子发现矿洞那头有动静：对面那一家顺着灵脉往青崖这边挖了三十丈，界桩底下全挖空了。弟子们把洞口一堵，扣下了六个挖矿的。对面的人已经在山下叫阵：“放人。不放，明天就动手。”",
+  "left": {
+   "label": "放人，重立界桩",
+   "dao": "ren",
+   "kind": "talk",
+   "fx": {
+    "l": 12,
+    "m": 6,
+    "d": 5
+   },
+   "set": "c_lm_half",
+   "after": "你把六个人送到界上，当着两家的面重新打了界桩，桩子用铁水浇了底。对面的管事拱了拱手，没说什么。此后几十年，这半条灵脉一直归青崖派，是库房里最稳的一笔进项。"
+  },
+  "right": {
+   "label": "扣人，拿那一半来换",
+   "dao": "ying",
+   "kind": "fight",
+   "fx": {
+    "l": 25,
+    "m": -8,
+    "d": -6,
+    "p": -3
+   },
+   "set": [
+    "c_lm_whole",
+    "c_lm_feud"
+   ],
+   "after": "对面打了一场，没打下来，最后签了字，把另一半灵脉也让了出来，换回六个人。整条鹰嘴涧都是青崖派的了。只是那六个人被领走时，有一个回头看了很久，记住了每一张脸。"
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_lingmai2b",
+  "world": "lingmai",
+  "step": 2,
+  "req": {
+   "not": [
+    "lm_split"
+   ]
+  },
+  "who": "葛老 · 丹房",
+  "hook": "灵脉再争下去，要见血了",
+  "brief": "灵脉争到见血",
+  "heart": "葛老年轻时见过一场灵脉之争，死了四十多人，他不想再见一回",
+  "text": "鹰嘴涧的灵脉争了一年，各家的营帐越扎越近，上个月已经打伤了人。葛老拄着拐来找你：“老朽想了个主意。引涧水倒灌矿口，灵脉一泡，灵气就散了，谁也别要，谁也不用死人。要不然，就趁天衍宗换防，咱们拼一回，把它抢下来。”",
+  "left": {
+   "label": "拼一回，抢下来",
+   "dao": "ying",
+   "kind": "fight",
+   "fx": {
+    "l": 22,
+    "p": -9,
+    "m": 6,
+    "d": -4
+   },
+   "set": [
+    "c_lm_whole",
+    "c_lm_feud"
+   ],
+   "after": "那一夜，青崖派的弟子摸过涧去，烧了天衍宗的营帐。天亮时，鹰嘴涧插满了青崖派的旗。灵脉是抢下来了，抬回山的，也有九副担架。天衍宗的人走时说，这笔账记下了。"
+  },
+  "right": {
+   "label": "灌了它，谁也别要",
+   "dao": "yin",
+   "kind": "mind",
+   "fx": {
+    "d": 8,
+    "m": 6,
+    "l": -5
+   },
+   "set": "c_lm_sealed",
+   "after": "你亲手扒开了涧上的土堰。浑水灌进矿口，冒了三天白气，崖壁上的青白石纹慢慢暗了。各家营帐陆续撤了。有人骂你败家，可那一年秋天，三家没再死一个人。"
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_tianzai0",
+  "world": "tianzai",
+  "step": 0,
+  "who": "山下的里正",
+  "hook": "仙师，山下的人快死绝了",
+  "brief": "瘟疫，百姓求救",
+  "heart": "里正的小孙子昨夜也发了热，他没敢说，怕仙师嫌他是为了自家",
+  "text": "旱了两年，入夏又起了瘟疫。山下七个村子，一个月死了上百口。里正带着几十个村民跪在山门外，有人抱着发烫的孩子。“求仙师开开门，让病人上山躲一躲。山上干净，有药。”他磕了一个头，额头上沾了土，“我们给仙师当牛做马。”",
+  "left": {
+   "label": "开山门，收病人",
+   "dao": "ren",
+   "kind": "people",
+   "fx": {
+    "l": -14,
+    "m": 10,
+    "d": 6
+   },
+   "set": "tz_open",
+   "after": "你让人把外院腾出来，铺上稻草。病人一个一个被抬上山，咳嗽声从早响到晚。钱伯拿着账本跟在后头，一边记一边叹气，记到第三页，把笔放下了。"
+  },
+  "right": {
+   "label": "山下搭棚施药",
+   "dao": "jing",
+   "kind": "money",
+   "fx": {
+    "l": -10,
+    "m": 4
+   },
+   "after": "你派弟子在山脚搭了三排草棚，熬药施粥，病人不许上山。里正谢了又谢，可有人站在棚子外头，仰着脖子看山上的屋顶，看了很久。",
+   "fail": {
+    "after": "棚子里的病人越来越多，药三天就熬光了。一个夜里，十几个村民冲上了山门，跟守门的弟子推搡起来，伤了两个人。第二天，棚子外插了一块木牌：仙门闭户。",
+    "fx": {
+     "l": -14,
+     "m": -6,
+     "p": -2
+    }
+   }
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_tianzai1a",
+  "world": "tianzai",
+  "step": 1,
+  "req": {
+   "has": [
+    "tz_open"
+   ]
+  },
+  "who": "葛老 · 丹房",
+  "hook": "药方有了，只缺镇山那株老参",
+  "brief": "挖镇山老参救人",
+  "heart": "葛老自己也开始咳了，他把药方先写好，是怕自己撑不到用的那天",
+  "text": "外院住满了病人，弟子里也有五个发起了热。葛老三天没合眼，终于凑出一个方子：“缺一味主药。祖师堂后头那株老参，青崖派供了四百年，是镇山的东西。挖了它，能救外院一半的人。”他咳了两声，“不挖，就只能把外院封了，病人弟子关在一起，听天由命。”",
+  "left": {
+   "label": "挖了老参入药",
+   "dao": "ren",
+   "kind": "mind",
+   "fx": {
+    "l": -6,
+    "m": 12,
+    "x": -5,
+    "d": 5
+   },
+   "after": "老参挖出来，根须比人还长。葛老切了七十二片，熬了三大锅。外院的咳嗽声一天比一天少。祖师堂后头留下一个坑，弟子们路过，总要往里看一眼。",
+   "fail": {
+    "after": "老参是挖了，可葛老熬药那夜自己倒在了炉边，火候过了，一锅药熬成了炭。剩下的根须只够救二三十人。葛老醒来后，一连几天不肯见人。",
+    "fx": {
+     "l": -6,
+     "m": 4,
+     "p": -3,
+     "d": -2
+    }
+   }
+  },
+  "right": {
+   "label": "封外院，听天由命",
+   "dao": "yin",
+   "kind": "mind",
+   "fx": {
+    "p": -4,
+    "d": -8
+   },
+   "after": "外院的门用铁链锁了，每天从墙头吊下去饭和水。墙里的声音一天比一天小。一个月后开锁，活下来的不到一半。病了的五个弟子，走出来三个。",
+   "fail": {
+    "after": "锁了外院，疫气还是漏了出来，内院又倒了十几个弟子。灶房的人不敢做饭，山上断了三天炊。等疫退了，山上少了好些熟面孔。",
+    "fx": {
+     "p": -10,
+     "d": -8,
+     "m": -4
+    },
+    "odds": 0.7
+   }
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_tianzai1b",
+  "world": "tianzai",
+  "step": 1,
+  "req": {
+   "not": [
+    "tz_open"
+   ]
+  },
+  "who": "守门弟子",
+  "hook": "县里要拿两个孩子祭河神",
+  "brief": "县里要拿孩子祭河",
+  "heart": "守门弟子认得那两个孩子，前年还上山来送过柴",
+  "text": "瘟疫没退，雨也没下。县里来了个游方道士，说是河神发怒，要童男童女各一个祭河，才肯降雨止疫。县令信了，祭台已经搭在河边，就定在三天后。守门弟子跑上来：“掌门，那俩孩子是山下刘家的。凡人的事，咱们管不管？”",
+  "left": {
+   "label": "下山拦祭",
+   "dao": "ying",
+   "kind": "fight",
+   "fx": {
+    "m": 12,
+    "d": 6,
+    "l": -6
+   },
+   "after": "你带着弟子下了山，当着全县人的面把那道士的幡子劈了，又在祭台下抓出他藏着的硫磺。县令脸上挂不住，孩子们被各自的娘抱了回去。三天后，竟真下了一场小雨。",
+   "fail": {
+    "after": "你下山拦住了祭，可那道士早跑了，县令反咬一口，说仙门坏了祭礼，所以雨不来。村民不信你，信县令，看青崖派弟子的眼神，像看瘟神。",
+    "fx": {
+     "m": -6,
+     "d": 4,
+     "l": -6
+    }
+   }
+  },
+  "right": {
+   "label": "凡人的事，不插手",
+   "dao": "yin",
+   "kind": "mind",
+   "fx": {
+    "d": -10,
+    "m": -5
+   },
+   "after": "你没有下山。三天后，河边的鼓响了一个上午。雨没有来。守门弟子那天当值，一直背对着山下站着，到换班也没回头。",
+   "fail": {
+    "after": "鼓响了一个上午，雨没有来。村民转头说是青崖派不肯求雨，惹了河神。有人夜里往山门上泼了狗血。守门弟子擦了一整天，没擦干净。",
+    "fx": {
+     "d": -10,
+     "m": -12
+    }
+   }
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_tianzai2a",
+  "world": "tianzai",
+  "step": 2,
+  "req": {
+   "has": [
+    "tz_open"
+   ]
+  },
+  "who": "山下的里正",
+  "hook": "外院里那些没了爹娘的孩子",
+  "brief": "疫后孤儿去留",
+  "heart": "里正家里也揭不开锅了，他是来求山上把孩子留下的，怕掌门不肯",
+  "text": "入冬，瘟疫退了。外院里住过的人陆续下山，可有四十多个孩子没走，他们的爹娘都埋在后山脚下了。里正搓着手：“村里实在养不起。县里的育婴堂倒是收，就是……进去的孩子，十个能活五个。仙师看，能不能留在山上？”",
+  "left": {
+   "label": "都留下，当弟子养",
+   "dao": "ren",
+   "kind": "people",
+   "fx": {
+    "p": 14,
+    "l": -18,
+    "d": 6
+   },
+   "set": "c_tz_orphans",
+   "after": "四十多个孩子上了名册，灶房多支了两口大锅。头一年他们只会哭，第二年学会了挑水，第三年演武场上站满了半人高的小弟子。山下说，青崖派是那场瘟疫里长出来的。"
+  },
+  "right": {
+   "label": "送育婴堂，贴补钱粮",
+   "dao": "jing",
+   "kind": "money",
+   "fx": {
+    "l": -10,
+    "m": 8,
+    "d": -3
+   },
+   "set": "c_tz_sent",
+   "after": "你给县里育婴堂捐了一大笔，叮嘱要好生照看。孩子们下山那天，有几个一路回头。后来育婴堂门口挂了块牌子，写着青崖派捐建。逢年过节，总有半大孩子上山磕头。"
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_tianzai2b",
+  "world": "tianzai",
+  "step": 2,
+  "req": {
+   "not": [
+    "tz_open"
+   ]
+  },
+  "who": "山下的里正",
+  "hook": "灾过去了，村里有人不再上供",
+  "brief": "疫后山下人心",
+  "heart": "里正是夹在中间的人，他心里也怨青崖派，可他更怕没人护着村子",
+  "text": "开春，瘟疫退了，雨也下透了。七个村子死了三成的人。里正上山来，背着一篓干菜，说话很小心：“有几个村子……说今年不上供了。他们说，那会儿山门关着。”他把篓子放下，“我是来问一句，仙师往后，还护不护我们？”",
+  "left": {
+   "label": "派弟子下山帮着重建",
+   "dao": "ren",
+   "kind": "people",
+   "fx": {
+    "l": -15,
+    "m": 12,
+    "p": -2,
+    "d": 4
+   },
+   "set": "c_tz_mend",
+   "after": "你派了三十个弟子下山，帮着修屋顶、挖新井、把没人收的地种上。干了一整个春天，弟子们晒得跟村里人一样黑。秋后，供奉又一担一担送上山来了，比往年还多一担。"
+  },
+  "right": {
+   "label": "供不供，随他们",
+   "dao": "yin",
+   "kind": "mind",
+   "fx": {
+    "m": -15,
+    "l": -6,
+    "d": 2
+   },
+   "set": "c_tz_cold",
+   "after": "你只说了一句“随他们”。里正把干菜篓背回去了。那年秋天，七个村子只有两个上了供。山下的孩子长大了，只知道山上住着一群不开门的仙人。"
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_mijing0",
+  "world": "mijing",
+  "step": 0,
+  "who": "正道盟 · 信使",
+  "hook": "雾隐岛浮出一座上古秘境",
+  "brief": "上古秘境开启",
+  "heart": "信使知道这两个名额本来是要划给别家的，是盟里有人替青崖派说了话",
+  "text": "东海雾隐岛浮出一座上古秘境，三千年一回。各派抢破了头，盟里按名册分进境的名额，青崖派分到两个。信使把两枚玉牌放在桌上：“秘境只开四十九天。进去的，有人出来就成了金丹，也有人连骨头都找不回。天衍宗托我带句话，这两个名额，他们出高价收。”",
+  "left": {
+   "label": "我亲自带一人进去",
+   "dao": "ying",
+   "kind": "fight",
+   "fx": {
+    "l": -8,
+    "m": 6
+   },
+   "set": "sj_in",
+   "after": "你把门里的事交给执事，挑了一个手脚利落的弟子，带着干粮、符箓下了山。走到雾隐岛那天，海边已经挤满了各派的人，没一个人说话，都盯着海上那团白雾。"
+  },
+  "right": {
+   "label": "名额卖给天衍宗",
+   "dao": "jing",
+   "kind": "money",
+   "fx": {
+    "l": 25,
+    "m": -8
+   },
+   "after": "天衍宗的人连夜上山，带了三箱灵石，取走两枚玉牌。钱伯清点了一宿，乐得合不拢嘴。山下却有人说，青崖派连进秘境的胆子都没有，就剩会卖了。",
+   "fail": {
+    "after": "玉牌刚交出去，盟里就传下话来：名额不许私卖。天衍宗的人拿了玉牌，只付了一半的价，说剩下的要等盟里不追究再说。这一等，就没了下文。",
+    "fx": {
+     "l": 10,
+     "m": -12
+    }
+   }
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_mijing1a",
+  "world": "mijing",
+  "step": 1,
+  "req": {
+   "has": [
+    "sj_in"
+   ]
+  },
+  "who": "随行弟子",
+  "hook": "殿门口堵着天衍宗的人",
+  "brief": "秘境石殿争宝",
+  "heart": "随行弟子腿上中了毒针，一直没说，他怕说了掌门就不肯硬闯",
+  "text": "秘境第七层，一座石殿。殿里坐着一具化了骨的前辈，膝上横着一卷玉简。你刚把玉简拿到手，殿门口就堵上了天衍宗的五个人。领头的笑：“见者有份。东西留下，各走各的。”秘境的门还有半天就要合上，随行弟子握剑的手在抖：“掌门，怎么办？”",
+  "left": {
+   "label": "拿着玉简，硬闯",
+   "dao": "ying",
+   "kind": "fight",
+   "fx": {
+    "x": 10,
+    "p": -1,
+    "m": 6
+   },
+   "set": "sj_treasure",
+   "after": "你一剑劈开殿门边的石柱，碎石砸翻了两个人，拉着弟子冲了出去。秘境的门合上前一刻，你们滚到了雾隐岛的沙滩上。弟子腿上中了一针，在船上昏了三天，醒来先摸你怀里的玉简还在不在。"
+  },
+  "right": {
+   "label": "玉简给他们，带人出去",
+   "dao": "yin",
+   "kind": "mind",
+   "fx": {
+    "d": 6,
+    "x": 4
+   },
+   "after": "你把玉简放在地上，往后退了三步。天衍宗的人捡了东西，让开了门。出秘境的路上，你在殿外石壁上看到前人刻的半篇剑诀，默记了下来，这一趟也不算白来。",
+   "fail": {
+    "after": "玉简给了，他们却不让路，说要搜身。随行弟子拔剑拦在你前头，挨了一掌，吐了血。你背着他出来时，秘境的门只剩一道缝。他的伤，养了一整年。",
+    "fx": {
+     "d": 2,
+     "p": -1,
+     "m": -6
+    }
+   }
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_mijing1b",
+  "world": "mijing",
+  "step": 1,
+  "req": {
+   "not": [
+    "sj_in"
+   ]
+  },
+  "who": "受伤的年轻修士",
+  "hook": "求掌门收留，他们要夺我的东西",
+  "brief": "秘境归来的人求收留",
+  "heart": "他说的是真话。那卷东西是他拿命换的，天衍宗要的不只是东西，还要灭口",
+  "text": "秘境合上那个月，一个年轻修士倒在了青崖山门口，穿的是天衍宗的外门弟子服，后背一道刀口。他怀里死死抱着一卷玉简：“这是我在秘境里一个人拼出来的，宗里的师兄要夺，还要我的命。”山下已经能看见追来的人举着火把。“求掌门收留，玉简献给青崖派。”",
+  "left": {
+   "label": "收留他",
+   "dao": "ren",
+   "kind": "talk",
+   "fx": {
+    "m": -6,
+    "p": 1,
+    "d": 5
+   },
+   "set": "sj_treasure",
+   "after": "你让人关了山门。追兵在门外叫了半夜，你一句话也没回。天亮他们走了。那年轻人养好伤，换上了青崖派的灰袍，那卷玉简一直放在你的案头，用布包着。"
+  },
+  "right": {
+   "label": "交给天衍宗",
+   "dao": "jing",
+   "kind": "talk",
+   "fx": {
+    "m": 6,
+    "l": 10,
+    "d": -8
+   },
+   "after": "你开了山门，把人交给了追兵。天衍宗的领头客客气气地谢了，留下一份谢礼。那年轻人被拖走时没有喊，只是看着你。后来再没听过他的消息。",
+   "fail": {
+    "after": "人交出去了，可天衍宗的人翻遍了他全身，没找到玉简，硬说是青崖派扣下了，在山门口骂了三天。谢礼没见着，倒落了个两头不是人。",
+    "fx": {
+     "m": -8,
+     "d": -8
+    }
+   }
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_mijing2a",
+  "world": "mijing",
+  "step": 2,
+  "req": {
+   "has": [
+    "sj_treasure"
+   ]
+  },
+  "who": "钱伯 · 账房",
+  "hook": "秘境那卷玉简，外头都知道了",
+  "brief": "秘境玉简怎么处置",
+  "heart": "钱伯一夜没睡，他怕的不是来抢的人，是青崖派守不住这样东西",
+  "text": "秘境里带出来的那卷玉简，你只读了开头，是一部上古引气的法门，比青崖派的心法高出不知多少。可消息漏出去了，这个月已经有三拨人在山下打转。钱伯关上门：“老朽说句不中听的：献给盟里，换个名分，大家都看着，没人敢抢。自己留着，就得一辈子防贼。”",
+  "left": {
+   "label": "献给正道盟",
+   "dao": "jing",
+   "kind": "talk",
+   "fx": {
+    "m": 20,
+    "l": 10,
+    "x": -5
+   },
+   "set": "c_sj_gave",
+   "after": "你亲自把玉简送到盟里，当着各派的面交了出去。盟主赏了青崖派一块匾，题的是“上古遗泽”。匾挂在山门上，来往的人都要停下看一眼。只是那法门，青崖派再没见过。"
+  },
+  "right": {
+   "label": "留下，青崖派自己练",
+   "dao": "ying",
+   "kind": "mind",
+   "fx": {
+    "x": 15,
+    "m": -10,
+    "d": -3
+   },
+   "set": "c_sj_scroll",
+   "after": "你把玉简拓了一份，原件封进祖师堂的暗格。夜里加了三班巡山。那年冬天，弟子们照着新法门打坐，有人一个冬天就抵了别人三年。山下打转的人，也一直没走。"
+  },
+  "src": "w1.json"
+ },
+ {
+  "id": "w1_mijing2b",
+  "world": "mijing",
+  "step": 2,
+  "req": {
+   "not": [
+    "sj_treasure"
+   ]
+  },
+  "who": "巡山弟子",
+  "hook": "雾里走出来一个穿古衣的孩子",
+  "brief": "秘境里走出的孩子",
+  "heart": "巡山弟子给那孩子吃了半块饼，孩子把另一半攥在手里，一直没舍得吃",
+  "text": "秘境合上那天，雾隐岛的雾一直飘到了青崖山下。雾散时，巡山弟子在山脚捡到一个孩子，穿着没人见过的古衣，说的话谁也听不懂。各派都说他是秘境里带出来的东西，天衍宗和盟里的人已经在路上了。孩子缩在巡山弟子身后，攥着他的衣角不放。",
+  "left": {
+   "label": "留下他",
+   "dao": "ren",
+   "kind": "people",
+   "fx": {
+    "p": 1,
+    "m": -10,
+    "d": 8
+   },
+   "set": "c_sj_child",
+   "after": "来要人的被你一一挡了回去。孩子留在了山上，跟着巡山弟子学说话，学了一年，会说的第一句是“师兄”。他夜里不睡觉，常坐在崖边看东海那个方向。"
+  },
+  "right": {
+   "label": "交给正道盟",
+   "dao": "jing",
+   "kind": "talk",
+   "fx": {
+    "m": 10,
+    "l": 8,
+    "d": -8
+   },
+   "set": "c_sj_handed",
+   "after": "盟里的人用一顶小轿把孩子抬走了，留下一份厚礼。巡山弟子送到山脚，回来后好几天不说话。后来听说，那孩子在盟里被几位长老轮流看过，再后来，就没人提了。"
+  },
+  "src": "w1.json"
  }
 ];

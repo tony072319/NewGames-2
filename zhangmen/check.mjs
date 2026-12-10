@@ -11,9 +11,9 @@ const dir = fileURLToPath(new URL('.', import.meta.url));
 const KINDS = ['fight', 'talk', 'money', 'people', 'mind'];
 const NAMES = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song' };
 const HEIR_IDS = [...Object.keys(HEIRS), 'outer', 'you'];
-const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', 'heir', 'notHeir', 'act', 'npc', 'dao'];
-const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src', 'act', 'hook', 'brief', 'heart', 'cause', 'skip'];
-const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe', 'dao', 'go', 'tx', 'pill', 'steady', 'trial'];
+const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', 'heir', 'notHeir', 'act', 'npc', 'dao', 'dis', 'relic'];
+const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src', 'act', 'hook', 'brief', 'heart', 'cause', 'skip', 'echo', 'world', 'step'];
+const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe', 'dao', 'go', 'tx', 'pill', 'steady', 'trial', 'seed', 'fate', 'dx'];
 const ACT_KEYS = ['close', 'teach', 'down', 'manage', 'pill', 'trial'];
 const DAOS = ['ren', 'ying', 'jing', 'yin'];
 const len = (t) => [...(t || '')].length;
@@ -41,7 +41,8 @@ for (const c of all) {
 }
 // 哪些记号有人写
 const written = new Set([...CARRY, 'rose1', 'rose2', 'rose3', 'jie_hurt']); // 引擎自己写的记号
-const addSet = (o) => { for (const f of [].concat(o?.set || [], o?.unset || [])) written.add(f); };
+const seeded = new Set();
+const addSet = (o) => { for (const f of [].concat(o?.set || [], o?.unset || [])) written.add(f); if (o?.seed) seeded.add(o.seed); };
 for (const c of all) { addSet(c.left); addSet(c.right); }
 for (const data of Object.values(afterFiles)) for (const sides of Object.values(data)) for (const o of Object.values(sides)) addSet(o);
 
@@ -71,7 +72,7 @@ function checkOpt(where, card, o, isNew) {
     if (!o.end && card.trial === undefined && !card.act) {
       if (!o.after) err(where, '缺 after');
       if (!o.kind) err(where, '缺 kind');
-      if (!o.fail && !o.set && !o.unset) err(where, '缺 fail（没有 set/unset/end 的批语都要有失败分支）');
+      if (!o.fail && !o.set && !o.unset && !o.fate) err(where, '缺 fail（没有 set/unset/end/fate 的批语都要有失败分支）');
     }
     if (card.trial !== undefined && card.src) {
       if (!o.after) err(where, '劫卡也要写 after');
@@ -110,6 +111,10 @@ function checkCard(c, isNew) {
   const q = c.req || {};
   for (const k of Object.keys(q)) if (!REQ_KEYS.includes(k)) err(w, `req 里不认识的条件 ${k}`);
   for (const f of [...(q.has || []), ...(q.not || [])]) if (!written.has(f)) err(w, `读了记号 ${f}，但没有任何批语 set 它`);
+  if (c.echo && !seeded.has(c.echo.flag)) err(w, `回响 ${c.echo.flag} 没有任何批语 seed 它`);
+  if (c.echo && c.cause) warn(w, '伏笔帖不用写 cause，引擎会自己写');
+  if (c.world !== undefined && ![0, 1, 2].includes(c.step)) err(w, '江湖大事的卡要写 step 0/1/2');
+  if (q.relic && !['jian', 'shouzha', 'mengui'].includes(q.relic)) err(w, 'req.relic 只能是 jian shouzha mengui');
   for (const e of q.prev || []) if (!ENDINGS[e]) err(w, `prev 里没有这个结局 ${e}`);
   for (const h of [...(q.heir || []), ...(q.notHeir || [])]) if (!HEIR_IDS.includes(h)) err(w, `heir 里没有这个人 ${h}`);
   if (q.v) for (const [k, r] of Object.entries(q.v)) if (!['l', 'r', 'p', 'm', 'd', 'x', 'age'].includes(k) || !Array.isArray(r) || !['<', '>'].includes(r[0])) err(w, `req.v 写法不对：${k}`);
@@ -131,7 +136,8 @@ if (!only || only.includes('/after/')) {
       const c = byId[id];
       if (!c) { err(id, '没有这张卡'); continue; }
       for (const [side, o] of Object.entries(sides)) {
-        if (!['left', 'right'].includes(side)) { err(id, `只能是 left 或 right，不能是 ${side}`); continue; }
+        if (side === '_card') { for (const k of Object.keys(o)) if (!['brief', 'heart', 'hook'].includes(k)) err(id, `after 的 _card 里只能补 brief、heart、hook，不能写 ${k}`); continue; }
+        if (!['left', 'right'].includes(side)) { err(id, `只能是 left、right 或 _card，不能是 ${side}`); continue; }
         const orig = c[side];
         checkOpt(`${id}.${side}`, c, { ...o, label: undefined, end: orig.end }, false);
         if (o.fail && (orig.set || orig.unset || orig.end)) err(`${id}.${side}`, '这句批语带 set/unset/end，不要加失败分支');

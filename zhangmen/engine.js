@@ -56,6 +56,13 @@ export const QUIET_CLOSE = 12; // 太平年照旧闭关的修为
 export const LOOSE = 0.12; // 没人管的一年，弟子下山的机会
 export const DELEGATE_ODDS = 0.12; // 执事办事，比你亲自批更容易砸
 export const DAO = { ren: '仁', ying: '铁', jing: '算', yin: '隐' };
+// 传家之物：剑让打斗更有把握，手札让渡劫稳一点，门规让门里少出岔子
+export const RELICS = {
+  jian: { name: '佩剑', desc: '打斗更有把握' },
+  shouzha: { name: '修行手札', desc: '渡劫的每一关都稳一点' },
+  mengui: { name: '一条门规', desc: '门里少出岔子，弟子不轻易下山' },
+};
+export const WORLD_GAP = [30, 50]; // 江湖大事，隔几年一回
 export const DAO_NAME = { ren: '仁厚', ying: '强硬', jing: '精明', yin: '避世' };
 // 渡劫：三道劫各看一样准备。道心够了心魔那关稳，有丹天雷那关稳，有人护法外魔那关稳。
 export const TRIAL_HARD = 0.12; // 境界越高，劫越难
@@ -94,7 +101,7 @@ function upgradeReq(q) {
 }
 
 export function newMeta() {
-  return { gens: 0, history: [], used: {}, flags: {}, served: [], pending: null, lastEnd: null, sect: null, fallen: false, dis: {} };
+  return { gens: 0, history: [], used: {}, flags: {}, served: [], pending: null, lastEnd: null, sect: null, fallen: false, dis: {}, clock: 0, seeds: {}, worldNext: null, worldDone: [], relics: [] };
 }
 
 // 弟子名册：门里现在有哪些有名有姓的弟子。修为、境界、岁数记在 meta.dis 里，一代代跟着走。
@@ -131,7 +138,11 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta()) {
     aff: {},
     neglect: {},
     goals: null,
-    dao: { ren: 0, ying: 0, jing: 0, yin: 0 },
+    dao: { ren: 0, ying: 0, jing: 0, yin: 0, ...(heir.dao ? { [heir.dao]: 2 } : {}) },
+    seeds: { ...(meta.seeds || {}) },
+    clock0: meta.clock || 0,
+    relics: [...(meta.relics || [])],
+    world: null,
     bio: [],
     beats: [], // 这一年要来的事：first 开局、daily 日常、story 故事、ask 问渡劫
     season: 0,
@@ -159,6 +170,13 @@ function cmp(v, rule) {
   const [op, n] = rule;
   return op === '<' ? v < n : v > n;
 }
+const cn2 = (n) => String(n);
+export const absYear = (s) => (s.clock0 || 0) + s.turn;
+// 伏笔帖的缘起：几年前、谁批的、批了什么
+export function echoOf(s, card) {
+  const sd = card.echo && s.seeds?.[card.echo.flag];
+  return sd ? { years: absYear(s) - sd.at, label: sd.label, mine: sd.gen === s.gen } : null;
+}
 const val = (s, k) => (k === 'x' ? s.x : k === 'age' ? s.age : s.v[k]);
 
 export function eligible(card, s, meta = {}, inTrial = false) {
@@ -169,7 +187,14 @@ export function eligible(card, s, meta = {}, inTrial = false) {
   if (card.perReign && (s.usedReign || {})[card.id]) return false;
   const who = npcOf(card);
   // also：卡里讲到、但不是说话人的弟子，他当了掌门、已故或下山了，这张卡也不再出
-  for (const w of [who, ...(card.also || [])]) if (w && (w === s.heir.id || (meta.served || []).includes(w) || meta.dis?.[w]?.gone)) return false;
+  const back = (w) => card.left?.fate?.[w] === 'back' || card.right?.fate?.[w] === 'back';
+  for (const w of [who, ...(card.also || [])]) if (w && (w === s.heir.id || (meta.served || []).includes(w) || meta.dis?.[w]?.dead || (meta.dis?.[w]?.gone && !back(w)))) return false;
+  if (card.echo) {
+    const sd = s.seeds?.[card.echo.flag];
+    if (!sd) return false;
+    const n = absYear(s) - sd.at;
+    if (n < (card.echo.min ?? 3) || n > (card.echo.max ?? 40)) return false;
+  }
   const q = card.req || {};
   if (q.has && !q.has.every((f) => s.flags[f])) return false;
   if (q.not && q.not.some((f) => s.flags[f])) return false;
@@ -178,6 +203,14 @@ export function eligible(card, s, meta = {}, inTrial = false) {
   if (q.act && !q.act.includes(s.act)) return false;
   if (q.npc && s.npc !== q.npc) return false;
   if (q.dao && topDao(s) !== q.dao) return false;
+  if (q.relic && !(s.relics || []).includes(q.relic)) return false;
+  if (q.dis) {
+    for (const [id, rules] of Object.entries(q.dis)) {
+      const d = meta.dis?.[id];
+      if (!d || d.gone || d.dead || id === s.heir.id || (meta.served || []).includes(id)) return false;
+      for (const [k, r] of Object.entries(rules)) if (!cmp(k === 'tie' ? s.aff[id] || 0 : d[k], r)) return false;
+    }
+  }
   if (q.v && !Object.entries(q.v).every(([k, rule]) => cmp(val(s, k), rule))) return false;
   if (q.gens && (meta.gens || 0) < q.gens) return false;
   if (q.fresh && (meta.gens || 0) > 0) return false;
@@ -205,7 +238,7 @@ export function draw(s, cards, rng = Math.random, meta = {}, exclude = null) {
     const list = cards.filter((c) => c.trial === s.trial.step && !s.recent.includes(c.id) && eligible(c, s, meta, true));
     return pick(list.length ? list : cards.filter((c) => c.trial === s.trial.step && !c.realms && !c.req), rng, (c) => (c.realms || c.req ? 4 : 1));
   }
-  const pool = cards.filter((c) => !c.act && eligible(c, s, meta) && !s.recent.includes(c.id) && (!c.first || s.turn === 0) && !(exclude || []).includes(c.id));
+  const pool = cards.filter((c) => !c.act && !c.world && eligible(c, s, meta) && !s.recent.includes(c.id) && (!c.first || s.turn === 0) && !(exclude || []).includes(c.id));
   const firsts = pool.filter((c) => c.first);
   if (firsts.length) {
     const spec = (c) => (c.req?.prev ? 2 : 0) + (c.req?.heir && !c.req.heir.includes('you') ? 2 : 0) + (c.req?.gens ? 1 : 0);
@@ -214,11 +247,11 @@ export function draw(s, cards, rng = Math.random, meta = {}, exclude = null) {
   }
   const urgent = pool.filter((c) => c.urgent);
   const from = urgent.length ? urgent : pool.length ? pool : cards.filter((c) => !c.act && !c.once && !c.first && !c.req && c.trial === undefined && !npcOf(c));
-  return pick(from, rng, (c) => (c.req?.act ? 8 : c.weight || (c.req ? 3 : 1)));
+  return pick(from, rng, (c) => (c.echo ? 10 : c.req?.act ? 8 : c.req?.dis || c.req?.relic ? 5 : c.weight || (c.req ? 3 : 1)));
 }
 // 日常帖：两张不同的事
 function dailyPool(s, cards, meta) {
-  return cards.filter((c) => c.act && c.act !== 'trial' && !s.recent.includes(c.id) && eligible(c, s, meta)
+  return cards.filter((c) => c.act && c.act !== 'trial' && !c.world && !s.recent.includes(c.id) && eligible(c, s, meta)
     && !(c.act === 'pill' && s.v.l < PILL_COST));
 }
 
@@ -268,7 +301,8 @@ export function odds(s, opt) {
   if (!opt.fail) return 1;
   let p = (opt.fail.odds ?? BASE_ODDS) + (s.trial ? prepBonus(s) - TRIAL_HARD * s.realm : 0);
   const k = opt.kind;
-  if (k === 'fight') p += 0.07 * s.realm + 0.1 * lean(s.x, 50) - 0.05;
+  if (s.trial && (s.relics || []).includes('shouzha')) p += 0.06;
+  if (k === 'fight') p += 0.07 * s.realm + 0.1 * lean(s.x, 50) - 0.05 + ((s.relics || []).includes('jian') ? 0.06 : 0);
   else if (k === 'talk') p += 0.2 * lean(s.v.m, 50);
   else if (k === 'money') p += 0.2 * lean(s.v.l, 50);
   else if (k === 'people') p += 0.2 * lean(s.v.p, 35);
@@ -334,13 +368,25 @@ function beginYear(s, cards, meta) {
   s.last = null;
   s.delegated = null;
   s.trialYear = false;
+  s.world = null;
   s.phase = 'year';
   return s;
 }
 function planBeats(s, cards, meta, rng) {
   if (s.x >= 100) return ['ask', 'daily', 'story'];
   if (s.turn === 0 && !s.bio.length) return ['first', 'daily', 'story'];
-  const urgent = cards.some((c) => !c.act && c.urgent && !s.recent.includes(c.id) && eligible(c, s, meta));
+  // 江湖大事：到了年份，这一年整年都围着它转
+  if (meta.worldNext == null) meta.worldNext = absYear(s) + 20 + Math.floor(rng() * 15);
+  if (absYear(s) >= meta.worldNext) {
+    const ids = [...new Set(cards.filter((c) => c.world && c.step === 0 && eligible(c, s, meta)).map((c) => c.world))].filter((w) => !(meta.worldDone || []).includes(w));
+    meta.worldNext = absYear(s) + WORLD_GAP[0] + Math.floor(rng() * (WORLD_GAP[1] - WORLD_GAP[0]));
+    if (ids.length) {
+      s.world = ids[Math.floor(rng() * ids.length)];
+      (meta.worldDone ||= []).push(s.world);
+      return ['world', 'world', 'world'];
+    }
+  }
+  const urgent = cards.some((c) => !c.act && !c.world && (c.urgent || c.echo) && !s.recent.includes(c.id) && eligible(c, s, meta));
   if (urgent || rng() < BUSY) return ['daily', 'story', 'story'];
   if (s.lastAct && rng() < QUIET) return [];
   return ['daily'];
@@ -409,6 +455,12 @@ export function nextBeat(s, cards, meta, heirs, rng = Math.random) {
       s.beats[s.season] = 'story';
       continue;
     }
+    if (b === 'world') {
+      const list = cards.filter((c) => c.world === s.world && c.step === s.season && eligible(c, s, meta));
+      if (list.length) { s.card = pick(list, rng, (c) => (c.req ? 4 : 1)); return b; }
+      s.beats[s.season] = 'story';
+      continue;
+    }
     if (b === 'ask') {
       const list = cards.filter((c) => c.act === 'trial' && !s.recent.includes(c.id) && eligible(c, s, meta));
       s.card = list.length ? pick(list, rng) : ASK;
@@ -441,10 +493,10 @@ export function pickPair(s, i, meta, heirs, rng = Math.random) {
   s.pair = null;
   s.card = chosen;
   s.revealed = false;
-  s.delegated = delegate(s, other, rng);
+  s.delegated = delegate(s, other, rng, meta, heirs);
   return chosen;
 }
-function delegate(s, c, rng) {
+function delegate(s, c, rng, meta, heirs) {
   markUsed(s, c);
   const short = c.who.split(' · ')[0];
   if (c.act) return { who: c.who, short, skipped: true };
@@ -460,13 +512,32 @@ function delegate(s, c, rng) {
   const moved = apply(s, failed ? failFx(s, opt) : scaled(s, opt.fx));
   for (const f of [].concat(opt.set || [])) s.flags[f] = true;
   for (const f of [].concat(opt.unset || [])) delete s.flags[f];
+  aftermath(s, c, opt, meta, heirs);
   s.log.lines.push(['执事', `${short}的事，执事替你批了“${opt.label}”${failed ? '，没办好' : ''}。`]);
   return { who: c.who, short, label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', failed, moved };
 }
 
+// 批语埋下的伏笔、弟子的命
+function aftermath(s, c, opt, meta, heirs) {
+  if (opt.seed && s.seeds) s.seeds[opt.seed] = { at: absYear(s), label: opt.label, gen: s.gen, who: c.who.split(' · ')[0] };
+  if (!meta) return;
+  for (const [id, n] of Object.entries(opt.dx || {})) {
+    const d = meta.dis[id];
+    if (d) d.x = clamp(d.x + n, 0, 100);
+  }
+  for (const [id, f] of Object.entries(opt.fate || {})) {
+    const d = meta.dis[id];
+    if (!d) continue;
+    const name = heirs?.[id]?.name || '';
+    if (f === 'dead') { d.dead = true; d.gone = true; s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `${name}死了`, label: '', w: 2.5 }); }
+    else if (f === 'gone') { d.gone = true; s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `${name}离开了青崖派`, label: '', w: 1.5 }); }
+    else if (f === 'back' && !d.dead) { d.gone = false; s.aff[id] = Math.max(s.aff[id] || 0, 0); s.neglect[id] = 0; }
+  }
+}
+
 // 记进生平：越要紧的事分量越重
 function remember(s, c, opt, failed) {
-  const w = c.act ? (c.act === 'trial' ? 2 : 0.4) : 1 + (c.first ? 2 : 0) + (c.once ? 1 : 0) + (c.urgent ? 1 : 0) + (c.req ? 0.5 : 0) + (failed ? 0.5 : 0) + (opt.end ? 3 : 0);
+  const w = c.act ? (c.act === 'trial' ? 2 : 0.4) : 1 + (c.first ? 2 : 0) + (c.once ? 1 : 0) + (c.urgent ? 1 : 0) + (c.req ? 0.5 : 0) + (failed ? 0.5 : 0) + (opt.end ? 3 : 0) + (c.echo ? 2 : 0) + (c.world ? 1.5 : 0) + (opt.fate ? 1.5 : 0);
   if (c.trial !== undefined) return;
   s.bio.push({ t: s.turn, age: s.age, who: c.who.split(' · ')[0], brief: c.brief || '', label: opt.label, failed, w });
 }
@@ -486,6 +557,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   s.card = null;
   s.last = { who: c.who, label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', risky: isRisky(opt), failed, rolled: !!opt.fail, moved, trial: c.trial !== undefined, act: c.act || null, go: !!opt.go };
   if (s.bio) remember(s, c, opt, failed);
+  aftermath(s, c, opt, meta, heirs);
   // 日常帖：这一年真去做了这件事
   if (opt.go && c.act) {
     s.act = c.act;
@@ -565,7 +637,7 @@ export function prepState(s, meta, heirs) {
 }
 // 现在去渡劫，三关过两关的把握（按稳妥的批语、一般的底数估）
 export function trialChance(s, prep) {
-  const base = 0.74 - TRIAL_HARD * s.realm + 0.05 * s.realm;
+  const base = 0.74 - TRIAL_HARD * s.realm + 0.05 * s.realm + ((s.relics || []).includes('shouzha') ? 0.06 : 0);
   const ps = [prep.heart, prep.pill, prep.guard].map((ok, i) => clamp(base + (ok ? PREP_BONUS : 0) + (i === 0 ? 0.2 * lean(s.v.d, 50) : 0.1 * lean(s.x, 50) - 0.05), 0.3, 0.97));
   const [a, b, c] = ps;
   return a * b * c + a * b * (1 - c) + a * (1 - b) * c + (1 - a) * b * c;
@@ -599,13 +671,14 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   else if (s.v.m < FAME_HOME - 10) apply(s, { m: 1 });
   // 没人理事，就容易出岔子；名声大、家底厚更招人
   if (!s.trialYear && !s.steady) {
-    const risk = 0.12 + (s.v.m > 70 ? 0.1 : 0) + (s.v.l > 150 ? 0.1 : 0);
+    const rule = (s.relics || []).includes('mengui');
+    const risk = 0.12 + (s.v.m > 70 ? 0.1 : 0) + (s.v.l > 150 ? 0.1 : 0) - (rule ? 0.06 : 0);
     if (rng() < risk) {
       const m = R(rng, MISHAPS);
       apply(s, m.fx);
       log.notes.push(m.text);
     }
-    if (s.act !== 'teach' && rng() < LOOSE) {
+    if (s.act !== 'teach' && rng() < LOOSE * (rule ? 0.5 : 1)) {
       apply(s, { p: -2 });
       log.notes.push('这一年你没顾上门里的人，有两个弟子待不住，下山去了。');
     }
@@ -615,6 +688,12 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   // 冷落久了的弟子会心寒，心寒透了就下山
   for (const d of roster(s, meta, heirs)) {
     meta.dis[d.id].age += 1;
+    if (meta.dis[d.id].age >= REALMS[d.realm].life) {
+      meta.dis[d.id].dead = meta.dis[d.id].gone = true;
+      log.notes.push(`${d.name}寿元尽了，${cn2(meta.dis[d.id].age)}岁，走得很安静。`);
+      s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `送走了${d.name}`, label: '', w: 2 });
+      continue;
+    }
     if (s.npc === d.id) continue;
     s.neglect[d.id] = (s.neglect[d.id] || 0) + 1;
     if (s.neglect[d.id] >= 6) {
@@ -683,7 +762,7 @@ export function candidates(s, meta, heirs, outer, rng = Math.random) {
   if (s.over === 'san') return [];
   const list = roster(s, meta, heirs).filter((d) => d.tie > -3).map((d) => {
     const h = heirs[d.id];
-    return { id: d.id, name: d.name, title: d.title, desc: d.desc, age: d.age, realm: d.realm, x: d.x, fx: { ...h.fx, d: (h.fx.d || 0) + clamp(d.tie * 3, -9, 9) }, aff: d.tie };
+    return { id: d.id, dao: h.dao, name: d.name, title: d.title, desc: d.desc, age: d.age, realm: d.realm, x: d.x, fx: { ...h.fx, d: (h.fx.d || 0) + clamp(d.tie * 3, -9, 9) }, aff: d.tie };
   });
   list.sort((a, b) => b.aff - a.aff || b.realm - a.realm || b.x - a.x);
   list.splice(3);
@@ -703,6 +782,16 @@ export function candidates(s, meta, heirs, outer, rng = Math.random) {
   return list;
 }
 
+// 临终留给下一代的东西（每代留一样，攒着传下去）
+export const relicChoices = (meta) => Object.keys(RELICS).filter((k) => !(meta.relics || []).includes(k));
+export function leaveRelic(meta, id) {
+  if (RELICS[id] && !(meta.relics ||= []).includes(id)) {
+    meta.relics.push(id);
+    const h = meta.history[meta.history.length - 1];
+    if (h) h.left = id;
+  }
+}
+
 // 一代结束：记入族谱，把该传的东西传下去。门散了，这一脉就断了。
 export function close(s, meta, cands) {
   const goals = (s.goals || []).filter((g) => g.done).map((g) => g.name);
@@ -716,5 +805,9 @@ export function close(s, meta, cands) {
   const keep = s.over === 'up' ? 1.2 : 0.9;
   meta.sect = { l: s.v.l, p: Math.max(1, Math.round(s.v.p * keep)), m: s.v.m, pills: s.pills };
   meta.fallen = s.over === 'san';
+  meta.clock = (meta.clock || 0) + s.turn;
+  meta.seeds = { ...(s.seeds || {}) };
+  meta.relics = [...(s.relics || [])];
+  meta.history[meta.history.length - 1].relics = [...meta.relics];
   meta.pending = { end: s.over, cands };
 }

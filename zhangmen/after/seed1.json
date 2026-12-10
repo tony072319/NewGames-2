@@ -1,0 +1,142 @@
+{
+  "d3_road_cultivator": {
+    "left": {
+      "seed": "e_saved_cultivator"
+    },
+    "right": {
+      "seed": "e_left_cultivator"
+    }
+  },
+  "d3_road_bandits": {
+    "right": {
+      "seed": "e_spared_bandits"
+    }
+  },
+  "d3_road_child": {
+    "left": {
+      "seed": "e_road_child"
+    }
+  },
+  "d1_cc_thief": {
+    "left": {
+      "seed": "e_jailed_thief"
+    },
+    "right": {
+      "seed": "e_freed_thief"
+    }
+  },
+  "d1_cc_oldman": {
+    "left": {
+      "seed": "e_oldman_kept"
+    },
+    "right": {
+      "seed": "e_oldman_sent"
+    }
+  },
+  "d1_cc_vault": {
+    "left": {
+      "seed": "e_vault_expelled"
+    }
+  },
+  "d1_cm_iou": {
+    "right": {
+      "seed": "e_iou_burned"
+    }
+  },
+  "d2_s_outer_brawl": {
+    "right": {
+      "seed": "e_brawl_expelled"
+    }
+  },
+  "d3_road_plague": {
+    "left": {
+      "seed": "e_plague_town"
+    }
+  },
+  "d3_road_tianyan": {
+    "left": {
+      "seed": "e_ty_cup"
+    }
+  },
+  "xc_d_temple": {
+    "left": {
+      "seed": "e_temple_gift"
+    }
+  },
+  "recruit": {
+    "right": {
+      "seed": "e_refugee_kids"
+    }
+  },
+  "genius": {
+    "right": {
+      "seed": "e_sold_genius"
+    }
+  },
+  "spy": {
+    "left": {
+      "seed": "e_spy_freed"
+    }
+  },
+  "county": {
+    "right": {
+      "seed": "e_county_haggle"
+    }
+  },
+  "plague": {
+    "left": {
+      "seed": "e_plague_shut"
+    }
+  },
+  "mother": {
+    "left": {
+      "seed": "e_mother_unseen"
+    }
+  },
+  "xc_d_seed": {
+    "left": {
+      "seed": "e_seed_loan"
+    }
+  },
+  "xc_d_scholar": {
+    "left": {
+      "seed": "e_scholar_kept"
+    },
+    "right": {
+      "seed": "e_scholar_turned"
+    }
+  },
+  "xc_d_filial": {
+    "left": {
+      "seed": "e_filial_home"
+    }
+  },
+  "xc_d_fake": {
+    "left": {
+      "seed": "e_fake_denied"
+    },
+    "right": {
+      "seed": "e_fake_owned"
+    }
+  },
+  "xa_d_lodger": {
+    "left": {
+      "seed": "e_lodger"
+    }
+  },
+  "xc_mo4b": {
+    "left": {
+      "seed": "e_hid_wuxiang"
+    }
+  },
+  "tax": {
+    "right": {
+      "seed": "e_tax_collected"
+    }
+  },
+  "debt": {
+    "left": {
+      "seed": "e_sword_sold"
+    }
+  }
+}

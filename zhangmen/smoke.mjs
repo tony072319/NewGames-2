@@ -71,6 +71,7 @@ for (let reign = 0; reign < 3; reign++) {
   }
   if (reign === 0 && shots) await page.screenshot({ path: join(shots, 'end.png'), fullPage: true });
   if (await page.isVisible('[data-new]')) { await page.click('[data-new]'); await page.waitForSelector('#play:not([hidden])'); continue; }
+  if (await has('[data-relic]')) await page.locator('[data-relic]').first().click();
   await page.click('.heir');
   await page.waitForSelector('#play:not([hidden])');
 }
