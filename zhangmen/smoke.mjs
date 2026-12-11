@@ -47,12 +47,13 @@ for (let reign = 0; reign < 3; reign++) {
       if (Math.random() < 0.5) await opt.click(); else await page.click('#seal');
       await page.waitForSelector('#goon', { timeout: 3000 });
       await once(isChore ? 'choreresult' : 'result');
+      if (!taken.has('flip') && await has('[data-act=flip]')) { await page.click('[data-act=flip]'); await once('flip'); await page.click('[data-act=flip]'); }
       if (isChore) chores++; else cards++;
       await page.click('#goon');
     } else if (await has('#endseason')) {
       await once('desk');
       const r = Math.random();
-      if (r < 0.35 && await has('[data-act=story]')) await page.locator('[data-act=story]').first().click();
+      if (await has('[data-act=story]')) await page.locator('[data-act=story]').first().click();
       else if (r < 0.6 && await has('[data-act=chore]')) {
         const n = await page.locator('[data-act=chore]').count();
         await page.locator('[data-act=chore]').nth(Math.floor(Math.random() * n)).click();

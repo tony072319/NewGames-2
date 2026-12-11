@@ -322,3 +322,12 @@ button.tie:hover, button.tie:focus-visible { outline: 2px solid var(--gold); out
 .chron b { font-weight: 400; color: var(--gold); }
 .chron .cl { font: 15px/1.6 var(--f-say); }
 .note.warn { color: var(--down); }
+#view { overflow-x: hidden; }
+.k-ny { --k: #9a6a12; }
+.gist { margin: 4px 0 0; font: 15px/1.5 var(--f-title); color: var(--ink-soft); }
+.flip { margin-left: auto; float: right; background: none; border: 1px solid var(--paper-edge); color: var(--ink-soft); border-radius: 3px; font: 12px var(--f-body); padding: 1px 8px; cursor: pointer; }
+.flip:hover, .flip:focus-visible { border-color: var(--seal); color: var(--seal); outline: none; }
+.card.flipped > .pi, .card.flipped > .text, .card.flipped > .moved { display: none; }
+.card.flipped .orig { display: block; }
+.orig .text { color: var(--ink-soft); }
+#endseason:disabled { opacity: .55; }

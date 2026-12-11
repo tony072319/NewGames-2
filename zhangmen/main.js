@@ -150,13 +150,12 @@ import { AFTER, EXTRA } from './content.js';
     const g = seasonGain();
     const storyHtml = (it, i) => {
       const c = it.card;
-      const [tag, cls] = c.id === 'ask' ? ['修为满了', 'k-ask'] : c.world ? ['江湖大事', 'k-world'] : ['要事', 'k-story'];
+      const [tag, cls] = it.ny ? ['开年大事', 'k-ny'] : c.id === 'ask' ? ['修为满了', 'k-ask'] : c.world ? ['江湖大事', 'k-world'] : ['要事', 'k-story'];
       if (it.done) return `<div class="tie done ${cls}"><span class="tg">${tag}</span><span class="tt">${esc(T(c.brief || short(c.who)))}</span><span class="mark">${esc(T(it.done.label))}</span></div>`;
       return `<button class="tie ${cls}" data-act="story" data-i="${i}">
         <span class="hd"><span class="tg">${tag}</span><span class="tt">${esc(T(c.who))}</span></span>
         ${causeHtml(c)}
         <span class="hook">${esc(T(c.hook ? '“' + c.hook + '”' : firstLine(c.text)))}</span>
-        <span class="n">${optKeys(c).length}种批法 ›</span>
       </button>`;
     };
     const choreHtml = (it, i) => {
@@ -167,7 +166,6 @@ import { AFTER, EXTRA } from './content.js';
       return `<button class="tie small ${cls}${ch.due || ch.isEsc ? ' due' : ''}" data-act="chore" data-i="${i}">
         <span class="hd"><span class="tg">${tag}</span><span class="tt">${esc(T(ch.who))}</span></span>
         <span class="hook">${esc(T(ch.text))}</span>
-        <span class="n">${ch.opts.length}种批法 ›</span>
       </button>`;
     };
     const st = run.steward || {};
@@ -176,7 +174,11 @@ import { AFTER, EXTRA } from './content.js';
       <div class="desk chores">${items.map((it, i) => (it.k === 'chore' ? choreHtml(it, i) : '')).join('')}</div>
       ${items.some((it) => it.done?.pre) ? `<p class="note warn">执事${esc(stew())}${powWord(run)}，有${cn(items.filter((it) => it.done?.pre).length)}件庶务没等你过目，就先批了。亲手批的越多，他的威望越低。</p>` : ''}
       <p class="note">亲手批一件，就少修炼一分。交给执事的，省下的工夫都变成修为；执事也越办越熟，你闭关时门里更稳。可他照自己的脾气办。眼下的执事是${esc(T(st.name || ''))}，${esc(STEWARD_DAO[st.dao] || '')}。<button class="link" data-act="steward">换执事 ›</button></p>`,
-    `<button class="go wide" id="endseason" data-act="endseason">${left ? `其余交执事${esc(stew())} · 修为 ${gainTxt(g)}` : `这一季批完 · 修为 ${gainTxt(g)}`}</button>`);
+    (() => {
+      const must = items.filter((it) => it.k === 'story' && !it.done).length;
+      if (must) return `<button class="go wide" id="endseason" disabled>还有${cn(must)}件要事，要你亲自批</button>`;
+      return `<button class="go wide" id="endseason" data-act="endseason">${left ? `其余庶务交执事${esc(stew())} · 修为 ${gainTxt(g)}` : `这一季批完 · 修为 ${gainTxt(g)}`}</button>`;
+    })());
   }
 
   // 一件庶务，也是一张帖子
@@ -188,6 +190,7 @@ import { AFTER, EXTRA } from './content.js';
     setView(`<p class="sub2">${SEASONS[run.season]} · ${CAT[ch.cat] || '庶务'}${sub ? ` · <span class="dueline">${sub}</span>` : ''}</p>
       <article class="card enter chorecard ${cls}" id="card">
         <p class="who" id="who"><span class="tg">${CAT[ch.cat] || '庶务'}</span>${esc(T(ch.who))}</p>
+        <p class="gist">${esc(T(ch.text))}</p>
         <p class="text">${esc(T(ch.scene || ch.text))}</p>
         ${run.revealed && ch.heart ? `<p class="heart">神识一扫：${esc(T(ch.heart))}</p>` : ''}
         <p class="pi" id="pi"></p>
@@ -201,7 +204,7 @@ import { AFTER, EXTRA } from './content.js';
   function viewChoreResult() {
     const it = run.desk[run.choreIdx];
     const d = it.done;
-    setView(`<p class="sub2">${SEASONS[run.season]} · ${CAT[it.ch.cat] || '庶务'}</p>${backHtml({ who: it.ch.who, label: d.label, after: d.res, moved: d.moved })}`,
+    setView(`<p class="sub2">${SEASONS[run.season]} · ${CAT[it.ch.cat] || '庶务'}</p>${backHtml({ who: it.ch.who, text: `${it.ch.text}。${it.ch.scene && it.ch.scene !== it.ch.text ? it.ch.scene : ''}`, label: d.label, after: d.res, moved: d.moved })}`,
       `<button class="go wide" id="goon" data-act="cdone">回到案头</button>`);
     enter();
     $('goon').focus({ preventScroll: true });
@@ -342,8 +345,9 @@ import { AFTER, EXTRA } from './content.js';
   function backHtml(last, extra = '') {
     const verdict = last.failed ? '败' : last.risky || (last.trial && last.rolled) ? '成' : '';
     const t = last.taught;
+    const orig = last.text ? `<div class="orig" hidden><p class="text">${esc(T(last.text))}</p></div>` : '';
     return `<article class="card result enter${last.failed ? ' failed' : ''}${last.trial ? ' trial' : ''}" id="card">
-        <p class="who" data-verdict="${verdict}">${esc(T(last.who))}</p>
+        <p class="who" data-verdict="${verdict}">${esc(T(last.who))}${orig ? '<button class="flip" data-act="flip" aria-label="翻回去看前情">前情 ↺</button>' : ''}</p>${orig}
         <p class="pi">${esc(T(last.label))}</p>
         <p class="text">${esc(T(last.after || '这件事就这么定了。'))}</p>
         <p class="moved">${fxHtml(last.moved)}${t ? ` <span class="p">${esc(t.name)}修为 ${Math.floor(t.x0)} → ${Math.floor(t.x1)}</span>` : ''}</p>
@@ -436,6 +440,15 @@ import { AFTER, EXTRA } from './content.js';
     const a = b.dataset.act;
     if (a === 'roster') return openRoster();
     if (a === 'steward') return openSteward();
+    if (a === 'flip') {
+      const card = $('card');
+      const o = card.querySelector('.orig');
+      const on = o.hidden;
+      o.hidden = !on;
+      card.classList.toggle('flipped', on);
+      b.textContent = on ? '结果 ↺' : '前情 ↺';
+      return;
+    }
     if (a === 'chron') return openChron();
     if (busy) return;
     if (a === 'story') { openStory(run, Number(b.dataset.i)); save(); return render(); }

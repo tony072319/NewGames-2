@@ -135,7 +135,7 @@ for (const [name, P] of Object.entries(players)) {
           for (const it of s.desk) if (it.k === 'story') { seen[it.card.id] = (seen[it.card.id] || 0) + 1; stories++; if (it.card.echo) echoes++; if (it.card.world && it.card.step === 0) worlds++; }
           for (let k = 0; k < s.desk.length && !s.over && s.phase === 'desk'; k++) {
             const it = s.desk[k];
-            if (it.done || !P.mine(s, it)) continue;
+            if (it.done || !(it.k === 'story' || P.mine(s, it))) continue;
             mineN++;
             if (it.k === 'chore') { sealChore(s, k, P.chore(s, it.ch), meta, HEIRS); continue; }
             openStory(s, k);

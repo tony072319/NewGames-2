@@ -252,7 +252,7 @@ export function draw(s, cards, rng = Math.random, meta = {}, exclude = null) {
     const list = cards.filter((c) => c.trial === s.trial.step && !s.recent.includes(c.id) && eligible(c, s, meta, true));
     return pick(list.length ? list : cards.filter((c) => c.trial === s.trial.step && !c.realms && !c.req), rng, (c) => (c.realms || c.req ? 4 : 1));
   }
-  const pool = cards.filter((c) => !c.act && !c.world && eligible(c, s, meta) && !s.recent.includes(c.id) && (!c.first || s.turn === 0) && !(exclude || []).includes(c.id));
+  const pool = cards.filter((c) => !c.act && !c.world && !c.newyear && eligible(c, s, meta) && !s.recent.includes(c.id) && (!c.first || s.turn === 0) && !(exclude || []).includes(c.id));
   const firsts = pool.filter((c) => c.first);
   if (firsts.length) {
     const spec = (c) => (c.req?.prev ? 2 : 0) + (c.req?.heir && !c.req.heir.includes('you') ? 2 : 0) + (c.req?.gens ? 1 : 0);
@@ -260,7 +260,7 @@ export function draw(s, cards, rng = Math.random, meta = {}, exclude = null) {
     return pick(firsts.filter((c) => spec(c) === top), rng);
   }
   const urgent = pool.filter((c) => c.urgent);
-  const from = urgent.length ? urgent : pool.length ? pool : cards.filter((c) => !c.act && !c.once && !c.first && !c.req && c.trial === undefined && !npcOf(c));
+  const from = urgent.length ? urgent : pool.length ? pool : cards.filter((c) => !c.act && !c.newyear && !c.once && !c.first && !c.req && c.trial === undefined && !npcOf(c));
   return pick(from, rng, (c) => (c.echo ? 10 : c.req?.act ? 8 : c.req?.dis || c.req?.relic ? 5 : c.weight || (c.req ? 3 : 1)));
 }
 // 日常帖：两张不同的事
@@ -408,7 +408,7 @@ function chron(s, meta, text) {
   if (meta.chron.length > 800) meta.chron.splice(0, meta.chron.length - 800);
 }
 // 这一季全交出去能修多少（藏经阁加成）
-export const deskGain = (s, meta) => Math.max(0, SEASON_X - (s.cost || 0)) * realm(s).rate * (1 + 0.08 * bldLv(meta, 'cang'));
+export const deskGain = (s, meta) => Math.max(0, SEASON_X - (s.cost || 0)) * realm(s).rate * (1 + 0.05 * bldLv(meta, 'cang'));
 const baseSteward = (meta) => (meta?.qianGone ? { ...ZHOU, xp: meta.stewardXp?.zhou || 0 } : { ...STEWARD0, xp: meta?.stewardXp?.qian || 0 });
 // 执事卸任：钱伯是告老，弟子是换回原来的
 export function stewardOut(s, meta) {
@@ -417,6 +417,15 @@ export function stewardOut(s, meta) {
   if (st.id === 'qian') { meta.qianGone = true; s.bio?.push({ t: s.turn, age: s.age, who: '', brief: '钱伯告老还乡', label: '', w: 2.5 }); }
   else if (st.id && st.id !== 'zhou') meta.stewardXp[st.id] = st.xp || 0;
   s.steward = baseSteward(meta);
+}
+// 亲手批了精明省钱的那句：钱进了账，心里也亏了一点
+function stingy(s, opt, moved, big = false) {
+  const f = opt.fx || {};
+  if (opt.dao !== 'jing' || !(f.l > 0) || f.d < 0 || f.p < 0 || f.m < 0) return moved;
+  const n = big && opt.fx.l >= 6 ? 2 : 1;
+  const e = apply(s, { d: -n });
+  if (e.d) moved.d = (moved.d || 0) + e.d;
+  return moved;
 }
 // 执事的威望：交给他的事越多越高，你亲手批的多就降。高了会先替你批，弟子执事会成接班人选
 export const stewPow = (s) => s.steward?.pow || 0;
@@ -464,7 +473,38 @@ export function startYear(s, cards, meta, heirs, rng = Math.random, chores = CHO
     meta.worldNext = absYear(s) + WORLD_GAP[0] + Math.floor(rng() * (WORLD_GAP[1] - WORLD_GAP[0]));
     if (ids.length) { s.world = ids[Math.floor(rng() * ids.length)]; (meta.worldDone ||= []).push(s.world); }
   }
+  s.nyCard = s.turn > 0 ? newYearCard(s, cards, meta, rng) : null;
   return openDesk(s, cards, meta, heirs, rng, chores);
+}
+
+// 开年大事：过完年，开春头一件。一半是议修屋子，一半是开年的大事帖
+const BUILD_AFTER = {
+  dan: ['柴房边垒起一间砖屋，泥炉换了铜炉。看炉的弟子把药名一样样贴在墙上。', '丹房添了药房和铜鼎，炉火日夜不熄，山腰上飘着药香。', '后山地火引进了石殿，丹房成了青崖最热的地方，外派的人闻着味就来打听。'],
+  cang: ['旧屋里钉起一排书架，樟木箱里的经卷总算见了光。', '书架加了两层，又盖了半间阁楼，弟子们抢着来抄经。', '三层经楼落成，顶层是静室。你在里面坐了一夜，比在石室里还清明。'],
+  gate: ['山门前立起石门，添了门房。外人上山，总算有人先拦一拦。', '百级石阶修到山腰，牌楼上刻着青崖二字，远远就看得见。', '护山大阵布成那天，山门外起了一层薄雾，生人走进来就转回原处。'],
+  field: ['荒坡开出五亩梯田，头一季的灵稻长得稀，可总归是自家的。', '石渠引来了山泉，又开了五亩，秋收时伙房的米缸第一回装满。', '田边埋下聚灵石，一年三熟，钱伯算账时手都在抖。'],
+};
+const BUILD_COST = [5, 8, 12];
+function newYearCard(s, cards, meta, rng) {
+  const ups = Object.keys(BLD).filter((k) => bldLv(meta, k) < 3 && BUILD_COST[bldLv(meta, k)] <= s.v.l - 6);
+  const pool = cards.filter((c) => c.newyear && eligible(c, s, meta) && !s.recent.includes(c.id));
+  const useBuild = ups.length && (!pool.length || rng() < 0.45);
+  if (!useBuild) return pool.length ? pick(pool, rng) : null;
+  const pickK = ups.slice().sort(() => rng() - 0.5).slice(0, 3);
+  const opt = (k, i) => {
+    const lv = bldLv(meta, k);
+    const cost = BUILD_COST[lv];
+    return { label: `修${BLD[k].name}（${['一', '二', '三'][lv]}层）`, kind: 'money', dao: ['ying', 'ren', 'yin'][i] || 'ying', up: k, fx: { l: -cost }, after: BUILD_AFTER[k][lv] + `（${BLD[k].desc}。）` };
+  };
+  const os = pickK.map(opt);
+  const lines = pickK.map((k) => `${BLD[k].name}${bldLv(meta, k) ? '眼下是' + ['', '一', '二', '三'][bldLv(meta, k)] + '层' : '还没修'}`).join('，');
+  return {
+    id: 'ny_build', who: '执事 · 开年议事', newyear: true, hook: '今年动不动土', brief: '开年议修屋子',
+    text: `正月初五，执事把今年的账摊在你案上：${lines}。库里的钱只够动一处，动了哪处，这一年门里就围着哪处转。也可以一处都不动，钱留着过日子。`,
+    heart: '执事心里早有主意，只是这种事，他得听掌门一句话。',
+    left: os[0], right: os[1] || { label: '今年不动土', kind: 'money', dao: 'jing', fx: { l: 2 }, after: '钱留在库里。弟子们有些失望，可这一年的饭碗是满的。' },
+    more: [...os.slice(2), ...(os[1] ? [{ label: '今年不动土', kind: 'money', dao: 'jing', fx: { l: 2 }, after: '钱留在库里。弟子们有些失望，可这一年的饭碗是满的。' }] : [])],
+  };
 }
 
 // 一季的案头
@@ -483,7 +523,8 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
   const items = [];
   const has = (c) => items.some((it) => it.card?.id === c.id);
   const add = (c) => { if (c && !has(c)) items.push({ k: 'story', card: c, done: null }); };
-  while ((s.backlog || []).length && items.length < 2) add(s.backlog.shift());
+  if (s.season === 0 && s.nyCard) { items.push({ k: 'story', card: s.nyCard, done: null, ny: true }); s.nyCard = null; }
+  while ((s.backlog || []).length && items.length < 3) add(s.backlog.shift());
   if (s.season === 0 && s.x >= 100) add(ASK);
   if (s.turn === 0 && s.season === 0 && !s.bio.length) { const c = draw(s, cards, rng, meta); if (c.first) add(c); }
   if (s.world && s.season < 3) {
@@ -523,14 +564,23 @@ export function pickChores(s, meta, heirs, rng, chores, n) {
     && (!t.feng || t.feng === feng)
     && (!t.bld || Object.entries(t.bld).every(([k, r]) => cmp(bldLv(meta, k), r) && (!t.lv || bldLv(meta, k) === t.lv - 1))));
   const wt = (t) => (t.feng ? 4 : t.lv ? 2.5 : t.bld ? 1.5 : t.due ? 0.6 : 1);
-  const fresh = ok.filter((t) => !recent.includes(t.id));
+  // 像一副牌：没见过的先出，全见过一轮再洗牌
+  const shown = new Set(meta.choreSeen ||= []);
+  let fresh = ok.filter((t) => !shown.has(t.id) && !recent.includes(t.id));
+  if (fresh.length < n) {
+    const keep = new Set(ok.map((t) => t.id));
+    meta.choreSeen = meta.choreSeen.filter((id) => !keep.has(id));
+    fresh = ok.filter((t) => !recent.includes(t.id));
+  }
   const pool = (fresh.length >= n ? fresh : ok).slice();
   // 开春总有人来拜师
   const isRec = (t) => t.id === 'recruit' || t.id.startsWith('recruit_');
   const recs = s.season === 0 ? ok.filter(isRec) : [];
   let pin = -1;
   if (recs.length) {
-    const r = recs[Math.floor(rng() * recs.length)];
+    const unseen = recs.filter((t) => !shown.has(t.id));
+    const from = unseen.length ? unseen : recs;
+    const r = from[Math.floor(rng() * from.length)];
     for (let k = pool.length - 1; k >= 0; k--) if (isRec(pool[k])) pool.splice(k, 1);
     pool.unshift(r);
     pin = 0;
@@ -546,16 +596,19 @@ export function pickChores(s, meta, heirs, rng, chores, n) {
     const d = t.dis ? ros[Math.floor(rng() * ros.length)] : null;
     const name = FOLK_PICK(rng);
     const fill = (x) => String(x || '').replaceAll('{dis}', d?.name || '').replaceAll('{name}', name);
-    const inst = (u) => ({ id: t.id, dis: d?.id || null, cat: t.cat || 'rule', who: fill(u.who || t.who), text: fill(u.text), scene: fill(u.scene || u.text), heart: u.heart ? fill(u.heart) : '', opts: u.opts.map((o) => ({ ...o, label: fill(o.label), res: fill(o.res) })) });
+    const inst = (u) => ({ id: t.id, dis: d?.id || null, cat: t.cat || 'rule', who: fill(u.who || t.who), text: fill(u.text), scene: fill(u.scene || u.text), heart: u.heart ? fill(u.heart) : '', opts: u.opts.map((o) => ({ ...o, fx: Object.keys(o.fx || {}).length ? o.fx : EMPTY_FX[o.dao] || { d: 1 }, label: fill(o.label), res: fill(o.res) })) });
     const ch = inst(t);
     if (t.feng) ch.feng = t.feng;
     if (t.due && t.esc) { ch.due = true; ch.esc = { ...inst(t.esc), id: t.id + '_esc', isEsc: true }; }
     out.push(ch);
     recent.unshift(t.id);
+    meta.choreSeen.push(t.id);
   }
   s.choreRecent = recent.slice(0, 48);
   return out;
 }
+// 没写数值的批语，按脾气补一点小变化，免得交代里看着什么都没发生
+const EMPTY_FX = { jing: { l: 1 }, ren: { p: 1, l: -1 }, ying: { m: 1 }, yin: { d: 1, m: -1 } };
 const FOLK_PICK = (rng) => FOLK[Math.floor(rng() * FOLK.length)];
 
 // 亲手批一件庶务
@@ -563,7 +616,7 @@ export function sealChore(s, i, k, meta, heirs) {
   const it = s.desk[i];
   if (!it || it.k !== 'chore' || it.done) return null;
   const o = it.ch.opts[k];
-  const moved = runChore(s, it.ch, o, meta, heirs);
+  const moved = stingy(s, o, runChore(s, it.ch, o, meta, heirs, true));
   if (o.dao && s.dao) s.dao[o.dao] += (DAO_W[o.dao] || 1) * 0.4;
   addFeng(meta, o.dao, 1);
   if (it.ch.dis) s.seen[it.ch.dis] = true;
@@ -572,8 +625,11 @@ export function sealChore(s, i, k, meta, heirs) {
   it.done = { by: 'you', label: o.label, res: o.res, moved };
   return it.done;
 }
-function runChore(s, ch, o, meta, heirs) {
-  const moved = apply(s, scaled(s, o.fx));
+function runChore(s, ch, o, meta, heirs, mine = false) {
+  // 执事办的事，长不到也伤不到你的道心
+  const { d: dd = 0, ...rest } = scaled(s, o.fx);
+  if (!mine && dd < 0) { s.stewD = (s.stewD || 0) + dd / 6; if (s.stewD <= -1) { rest.d = -1; s.stewD += 1; } }
+  const moved = apply(s, mine ? scaled(s, o.fx) : rest);
   if (ch.dis && o.aff) s.aff[ch.dis] = clamp((s.aff[ch.dis] || 0) + o.aff, -4, 4);
   if (ch.dis && o.tx && meta && heirs) teach(s, meta, heirs, ch.dis, o.tx, s.log?.notes || []);
   if (o.up && meta) buildUp(s, meta, o.up);
@@ -820,6 +876,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   s.news = null;
   const failed = !!opt.fail && rng() >= odds(s, opt);
   const moved = apply(s, failed ? failFx(s, opt) : scaled(s, opt.fx));
+  if (!failed && c.trial === undefined) stingy(s, opt, moved, true);
   for (const [who, n] of Object.entries(opt.aff || {})) s.aff[who] = clamp((s.aff[who] || 0) + n, -4, 4);
   for (const f of [].concat(opt.set || [])) { s.flags[f] = true; if (s.seeds && f.startsWith('c_')) s.seeds['@' + f] = { at: absYear(s) }; }
   for (const f of [].concat(opt.unset || [])) delete s.flags[f];
@@ -833,7 +890,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   const npc0 = npcOf(c);
   if (npc0 && s.seen) s.seen[npc0] = true;
   s.card = null;
-  s.last = { who: c.who, label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', risky: isRisky(opt), failed, rolled: !!opt.fail, moved, trial: c.trial !== undefined, act: c.act || null, go: !!opt.go };
+  s.last = { who: c.who, text: c.text, label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', risky: isRisky(opt), failed, rolled: !!opt.fail, moved, trial: c.trial !== undefined, act: c.act || null, go: !!opt.go };
   if (s.bio && c.id !== 'ask') remember(s, c, opt, failed);
   aftermath(s, c, opt, meta, heirs);
   // 案头上的这件要事批完了
@@ -971,7 +1028,7 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   const fl = bldLv(meta, 'field');
   if (fl) { apply(s, { l: fl }); why.l += `，灵田多收${fl * 10}`; }
   const dn = bldLv(meta, 'dan');
-  if (dn && rng() < 0.12 * dn) { s.pills = (s.pills || 0) + 1; log.notes.push('丹房今年出了一颗破境丹。'); }
+  if (dn && rng() < 0.07 * dn) { s.pills = (s.pills || 0) + 1; log.notes.push('丹房今年出了一颗破境丹。'); }
   bumpPow(s, -1);
   // 门风慢慢淡
   for (const k of Object.keys(meta.feng || {})) meta.feng[k] *= 0.9;
