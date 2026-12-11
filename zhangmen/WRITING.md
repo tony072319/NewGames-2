@@ -183,3 +183,14 @@ node zhangmen/check.mjs zhangmen/more/你的文件.json
 - `opts`：两三句批语，每句 `label`（≤12 字）、`fx`（量很小：l ±1–4，p ±1–4，m ±1–3，d ±1–2，x 0–1）、`dao`（ren/ying/jing/yin）、`res`（批了以后怎样，25–60 字，具体）、可选 `aff`/`tx`（只给 `{dis}`）。
 - 精明（jing）那句：执事钱伯会先挑它（没有就依次 yin、ying、ren）。所以 jing 要真是“省钱、算计、不吃亏、凉人心”的做法。
 - 可选 `s`：只在这几季出（0 春 1 夏 2 秋 3 冬）；`need`：如 `{ "l": [">", 5] }`。
+
+## 第六轮新字段：急件、门风、屋子、执事
+
+庶务模板（chores*.js）：
+- `due: true` 加 `esc: { who, text, scene, heart?, opts }`：急件。这一季没亲手批，执事做不了主，压到下一季变成 esc 这件更大的事。esc 里的 {name}、{dis} 和原件是同一个人。
+- `feng: 'jing'|'ren'|'ying'|'yin'`：门风帖，只有门风是这一种时才出。门风由你和执事每次批的 dao 积出来，每年淡一成。
+- `bld: { dan: ['>', 0] }`：要求某处屋子的级数（dan 丹房、cang 藏经阁、gate 山门、field 灵田，0–3 级，传代）。升级帖再加 `lv: n`，正好在 n−1 级时出，其中一句写 `up: 'dan'`。
+
+卡（more/*.json）：
+- `req.stew: ["qian"]`：现任执事是谁（qian 钱伯、zhou 周账房、弟子 id）；`req.stewXp: [">", 40]`：执事经验；`req.feng`、`req.bld` 同上。
+- 选项 `stewOut: true`：执事卸任（钱伯是告老，以后默认执事换成周账房）；`stewXp: n`：执事经验加减；`up: 'dan'`：修一层屋子。

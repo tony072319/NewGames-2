@@ -220,6 +220,10 @@ export function eligible(card, s, meta = {}, inTrial = false) {
   }
   if (q.v && !Object.entries(q.v).every(([k, rule]) => cmp(val(s, k), rule))) return false;
   if (q.gens && (meta.gens || 0) < q.gens) return false;
+  if (q.stew && !q.stew.includes(s.steward?.id || 'qian')) return false;
+  if (q.stewXp && !cmp(s.steward?.xp || 0, q.stewXp)) return false;
+  if (q.feng && fengOf(meta) !== q.feng) return false;
+  if (q.bld && !Object.entries(q.bld).every(([k, r]) => cmp(bldLv(meta, k), r))) return false;
   if (q.fresh && (meta.gens || 0) > 0) return false;
   // prev：前任怎么死的（结局键）；heir：现任是谁（弟子 id，外门弟子写 outer）
   if (q.prev && !q.prev.includes(meta.lastEnd)) return false;
@@ -373,6 +377,44 @@ export const CHORE_COST = 0.5; // 亲手批一件庶务，少修的
 export const STORY_COST = 1; // 亲手批一件要事，少修的
 export const RETREAT_X = 8; // 闭关一年的修为
 export const STEWARD0 = { id: 'qian', name: '钱伯', dao: 'jing', xp: 0 };
+export const ZHOU = { id: 'zhou', name: '周账房', dao: 'jing', xp: 0 };
+// 门里的屋子：每处 0–3 级，传代
+export const BLD = {
+  dan: { name: '丹房', desc: '每年有几率出一颗破境丹' },
+  cang: { name: '藏经阁', desc: '每季修炼更快' },
+  gate: { name: '山门', desc: '门里少出岔子' },
+  field: { name: '灵田', desc: '每年多收灵石' },
+};
+export const bldLv = (meta, k) => (meta?.bld || {})[k] || 0;
+// 门风：你和执事一年年的批法积出来的
+export const FENG_NAME = { jing: '精打细算', ren: '厚道', ying: '强横', yin: '清静' };
+export function addFeng(meta, dao, w = 1) {
+  if (!meta || !dao || !FENG_NAME[dao]) return;
+  const f = (meta.feng ||= { jing: 0, ren: 0, ying: 0, yin: 0 });
+  f[dao] = (f[dao] || 0) + w;
+}
+export function fengOf(meta) {
+  const e = Object.entries(meta?.feng || {}).sort((a, b) => b[1] - a[1]);
+  if (!e.length || e[0][1] < 10 || e[0][1] < (e[1]?.[1] || 0) * 1.4) return null;
+  return e[0][0];
+}
+// 门史：一年记一行
+function chron(s, meta, text) {
+  if (!meta || !text) return;
+  (meta.chron ||= []).push({ g: s.gen, n: s.heir.name, y: s.turn + 1, a: s.age, t: text });
+  if (meta.chron.length > 800) meta.chron.splice(0, meta.chron.length - 800);
+}
+// 这一季全交出去能修多少（藏经阁加成）
+export const deskGain = (s, meta) => Math.max(0, SEASON_X - (s.cost || 0)) * realm(s).rate * (1 + 0.08 * bldLv(meta, 'cang'));
+const baseSteward = (meta) => (meta?.qianGone ? { ...ZHOU, xp: meta.stewardXp?.zhou || 0 } : { ...STEWARD0, xp: meta?.stewardXp?.qian || 0 });
+// 执事卸任：钱伯是告老，弟子是换回原来的
+export function stewardOut(s, meta) {
+  const st = s.steward || {};
+  (meta.stewardXp ||= {});
+  if (st.id === 'qian') { meta.qianGone = true; s.bio?.push({ t: s.turn, age: s.age, who: '', brief: '钱伯告老还乡', label: '', w: 2.5 }); }
+  else if (st.id && st.id !== 'zhou') meta.stewardXp[st.id] = st.xp || 0;
+  s.steward = baseSteward(meta);
+}
 export const STEWARD_DAO = { jing: '精明：省灵石，也凉人心', ren: '仁厚：肯花钱，人心暖', ying: '强硬：立威，也树敌', yin: '避世：少生事，也少进项' };
 const STEWARD_ORDER = { jing: ['jing', 'yin', 'ying', 'ren'], ren: ['ren', 'yin', 'jing', 'ying'], ying: ['ying', 'jing', 'ren', 'yin'], yin: ['yin', 'jing', 'ren', 'ying'] };
 export const stewardSkill = (s) => Math.min(1, (s.steward?.xp || 0) / 150);
@@ -448,7 +490,8 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
     if (c && !c.first) add(c);
     if (items.length >= want) break;
   }
-  const n = Math.max(4, 6 + Math.floor(rng() * 3) - items.length);
+  for (const ch of (s.dueNext || []).splice(0)) items.push({ k: 'chore', ch, done: null });
+  const n = Math.max(3, 6 + Math.floor(rng() * 3) - items.length);
   for (const ch of pickChores(s, meta, heirs, rng, chores, n)) items.push({ k: 'chore', ch, done: null });
   s.desk = items;
   return s;
@@ -458,8 +501,12 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
 export function pickChores(s, meta, heirs, rng, chores, n) {
   const ros = roster(s, meta, heirs);
   const recent = (s.choreRecent ||= []);
+  const feng = fengOf(meta);
   const ok = chores.filter((t) => (!t.s || t.s.includes(s.season)) && (!t.dis || ros.length)
-    && !Object.entries(t.need || {}).some(([k, r]) => !cmp(s.v[k], r)));
+    && !Object.entries(t.need || {}).some(([k, r]) => !cmp(s.v[k], r))
+    && (!t.feng || t.feng === feng)
+    && (!t.bld || Object.entries(t.bld).every(([k, r]) => cmp(bldLv(meta, k), r) && (!t.lv || bldLv(meta, k) === t.lv - 1))));
+  const wt = (t) => (t.feng ? 4 : t.lv ? 2.5 : t.bld ? 1.5 : t.due ? 0.6 : 1);
   const fresh = ok.filter((t) => !recent.includes(t.id));
   const pool = (fresh.length >= n ? fresh : ok).slice();
   // 开春总有人来拜师
@@ -467,11 +514,20 @@ export function pickChores(s, meta, heirs, rng, chores, n) {
   if (pin > 0) pool.unshift(pool.splice(pin, 1)[0]);
   const out = [];
   while (out.length < n && pool.length) {
-    const t = pool.splice(out.length === 0 && pin >= 0 ? 0 : Math.floor(rng() * pool.length), 1)[0];
+    let j = 0;
+    if (!(out.length === 0 && pin >= 0)) {
+      let x = rng() * pool.reduce((a, t) => a + wt(t), 0);
+      for (j = 0; j < pool.length - 1; j++) { x -= wt(pool[j]); if (x < 0) break; }
+    }
+    const t = pool.splice(j, 1)[0];
     const d = t.dis ? ros[Math.floor(rng() * ros.length)] : null;
     const name = FOLK_PICK(rng);
     const fill = (x) => String(x || '').replaceAll('{dis}', d?.name || '').replaceAll('{name}', name);
-    out.push({ id: t.id, dis: d?.id || null, cat: t.cat || 'rule', who: fill(t.who), text: fill(t.text), scene: fill(t.scene || t.text), heart: t.heart ? fill(t.heart) : '', opts: t.opts.map((o) => ({ ...o, label: fill(o.label), res: fill(o.res) })) });
+    const inst = (u) => ({ id: t.id, dis: d?.id || null, cat: t.cat || 'rule', who: fill(u.who || t.who), text: fill(u.text), scene: fill(u.scene || u.text), heart: u.heart ? fill(u.heart) : '', opts: u.opts.map((o) => ({ ...o, label: fill(o.label), res: fill(o.res) })) });
+    const ch = inst(t);
+    if (t.feng) ch.feng = t.feng;
+    if (t.due && t.esc) { ch.due = true; ch.esc = { ...inst(t.esc), id: t.id + '_esc', isEsc: true }; }
+    out.push(ch);
     recent.unshift(t.id);
   }
   s.choreRecent = recent.slice(0, 16);
@@ -486,6 +542,7 @@ export function sealChore(s, i, k, meta, heirs) {
   const o = it.ch.opts[k];
   const moved = runChore(s, it.ch, o, meta, heirs);
   if (o.dao && s.dao) s.dao[o.dao] += (DAO_W[o.dao] || 1) * 0.4;
+  addFeng(meta, o.dao, 1);
   if (it.ch.dis) s.seen[it.ch.dis] = true;
   s.cost += CHORE_COST;
   s.yearSeals = (s.yearSeals || 0) + 1;
@@ -496,7 +553,15 @@ function runChore(s, ch, o, meta, heirs) {
   const moved = apply(s, scaled(s, o.fx));
   if (ch.dis && o.aff) s.aff[ch.dis] = clamp((s.aff[ch.dis] || 0) + o.aff, -4, 4);
   if (ch.dis && o.tx && meta && heirs) teach(s, meta, heirs, ch.dis, o.tx, s.log?.notes || []);
+  if (o.up && meta) buildUp(s, meta, o.up);
   return moved;
+}
+function buildUp(s, meta, k) {
+  if (!BLD[k]) return;
+  const b = (meta.bld ||= {});
+  if ((b[k] || 0) >= 3) return;
+  b[k] = (b[k] || 0) + 1;
+  s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `${BLD[k].name}修到了${['', '一', '二', '三'][b[k]]}层`, label: '', w: 1.8 });
 }
 // 执事批庶务：照脾气挑
 function stewardPick(s, opts) {
@@ -517,7 +582,9 @@ export function closeChore(s) { s.choreIdx = null; s.revealed = false; }
 
 // 换执事：钱伯，或者名册上的弟子。换人从生手做起；各人攒下的经验记着
 export function stewardList(s, meta, heirs) {
-  return [{ id: 'qian', name: '钱伯', title: '老执事', dao: 'jing', desc: '跟过三代掌门的老账房。' },
+  const base = meta.qianGone ? { id: 'zhou', name: '周账房', title: '账房', dao: 'jing', desc: '钱伯带出来的徒弟，算盘打得没师父响。' }
+    : { id: 'qian', name: '钱伯', title: '老执事', dao: 'jing', desc: '跟过三代掌门的老账房。' };
+  return [base,
     ...roster(s, meta, heirs).map((d) => ({ id: d.id, name: d.name, title: d.title, dao: heirs[d.id]?.dao || 'ren', desc: d.desc }))];
 }
 export function setSteward(s, meta, heirs, id) {
@@ -527,17 +594,17 @@ export function setSteward(s, meta, heirs, id) {
   if (!c) return st;
   const xps = (meta.stewardXp ||= {});
   xps[st.id || 'qian'] = st.xp || 0;
-  s.steward = { id: c.id, name: c.name, dao: c.dao, xp: c.id === 'qian' ? xps.qian || 0 : 0 };
+  s.steward = { id: c.id, name: c.name, dao: c.dao, xp: ['qian', 'zhou'].includes(c.id) ? xps[c.id] || 0 : 0 };
+  s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `${c.name}当了执事`, label: '', w: 0.8 });
   return s.steward;
 }
 // 执事是弟子：走了、死了、接了班，就换回钱伯
 export function checkSteward(s, meta, heirs) {
   const st = s.steward;
-  if (!st || !st.id || st.id === 'qian') return;
-  if (!stewardList(s, meta, heirs).some((x) => x.id === st.id)) {
-    (meta.stewardXp ||= {}).qian ??= 0;
-    s.steward = { ...STEWARD0, xp: meta.stewardXp.qian };
-  }
+  if (!st || !st.id) { s.steward = baseSteward(meta); return; }
+  if (st.id === 'qian' && meta.qianGone) { s.steward = baseSteward(meta); return; }
+  if (['qian', 'zhou'].includes(st.id)) return;
+  if (!stewardList(s, meta, heirs).some((x) => x.id === st.id)) s.steward = baseSteward(meta);
 }
 
 // 打开一件要事
@@ -563,8 +630,14 @@ export function endSeason(s, cards, meta, heirs, rng = Math.random, opts = {}) {
   s.choreIdx = null;
   for (const it of s.desk || []) {
     if (it.done) continue;
+    if (it.k === 'chore' && it.ch.due && it.ch.esc) {
+      it.done = { by: 'steward', label: '压着', res: '执事做不了这个主，只好压着。拖到下一季，事情大了。', moved: {}, held: true };
+      (s.dueNext ||= []).push(it.ch.esc);
+      continue;
+    }
     if (it.k === 'chore') {
       const o = stewardPick(s, it.ch.opts);
+      addFeng(meta, o.dao, 1);
       it.done = { by: 'steward', label: o.label, res: o.res, moved: runChore(s, it.ch, o, meta, heirs) };
     } else if (it.card.id === 'ask') {
       it.done = { by: 'steward', label: '压着', res: '执事不敢替你定闭关的事，帖子压回了案头。', moved: {} };
@@ -578,7 +651,7 @@ export function endSeason(s, cards, meta, heirs, rng = Math.random, opts = {}) {
     }
     s.steward.xp += 1;
   }
-  const gain = Math.max(0, SEASON_X - s.cost) * realm(s).rate;
+  const gain = deskGain(s, meta);
   s.seasonX = apply(s, { x: gain }).x || 0;
   s.phase = 'ledger';
   if (s.over) return s.over;
@@ -657,7 +730,7 @@ function delegate(s, c, rng, meta, heirs) {
   if (c.act) return { label: '今年没空', after: '执事替你回了：掌门今年抽不开身。', moved: {} };
   // 原来两句带记号的（故事链），执事只在这两句里挑，免得链子断掉
   const chain = ['left', 'right'].some((k) => c[k]?.set || c[k]?.unset);
-  const keys = (chain ? ['left', 'right'] : optKeys(c)).filter((k) => { const o = optOf(c, k); return o && !o.end && !o.trial && !o.retreat; });
+  const keys = (chain ? ['left', 'right'] : optKeys(c)).filter((k) => { const o = optOf(c, k); return o && !o.end && !o.trial && !o.retreat && !o.stewOut; });
   const order = STEWARD_ORDER[s.steward?.dao] || STEWARD_ORDER.jing;
   let side = null;
   for (const d of order) { side = keys.find((k) => optOf(c, k).dao === d); if (side) break; }
@@ -674,6 +747,7 @@ function delegate(s, c, rng, meta, heirs) {
   for (const f of [].concat(opt.set || [])) s.flags[f] = true;
   for (const f of [].concat(opt.unset || [])) delete s.flags[f];
   aftermath(s, c, opt, meta, heirs);
+  addFeng(meta, opt.dao, 1);
   return { label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', failed, moved };
 }
 
@@ -724,6 +798,10 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   for (const f of [].concat(opt.set || [])) s.flags[f] = true;
   for (const f of [].concat(opt.unset || [])) delete s.flags[f];
   if (opt.dao && s.dao && opt.dao in s.dao) s.dao[opt.dao] += DAO_W[opt.dao] || 1;
+  if (c.id !== 'ask') addFeng(meta, opt.dao, 1.5);
+  if (opt.stewXp && s.steward) s.steward.xp = Math.max(0, (s.steward.xp || 0) + opt.stewXp);
+  if (opt.stewOut && meta) stewardOut(s, meta);
+  if (opt.up && meta) buildUp(s, meta, opt.up);
   if (c.id !== 'ask') markUsed(s, c);
   const npc0 = npcOf(c);
   if (npc0 && s.seen) s.seen[npc0] = true;
@@ -851,7 +929,7 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   const skill = stewardSkill(s);
   if (!s.trialYear && !s.steady) {
     const rule = (s.relics || []).includes('mengui');
-    const risk = (0.12 + (s.v.m > 70 ? 0.1 : 0) + (s.v.l > 150 ? 0.1 : 0) + (s.retreating ? 0.06 : 0)) * (1 - 0.5 * skill) - (rule ? 0.06 : 0);
+    const risk = (0.12 + (s.v.m > 70 ? 0.1 : 0) + (s.v.l > 150 ? 0.1 : 0) + (s.retreating ? 0.06 : 0)) * (1 - 0.5 * skill) * (1 - 0.12 * bldLv(meta, 'gate')) - (rule ? 0.06 : 0);
     if (rng() < risk) {
       const m = R(rng, MISHAPS);
       apply(s, m.fx);
@@ -862,6 +940,16 @@ export function endYear(s, meta, heirs, rng = Math.random) {
       log.notes.push('这一年你没顾上门里的人，有两个弟子待不住，下山去了。');
     }
   }
+  // 屋子的进项
+  const fl = bldLv(meta, 'field');
+  if (fl) { apply(s, { l: fl }); why.l += `，灵田多收${fl * 10}`; }
+  const dn = bldLv(meta, 'dan');
+  if (dn && rng() < 0.12 * dn) { s.pills = (s.pills || 0) + 1; log.notes.push('丹房今年出了一颗破境丹。'); }
+  // 门风慢慢淡
+  for (const k of Object.keys(meta.feng || {})) meta.feng[k] *= 0.9;
+  // 门史：这一年最要紧的一件
+  const yb = (s.bio || []).filter((b) => b.t === s.turn).sort((a, b) => b.w - a.w)[0];
+  if (yb) chron(s, meta, `${yb.who ? yb.who + '：' : ''}${yb.brief}${yb.label ? `，批“${yb.label}”` : ''}`);
   // 冷落久了的弟子会心寒，心寒透了就下山
   for (const d of roster(s, meta, heirs)) {
     meta.dis[d.id].age += 1;

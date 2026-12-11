@@ -2,7 +2,7 @@ import {
   METERS, REALMS, FIRST_HEIR, HEART_OK, PILL_COST, DAO, DAO_NAME, SEASONS, SEASON_X,
   newMeta, newReign, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore,
   retreat, leaveRetreat, nextTrial, retreatBonus, optKeys, optOf, stewardWord,
-  openChore, closeChore, stewardList, setSteward, STEWARD_DAO, scaled,
+  openChore, closeChore, stewardList, setSteward, STEWARD_DAO, scaled, deskGain, fengOf, FENG_NAME, BLD, bldLv,
   prepState, trialChance, roster, useSense, outcomes, isRisky, candidates, close, year, realm, withAfter,
   fameWord, heartWord, tieWord, topDao, echoOf, RELICS, relicChoices, leaveRelic,
 } from './engine.js';
@@ -98,7 +98,7 @@ import { AFTER, EXTRA } from './content.js';
       const low = (k === 'p' && v <= 10) || (k === 'd' && v <= 25) || (k === 'l' && v <= 5);
       return `<span class="val${low ? ' low' : ''}">${name}<br><b>${SHOW(k, v)}${unit(k)}</b>${word(k, v) ? ` <small>${word(k, v)}</small>` : ''}${d ? ` <i class="${d > 0 ? 'p' : 'n'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</i>` : ''}</span>`;
     }).join('');
-    $('more').innerHTML = `<span>破境丹 ${cn(run.pills)}颗</span>${topDao(run) ? `<span>为人${DAO_NAME[topDao(run)]}</span>` : ''}${(run.relics || []).length ? `<span title="传家之物">传家：${run.relics.map((r) => RELICS[r].name).join('、')}</span>` : ''}<button class="link" data-act="steward">执事${esc(T(run.steward?.name || ''))} · ${stewardWord(run)} ›</button><button class="link" data-act="roster">弟子名册 ›</button>`;
+    $('more').innerHTML = `<span>破境丹 ${cn(run.pills)}颗</span>${topDao(run) ? `<span>为人${DAO_NAME[topDao(run)]}</span>` : ''}${(run.relics || []).length ? `<span title="传家之物">传家：${run.relics.map((r) => RELICS[r].name).join('、')}</span>` : ''}${fengOf(meta) ? `<span>门风${FENG_NAME[fengOf(meta)]}</span>` : ''}<button class="link" data-act="steward">执事${esc(T(run.steward?.name || ''))} · ${stewardWord(run)} ›</button><button class="link" data-act="chron">门史 ›</button><button class="link" data-act="roster">弟子名册 ›</button>`;
   }
 
   // ---------- 各个画面 ----------
@@ -131,7 +131,7 @@ import { AFTER, EXTRA } from './content.js';
   const stew = () => T(run.steward?.name || '执事');
   const CAT = { money: '钱粮', build: '营造', people: '人事', outside: '山外', rule: '门规' };
   // 这一季照现在的批法，能修多少
-  const seasonGain = () => Math.max(0, SEASON_X - run.cost) * realm(run).rate;
+  const seasonGain = () => deskGain(run, meta);
   const gainTxt = (g) => (g >= 1 ? '+' + Math.round(g) : g > 0 ? '+' + g.toFixed(1) : '+0');
 
   // 缘起：伏笔帖写几年前批了什么；接着日常事来的写 cause
@@ -162,9 +162,9 @@ import { AFTER, EXTRA } from './content.js';
     const choreHtml = (it, i) => {
       const ch = it.ch;
       const cls = 'k-' + (CAT[ch.cat] ? ch.cat : 'rule');
-      const tag = CAT[ch.cat] || '庶务';
+      const tag = (CAT[ch.cat] || '庶务') + (ch.isEsc ? ' · 拖大了' : ch.due ? ' · 急' : ch.feng ? ' · 门风' : '');
       if (it.done) return `<div class="tie small done ${cls}"><span class="tg">${tag}</span><span class="tt">${esc(T(ch.text))}</span><span class="mark${it.done.by === 'you' ? '' : ' steward'}">${esc(T(it.done.label))}</span></div>`;
-      return `<button class="tie small ${cls}" data-act="chore" data-i="${i}">
+      return `<button class="tie small ${cls}${ch.due || ch.isEsc ? ' due' : ''}" data-act="chore" data-i="${i}">
         <span class="hd"><span class="tg">${tag}</span><span class="tt">${esc(T(ch.who))}</span></span>
         <span class="hook">${esc(T(ch.text))}</span>
         <span class="n">${ch.opts.length}种批法 ›</span>
@@ -183,7 +183,8 @@ import { AFTER, EXTRA } from './content.js';
     const it = run.desk[run.choreIdx];
     const ch = it.ch;
     const cls = 'k-' + (CAT[ch.cat] ? ch.cat : 'rule');
-    setView(`<p class="sub2">${SEASONS[run.season]} · ${CAT[ch.cat] || '庶务'}</p>
+    const sub = ch.isEsc ? '急件 · 上一季压下的，拖大了' : ch.due ? '急件 · 这一季不批，执事做不了主，事情会拖大' : ch.feng ? `门风${FENG_NAME[ch.feng]}，才有这件事` : '';
+    setView(`<p class="sub2">${SEASONS[run.season]} · ${CAT[ch.cat] || '庶务'}${sub ? ` · <span class="dueline">${sub}</span>` : ''}</p>
       <article class="card enter chorecard ${cls}" id="card">
         <p class="who" id="who"><span class="tg">${CAT[ch.cat] || '庶务'}</span>${esc(T(ch.who))}</p>
         <p class="text">${esc(T(ch.scene || ch.text))}</p>
@@ -228,12 +229,34 @@ import { AFTER, EXTRA } from './content.js';
     }, 420);
   }
 
+  // 门史：门风、屋子、一年一行
+  function openChron() {
+    const f = fengOf(meta);
+    const fe = meta.feng || {};
+    const tot = Object.values(fe).reduce((a, b) => a + b, 0) || 1;
+    const fengHtml = `<p>${f ? `山下都说青崖派<b>${FENG_NAME[f]}</b>。` : '门风还没定下来。'}<span class="dim">　${Object.entries(FENG_NAME).map(([k, n]) => `${n} ${Math.round((fe[k] || 0) / tot * 100)}%`).join('　')}</span></p>
+      <p class="dim">你和执事每批一件事，都往门风里添一笔。门风定了，会有冲着门风来的人和事。</p>`;
+    const bHtml = Object.entries(BLD).map(([k, b]) => { const lv = bldLv(meta, k); return `<p><b>${b.name}</b> ${lv ? ['', '一', '二', '三'][lv] + '层' : '没修'}　<span class="dim">${b.desc}${lv ? '' : '（营造帖里修）'}</span></p>`; }).join('');
+    const rows = (meta.chron || []).slice().reverse();
+    let g = null;
+    const cHtml = rows.length ? rows.slice(0, 200).map((e) => {
+      const head = e.g !== g ? `<p class="yb-h">第${cn(e.g)}代${e.n ? ' · ' + esc(T(e.n)) : ''}</p>` : '';
+      g = e.g;
+      return `${head}<p class="cl"><span class="dim">第${cn(e.y)}年 · ${cn(e.a)}岁</span>　${esc(T(e.t))}</p>`;
+    }).join('') : '<p class="note">过完第一年，门史上就有字了。</p>';
+    $('c-body').innerHTML = `<p class="yb-h">门风</p>${fengHtml}<p class="yb-h">门里的屋子</p>${bHtml}<p class="yb-h">编年</p>${cHtml}`;
+    $('chron').hidden = false;
+    $('c-close').focus({ preventScroll: true });
+  }
+  $('c-close').addEventListener('click', () => { $('chron').hidden = true; });
+  $('chron').addEventListener('click', (e) => { if (e.target.id === 'chron') $('chron').hidden = true; });
+
   // 换执事
   function openSteward() {
     const list = stewardList(run, meta, HEIRS);
     const cur = run.steward?.id || 'qian';
     $('s-list').innerHTML = list.map((c) => `<button class="dis pickst${c.id === cur ? ' on' : ''}" data-act="pickst" data-id="${c.id}">
-        <div class="headline"><span class="nm">${esc(c.name)} <small>${esc(c.title)}</small></span><span class="dim">${c.id === cur ? `现任 · ${stewardWord(run)}` : c.id === 'qian' && meta.stewardXp?.qian ? '老手' : '生手'}</span></div>
+        <div class="headline"><span class="nm">${esc(c.name)} <small>${esc(c.title)}</small></span><span class="dim">${c.id === cur ? `现任 · ${stewardWord(run)}` : (meta.stewardXp?.[c.id] || 0) > 30 ? '办过事' : '生手'}</span></div>
         <div>脾气<b>${esc(STEWARD_DAO[c.dao] || '')}</b></div>
         <p class="ds">${esc(c.desc)}</p>
       </button>`).join('');
@@ -412,6 +435,7 @@ import { AFTER, EXTRA } from './content.js';
     const a = b.dataset.act;
     if (a === 'roster') return openRoster();
     if (a === 'steward') return openSteward();
+    if (a === 'chron') return openChron();
     if (busy) return;
     if (a === 'story') { openStory(run, Number(b.dataset.i)); save(); return render(); }
     if (a === 'chore') { openChore(run, Number(b.dataset.i)); save(); return render(); }

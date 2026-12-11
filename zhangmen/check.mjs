@@ -11,9 +11,9 @@ const dir = fileURLToPath(new URL('.', import.meta.url));
 const KINDS = ['fight', 'talk', 'money', 'people', 'mind'];
 const NAMES = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song' };
 const HEIR_IDS = [...Object.keys(HEIRS), 'outer', 'you'];
-const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', 'heir', 'notHeir', 'act', 'npc', 'dao', 'dis', 'relic'];
+const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', 'heir', 'notHeir', 'act', 'npc', 'dao', 'dis', 'relic', 'stew', 'stewXp', 'feng', 'bld'];
 const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src', 'act', 'hook', 'brief', 'heart', 'cause', 'skip', 'echo', 'world', 'step', 'more'];
-const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe', 'dao', 'go', 'tx', 'pill', 'steady', 'trial', 'seed', 'fate', 'dx', 'retreat'];
+const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe', 'dao', 'go', 'tx', 'pill', 'steady', 'trial', 'seed', 'fate', 'dx', 'retreat', 'stewOut', 'stewXp', 'up'];
 const ACT_KEYS = ['close', 'teach', 'down', 'manage', 'pill', 'trial'];
 const DAOS = ['ren', 'ying', 'jing', 'yin'];
 const len = (t) => [...(t || '')].length;
@@ -203,6 +203,15 @@ if (!only) {
     if (!t.who || !t.text) err(w, '缺 who 或 text');
     if (!['money', 'build', 'people', 'outside', 'rule'].includes(t.cat)) err(w, '缺 cat（money/build/people/outside/rule）');
     if (!t.scene) err(w, '缺 scene');
+    const BLDK = ['dan', 'cang', 'gate', 'field'];
+    if (t.feng && !DAOS.includes(t.feng)) err(w, 'feng 写错了');
+    if (t.bld) for (const [k, r] of Object.entries(t.bld)) if (!BLDK.includes(k) || !Array.isArray(r)) err(w, 'bld 写错了');
+    if (t.lv && (!t.bld || !t.opts.some((o) => o.up))) err(w, '升级帖要有 bld 和一句 up');
+    for (const o of t.opts || []) if (o.up && !BLDK.includes(o.up)) err(w, 'up 写错了');
+    if (t.due) {
+      if (!t.esc || !Array.isArray(t.esc.opts) || t.esc.opts.length < 2) err(w, '急件要有 esc 和两三句批语');
+      for (const o of t.esc?.opts || []) { if (!o.label || !o.res || !DAOS.includes(o.dao)) err(w, 'esc 批语缺 label/res/dao'); checkFx(w, o.fx); }
+    }
     if (!Array.isArray(t.opts) || t.opts.length < 2 || t.opts.length > 3) err(w, '庶务要两三句批语');
     for (const o of t.opts || []) {
       if (!o.label || !o.res) err(w, '批语缺 label 或 res');

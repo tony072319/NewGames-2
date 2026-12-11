@@ -316,3 +316,8 @@ button.tie:hover, button.tie:focus-visible { outline: 2px solid var(--gold); out
 .pickst { display: block; width: 100%; text-align: left; background: none; color: inherit; font: inherit; cursor: pointer; }
 .pickst.on { outline: 1px solid var(--gold); }
 .pickst b { font-weight: 400; color: var(--gold); margin-left: 6px; }
+.tie.due .tg { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--seal); }
+.dueline { color: var(--down); }
+.chron p { margin: 4px 0; font-size: 14px; line-height: 1.6; }
+.chron b { font-weight: 400; color: var(--gold); }
+.chron .cl { font: 15px/1.6 var(--f-say); }

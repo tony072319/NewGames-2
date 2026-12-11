@@ -61,6 +61,7 @@ for (let reign = 0; reign < 3; reign++) {
           await page.locator('[data-act=pickst]').last().click();
           if (!(await page.isHidden('#steward'))) throw new Error('换执事后名单没合上');
         }
+        if (years === 4 && !taken.has('chron')) { await page.locator('#more [data-act=chron]').click(); await once('chron'); await page.click('#c-close'); }
         if (years === 3 && !taken.has('roster')) { await page.click('[data-act=roster]'); await once('roster'); await page.click('#r-close'); }
         await page.click('#endseason');
         seasons++;
