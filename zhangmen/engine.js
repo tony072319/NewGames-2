@@ -53,7 +53,7 @@ export const TEACH_X = 7; // 太平年照旧讲道，弟子长的修为（再乘
 export const PILL_COST = 20; // 两百灵石一炉
 export const BUSY = 0.35; // 一年里事多（春夏秋三张）的机会；有急事必定事多
 export const QUIET = 0.5; // 事少的年份里，干脆一晃而过的机会
-export const XMULT = 1.3; // 帖子上的修为（闭关）再乘这个
+export const XMULT = 1.45; // 帖子上的修为（闭关）再乘这个
 export const QUIET_CLOSE = 12; // 太平年照旧闭关的修为
 export const LOOSE = 0.12; // 没人管的一年，弟子下山的机会
 export const DELEGATE_ODDS = 0.12; // 执事办事，比你亲自批更容易砸
@@ -300,7 +300,7 @@ function scaled(s, fx) {
   return out;
 }
 export function effects(s, side) {
-  return scaled(s, s.card[side].fx);
+  return scaled(s, optOf(s.card, side).fx);
 }
 const lean = (v, mid, span = mid) => clamp((v - mid) / span, -1, 1);
 // 渡劫时每道劫各看一样准备
@@ -324,7 +324,7 @@ export function odds(s, opt) {
 export const isRisky = (opt) => !!opt.fail && (opt.fail.odds ?? BASE_ODDS) < RISKY_BELOW;
 const failFx = (s, opt) => Object.fromEntries(Object.entries(scaled(s, opt.fail.fx)).map(([k, v]) => [k, Math.round(v * FAIL_SCALE)]));
 export function outcomes(s, side) {
-  const opt = s.card[side];
+  const opt = optOf(s.card, side);
   return { ok: scaled(s, opt.fx), bad: opt.fail ? failFx(s, opt) : null, odds: odds(s, opt) };
 }
 
@@ -615,7 +615,9 @@ const short = (who) => String(who || '').split(' · ')[0];
 function delegate(s, c, rng, meta, heirs) {
   markUsed(s, c);
   if (c.act) return { label: '今年没空', after: '执事替你回了：掌门今年抽不开身。', moved: {} };
-  const keys = optKeys(c).filter((k) => { const o = optOf(c, k); return o && !o.end && !o.trial && !o.retreat; });
+  // 原来两句带记号的（故事链），执事只在这两句里挑，免得链子断掉
+  const chain = ['left', 'right'].some((k) => c[k]?.set || c[k]?.unset);
+  const keys = (chain ? ['left', 'right'] : optKeys(c)).filter((k) => { const o = optOf(c, k); return o && !o.end && !o.trial && !o.retreat; });
   const order = STEWARD_ORDER[s.steward?.dao] || STEWARD_ORDER.jing;
   let side = null;
   for (const d of order) { side = keys.find((k) => optOf(c, k).dao === d); if (side) break; }
