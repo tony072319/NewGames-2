@@ -194,3 +194,8 @@ node zhangmen/check.mjs zhangmen/more/你的文件.json
 卡（more/*.json）：
 - `req.stew: ["qian"]`：现任执事是谁（qian 钱伯、zhou 周账房、弟子 id）；`req.stewXp: [">", 40]`：执事经验；`req.feng`、`req.bld` 同上。
 - 选项 `stewOut: true`：执事卸任（钱伯是告老，以后默认执事换成周账房）；`stewXp: n`：执事经验加减；`up: 'dan'`：修一层屋子。
+
+## 第七轮：执事威望、伏笔检查
+- 卡上 `req.stewPow: [">", 60]`：执事威望。选项 `stewPow: -30`：威望加减。交给执事的事越多威望越高，你亲手批的多就降，每年也淡一点。威望 55 以上，执事会不等你过目先批一部分庶务；会传给下一任掌门；弟子执事威望 40 以上会排进接班人选。
+- 卡上 `req.ago: 15`：req.has 里的 c_ 记号要设下至少这么多年才出（跨代的后续用它，比 gens 准）。
+- 写完跑 `node links.mjs`：查记号有没有人设、有没有人接，伏笔有没有回响。四项都应是 0。

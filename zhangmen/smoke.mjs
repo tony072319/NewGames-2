@@ -36,6 +36,7 @@ let years = 0, cards = 0, chores = 0, seasons = 0, outs = 0, senses = 0;
 for (let reign = 0; reign < 3; reign++) {
   for (let step = 0; await page.isHidden('#end'); step++) {
     if (step > 20000) throw new Error('一直没死');
+    if (step % 300 === 0) console.log('代', reign, '步', step, '年', years, await page.textContent('.sub2').catch(() => ''));
     if (await has('.opt')) {
       const isChore = await has('.chorecard');
       await once(isChore ? 'chorecard' : 'card');

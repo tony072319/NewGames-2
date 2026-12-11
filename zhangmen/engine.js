@@ -204,6 +204,8 @@ export function eligible(card, s, meta = {}, inTrial = false) {
   }
   const q = card.req || {};
   if (q.has && !q.has.every((f) => s.flags[f])) return false;
+  // ago：req.has 里的记号要设下至少这么多年，才出
+  if (q.ago && !(q.has || []).every((f) => absYear(s) - (s.seeds?.['@' + f]?.at ?? -1e9) >= q.ago)) return false;
   if (q.not && q.not.some((f) => s.flags[f])) return false;
   if (q.year && year(s) < q.year) return false;
   if (q.realm && s.realm < q.realm) return false;
@@ -222,6 +224,7 @@ export function eligible(card, s, meta = {}, inTrial = false) {
   if (q.gens && (meta.gens || 0) < q.gens) return false;
   if (q.stew && !q.stew.includes(s.steward?.id || 'qian')) return false;
   if (q.stewXp && !cmp(s.steward?.xp || 0, q.stewXp)) return false;
+  if (q.stewPow && !cmp(stewPow(s), q.stewPow)) return false;
   if (q.feng && fengOf(meta) !== q.feng) return false;
   if (q.bld && !Object.entries(q.bld).every(([k, r]) => cmp(bldLv(meta, k), r))) return false;
   if (q.fresh && (meta.gens || 0) > 0) return false;
@@ -415,6 +418,10 @@ export function stewardOut(s, meta) {
   else if (st.id && st.id !== 'zhou') meta.stewardXp[st.id] = st.xp || 0;
   s.steward = baseSteward(meta);
 }
+// 执事的威望：交给他的事越多越高，你亲手批的多就降。高了会先替你批，弟子执事会成接班人选
+export const stewPow = (s) => s.steward?.pow || 0;
+export const powWord = (s) => { const p = stewPow(s); return p < 20 ? '' : p < 45 ? '有些威望' : p < 65 ? '门里都听他的' : '大权在握'; };
+const bumpPow = (s, n) => { if (s.steward) s.steward.pow = clamp((s.steward.pow || 0) + n, 0, 100); };
 export const STEWARD_DAO = { jing: '精明：省灵石，也凉人心', ren: '仁厚：肯花钱，人心暖', ying: '强硬：立威，也树敌', yin: '避世：少生事，也少进项' };
 const STEWARD_ORDER = { jing: ['jing', 'yin', 'ying', 'ren'], ren: ['ren', 'yin', 'jing', 'ying'], ying: ['ying', 'jing', 'ren', 'yin'], yin: ['yin', 'jing', 'ren', 'ying'] };
 export const stewardSkill = (s) => Math.min(1, (s.steward?.xp || 0) / 150);
@@ -492,7 +499,16 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
   }
   for (const ch of (s.dueNext || []).splice(0)) items.push({ k: 'chore', ch, done: null });
   const n = Math.max(3, 6 + Math.floor(rng() * 3) - items.length);
-  for (const ch of pickChores(s, meta, heirs, rng, chores, n)) items.push({ k: 'chore', ch, done: null });
+  const pre = stewPow(s) >= 55 ? Math.min(0.5, (stewPow(s) - 45) / 80) : 0;
+  for (const ch of pickChores(s, meta, heirs, rng, chores, n)) {
+    const it = { k: 'chore', ch, done: null };
+    if (pre && !ch.due && !ch.isEsc && !ch.id.startsWith('recruit') && rng() < pre) {
+      const o = stewardPick(s, ch.opts);
+      it.done = { by: 'steward', pre: true, label: o.label, res: o.res, moved: runChore(s, ch, o, meta, heirs) };
+      addFeng(meta, o.dao, 1);
+    }
+    items.push(it);
+  }
   s.desk = items;
   return s;
 }
@@ -601,7 +617,9 @@ export function setSteward(s, meta, heirs, id) {
   if (!c) return st;
   const xps = (meta.stewardXp ||= {});
   xps[st.id || 'qian'] = st.xp || 0;
-  s.steward = { id: c.id, name: c.name, dao: c.dao, xp: ['qian', 'zhou'].includes(c.id) ? xps[c.id] || 0 : 0 };
+  // 撤下一个大权在握的弟子执事，他心里不痛快
+  if (stewPow(s) >= 45 && st.id && !['qian', 'zhou'].includes(st.id) && s.aff) s.aff[st.id] = clamp((s.aff[st.id] || 0) - 1, -4, 4);
+  s.steward = { id: c.id, name: c.name, dao: c.dao, xp: ['qian', 'zhou'].includes(c.id) ? xps[c.id] || 0 : 0, pow: 0 };
   s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `${c.name}当了执事`, label: '', w: 0.8 });
   return s.steward;
 }
@@ -658,6 +676,7 @@ export function endSeason(s, cards, meta, heirs, rng = Math.random, opts = {}) {
     }
     s.steward.xp += 1;
   }
+  for (const it of s.desk || []) bumpPow(s, it.done?.by === 'you' ? -0.4 : 0.3);
   const gain = deskGain(s, meta);
   s.seasonX = apply(s, { x: gain }).x || 0;
   s.phase = 'ledger';
@@ -751,7 +770,7 @@ function delegate(s, c, rng, meta, heirs) {
   // 执事办事，修为和道心都长不到你身上
   const { x: _x, d: _d, ...fx } = failed ? failFx(s, opt) : scaled(s, opt.fx);
   const moved = apply(s, fx);
-  for (const f of [].concat(opt.set || [])) s.flags[f] = true;
+  for (const f of [].concat(opt.set || [])) { s.flags[f] = true; if (s.seeds && f.startsWith('c_')) s.seeds['@' + f] = { at: absYear(s) }; }
   for (const f of [].concat(opt.unset || [])) delete s.flags[f];
   aftermath(s, c, opt, meta, heirs);
   addFeng(meta, opt.dao, 1);
@@ -802,11 +821,12 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   const failed = !!opt.fail && rng() >= odds(s, opt);
   const moved = apply(s, failed ? failFx(s, opt) : scaled(s, opt.fx));
   for (const [who, n] of Object.entries(opt.aff || {})) s.aff[who] = clamp((s.aff[who] || 0) + n, -4, 4);
-  for (const f of [].concat(opt.set || [])) s.flags[f] = true;
+  for (const f of [].concat(opt.set || [])) { s.flags[f] = true; if (s.seeds && f.startsWith('c_')) s.seeds['@' + f] = { at: absYear(s) }; }
   for (const f of [].concat(opt.unset || [])) delete s.flags[f];
   if (opt.dao && s.dao && opt.dao in s.dao) s.dao[opt.dao] += DAO_W[opt.dao] || 1;
   if (c.id !== 'ask') addFeng(meta, opt.dao, 1.5);
   if (opt.stewXp && s.steward) s.steward.xp = Math.max(0, (s.steward.xp || 0) + opt.stewXp);
+  if (opt.stewPow) bumpPow(s, opt.stewPow);
   if (opt.stewOut && meta) stewardOut(s, meta);
   if (opt.up && meta) buildUp(s, meta, opt.up);
   if (c.id !== 'ask') markUsed(s, c);
@@ -952,6 +972,7 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   if (fl) { apply(s, { l: fl }); why.l += `，灵田多收${fl * 10}`; }
   const dn = bldLv(meta, 'dan');
   if (dn && rng() < 0.12 * dn) { s.pills = (s.pills || 0) + 1; log.notes.push('丹房今年出了一颗破境丹。'); }
+  bumpPow(s, -1);
   // 门风慢慢淡
   for (const k of Object.keys(meta.feng || {})) meta.feng[k] *= 0.9;
   // 门史：这一年最要紧的一件
@@ -1029,7 +1050,14 @@ export function candidates(s, meta, heirs, outer, rng = Math.random) {
     const h = heirs[d.id];
     return { id: d.id, dao: h.dao, name: d.name, title: d.title, desc: d.desc, age: d.age, realm: d.realm, x: d.x, fx: { ...h.fx, d: (h.fx.d || 0) + clamp(d.tie * 3, -9, 9) }, aff: d.tie };
   });
-  list.sort((a, b) => b.aff - a.aff || b.realm - a.realm || b.x - a.x);
+  // 当了多年执事、门里都听他的弟子，自然是接班人选
+  const st = s.steward;
+  for (const d of list) if (st && st.id === d.id && (st.pow || 0) >= 40) {
+    d.stew = true;
+    d.desc = `当了多年执事，门里都听${d.name}的。` + d.desc;
+    d.fx = { ...d.fx, p: (d.fx.p || 0) + 4, l: (d.fx.l || 0) + 6 };
+  }
+  list.sort((a, b) => (b.stew ? 1 : 0) - (a.stew ? 1 : 0) || b.aff - a.aff || b.realm - a.realm || b.x - a.x);
   list.splice(3);
   const r = (n) => Math.floor(rng() * n);
   const t = outer.traits[r(outer.traits.length)];

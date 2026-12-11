@@ -2,7 +2,7 @@ import {
   METERS, REALMS, FIRST_HEIR, HEART_OK, PILL_COST, DAO, DAO_NAME, SEASONS, SEASON_X,
   newMeta, newReign, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore,
   retreat, leaveRetreat, nextTrial, retreatBonus, optKeys, optOf, stewardWord,
-  openChore, closeChore, stewardList, setSteward, STEWARD_DAO, scaled, deskGain, fengOf, FENG_NAME, BLD, bldLv,
+  openChore, closeChore, stewardList, setSteward, STEWARD_DAO, scaled, deskGain, fengOf, FENG_NAME, BLD, bldLv, powWord,
   prepState, trialChance, roster, useSense, outcomes, isRisky, candidates, close, year, realm, withAfter,
   fameWord, heartWord, tieWord, topDao, echoOf, RELICS, relicChoices, leaveRelic,
 } from './engine.js';
@@ -98,7 +98,7 @@ import { AFTER, EXTRA } from './content.js';
       const low = (k === 'p' && v <= 10) || (k === 'd' && v <= 25) || (k === 'l' && v <= 5);
       return `<span class="val${low ? ' low' : ''}">${name}<br><b>${SHOW(k, v)}${unit(k)}</b>${word(k, v) ? ` <small>${word(k, v)}</small>` : ''}${d ? ` <i class="${d > 0 ? 'p' : 'n'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</i>` : ''}</span>`;
     }).join('');
-    $('more').innerHTML = `<span>破境丹 ${cn(run.pills)}颗</span>${topDao(run) ? `<span>为人${DAO_NAME[topDao(run)]}</span>` : ''}${(run.relics || []).length ? `<span title="传家之物">传家：${run.relics.map((r) => RELICS[r].name).join('、')}</span>` : ''}${fengOf(meta) ? `<span>门风${FENG_NAME[fengOf(meta)]}</span>` : ''}<button class="link" data-act="steward">执事${esc(T(run.steward?.name || ''))} · ${stewardWord(run)} ›</button><button class="link" data-act="chron">门史 ›</button><button class="link" data-act="roster">弟子名册 ›</button>`;
+    $('more').innerHTML = `<span>破境丹 ${cn(run.pills)}颗</span>${topDao(run) ? `<span>为人${DAO_NAME[topDao(run)]}</span>` : ''}${(run.relics || []).length ? `<span title="传家之物">传家：${run.relics.map((r) => RELICS[r].name).join('、')}</span>` : ''}${fengOf(meta) ? `<span>门风${FENG_NAME[fengOf(meta)]}</span>` : ''}<button class="link" data-act="steward">执事${esc(T(run.steward?.name || ''))} · ${stewardWord(run)}${powWord(run) ? ' · ' + powWord(run) : ''} ›</button><button class="link" data-act="chron">门史 ›</button><button class="link" data-act="roster">弟子名册 ›</button>`;
   }
 
   // ---------- 各个画面 ----------
@@ -174,6 +174,7 @@ import { AFTER, EXTRA } from './content.js';
     setView(`<p class="sub2">${SEASONS[run.season]} · 案头 · 已批 ${done} / ${items.length}<span class="gain">本季修为 ${gainTxt(g)}</span></p>
       <div class="desk">${items.map((it, i) => (it.k === 'story' ? storyHtml(it, i) : '')).join('')}</div>
       <div class="desk chores">${items.map((it, i) => (it.k === 'chore' ? choreHtml(it, i) : '')).join('')}</div>
+      ${items.some((it) => it.done?.pre) ? `<p class="note warn">执事${esc(stew())}${powWord(run)}，有${cn(items.filter((it) => it.done?.pre).length)}件庶务没等你过目，就先批了。亲手批的越多，他的威望越低。</p>` : ''}
       <p class="note">亲手批一件，就少修炼一分。交给执事的，省下的工夫都变成修为；执事也越办越熟，你闭关时门里更稳。可他照自己的脾气办。眼下的执事是${esc(T(st.name || ''))}，${esc(STEWARD_DAO[st.dao] || '')}。<button class="link" data-act="steward">换执事 ›</button></p>`,
     `<button class="go wide" id="endseason" data-act="endseason">${left ? `其余交执事${esc(stew())} · 修为 ${gainTxt(g)}` : `这一季批完 · 修为 ${gainTxt(g)}`}</button>`);
   }
@@ -370,7 +371,7 @@ import { AFTER, EXTRA } from './content.js';
       const d = it.done || {};
       const who = it.k === 'story' ? short(it.card.who) : T(it.ch.who);
       const what = it.k === 'story' ? T(it.card.brief || firstLine(it.card.text)) : T(it.ch.text);
-      const by = d.by === 'you' ? '你批' : `${stew()}批`;
+      const by = d.by === 'you' ? '你批' : d.pre ? `${stew()}先批了` : `${stew()}批`;
       const res = d.res ? (it.k === 'story' ? firstLine(d.res) : T(d.res)) : '';
       return `<div class="lrow${d.by === 'you' ? ' mine' : ''}"><p class="lw">${esc(who)}<span>　${esc(what)}</span></p>
         <p class="lr"><b>${by}：${esc(T(d.label || ''))}</b>${d.failed ? '，没办好' : ''}　${esc(res)} ${fxHtml(d.moved)}</p></div>`;
