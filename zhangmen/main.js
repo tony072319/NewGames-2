@@ -1,14 +1,15 @@
 import {
-  METERS, REALMS, FIRST_HEIR, ACTS, PASSIVE, HEART_OK, PILL_COST, DAO, DAO_NAME,
-  newMeta, newReign, choose, startYear, advance, nextYear, pickPair, prepState, trialChance,
-  goalOptions, setGoals, roster, useSense, outcomes, isRisky, candidates, close, year, realm, withAfter,
-  fameWord, heartWord, tieWord, seasonName, topDao, echoOf, RELICS, relicChoices, leaveRelic,
+  METERS, REALMS, FIRST_HEIR, HEART_OK, PILL_COST, DAO, DAO_NAME, SEASONS, SEASON_X,
+  newMeta, newReign, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore,
+  retreat, leaveRetreat, nextTrial, retreatBonus, optKeys, optOf, stewardWord,
+  prepState, trialChance, roster, useSense, outcomes, isRisky, candidates, close, year, realm, withAfter,
+  fameWord, heartWord, tieWord, topDao, echoOf, RELICS, relicChoices, leaveRelic,
 } from './engine.js';
 import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 
 {
-  const KEY = 'zhangmen.v6';
+  const KEY = 'zhangmen.v7';
   const $ = (id) => document.getElementById(id);
   const DECK = withAfter([...CARDS, ...EXTRA], AFTER);
   const NAME = Object.fromEntries(METERS.map((m) => [m.key, m.name]));
@@ -25,7 +26,6 @@ import { AFTER, EXTRA } from './content.js';
   let run = null;
   let armed = null;
   let busy = false;
-  let goalPick = [];
 
   const cn = (n) => {
     const d = '零一二三四五六七八九';
@@ -82,8 +82,8 @@ import { AFTER, EXTRA } from './content.js';
   function drawTop(before) {
     const R = realm(run);
     $('reign').textContent = `${genName(run.gen)}${run.heir.name ? ' ' + run.heir.name : ''} · 在位第${cn(year(run))}年`;
-    const now = run.phase === 'winter' || run.quiet ? 3 : Math.min(run.season, 2);
-    $('when').innerHTML = ['春', '夏', '秋', '冬'].map((n, i) => `<span class="sz${i === now ? ' on' : i < now ? ' past' : ''}">${n}</span>`).join('');
+    const now = run.season;
+    $('when').innerHTML = SEASONS.map((n, i) => `<span class="sz${i === now ? ' on' : i < now ? ' past' : ''}">${n}</span>`).join('');
     $('realm').textContent = `${R.name} · 修为 ${Math.floor(run.x)}/100`;
     $('age').textContent = `${cn(run.age)}岁 · 寿${cn(R.life)}`;
     $('age').classList.toggle('late', R.life - run.age <= 6);
@@ -97,7 +97,7 @@ import { AFTER, EXTRA } from './content.js';
       const low = (k === 'p' && v <= 10) || (k === 'd' && v <= 25) || (k === 'l' && v <= 5);
       return `<span class="val${low ? ' low' : ''}">${name}<br><b>${SHOW(k, v)}${unit(k)}</b>${word(k, v) ? ` <small>${word(k, v)}</small>` : ''}${d ? ` <i class="${d > 0 ? 'p' : 'n'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</i>` : ''}</span>`;
     }).join('');
-    $('more').innerHTML = `<span>破境丹 ${cn(run.pills)}颗</span>${topDao(run) ? `<span>为人${DAO_NAME[topDao(run)]}</span>` : ''}${(run.relics || []).length ? `<span title="传家之物">传家：${run.relics.map((r) => RELICS[r].name).join('、')}</span>` : ''}<button class="link" data-act="roster">弟子名册 ›</button>`;
+    $('more').innerHTML = `<span>破境丹 ${cn(run.pills)}颗</span>${topDao(run) ? `<span>为人${DAO_NAME[topDao(run)]}</span>` : ''}${(run.relics || []).length ? `<span title="传家之物">传家：${run.relics.map((r) => RELICS[r].name).join('、')}</span>` : ''}<span>执事${esc(T(run.steward?.name || ''))} · ${stewardWord(run)}</span><button class="link" data-act="roster">弟子名册 ›</button>`;
   }
 
   // ---------- 各个画面 ----------
@@ -112,66 +112,24 @@ import { AFTER, EXTRA } from './content.js';
   };
 
   function render(before) {
-    if (run.over && !run.last && run.phase !== 'winter') return finish();
+    if (run.over && !run.last && !['ledger', 'out'].includes(run.phase)) return finish();
     show('play');
     drawTop(before);
-    if (run.phase === 'goals') return viewGoals();
-    if (run.quiet) return viewQuiet();
-    if (run.phase === 'winter') return viewWinter();
-    if (run.pair) return viewPair();
+    if (run.phase === 'out') return viewOut();
     if (run.card) return viewCard();
     if (run.last) return viewResult();
+    if (run.phase === 'ledger') return viewLedger();
+    if (run.phase === 'trial') { nextTrial(run, DECK, meta, rng); save(); return viewCard(); }
+    if (run.phase === 'desk' && run.desk?.length) return viewDesk();
     startYear(run, DECK, meta, HEIRS, rng);
     save();
     return render();
   }
-
-  // 上任：定这一代的目标
-  function viewGoals() {
-    const opts = goalOptions(run, meta, HEIRS);
-    const need = Math.min(2, opts.length);
-    goalPick = goalPick.filter((i) => i < opts.length);
-    const prev = meta.history[meta.history.length - 1];
-    const head = prev
-      ? `<p class="sub2">前任${ENDINGS[prev.end]?.title || ''} · 在位${cn(prev.years)}年 · ${REALMS[prev.realm].name}</p>
-         <div class="box"><span class="tag">师父留下的</span><div class="trio"><span>灵石 <b>${run.v.l * 10}</b></span><span>弟子 <b>${run.v.p} 人</b></span><span>名声 <b>${run.v.m}</b></span></div></div>`
-      : `<p class="sub2">老掌门把青崖派交到你手里：一座旧山门，几十个弟子，一间不太满的库房。</p>`;
-    setView(`${head}
-      <h2 class="h">这一代，你想做成哪两件事</h2>
-      <div class="choices">${opts.map((g, i) => `<button class="choice${goalPick.includes(i) ? ' on' : ''}" data-act="goal" data-i="${i}"><span class="nm">${esc(g.name)}${goalPick.includes(i) ? '<em>已选</em>' : ''}</span><span class="ds">${esc(g.desc)}</span></button>`).join('')}</div>
-      <p class="note">做成了，道心和名声都长一截，也记进你的生平。没做成，不罚。</p>`,
-    `<button class="go wide" data-act="goals" ${goalPick.length === need ? '' : 'disabled'}>定下了</button>`);
-  }
-
-  // 太平年：一晃几年
-  function viewQuiet() {
-    const q = run.quiet;
-    const acts = [...new Set(q.acts)].map((a) => ACTS[a]).join('、');
-    const row = (k) => {
-      const s0 = SHOW(k, q.before[k]), s1 = SHOW(k, q.after[k]);
-      return s0 === s1 ? '' : `<span>${NAME[k]} ${s0} → <b class="${s1 > s0 ? 'p' : 'n'}">${s1}</b></span>`;
-    };
-    setView(`<article class="card quiet enter" id="card">
-        <p class="who">一晃${cn(q.years)}年</p>
-        <p class="text">山上太平。这${cn(q.years)}年你照旧${esc(acts)}，帖子都是些寻常事，执事随手就批了。${cn(q.before.age)}岁到${cn(q.after.age)}岁，像是一眨眼。</p>
-        <p class="trio small">${['x', 'l', 'p', 'm', 'd'].map(row).join('')}</p>
-        ${q.notes.length ? `<div class="notes">${q.notes.slice(-4).map((n) => `<p>${esc(T(n))}</p>`).join('')}</div>` : ''}
-      </article>`,
-    `<button class="go wide" data-act="unquiet">这一年，又有人来了</button>`);
-    enter();
-  }
-
-  // 两张帖子挑一张
-  function viewPair() {
-    const season = seasonName(run.season);
-    setView(`<p class="sub2">${season} · 案头递来两张帖子。你亲自批一张，另一张交给执事</p>
-      <div class="pair">${run.pair.map((c, i) => `<button class="mini" data-act="pick" data-i="${i}">
-        <span class="who">${esc(T(c.who))}</span>
-        <span class="hook">“${esc(T(c.hook || firstLine(c.text)))}”</span>
-        ${causeHtml(c)}
-      </button>`).join('')}</div>`, '');
-  }
-  const firstLine = (t) => { const m = T(t).match(/^[^。！？]+[。！？]?/); const x = m ? m[0] : T(t); return x.length > 22 ? x.slice(0, 21) + '…' : x; };
+  const firstLine = (t) => { const m = T(t).match(/^[^。！？]+[。！？]?/); const x = m ? m[0] : T(t); return x.length > 30 ? x.slice(0, 29) + '…' : x; };
+  const stew = () => T(run.steward?.name || '执事');
+  // 这一季照现在的批法，能修多少
+  const seasonGain = () => Math.max(0, SEASON_X - run.cost) * realm(run).rate;
+  const gainTxt = (g) => (g >= 1 ? '+' + Math.round(g) : g > 0 ? '+' + g.toFixed(1) : '+0');
 
   // 缘起：伏笔帖写几年前批了什么；接着日常事来的写 cause
   function causeHtml(c, cls = 'cause') {
@@ -180,7 +138,38 @@ import { AFTER, EXTRA } from './content.js';
     if (c.world) return `<span class="${cls} big">江湖大事</span>`;
     return c.cause ? `<span class="${cls}">缘起：${esc(T(c.cause))}</span>` : '';
   }
-  // 一张帖子
+
+  // ---------- 案头 ----------
+  function viewDesk() {
+    const items = run.desk;
+    const done = items.filter((it) => it.done).length;
+    const left = items.length - done;
+    const g = seasonGain();
+    const storyHtml = (it, i) => {
+      const c = it.card;
+      const tag = c.id === 'ask' ? '修为满了' : c.world ? '江湖大事' : '要事';
+      if (it.done) return `<div class="tie done"><span class="tg">${tag}</span><span class="tt">${esc(T(c.brief || short(c.who)))}</span><span class="mark">${esc(T(it.done.label))}</span></div>`;
+      return `<button class="tie" data-act="story" data-i="${i}">
+        <span class="hd"><span class="tg">${tag}</span><span class="tt">${esc(T(c.who))}</span></span>
+        ${causeHtml(c)}
+        <span class="hook">${esc(T(c.hook ? '“' + c.hook + '”' : firstLine(c.text)))}</span>
+        <span class="n">${optKeys(c).length}种批法 ›</span>
+      </button>`;
+    };
+    const choreHtml = (it, i) => {
+      const ch = it.ch;
+      if (it.done) return `<div class="chore done"><span class="tx"><b>${esc(T(ch.who))}</b>　${esc(T(ch.text))}</span><span class="mark">${esc(T(it.done.label))}</span></div>`;
+      return `<div class="chore"><span class="tx"><b>${esc(T(ch.who))}</b>　${esc(T(ch.text))}</span>
+        <span class="cops">${ch.opts.map((o, k) => `<button class="cop" data-act="chore" data-i="${i}" data-k="${k}">${esc(T(o.label))}</button>`).join('')}</span></div>`;
+    };
+    setView(`<p class="sub2">${SEASONS[run.season]} · 案头 · 已批 ${done} / ${items.length}<span class="gain">本季修为 ${gainTxt(g)}</span></p>
+      <div class="desk">${items.map((it, i) => (it.k === 'story' ? storyHtml(it, i) : '')).join('')}</div>
+      <div class="chores">${items.map((it, i) => (it.k === 'chore' ? choreHtml(it, i) : '')).join('')}</div>
+      <p class="note">亲手批一件，就少修炼一分。交给执事的，省下的工夫都变成修为；执事也越办越熟，你闭关时门里更稳。可他照自己的脾气办：${esc(stew())}精明，省灵石，也寒人心。</p>`,
+    `<button class="go wide" id="endseason" data-act="endseason">${left ? `其余交${esc(stew())} · 修为 ${gainTxt(g)}` : `这一季批完 · 修为 ${gainTxt(g)}`}</button>`);
+  }
+
+  // 一张帖子（要事、渡劫）
   function prepHtml() {
     const p = prepState(run, meta, HEIRS);
     const li = (ok, t) => `<p><b class="${ok ? 'ok' : 'no'}">${ok ? '成' : '缺'}</b>${t}</p>`;
@@ -188,7 +177,7 @@ import { AFTER, EXTRA } from './content.js';
       ${li(p.heart, `道心 ${run.v.d}，心魔那关要${HEART_OK}以上才稳`)}
       ${li(p.pill, p.pill ? `破境丹${cn(run.pills)}颗，天雷那关用得上` : `没有破境丹，天雷那关凶险（一炉${PILL_COST * 10}灵石）`)}
       ${li(p.guard, p.guard ? `${esc(p.guardName)}护法，外魔那关有人挡` : '没有亲近的弟子护法，外魔那关没人挡')}
-      <p class="dim">掌门心里有数：${PCT(trialChance(run, p))}。寿元还剩${cn(realm(run).life - run.age)}年。</p>
+      <p class="dim">闭三年${PCT(trialChance(run, p))}，七年${PCT(trialChance(run, p, retreatBonus(7)))}，十五年${PCT(trialChance(run, p, retreatBonus(15)))}。寿元还剩${cn(realm(run).life - run.age)}年。</p>
     </div>`;
   }
   function senseHtml(side) {
@@ -199,36 +188,35 @@ import { AFTER, EXTRA } from './content.js';
   function viewCard() {
     const c = run.card;
     const trial = c.trial !== undefined;
-    const dg = run.delegated;
+    const keys = optKeys(c);
     const top = trial
       ? `<p class="sub2">渡劫 · 第${cn(c.trial + 1)}道劫（已过${cn(run.trial.safe)}道，过两道就成）</p>`
-      : `<p class="sub2">${seasonName(run.season)}${c.world ? ' · 江湖大事' : ''}${dg ? ` · ${esc(dg.short)}那张交给了执事` : ''}</p>`;
-    const opt = (side, id) => {
-      const o = c[side];
-      return `<button id="${id}" class="opt" data-act="opt" data-side="${side}"><span class="lab">${esc(T(o.label))}${isRisky(o) ? '<span class="risk">险</span>' : ''}</span>${run.revealed ? `<span class="fx">${senseHtml(side)}</span>` : ''}</button>`;
+      : `<p class="sub2">${SEASONS[run.season]} · ${c.world ? '江湖大事' : '要事'}</p>`;
+    const opt = (k) => {
+      const o = optOf(c, k);
+      return `<button id="opt-${k}" class="opt" data-act="opt" data-side="${k}"><span class="lab">${esc(T(o.label))}${isRisky(o) ? '<span class="risk">险</span>' : ''}</span>${run.revealed ? `<span class="fx">${senseHtml(k)}</span>` : ''}</button>`;
     };
     setView(`${top}
       <article class="card enter${trial ? ' trial' : ''}" id="card">
         <p class="who" id="who">${esc(T(c.who))}</p>
         ${causeHtml(c)}
         <p class="text">${esc(T(c.text))}</p>
-        ${c.act === 'trial' ? prepHtml() : ''}
+        ${c.id === 'ask' ? prepHtml() : ''}
         ${run.revealed && c.heart ? `<p class="heart">神识一扫：${esc(T(c.heart))}</p>` : ''}
         <p class="pi" id="pi"></p>
         <span class="stamp" id="stamp" aria-hidden="true"><b>青崖</b><b>掌门</b></span>
       </article>`,
-    `<nav class="opts">${opt('left', 'optL')}${opt('right', 'optR')}</nav>
-     <div class="tools"><button id="sense" class="tool" data-act="sense" ${run.sense <= 0 || run.revealed ? 'disabled' : ''}>神识 <b>${run.sense}</b></button><span class="hint" id="hint">${trial ? '三道劫过两道就成' : '选一句批语'}</span><button id="seal" class="tool seal-btn" data-act="seal" disabled>落印</button></div>`);
+    `<nav class="opts${keys.length > 2 ? ' many' : ''}">${keys.map(opt).join('')}</nav>
+     <div class="tools">${trial ? '' : '<button class="tool" data-act="back">放回案头</button>'}<button id="sense" class="tool" data-act="sense" ${run.sense <= 0 || run.revealed ? 'disabled' : ''}>神识 <b>${run.sense}</b></button><span class="hint" id="hint">${trial ? '三道劫过两道就成' : '选一句批语'}</span><button id="seal" class="tool seal-btn" data-act="seal" disabled>落印</button></div>`);
     armed = null;
     enter();
   }
 
   function arm(side) {
-    if (busy) return;
+    if (busy || !optOf(run.card, side)) return;
     armed = side;
-    $('pi').textContent = T(run.card[side].label);
-    $('optL').classList.toggle('on', side === 'left');
-    $('optR').classList.toggle('on', side === 'right');
+    $('pi').textContent = T(optOf(run.card, side).label);
+    for (const k of optKeys(run.card)) $('opt-' + k).classList.toggle('on', k === side);
     $('seal').disabled = false;
     $('hint').textContent = '再点一次落印';
   }
@@ -242,7 +230,6 @@ import { AFTER, EXTRA } from './content.js';
     setTimeout(() => {
       const before = { ...run.v };
       choose(run, side, rng, meta, HEIRS);
-      run.delegated = null;
       save();
       $('card').classList.add('gone');
       setTimeout(() => { busy = false; drawTop(before); viewResult(); }, 320);
@@ -263,32 +250,62 @@ import { AFTER, EXTRA } from './content.js';
   }
   function viewResult() {
     const last = run.last;
-    const btn = run.over ? '……' : run.trial ? (run.trial.step ? '下一道劫' : '去渡劫') : run.season + 1 < run.beats.length ? `${seasonName(run.season + 1)}天` : '过冬';
-    setView(`<p class="sub2">${last.trial ? '渡劫' : seasonName(run.season)}</p>${backHtml(last)}`,
+    const btn = run.over ? '……' : run.trial ? '下一道劫' : last.trial ? '出关' : run.retreatPending ? '进石室' : '回到案头';
+    setView(`<p class="sub2">${last.trial ? '渡劫' : SEASONS[run.season]}</p>${backHtml(last)}`,
       `<button class="go wide" id="goon" data-act="goon">${btn}</button>`);
     enter();
     $('goon').focus({ preventScroll: true });
   }
 
-  // 冬天：最后一张背面写这一年
-  function viewWinter() {
-    const L = run.log;
-    const b = L.before, a = L.after;
-    const rows = ['x', 'l', 'p', 'm', 'd'].map((k) => {
+  // 季末交代：每件事一行，谁、什么事、谁批的、批了什么、结果
+  function deltaRow(b, a) {
+    return ['x', 'l', 'p', 'm', 'd'].map((k) => {
       const s0 = SHOW(k, b[k]), s1 = SHOW(k, a[k]);
       return s0 === s1 ? '' : `<span>${NAME[k]} ${s0} → <b class="${s1 > s0 ? 'p' : 'n'}">${s1}${unit(k)}</b></span>`;
     }).join('');
-    const lines = [];
-    if (run.act && ACTS[run.act]) lines.push(`这一年你${run.act === 'teach' && run.npc ? `带${HEIRS[run.npc]?.name || '弟子'}修行` : ACTS[run.act] === '渡劫' ? '渡了劫' : '主要在' + ACTS[run.act]}。`);
-    for (const [tag, t] of L.lines) if (tag !== '渡劫') lines.push(t);
-    lines.push(`${L.why?.l || ''}${L.why?.p ? '，' + L.why.p : ''}。`);
-    for (const n of L.notes) lines.push(n);
-    const over = run.over;
-    const yearBox = `<div class="year-back"><p class="yb-h">在位第${cn(year(run) - 1)}年 · 冬</p>
-      ${lines.map((t) => `<p>${esc(T(t))}</p>`).join('')}
-      <p class="trio small">${rows}</p></div>`;
-    setView(`<p class="sub2">冬 · ${cn(b.age)}岁 → ${cn(a.age)}岁</p>${run.last ? backHtml(run.last, yearBox) : `<article class="card result enter" id="card">${yearBox}</article>`}`,
-      `<button class="go wide" data-act="nextyear">${over ? '……' : '过年'}</button>`);
+  }
+  function viewLedger() {
+    const rows = run.desk.map((it) => {
+      const d = it.done || {};
+      const who = it.k === 'story' ? short(it.card.who) : T(it.ch.who);
+      const what = it.k === 'story' ? T(it.card.brief || firstLine(it.card.text)) : T(it.ch.text);
+      const by = d.by === 'you' ? '你批' : `${stew()}批`;
+      const res = d.res ? (it.k === 'story' ? firstLine(d.res) : T(d.res)) : '';
+      return `<div class="lrow${d.by === 'you' ? ' mine' : ''}"><p class="lw">${esc(who)}<span>　${esc(what)}</span></p>
+        <p class="lr"><b>${by}：${esc(T(d.label || ''))}</b>${d.failed ? '，没办好' : ''}　${esc(res)} ${fxHtml(d.moved)}</p></div>`;
+    }).join('');
+    const winter = run.season === 3;
+    const L = run.log;
+    let tail = '';
+    if (winter && L) {
+      const lines = [`${L.why?.l || ''}${L.why?.p ? '，' + L.why.p : ''}。`, ...L.notes];
+      tail = `<div class="year-back"><p class="yb-h">在位第${cn(year(run) - 1)}年 · 年终</p>${lines.map((t) => `<p>${esc(T(t))}</p>`).join('')}
+        <p class="trio small">${deltaRow(L.before, L.after || run.seasonBefore)}</p></div>`;
+    }
+    const sx = run.seasonX ? `<span class="gain">修为 +${run.seasonX >= 1 ? Math.round(run.seasonX) : run.seasonX.toFixed(1)}</span>` : '';
+    setView(`<p class="sub2">${SEASONS[run.season]} · 这一季${sx}</p>
+      <article class="card result ledger enter" id="card"><p class="who">${SEASONS[run.season]} · 交代</p>${rows}
+        ${winter ? '' : `<p class="trio small">${deltaRow(run.seasonBefore, { ...run.v, x: run.x })}</p>`}${tail}</article>`,
+    `<button class="go wide" data-act="nextseason">${run.over ? '……' : winter ? '过年' : `入${SEASONS[run.season + 1]}`}</button>`);
+    enter();
+  }
+
+  // 出关：这几年执事替你办了什么
+  function viewOut() {
+    const R = run.out;
+    const li = (t) => `<p>${esc(T(t))}</p>`;
+    setView(`<p class="sub2">出关 · ${cn(R.from)}岁 → ${cn(run.age)}岁</p>
+      <article class="card result ledger enter" id="card">
+        <p class="who">你闭关这${cn(R.years)}年</p>
+        ${R.years < R.want ? li(run.over === 'old' ? `本想闭关${cn(R.want)}年。到第${cn(R.years)}年，寿元尽了，石室的门再没打开。` : `本想闭关${cn(R.want)}年，没到日子就出来了。`) : ''}
+        ${li(`${stew()}替你批了 ${R.count} 件事。`)}
+        ${R.lines.slice(-5).map(li).join('')}
+        ${R.notes.slice(-6).map(li).join('')}
+        <p class="trio small">${deltaRow(R.before, R.after)}</p>
+        ${R.kept.length ? `<p class="yb-h">压着等你的要事 · ${cn(R.kept.length)}件</p>${R.kept.map((c) => li(c.brief || short(c.who))).join('')}` : ''}
+        ${R.trial ? `<p class="yb-h">修为圆满，出关便渡劫。</p>` : ''}
+      </article>`,
+    `<button class="go wide" data-act="leaveout">${run.over ? '……' : R.trial ? '渡劫' : '回到案头'}</button>`);
     enter();
   }
 
@@ -317,26 +334,35 @@ import { AFTER, EXTRA } from './content.js';
     const a = b.dataset.act;
     if (a === 'roster') return openRoster();
     if (busy) return;
-    if (a === 'goal') {
-      const i = Number(b.dataset.i);
-      if (goalPick.includes(i)) goalPick = goalPick.filter((x) => x !== i);
-      else if (goalPick.length < 2) goalPick.push(i);
-      return viewGoals();
+    if (a === 'story') { openStory(run, Number(b.dataset.i)); save(); return render(); }
+    if (a === 'chore') {
+      const before = { ...run.v };
+      sealChore(run, Number(b.dataset.i), Number(b.dataset.k), meta, HEIRS);
+      save();
+      const y = $('view').scrollTop;
+      drawTop(before);
+      viewDesk();
+      $('view').scrollTop = y;
+      return;
     }
-    if (a === 'goals') {
-      const opts = goalOptions(run, meta, HEIRS);
-      setGoals(run, goalPick.map((i) => opts[i]));
-      goalPick = [];
-      startYear(run, DECK, meta, HEIRS, rng);
+    if (a === 'back') { run.card = null; run.deskIdx = null; save(); return render(); }
+    if (a === 'endseason') {
+      const before = { ...run.v };
+      endSeason(run, DECK, meta, HEIRS, rng);
+      save();
+      return render(before);
+    }
+    if (a === 'nextseason') {
+      if (run.over) return finish();
+      nextSeason(run, DECK, meta, HEIRS, rng);
       save();
       return render();
     }
-    if (a === 'unquiet') { run.quiet = null; save(); return render(); }
-    if (a === 'pick') {
-      const before = { ...run.v };
-      pickPair(run, Number(b.dataset.i), meta, HEIRS, rng);
+    if (a === 'leaveout') {
+      if (run.over) return finish();
+      leaveRetreat(run, DECK, meta, HEIRS, rng);
       save();
-      return render(before);
+      return render();
     }
     if (a === 'opt') { const s = b.dataset.side; return armed === s ? commit() : arm(s); }
     if (a === 'seal') return commit();
@@ -344,14 +370,10 @@ import { AFTER, EXTRA } from './content.js';
     if (a === 'goon') {
       if (run.over) return finish();
       const before = { ...run.v };
-      advance(run, DECK, meta, HEIRS, rng);
-      save();
-      return render(before);
-    }
-    if (a === 'nextyear') {
-      if (run.over) return finish();
-      const before = { ...run.v };
-      nextYear(run, DECK, meta, HEIRS, rng);
+      if (run.trial) { nextTrial(run, DECK, meta, rng); save(); return render(); }
+      if (run.last?.trial) { run.last = null; startYear(run, DECK, meta, HEIRS, rng); save(); return render(); }
+      if (run.retreatPending) { run.last = null; retreat(run, DECK, meta, HEIRS, rng); save(); return render(before); }
+      backToDesk(run);
       save();
       return render(before);
     }
@@ -362,7 +384,7 @@ import { AFTER, EXTRA } from './content.js';
   });
 
   function play() {
-    if (run.over && run.phase !== 'winter' && !run.last) return finish();
+    if (run.over && !['ledger', 'out'].includes(run.phase) && !run.last) return finish();
     render();
     save();
   }
@@ -442,8 +464,8 @@ import { AFTER, EXTRA } from './content.js';
     if ($('play').hidden) return;
     if (!$('roster').hidden) { if (e.key === 'Escape') $('roster').hidden = true; return; }
     if (run?.card && !busy) {
-      const side = e.key === 'ArrowLeft' || e.key === '1' ? 'left' : e.key === 'ArrowRight' || e.key === '2' ? 'right' : null;
-      if (side) { e.preventDefault(); return armed === side ? commit() : arm(side); }
+      const side = e.key === 'ArrowLeft' || e.key === '1' ? 'left' : e.key === 'ArrowRight' || e.key === '2' ? 'right' : e.key === '3' ? 'm0' : e.key === '4' ? 'm1' : null;
+      if (side && optOf(run.card, side)) { e.preventDefault(); return armed === side ? commit() : arm(side); }
       if ((e.key === 'Enter' || e.key === ' ') && armed && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); commit(); }
     }
   });

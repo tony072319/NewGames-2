@@ -12,8 +12,8 @@ const KINDS = ['fight', 'talk', 'money', 'people', 'mind'];
 const NAMES = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song' };
 const HEIR_IDS = [...Object.keys(HEIRS), 'outer', 'you'];
 const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', 'heir', 'notHeir', 'act', 'npc', 'dao', 'dis', 'relic'];
-const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src', 'act', 'hook', 'brief', 'heart', 'cause', 'skip', 'echo', 'world', 'step'];
-const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe', 'dao', 'go', 'tx', 'pill', 'steady', 'trial', 'seed', 'fate', 'dx'];
+const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src', 'act', 'hook', 'brief', 'heart', 'cause', 'skip', 'echo', 'world', 'step', 'more'];
+const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe', 'dao', 'go', 'tx', 'pill', 'steady', 'trial', 'seed', 'fate', 'dx', 'retreat'];
 const ACT_KEYS = ['close', 'teach', 'down', 'manage', 'pill', 'trial'];
 const DAOS = ['ren', 'ying', 'jing', 'yin'];
 const len = (t) => [...(t || '')].length;
@@ -43,7 +43,7 @@ for (const c of all) {
 const written = new Set([...CARRY, 'rose1', 'rose2', 'rose3', 'jie_hurt']); // 引擎自己写的记号
 const seeded = new Set();
 const addSet = (o) => { for (const f of [].concat(o?.set || [], o?.unset || [])) written.add(f); if (o?.seed) seeded.add(o.seed); };
-for (const c of all) { addSet(c.left); addSet(c.right); }
+for (const c of all) { addSet(c.left); addSet(c.right); for (const o of c.more || []) addSet(o); }
 for (const data of Object.values(afterFiles)) for (const sides of Object.values(data)) for (const o of Object.values(sides)) addSet(o);
 
 function checkFx(where, fx) {
@@ -123,6 +123,8 @@ function checkCard(c, isNew) {
   checkNames(w, c, c.text);
   checkOpt(w + '.left', c, c.left, isNew);
   checkOpt(w + '.right', c, c.right, isNew);
+  (c.more || []).forEach((o, i) => checkOpt(`${w}.m${i}`, c, o, isNew));
+  if ((c.more || []).length > 2) err(w, '批语最多四句（left、right、再加两句 more）');
 }
 
 const only = process.argv[2] ? fileURLToPath(new URL(process.argv[2], 'file://' + process.cwd() + '/')) : null;
@@ -137,7 +139,9 @@ if (!only || only.includes('/after/')) {
       if (!c) { err(id, '没有这张卡'); continue; }
       for (const [side, o] of Object.entries(sides)) {
         if (side === '_card') { for (const k of Object.keys(o)) if (!['brief', 'heart', 'hook'].includes(k)) err(id, `after 的 _card 里只能补 brief、heart、hook，不能写 ${k}`); continue; }
-        if (!['left', 'right'].includes(side)) { err(id, `只能是 left、right 或 _card，不能是 ${side}`); continue; }
+        // 第三、四句批语：m0、m1，整句新写
+        if (/^m[01]$/.test(side)) { checkOpt(`${id}.${side}`, c, o, true); checkNames(`${id}.${side}`, c, (o.label || '') + (o.after || '') + (o.fail?.after || '')); continue; }
+        if (!['left', 'right'].includes(side)) { err(id, `只能是 left、right、m0、m1 或 _card，不能是 ${side}`); continue; }
         const orig = c[side];
         checkOpt(`${id}.${side}`, c, { ...o, label: undefined, end: orig.end }, false);
         if (o.fail && (orig.set || orig.unset || orig.end)) err(`${id}.${side}`, '这句批语带 set/unset/end，不要加失败分支');
@@ -188,5 +192,23 @@ if (!only && remapFiles.length) {
   if (left.length) console.log(`还没改写数值的卡 ${left.length} 张`);
 }
 
+// 庶务模板
+if (!only) {
+  const { CHORES } = await import('./chores.js');
+  const seenC = new Set();
+  for (const t of CHORES) {
+    const w = 'chore ' + t.id;
+    if (seenC.has(t.id)) err(w, 'id 重复');
+    seenC.add(t.id);
+    if (!t.who || !t.text) err(w, '缺 who 或 text');
+    if (!Array.isArray(t.opts) || t.opts.length < 2 || t.opts.length > 3) err(w, '庶务要两三句批语');
+    for (const o of t.opts || []) {
+      if (!o.label || !o.res) err(w, '批语缺 label 或 res');
+      if (!DAOS.includes(o.dao)) err(w, `批语“${o.label}”缺 dao`);
+      checkFx(w, o.fx);
+      if ((o.aff || o.tx) && !t.dis) err(w, '没有 dis 的庶务不能写 aff、tx');
+    }
+  }
+}
 console.log(`\n${errors} 个 ERROR，${warns} 个提醒。`);
 process.exit(errors ? 1 : 0);

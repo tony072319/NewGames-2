@@ -1,11 +1,13 @@
 // 《掌门》规则。不碰浏览器，随机数可注入，方便自动模拟。
 //
-// 只有一个动作：批帖子、落印。一年怎么过：
+// 一年四季，每季一张案头（见下面“案头”一节）。下面是旧的说明，日常帖和故事帖现在都是案头上的“要事”：
 //   春：案头两张日常帖（闭关、讲道、下山、理事、炼丹），挑一张亲自批，决定这一年主要干什么；
 //   夏、秋：要紧的年份再来两件事，常常接着春天那件事（闭关时有人上门，下山路上出事）。两张挑一张，另一张交执事；
 //   冬：最后一张帖子背面写这一年。太平年只批春天那张，或者几年一晃而过（照旧做去年那件事）。
 // 修为圆满后有人来问何时渡劫；准备（道心、破境丹、护法）写在帖子上。去渡劫，这一年剩下的就是三道劫。
 // 会要掌门命的：寿尽、渡劫失败、道心崩了入魔、某件冒险的事里遭难。弟子走光，青崖派就散了。
+import { CHORES, FOLK } from './chores.js';
+
 export const METERS = [
   { key: 'l', name: '灵石' },
   { key: 'p', name: '弟子' },
@@ -51,7 +53,7 @@ export const TEACH_X = 7; // 太平年照旧讲道，弟子长的修为（再乘
 export const PILL_COST = 20; // 两百灵石一炉
 export const BUSY = 0.35; // 一年里事多（春夏秋三张）的机会；有急事必定事多
 export const QUIET = 0.5; // 事少的年份里，干脆一晃而过的机会
-export const XMULT = 2; // 帖子上的修为（闭关）再乘这个
+export const XMULT = 1.3; // 帖子上的修为（闭关）再乘这个
 export const QUIET_CLOSE = 12; // 太平年照旧闭关的修为
 export const LOOSE = 0.12; // 没人管的一年，弟子下山的机会
 export const DELEGATE_ODDS = 0.12; // 执事办事，比你亲自批更容易砸
@@ -137,27 +139,32 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta()) {
     recent: [],
     aff: {},
     neglect: {},
-    goals: null,
+    goals: [],
     dao: { ren: 0, ying: 0, jing: 0, yin: 0, ...(heir.dao ? { [heir.dao]: 2 } : {}) },
     seeds: { ...(meta.seeds || {}) },
     clock0: meta.clock || 0,
     relics: [...(meta.relics || [])],
     world: null,
     bio: [],
-    beats: [], // 这一年要来的事：first 开局、daily 日常、story 故事、ask 问渡劫
     season: 0,
     act: null, // 这一年亲自做了什么（日常帖里 go 的那句）
     npc: null, // 讲道带的弟子
-    steady: false, // 这一年门里有人管
-    lastAct: null, // 去年做的事，太平年照旧
-    lastNpc: null,
-    pair: null,
-    quiet: null,
-    delegated: null,
+    steady: false,
+    desk: [], // 这一季案头上的事
+    deskIdx: null,
+    ledger: [],
+    cost: 0, // 这一季亲手批了多少（少修多少）
+    seen: {}, // 这一年亲手管过的弟子
+    yearSeals: 0,
+    backlog: [], // 闭关时压着的要事
+    retreatPending: null,
+    out: null,
+    choreRecent: [],
+    steward: { ...STEWARD0, ...(meta.steward || {}) },
     trialYear: false,
     sense: SENSE_START + (heir.realm || 0) * SENSE_PER_REALM,
     revealed: false,
-    phase: 'goals', // goals → year（一张张帖子）→ winter → year …
+    phase: 'desk', // desk 案头 → ledger 季末交代 → desk …；out 出关；trial 渡劫
     log: null,
     trial: null,
     news: null,
@@ -274,7 +281,12 @@ export function withAfter(cards, after) {
     const a = after[c.id] || {};
     const card = { ...c, ...(a._card || {}) };
     card.req = upgradeReq(card.req);
-    return { ...card, left: upgradeOpt(merge(c.left, a.left)), right: upgradeOpt(merge(c.right, a.right)) };
+    // 第三、四句批语：卡上 more，或者 after 里的 m0、m1
+    const more = [...(c.more || [])];
+    for (const k of Object.keys(a).filter((k) => /^m\d+$/.test(k)).sort()) more[Number(k.slice(1))] = merge(more[Number(k.slice(1))] || {}, a[k]);
+    const out = { ...card, left: upgradeOpt(merge(c.left, a.left)), right: upgradeOpt(merge(c.right, a.right)) };
+    if (more.length) out.more = more.filter(Boolean).map(upgradeOpt);
+    return out;
   });
 }
 
@@ -295,7 +307,7 @@ const lean = (v, mid, span = mid) => clamp((v - mid) / span, -1, 1);
 function prepBonus(s) {
   if (!s.trial) return 0;
   const p = s.trial.prep || {};
-  return [p.heart, p.pill, p.guard][s.trial.step] ? PREP_BONUS : 0;
+  return ([p.heart, p.pill, p.guard][s.trial.step] ? PREP_BONUS : 0) + (s.trial.bonus || 0);
 }
 export function odds(s, opt) {
   if (!opt.fail) return 1;
@@ -350,51 +362,280 @@ export function topDao(s) {
   const e = Object.entries(s.dao || {}).sort((a, b) => b[1] - a[1]);
   return e[0] && e[0][1] >= 3 && e[0][1] > (e[1]?.[1] || 0) ? e[0][0] : null;
 }
-// 没有问渡劫的帖子时，用这一张
-const ASK = {
-  id: 'ask', act: 'trial', who: '你自己 · 后山', hook: '修为圆满了', brief: '决意渡劫',
-  text: '修为满了。后山的雷云这半个月没散过，夜里弟子们都睡不着。去，还是再等一等？',
-  left: { label: '就在今年', trial: true, dao: 'ying', fx: {} },
-  right: { label: '再等一年', dao: 'yin', fx: {}, after: '你把这个念头压了下去。再准备一年，心里踏实些。' },
-};
 
-// 年初：这一年要来几件事。有急事、修为满了、头一年，事就多；太平年只一张，或者干脆没有
-function beginYear(s, cards, meta) {
-  s.log = { before: snap(s), lines: [], notes: [], why: {} };
-  s.season = 0;
+// ---------- 案头 ----------
+// 一年四季，每季案头摆六到九件事：一两件“要事”（写好的故事帖，三四种批法），其余是一行字的庶务。
+// 亲手批一件，就少修炼一分；没批的交给执事，执事照自己的脾气办，办得多了越来越熟。
+// 修为满了要闭关渡劫：闭关几年，这几年全归执事，攒下的要事等你出关。
+export const SEASONS = ['春', '夏', '秋', '冬'];
+export const SEASON_X = 3; // 一季全交给执事，能修的修为（再乘境界的系数）
+export const CHORE_COST = 0.5; // 亲手批一件庶务，少修的
+export const STORY_COST = 1; // 亲手批一件要事，少修的
+export const RETREAT_X = 8; // 闭关一年的修为
+export const STEWARD0 = { name: '钱伯', dao: 'jing', xp: 0 };
+const STEWARD_ORDER = { jing: ['jing', 'yin', 'ying', 'ren'], ren: ['ren', 'yin', 'jing', 'ying'], ying: ['ying', 'jing', 'ren', 'yin'], yin: ['yin', 'jing', 'ren', 'ying'] };
+export const stewardSkill = (s) => Math.min(1, (s.steward?.xp || 0) / 150);
+export const stewardWord = (s) => { const k = stewardSkill(s); return k < 0.2 ? '生手' : k < 0.5 ? '渐熟' : k < 0.9 ? '老练' : '滴水不漏'; };
+export const optKeys = (c) => ['left', 'right', ...(c.more || []).map((_, i) => 'm' + i)];
+export const optOf = (c, k) => (/^m\d+$/.test(k) ? (c.more || [])[Number(k.slice(1))] : c[k]);
+
+// 修为满了：执事来问闭关几年
+const ASK = {
+  id: 'ask', who: '执事 · 后山石室', hook: '修为满了', brief: '闭关渡劫', urgentAsk: true,
+  text: '掌门修为已到圆满，再往上就是破境的关口。石室打扫过了。您闭关这几年，门里的庶务我照旧办；要紧的事我不敢替您拿主意，只能先压着，等您出关。',
+  heart: '执事心里也怕：您一闭就是好几年，万一出不来，这满山的人往哪儿去？',
+  left: { label: '闭关三年', retreat: 3, dao: 'ying', fx: {}, after: '你进了石室。门在身后合上，外头的事，这三年都与你无关了。' },
+  right: { label: '闭关七年', retreat: 7, dao: 'yin', fx: {}, after: '你进了石室。七年，够一个外门弟子长成大人。' },
+  more: [
+    { label: '闭关十五年，不破不出', retreat: 15, dao: 'yin', fx: {}, after: '你进了石室，吩咐执事：十五年内，天塌下来也别叫你。' },
+    { label: '门里离不开，今年先不闭', dao: 'ren', fx: {}, after: '你把这个念头压了下去。修为是满了，可寿数不等人。' },
+  ],
+};
+export const retreatBonus = (years) => (years >= 15 ? 0.08 : years >= 7 ? 0.04 : 0);
+
+function freshLog(s) { return { before: snap(s), lines: [], notes: [], why: {} }; }
+
+// 新的一年
+export function startYear(s, cards, meta, heirs, rng = Math.random, chores = CHORES) {
+  s.log = freshLog(s);
   s.act = null;
   s.npc = null;
   s.steady = false;
-  s.pair = null;
-  s.card = null;
-  s.last = null;
-  s.delegated = null;
   s.trialYear = false;
+  s.seen = {};
+  s.yearSeals = 0;
   s.world = null;
-  s.phase = 'year';
-  return s;
-}
-function planBeats(s, cards, meta, rng) {
-  if (s.x >= 100) return ['ask', 'daily', 'story'];
-  if (s.turn === 0 && !s.bio.length) return ['first', 'daily', 'story'];
-  // 江湖大事：到了年份，这一年整年都围着它转
+  s.season = 0;
+  s.out = null;
+  // 江湖大事：到了年份，这一年春夏秋各一件
   if (meta.worldNext == null) meta.worldNext = absYear(s) + 20 + Math.floor(rng() * 15);
   if (absYear(s) >= meta.worldNext) {
     const ids = [...new Set(cards.filter((c) => c.world && c.step === 0 && eligible(c, s, meta)).map((c) => c.world))].filter((w) => !(meta.worldDone || []).includes(w));
     meta.worldNext = absYear(s) + WORLD_GAP[0] + Math.floor(rng() * (WORLD_GAP[1] - WORLD_GAP[0]));
-    if (ids.length) {
-      s.world = ids[Math.floor(rng() * ids.length)];
-      (meta.worldDone ||= []).push(s.world);
-      return ['world', 'world', 'world'];
-    }
+    if (ids.length) { s.world = ids[Math.floor(rng() * ids.length)]; (meta.worldDone ||= []).push(s.world); }
   }
-  const urgent = cards.some((c) => !c.act && !c.world && (c.urgent || c.echo) && !s.recent.includes(c.id) && eligible(c, s, meta));
-  if (urgent || rng() < BUSY) return ['daily', 'story', 'story'];
-  if (s.lastAct && rng() < QUIET) return [];
-  return ['daily'];
+  return openDesk(s, cards, meta, heirs, rng, chores);
 }
 
-// 弟子长修为（讲道）
+// 一季的案头
+export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHORES) {
+  s.phase = 'desk';
+  s.card = null;
+  s.last = null;
+  s.deskIdx = null;
+  s.cost = 0;
+  s.ledger = [];
+  s.retreatPending = null;
+  s.seasonBefore = snap(s);
+  roster(s, meta, heirs);
+  const items = [];
+  const has = (c) => items.some((it) => it.card?.id === c.id);
+  const add = (c) => { if (c && !has(c)) items.push({ k: 'story', card: c, done: null }); };
+  while ((s.backlog || []).length && items.length < 2) add(s.backlog.shift());
+  if (s.season === 0 && s.x >= 100) add(ASK);
+  if (s.turn === 0 && s.season === 0 && !s.bio.length) { const c = draw(s, cards, rng, meta); if (c.first) add(c); }
+  if (s.world && s.season < 3) {
+    const list = cards.filter((c) => c.world === s.world && c.step === s.season && eligible(c, s, meta));
+    if (list.length) add(pick(list, rng, (c) => (c.req ? 4 : 1)));
+  }
+  let want = 1 + (rng() < 0.45 ? 1 : 0);
+  for (let k = 0; k < 6 && items.length < want + (items.length ? 1 : 0) && items.length < 3; k++) {
+    const daily = dailyPool(s, cards, meta).filter((c) => !has(c));
+    const c = daily.length && rng() < (s.season === 0 ? 0.5 : 0.3) ? pick(daily, rng) : draw(s, cards, rng, meta, items.map((it) => it.card.id));
+    if (c && !c.first) add(c);
+    if (items.length >= want) break;
+  }
+  const n = Math.max(4, 6 + Math.floor(rng() * 3) - items.length);
+  for (const ch of pickChores(s, meta, heirs, rng, chores, n)) items.push({ k: 'chore', ch, done: null });
+  s.desk = items;
+  return s;
+}
+
+// 挑几件庶务，填好人名
+export function pickChores(s, meta, heirs, rng, chores, n) {
+  const ros = roster(s, meta, heirs);
+  const recent = (s.choreRecent ||= []);
+  const ok = chores.filter((t) => (!t.s || t.s.includes(s.season)) && (!t.dis || ros.length)
+    && !Object.entries(t.need || {}).some(([k, r]) => !cmp(s.v[k], r)));
+  const fresh = ok.filter((t) => !recent.includes(t.id));
+  const pool = (fresh.length >= n ? fresh : ok).slice();
+  // 开春总有人来拜师
+  const pin = s.season === 0 ? pool.findIndex((t) => t.id === 'recruit') : -1;
+  if (pin > 0) pool.unshift(pool.splice(pin, 1)[0]);
+  const out = [];
+  while (out.length < n && pool.length) {
+    const t = pool.splice(out.length === 0 && pin >= 0 ? 0 : Math.floor(rng() * pool.length), 1)[0];
+    const d = t.dis ? ros[Math.floor(rng() * ros.length)] : null;
+    const name = FOLK_PICK(rng);
+    const fill = (x) => String(x || '').replaceAll('{dis}', d?.name || '').replaceAll('{name}', name);
+    out.push({ id: t.id, dis: d?.id || null, who: fill(t.who), text: fill(t.text), opts: t.opts.map((o) => ({ ...o, label: fill(o.label), res: fill(o.res) })) });
+    recent.unshift(t.id);
+  }
+  s.choreRecent = recent.slice(0, 16);
+  return out;
+}
+const FOLK_PICK = (rng) => FOLK[Math.floor(rng() * FOLK.length)];
+
+// 亲手批一件庶务
+export function sealChore(s, i, k, meta, heirs) {
+  const it = s.desk[i];
+  if (!it || it.k !== 'chore' || it.done) return null;
+  const o = it.ch.opts[k];
+  const moved = runChore(s, it.ch, o, meta, heirs);
+  if (o.dao && s.dao) s.dao[o.dao] += (DAO_W[o.dao] || 1) * 0.4;
+  if (it.ch.dis) s.seen[it.ch.dis] = true;
+  s.cost += CHORE_COST;
+  s.yearSeals = (s.yearSeals || 0) + 1;
+  it.done = { by: 'you', label: o.label, res: o.res, moved };
+  return it.done;
+}
+function runChore(s, ch, o, meta, heirs) {
+  const moved = apply(s, scaled(s, o.fx));
+  if (ch.dis && o.aff) s.aff[ch.dis] = clamp((s.aff[ch.dis] || 0) + o.aff, -4, 4);
+  if (ch.dis && o.tx && meta && heirs) teach(s, meta, heirs, ch.dis, o.tx, s.log?.notes || []);
+  return moved;
+}
+// 执事批庶务：照脾气挑
+function stewardPick(s, opts) {
+  const order = STEWARD_ORDER[s.steward?.dao] || STEWARD_ORDER.jing;
+  for (const d of order) { const o = opts.find((x) => x.dao === d); if (o) return o; }
+  return opts[0];
+}
+
+// 打开一件要事
+export function openStory(s, i) {
+  const it = s.desk[i];
+  if (!it || it.k !== 'story' || it.done) return null;
+  s.card = it.card;
+  s.deskIdx = i;
+  s.revealed = false;
+  return s.card;
+}
+// 看完要事的结果，回到案头
+export function backToDesk(s) {
+  s.last = null;
+  s.card = null;
+  s.deskIdx = null;
+  s.phase = 'desk';
+}
+
+// 这一季批完：剩下的交执事，算修为，记交代。冬天连这一年一起结。返回结局键或 null
+export function endSeason(s, cards, meta, heirs, rng = Math.random, opts = {}) {
+  for (const it of s.desk || []) {
+    if (it.done) continue;
+    if (it.k === 'chore') {
+      const o = stewardPick(s, it.ch.opts);
+      it.done = { by: 'steward', label: o.label, res: o.res, moved: runChore(s, it.ch, o, meta, heirs) };
+    } else if (it.card.id === 'ask') {
+      it.done = { by: 'steward', label: '压着', res: '执事不敢替你定闭关的事，帖子压回了案头。', moved: {} };
+    } else if (it.card.urgent || it.card.echo || it.card.world || it.card.first) {
+      // 要紧的事，执事办也得办
+      const d = delegate(s, it.card, rng, meta, heirs);
+      it.done = { by: 'steward', label: d.label || '挡下了', res: d.after, moved: d.moved, failed: d.failed };
+    } else {
+      const d = delegate(s, it.card, rng, meta, heirs);
+      it.done = { by: 'steward', label: d.label || '挡下了', res: d.after, moved: d.moved, failed: d.failed };
+    }
+    s.steward.xp += 1;
+  }
+  const gain = Math.max(0, SEASON_X - s.cost) * realm(s).rate;
+  s.seasonX = apply(s, { x: gain }).x || 0;
+  s.phase = 'ledger';
+  if (s.over) return s.over;
+  if (opts.retreat) return null;
+  if (s.season === 3) return endYear(s, meta, heirs, rng);
+  return checkOver(s);
+}
+// 交代看完：下一季，或者下一年
+export function nextSeason(s, cards, meta, heirs, rng = Math.random, chores = CHORES) {
+  if (s.season >= 3) return startYear(s, cards, meta, heirs, rng, chores);
+  s.season += 1;
+  return openDesk(s, cards, meta, heirs, rng, chores);
+}
+
+// 闭关：这一季剩下的交执事，之后几年都由执事代管。出关时给一份清单。
+export function retreat(s, cards, meta, heirs, rng = Math.random, chores = CHORES) {
+  const years = s.retreatPending?.years || 1;
+  s.retreatPending = null;
+  endSeason(s, cards, meta, heirs, rng, { retreat: true });
+  const R = { years: 0, want: years, from: s.age, before: snap(s), count: 0, lines: [], notes: [], kept: [] };
+  s.retreating = true;
+  for (let y = 0; y < years && !s.over; y++) {
+    if (y > 0) { s.log = freshLog(s); s.season = 0; s.act = null; s.npc = null; s.seen = {}; s.yearSeals = 0; }
+    s.act = 'close';
+    for (let q = y === 0 ? s.season + 1 : 0; q < 4; q++) {
+      s.season = q;
+      for (const ch of pickChores(s, meta, heirs, rng, chores, 5)) { runChore(s, ch, stewardPick(s, ch.opts), meta, heirs); R.count += 1; s.steward.xp += 1; }
+      if (rng() < 0.6) {
+        const c = draw(s, cards, rng, meta);
+        if (!c || c.first) continue;
+        if ((c.urgent || c.echo || c.world || c.once) && (s.backlog ||= []).length < 3 && !s.backlog.some((b) => b.id === c.id)) {
+          s.backlog.push(c);
+          s.recent = [c.id, ...s.recent].slice(0, RECENT);
+          R.kept.push(c);
+        } else {
+          const d = delegate(s, c, rng, meta, heirs);
+          R.count += 1;
+          s.steward.xp += 1;
+          R.lines.push(`${c.brief || short(c.who) + '的事'}：执事批了“${d.label || '挡下了'}”${d.failed ? '，没办好' : ''}。`);
+        }
+      }
+    }
+    apply(s, { x: RETREAT_X * realm(s).rate });
+    endYear(s, meta, heirs, rng);
+    R.notes.push(...s.log.notes);
+    R.years += 1;
+  }
+  s.retreating = false;
+  R.after = snap(s);
+  R.trial = s.x >= 100 && !s.over;
+  R.bonus = retreatBonus(years);
+  s.out = R;
+  s.phase = 'out';
+  s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `闭关${years}年`, label: '', w: years >= 7 ? 1.5 : 0.6 });
+  return s.over || null;
+}
+// 出关以后：修为满了就渡劫，否则回案头过新的一年
+export function leaveRetreat(s, cards, meta, heirs, rng = Math.random, chores = CHORES) {
+  const R = s.out;
+  s.out = null;
+  if (R?.trial) {
+    startTrial(s, prepState(s, meta, heirs), R.bonus);
+    s.phase = 'trial';
+    s.card = draw(s, cards, rng, meta);
+    s.revealed = false;
+    return 'trial';
+  }
+  startYear(s, cards, meta, heirs, rng, chores);
+  return null;
+}
+const short = (who) => String(who || '').split(' · ')[0];
+
+// 日常帖（act）交给执事：执事替你推了
+function delegate(s, c, rng, meta, heirs) {
+  markUsed(s, c);
+  if (c.act) return { label: '今年没空', after: '执事替你回了：掌门今年抽不开身。', moved: {} };
+  const keys = optKeys(c).filter((k) => { const o = optOf(c, k); return o && !o.end && !o.trial && !o.retreat; });
+  const order = STEWARD_ORDER[s.steward?.dao] || STEWARD_ORDER.jing;
+  let side = null;
+  for (const d of order) { side = keys.find((k) => optOf(c, k).dao === d); if (side) break; }
+  if (!side && c.skip) {
+    const moved = apply(s, scaled(s, c.skip.fx));
+    return { label: '挡下了', after: c.skip.after || '', moved };
+  }
+  side ||= keys.length ? keys[Math.floor(rng() * keys.length)] : 'left';
+  const opt = optOf(c, side);
+  const failed = !!opt.fail && rng() >= odds(s, opt) - DELEGATE_ODDS * (1 - stewardSkill(s));
+  // 执事办事，修为和道心都长不到你身上
+  const { x: _x, d: _d, ...fx } = failed ? failFx(s, opt) : scaled(s, opt.fx);
+  const moved = apply(s, fx);
+  for (const f of [].concat(opt.set || [])) s.flags[f] = true;
+  for (const f of [].concat(opt.unset || [])) delete s.flags[f];
+  aftermath(s, c, opt, meta, heirs);
+  return { label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', failed, moved };
+}
+
+// 讲道：弟子长修为
 function teach(s, meta, heirs, id, gain, notes) {
   const h = heirs[id];
   const d = meta.dis[id];
@@ -403,120 +644,6 @@ function teach(s, meta, heirs, id, gain, notes) {
   if (d.x >= 100 && d.realm < 2) { d.realm += 1; d.x = 0; notes.push(`${h.name}突破了，成了${REALMS[d.realm].name}。`); }
   d.x = Math.min(d.x, 100);
   s.neglect[id] = 0;
-}
-
-// 太平年：照旧做去年那件事，这一年就过去了
-function quietYear(s, meta, heirs, rng, q) {
-  const a = s.lastAct;
-  s.act = a;
-  if (a === 'close') apply(s, { x: QUIET_CLOSE * realm(s).rate });
-  else if (a === 'teach' && s.lastNpc && roster(s, meta, heirs).some((d) => d.id === s.lastNpc)) {
-    s.npc = s.lastNpc;
-    teach(s, meta, heirs, s.lastNpc, TEACH_X, s.log.notes);
-    s.aff[s.lastNpc] = Math.min(4, (s.aff[s.lastNpc] || 0) + 1);
-  } else if (a === 'manage') { s.steady = true; apply(s, { l: 3 }); }
-  else if (a === 'down') apply(s, rng() < 0.6 ? { l: 10 } : { m: 4 });
-  q.years += 1;
-  q.acts.push(a);
-  endYear(s, meta, heirs, rng);
-  q.notes.push(...s.log.notes);
-}
-
-// 开始新的一年；太平年一口气过掉（最多五年），记在 s.quiet 里给界面看
-export function startYear(s, cards, meta, heirs, rng = Math.random) {
-  s.quiet = null;
-  let q = null;
-  for (let k = 0; ; k++) {
-    beginYear(s, cards, meta);
-    s.beats = planBeats(s, cards, meta, rng);
-    if (s.beats.length) break;
-    if (k >= 4) { s.beats = ['daily']; break; }
-    q ||= { years: 0, before: snap(s), acts: [], notes: [], fromAge: s.age };
-    quietYear(s, meta, heirs, rng, q);
-    if (s.over) break;
-  }
-  if (q) { q.after = snap(s); s.quiet = q; }
-  if (!s.over) nextBeat(s, cards, meta, heirs, rng);
-  return s;
-}
-
-// 下一件事：一张帖子（s.card），或者两张挑一张（s.pair）。这一年的事完了返回 null
-export function nextBeat(s, cards, meta, heirs, rng = Math.random) {
-  s.pair = null;
-  s.card = null;
-  s.revealed = false;
-  if (s.trial) {
-    s.card = draw(s, cards, rng, meta);
-    return 'trial';
-  }
-  while (s.season < s.beats.length) {
-    const b = s.beats[s.season];
-    if (b === 'first') {
-      const c = draw(s, cards, rng, meta);
-      if (c.first) { s.card = c; return b; }
-      s.beats[s.season] = 'story';
-      continue;
-    }
-    if (b === 'world') {
-      const list = cards.filter((c) => c.world === s.world && c.step === s.season && eligible(c, s, meta));
-      if (list.length) { s.card = pick(list, rng, (c) => (c.req ? 4 : 1)); return b; }
-      s.beats[s.season] = 'story';
-      continue;
-    }
-    if (b === 'ask') {
-      const list = cards.filter((c) => c.act === 'trial' && !s.recent.includes(c.id) && eligible(c, s, meta));
-      s.card = list.length ? pick(list, rng) : ASK;
-      return b;
-    }
-    if (b === 'daily') {
-      roster(s, meta, heirs);
-      const list = dailyPool(s, cards, meta);
-      if (!list.length) { s.beats[s.season] = 'story'; continue; }
-      const a = pick(list, rng);
-      const rest = list.filter((c) => c.act !== a.act);
-      if (rest.length) s.pair = [a, pick(rest, rng)];
-      else s.card = a;
-      return b;
-    }
-    const a = draw(s, cards, rng, meta);
-    if (a.first || a.urgent) { s.card = a; return b; }
-    const c2 = draw(s, cards, rng, meta, [a.id]);
-    if (c2 && c2.id !== a.id && !c2.urgent && !c2.first) s.pair = [a, c2];
-    else s.card = a;
-    return b;
-  }
-  return null;
-}
-
-// 两张挑一张：另一张交给执事
-export function pickPair(s, i, meta, heirs, rng = Math.random) {
-  const chosen = s.pair[i];
-  const other = s.pair[1 - i];
-  s.pair = null;
-  s.card = chosen;
-  s.revealed = false;
-  s.delegated = delegate(s, other, rng, meta, heirs);
-  return chosen;
-}
-function delegate(s, c, rng, meta, heirs) {
-  markUsed(s, c);
-  const short = c.who.split(' · ')[0];
-  if (c.act) return { who: c.who, short, skipped: true };
-  if (c.skip) {
-    const moved = apply(s, scaled(s, c.skip.fx));
-    s.log.lines.push(['执事', `${short}的事交给了执事。${c.skip.after || ''}`]);
-    return { who: c.who, short, after: c.skip.after || '', moved };
-  }
-  const sides = ['left', 'right'].filter((k) => !c[k].end && !c[k].trial);
-  const side = sides.length ? sides[Math.floor(rng() * sides.length)] : 'left';
-  const opt = c[side];
-  const failed = !!opt.fail && rng() >= odds(s, opt) - DELEGATE_ODDS;
-  const moved = apply(s, failed ? failFx(s, opt) : scaled(s, opt.fx));
-  for (const f of [].concat(opt.set || [])) s.flags[f] = true;
-  for (const f of [].concat(opt.unset || [])) delete s.flags[f];
-  aftermath(s, c, opt, meta, heirs);
-  s.log.lines.push(['执事', `${short}的事，执事替你批了“${opt.label}”${failed ? '，没办好' : ''}。`]);
-  return { who: c.who, short, label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', failed, moved };
 }
 
 // 批语埋下的伏笔、弟子的命
@@ -547,7 +674,7 @@ function remember(s, c, opt, failed) {
 // ---------- 批一张帖子 ----------
 export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   const c = s.card;
-  const opt = c[side];
+  const opt = optOf(c, side);
   s.news = null;
   const failed = !!opt.fail && rng() >= odds(s, opt);
   const moved = apply(s, failed ? failFx(s, opt) : scaled(s, opt.fx));
@@ -555,11 +682,21 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   for (const f of [].concat(opt.set || [])) s.flags[f] = true;
   for (const f of [].concat(opt.unset || [])) delete s.flags[f];
   if (opt.dao && s.dao && opt.dao in s.dao) s.dao[opt.dao] += DAO_W[opt.dao] || 1;
-  markUsed(s, c);
+  if (c.id !== 'ask') markUsed(s, c);
+  const npc0 = npcOf(c);
+  if (npc0 && s.seen) s.seen[npc0] = true;
   s.card = null;
   s.last = { who: c.who, label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', risky: isRisky(opt), failed, rolled: !!opt.fail, moved, trial: c.trial !== undefined, act: c.act || null, go: !!opt.go };
-  if (s.bio) remember(s, c, opt, failed);
+  if (s.bio && c.id !== 'ask') remember(s, c, opt, failed);
   aftermath(s, c, opt, meta, heirs);
+  // 案头上的这件要事批完了
+  const it = s.deskIdx != null ? s.desk?.[s.deskIdx] : null;
+  if (it && !s.trial) {
+    it.done = { by: 'you', label: opt.label, res: s.last.after, moved, failed };
+    s.cost += STORY_COST;
+    s.yearSeals = (s.yearSeals || 0) + 1;
+  }
+  if (opt.retreat) s.retreatPending = { years: opt.retreat };
   // 日常帖：这一年真去做了这件事
   if (opt.go && c.act) {
     s.act = c.act;
@@ -575,10 +712,6 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
     if (opt.steady) s.steady = true;
     if (opt.pill && !failed) s.pills += opt.pill;
   }
-  if (opt.trial && meta && heirs && s.x >= 100) {
-    startTrial(s, prepState(s, meta, heirs));
-    return null;
-  }
 
   if (s.trial) {
     if (opt.safe && !failed) s.trial.safe += 1;
@@ -586,7 +719,6 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
     if (s.trial.step < 3) return null;
     const safe = s.trial.safe;
     s.trial = null;
-    s.season = 99; // 渡完劫，这一年就到头了
     delete s.flags.xa_guard;
     delete s.flags.xa_eyed;
     if (safe >= 2) {
@@ -618,11 +750,12 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
 }
 
 // 批完一张，进下一件事；这一年的事完了就过冬。返回结局键或 null
-export function advance(s, cards, meta, heirs, rng = Math.random) {
-  if (s.over) return s.over;
-  if (!s.trial) s.season += 1;
-  if (nextBeat(s, cards, meta, heirs, rng)) return null;
-  return endYear(s, meta, heirs, rng);
+// 渡劫中：批完一道，下一道
+export function nextTrial(s, cards, meta, rng = Math.random) {
+  s.last = null;
+  s.card = draw(s, cards, rng, meta);
+  s.revealed = false;
+  return s.card;
 }
 
 // ---------- 渡劫 ----------
@@ -638,15 +771,15 @@ export function prepState(s, meta, heirs) {
   };
 }
 // 现在去渡劫，三关过两关的把握（按稳妥的批语、一般的底数估）
-export function trialChance(s, prep) {
-  const base = 0.74 - TRIAL_HARD * s.realm + 0.05 * s.realm + ((s.relics || []).includes('shouzha') ? 0.06 : 0);
+export function trialChance(s, prep, bonus = 0) {
+  const base = 0.74 - TRIAL_HARD * s.realm + 0.05 * s.realm + ((s.relics || []).includes('shouzha') ? 0.06 : 0) + bonus;
   const ps = [prep.heart, prep.pill, prep.guard].map((ok, i) => clamp(base + (ok ? PREP_BONUS : 0) + (i === 0 ? 0.2 * lean(s.v.d, 50) : 0.1 * lean(s.x, 50) - 0.05), 0.3, 0.97));
   const [a, b, c] = ps;
   return a * b * c + a * b * (1 - c) + a * (1 - b) * c + (1 - a) * b * c;
 }
-export function startTrial(s, prep) {
+export function startTrial(s, prep, bonus = 0) {
   if (prep.pill) s.pills -= 1;
-  s.trial = { step: 0, safe: 0, prep: { heart: prep.heart, pill: prep.pill, guard: prep.guard } };
+  s.trial = { step: 0, safe: 0, bonus, prep: { heart: prep.heart, pill: prep.pill, guard: prep.guard } };
   s.trialYear = true;
 }
 
@@ -672,21 +805,21 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   if (s.v.m > FAME_HOME) apply(s, { m: -1 });
   else if (s.v.m < FAME_HOME - 10) apply(s, { m: 1 });
   // 没人理事，就容易出岔子；名声大、家底厚更招人
+  // 执事越熟，门里越少出岔子；闭关的年份没人镇着，岔子多些
+  const skill = stewardSkill(s);
   if (!s.trialYear && !s.steady) {
     const rule = (s.relics || []).includes('mengui');
-    const risk = 0.12 + (s.v.m > 70 ? 0.1 : 0) + (s.v.l > 150 ? 0.1 : 0) - (rule ? 0.06 : 0);
+    const risk = (0.12 + (s.v.m > 70 ? 0.1 : 0) + (s.v.l > 150 ? 0.1 : 0) + (s.retreating ? 0.06 : 0)) * (1 - 0.5 * skill) - (rule ? 0.06 : 0);
     if (rng() < risk) {
       const m = R(rng, MISHAPS);
       apply(s, m.fx);
       log.notes.push(m.text);
     }
-    if (s.act !== 'teach' && rng() < LOOSE * (rule ? 0.5 : 1)) {
+    if ((s.yearSeals || 0) < 6 && rng() < LOOSE * (1 - 0.6 * skill) * (rule ? 0.5 : 1)) {
       apply(s, { p: -2 });
       log.notes.push('这一年你没顾上门里的人，有两个弟子待不住，下山去了。');
     }
   }
-  // 修为：不闭关也有一点
-  if (!s.trialYear) apply(s, { x: PASSIVE * realm(s).rate });
   // 冷落久了的弟子会心寒，心寒透了就下山
   for (const d of roster(s, meta, heirs)) {
     meta.dis[d.id].age += 1;
@@ -696,7 +829,7 @@ export function endYear(s, meta, heirs, rng = Math.random) {
       s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `送走了${d.name}`, label: '', w: 2 });
       continue;
     }
-    if (s.npc === d.id) continue;
+    if (s.npc === d.id || s.seen?.[d.id]) { s.neglect[d.id] = 0; continue; }
     s.neglect[d.id] = (s.neglect[d.id] || 0) + 1;
     if (s.neglect[d.id] >= 6) {
       s.neglect[d.id] = 0;
@@ -717,17 +850,10 @@ export function endYear(s, meta, heirs, rng = Math.random) {
     }
   }
   log.after = snap(s);
-  s.phase = 'winter';
   s.card = null;
-  s.pair = null;
   if (checkOver(s)) return s.over;
   if (s.age >= realm(s).life) return (s.over = 'old');
   return null;
-}
-// 冬天看完，进下一年
-export function nextYear(s, cards, meta, heirs, rng = Math.random) {
-  s.last = null;
-  return startYear(s, cards, meta, heirs, rng);
 }
 
 // ---------- 这一代的目标 ----------
@@ -810,6 +936,7 @@ export function close(s, meta, cands) {
   meta.clock = (meta.clock || 0) + s.turn;
   meta.seeds = { ...(s.seeds || {}) };
   meta.relics = [...(s.relics || [])];
+  meta.steward = { ...s.steward };
   meta.history[meta.history.length - 1].relics = [...meta.relics];
   meta.pending = { end: s.over, cands };
 }

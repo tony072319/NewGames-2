@@ -1,4 +1,4 @@
-// 浏览器试玩测试：定目标、安排每年三件事、批帖子、看年终、渡劫、传位、再玩，确认没有报错。
+// 浏览器试玩测试：案头批要事和庶务、交执事、看季末交代、闭关出关、渡劫、传位、再玩，确认没有报错。
 // 用法：node zhangmen/smoke.mjs [截图目录]
 import { createRequire } from 'node:module';
 import http from 'node:http';
@@ -32,39 +32,42 @@ const has = (sel) => page.$(sel).then((e) => !!e);
 await page.goto(url);
 await page.click('#start');
 await page.waitForSelector('#play:not([hidden])');
-let years = 0, cards = 0, pairs = 0, quiets = 0, senses = 0;
+let years = 0, cards = 0, chores = 0, seasons = 0, outs = 0, senses = 0;
 for (let reign = 0; reign < 3; reign++) {
   for (let step = 0; await page.isHidden('#end'); step++) {
-    if (step > 6000) throw new Error('一直没死');
-    if (await has('[data-act=goal]')) {
-      await once('goals');
-      const n = await page.locator('[data-act=goal]').count();
-      await page.click('[data-act=goal][data-i="0"]');
-      if (n > 1) await page.click('[data-act=goal][data-i="1"]');
-      await page.click('[data-act=goals]');
-    } else if (await has('[data-act=unquiet]')) {
-      await once('quiet');
-      quiets++;
-      await page.click('[data-act=unquiet]');
-    } else if (await has('[data-act=pick]')) {
-      await once('pair');
-      pairs++;
-      await page.locator('[data-act=pick]').nth(Math.random() < 0.5 ? 0 : 1).click();
-    } else if (await has('#optL')) {
-      if (!(await page.isDisabled('#sense')) && Math.random() < 0.15) { await page.click('#sense'); senses++; }
-      const opt = Math.random() < 0.5 ? '#optL' : '#optR';
-      await page.click(opt);
+    if (step > 20000) throw new Error('一直没死');
+    if (await has('.opt')) {
       await once('card');
-      if (Math.random() < 0.5) await page.click(opt); else await page.click('#seal');
+      if (!(await page.isDisabled('#sense')) && Math.random() < 0.15) { await page.click('#sense'); senses++; }
+      const n = await page.locator('.opt').count();
+      const opt = page.locator('.opt').nth(Math.floor(Math.random() * n));
+      await opt.click();
+      if (Math.random() < 0.5) await opt.click(); else await page.click('#seal');
       await page.waitForSelector('#goon', { timeout: 3000 });
       await once('result');
       cards++;
       await page.click('#goon');
-    } else if (await has('[data-act=nextyear]')) {
-      await once('winter');
-      if (years === 6 && !taken.has('roster')) { await page.click('[data-act=roster]'); await once('roster'); await page.click('#r-close'); }
-      years++;
-      await page.click('[data-act=nextyear]');
+    } else if (await has('#endseason')) {
+      await once('desk');
+      const r = Math.random();
+      if (r < 0.35 && await has('[data-act=story]')) await page.locator('[data-act=story]').first().click();
+      else if (r < 0.6 && await has('[data-act=chore]')) {
+        const n = await page.locator('[data-act=chore]').count();
+        await page.locator('[data-act=chore]').nth(Math.floor(Math.random() * n)).click();
+        chores++;
+      } else {
+        if (years === 3 && !taken.has('roster')) { await page.click('[data-act=roster]'); await once('roster'); await page.click('#r-close'); }
+        await page.click('#endseason');
+        seasons++;
+      }
+    } else if (await has('[data-act=nextseason]')) {
+      const txt = await page.textContent('[data-act=nextseason]');
+      if (txt.includes('过年')) { await once('winter'); years++; } else await once('ledger');
+      await page.click('[data-act=nextseason]');
+    } else if (await has('[data-act=leaveout]')) {
+      await once('out');
+      outs++;
+      await page.click('[data-act=leaveout]');
     } else {
       await page.waitForTimeout(100);
     }
@@ -83,4 +86,4 @@ await page.waitForSelector('#play:not([hidden])');
 await browser.close();
 server.close();
 if (errors.length) { console.error('出错：', errors); process.exit(1); }
-console.log(`通过：过了 ${years} 个冬天、批了 ${cards} 张帖子（两张挑一张 ${pairs} 次）、一晃而过 ${quiets} 回、神识 ${senses} 次，传了三代；重新载入后标题显示「${t}」`);
+console.log(`通过：过了 ${years} 个年、看了 ${seasons} 张案头、亲手批了 ${cards} 件要事和 ${chores} 件庶务、出关 ${outs} 回、神识 ${senses} 次，传了三代；重新载入后标题显示「${t}」`);
