@@ -510,8 +510,15 @@ export function pickChores(s, meta, heirs, rng, chores, n) {
   const fresh = ok.filter((t) => !recent.includes(t.id));
   const pool = (fresh.length >= n ? fresh : ok).slice();
   // 开春总有人来拜师
-  const pin = s.season === 0 ? pool.findIndex((t) => t.id === 'recruit') : -1;
-  if (pin > 0) pool.unshift(pool.splice(pin, 1)[0]);
+  const isRec = (t) => t.id === 'recruit' || t.id.startsWith('recruit_');
+  const recs = s.season === 0 ? ok.filter(isRec) : [];
+  let pin = -1;
+  if (recs.length) {
+    const r = recs[Math.floor(rng() * recs.length)];
+    for (let k = pool.length - 1; k >= 0; k--) if (isRec(pool[k])) pool.splice(k, 1);
+    pool.unshift(r);
+    pin = 0;
+  } else for (let k = pool.length - 1; k >= 0; k--) if (isRec(pool[k])) pool.splice(k, 1);
   const out = [];
   while (out.length < n && pool.length) {
     let j = 0;
@@ -530,7 +537,7 @@ export function pickChores(s, meta, heirs, rng, chores, n) {
     out.push(ch);
     recent.unshift(t.id);
   }
-  s.choreRecent = recent.slice(0, 16);
+  s.choreRecent = recent.slice(0, 48);
   return out;
 }
 const FOLK_PICK = (rng) => FOLK[Math.floor(rng() * FOLK.length)];

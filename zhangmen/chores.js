@@ -11,6 +11,8 @@ export const FOLK = ['张三', '李二', '王老汉', '赵寡妇', '孙铁匠', 
 import { MORE_CHORES } from './chores-more.js';
 import { BUILD_CHORES } from './chores-build.js';
 import { DUE_CHORES, FENG_CHORES } from './chores-due.js';
+import { N1_CHORES } from './chores-n1.js';
+import { N2_CHORES } from './chores-n2.js';
 
 const BASE_CHORES = [
   // ---- 钱粮 ----
@@ -321,4 +323,4 @@ const BASE_CHORES = [
       { label: '睡个好觉', fx: { d: 1 }, dao: 'yin', res: '你一觉睡到晨钟响，起来精神了许多。那天的帖子，批得比往常快了一半。' },
     ] },
 ];
-export const CHORES = [...BASE_CHORES, ...MORE_CHORES, ...BUILD_CHORES, ...DUE_CHORES, ...FENG_CHORES];
+export const CHORES = [...BASE_CHORES, ...MORE_CHORES, ...BUILD_CHORES, ...DUE_CHORES, ...FENG_CHORES, ...N1_CHORES, ...N2_CHORES];
