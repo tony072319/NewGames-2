@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>掌门 · 美术方向</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=LXGW+WenKai+TC&family=Noto+Serif+SC:wght@400;600&display=swap">
+<style>
+body{margin:0;background:#111;display:flex;flex-wrap:wrap;gap:24px;padding:24px;font:17px/1.75 "Noto Serif SC",serif}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;flex:none}
+.ph *{box-sizing:border-box}
+.scr{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:12px 16px 10px}
+.top{display:flex;justify-content:space-between;align-items:center;font:15px "ZCOOL XiaoWei",serif;letter-spacing:.12em}
+.pills span{display:inline-block;width:24px;height:24px;line-height:22px;text-align:center;font-size:12px;margin-left:4px;border-radius:2px}
+.stat{margin:10px 0 8px;padding:10px 14px;border-radius:4px}
+.stat .r1{display:flex;justify-content:space-between;align-items:baseline}
+.stat .rl{font:20px "ZCOOL XiaoWei",serif;letter-spacing:.06em}
+.stat .bar{height:5px;margin:6px 0 8px;border-radius:3px;overflow:hidden}
+.stat .bar i{display:block;height:100%;width:20%}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);font-size:14px;line-height:1.4}
+.nums small{display:block;font-size:12px;opacity:.7}
+.sub2{display:flex;justify-content:space-between;font-size:13px;margin:4px 0 8px}
+.tie{display:block;width:100%;text-align:left;margin:0 0 9px;padding:9px 13px 9px;position:relative;border:0;font:inherit}
+.tie .hd{display:flex;align-items:center;gap:8px;font:16px "ZCOOL XiaoWei",serif;letter-spacing:.1em}
+.tg{font:12px "Noto Serif SC";letter-spacing:.05em;padding:1px 6px;border-radius:2px;color:#fff;white-space:nowrap}
+.hook{display:block;font:15px/1.6 "LXGW WenKai TC",serif;margin-top:3px}
+.go{margin-top:auto;height:50px;border:0;width:100%;font:19px "ZCOOL XiaoWei",serif;letter-spacing:.2em}
+.label{position:absolute;z-index:9;left:0;right:0;top:0;transform:translateY(-100%)}
+.cardv{margin-top:6px;padding:16px 18px 18px;position:relative}
+.cardv .who{display:flex;gap:8px;align-items:center;font:20px "ZCOOL XiaoWei",serif;letter-spacing:.12em;margin:0 0 8px}
+.cardv .gist{font:14px "LXGW WenKai TC",serif;margin:0 0 8px;padding-bottom:8px}
+.cardv .text{font:17px/2 "LXGW WenKai TC",serif;margin:0}
+.opt{display:block;width:100%;text-align:left;height:50px;margin-top:10px;padding:0 16px;font:17px "Noto Serif SC",serif;border:0}
+.tools{display:flex;gap:10px;margin-top:12px;align-items:center}
+.tools .seal{width:64px;height:64px;margin-left:auto}
+svg.bg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+
+/* ============ A 水墨长卷：宣纸白底、淡墨远山 ============ */
+.A{background:#f2ecdf;color:#2b2621}
+.A .paper{position:absolute;inset:0;z-index:1;opacity:.55;mix-blend-mode:multiply;pointer-events:none}
+.A .top{color:#2b2621}
+.A .pills span{border:1px solid #b9ad97;color:#8a7f6e}.A .pills span.on{background:#b8352a;color:#f5eee0;border-color:#b8352a}
+.A .stat{background:rgba(255,252,244,.55);border:1px solid rgba(80,60,40,.18);backdrop-filter:blur(2px)}
+.A .rl{color:#2b2621}.A .rl b{color:#b8352a;font-weight:400}
+.A .bar{background:rgba(60,50,40,.12)}.A .bar i{background:linear-gradient(90deg,#3a332c,#6d6256)}
+.A .nums small{color:#7a6e60}
+.A .sub2{color:#6d6256}
+.A .tie{background:rgba(255,253,247,.82);box-shadow:0 1px 0 rgba(60,40,20,.12),0 6px 14px -10px rgba(60,40,20,.5);border-left:5px solid transparent;border-image:none}
+.A .tie::before{content:"";position:absolute;left:-5px;top:0;bottom:0;width:5px;background:var(--c);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 60' preserveAspectRatio='none'%3E%3Cpath d='M1 0 Q4 8 2 16 T3 34 Q1 46 3 60 L5 60 L5 0Z' fill='black'/%3E%3C/svg%3E") 0 0/100% 100%}
+.A .tg{background:var(--c)}
+.A .story .hd{color:#2b2621}
+.A .hook{color:#4a4137}
+.A .go{background:#2b2621;color:#f2ecdf;box-shadow:0 3px 0 #000}
+.A .cardv{background:rgba(255,253,247,.9);box-shadow:0 10px 30px -14px rgba(60,40,20,.55)}
+.A .cardv .who{color:#2b2621}.A .gist{color:#7a6e60;border-bottom:1px dashed #cfc3ad}
+.A .opt{background:rgba(255,253,247,.7);color:#2b2621;border:1px solid #cfc3ad}
+.A .opt.sel{border-color:#b8352a;box-shadow:inset 4px 0 0 #b8352a}
+
+/* ============ B 青崖夜色：现有底色加厚，山、云、月、落花 ============ */
+.B{background:linear-gradient(#0f2227 0%,#1b3238 55%,#22393a 100%);color:#e8dfca}
+.B .top{color:#e8dfca}
+.B .pills span{border:1px solid #3d5a5e;color:#7f9894}.B .pills span.on{background:#efe6cf;color:#b8352a}
+.B .stat{background:rgba(12,28,32,.28);border:1px solid rgba(226,189,106,.25);box-shadow:inset 0 0 30px rgba(226,189,106,.05)}
+.B .rl{color:#e2bd6a}.B .bar{background:#0c1a1d}.B .bar i{background:linear-gradient(90deg,#a9873e,#f1d48a);box-shadow:0 0 8px #e2bd6a}
+.B .nums small{color:#9fb0ab}
+.B .sub2{color:#9fb0ab}
+.B .tie{background:linear-gradient(#f3ead3,#e6d9b8);color:#2a241f;border-radius:2px;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 1 L20 0 L45 1.2 L80 .3 L120 1 L160 .2 L200 1 L199.4 20 L200 39 L170 40 L130 39.2 L90 40 L50 39.3 L15 40 L0 39 L.6 20Z'/%3E%3C/svg%3E") 0 0/100% 100%;
+  box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.B .tie::after{content:"";position:absolute;right:14px;top:-2px;width:10px;height:26px;background:var(--c);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.B .tg{background:var(--c)}
+.B .story{background:linear-gradient(#f6ecd2,#ead9b0)}
+.B .story .hd{color:#7d241a}
+.B .hook{color:#3a322b}
+.B .go{background:#c23d29;color:#efe6cf;box-shadow:0 3px 0 #6e2a20,0 0 24px rgba(194,61,41,.35)}
+.B .cardv{background:linear-gradient(#f3ead3,#e3d3ae);color:#2a241f;box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 0 40px rgba(140,100,40,.18)}
+.B .cardv .who{color:#7d241a}.B .gist{color:#6b5f52;border-bottom:1px solid #d0bf98}
+.B .opt{background:rgba(12,28,32,.6);color:#e8dfca;border:1px solid #3d5a5e}
+.B .opt.sel{border-color:#e2bd6a;color:#f1e3b8;box-shadow:0 0 14px rgba(226,189,106,.3)}
+.B .petal{position:absolute;z-index:3;width:9px;height:7px;background:#f2b8b0;border-radius:60% 10% 60% 10%;opacity:.85}
+
+/* ============ C 案几卷宗：俯看书案，木纹桌面，折子与签条 ============ */
+.C{background:#3b2618;color:#f0e4c8}
+.C .wood{position:absolute;inset:0;z-index:0;background:
+  repeating-linear-gradient(92deg,rgba(0,0,0,.0) 0 7px,rgba(0,0,0,.09) 7px 9px,rgba(255,220,170,.03) 9px 15px),
+  repeating-linear-gradient(88deg,rgba(0,0,0,.08) 0 40px,rgba(0,0,0,0) 40px 90px),
+  linear-gradient(160deg,#4a2f1d,#2c1a10)}
+.C .top{color:#f0e4c8}
+.C .pills span{border:1px solid #7a5a3e;color:#bfa27c}.C .pills span.on{background:#b8352a;color:#f0e4c8;border-color:#b8352a}
+.C .stat{background:#1f140d;border:1px solid #6b4a2e;box-shadow:inset 0 2px 8px rgba(0,0,0,.6)}
+.C .rl{color:#e2bd6a}.C .bar{background:#120b07}.C .bar i{background:#c9a35a}
+.C .nums small{color:#bfa27c}
+.C .sub2{color:#d9c39d}
+.C .tie{background:#eadcbc;color:#2a1d14;border-radius:1px;padding-left:44px;box-shadow:2px 3px 0 #c9b48e,4px 6px 10px rgba(0,0,0,.5);transform:rotate(var(--r,0deg))}
+.C .tie .tg{position:absolute;left:8px;top:0;bottom:0;width:26px;border-radius:0;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;letter-spacing:.3em;font-size:12px;padding:0;background:var(--c)}
+.C .story{background:#f2e6c8;border-top:3px solid #9e2b20}
+.C .story .hd{color:#7d241a}
+.C .hook{color:#4b3a2b}
+.C .go{background:#9e2b20;color:#f0e4c8;border-radius:2px;box-shadow:0 4px 0 #5a160f}
+.C .cardv{background:#efe2c2;color:#2a1d14;padding:18px 18px 18px 58px;box-shadow:4px 6px 0 #c9b48e,6px 12px 22px rgba(0,0,0,.55)}
+.C .cardv::before{content:"";position:absolute;left:0;top:0;bottom:0;width:40px;background:repeating-linear-gradient(#6f8d6a 0 2px,#5f7c5a 2px 4px);background:var(--c);}
+.C .cardv .vt{position:absolute;left:0;top:18px;width:40px;writing-mode:vertical-rl;text-align:center;line-height:40px;color:#fff;font:18px "ZCOOL XiaoWei",serif;letter-spacing:.5em}
+.C .cardv .who{color:#2a1d14}.C .gist{color:#7a5f45;border-bottom:1px solid #cdb68c}
+.C .opt{background:#2a1a10;color:#f0e4c8;border:1px solid #6b4a2e;border-left:4px solid #6b4a2e}
+.C .opt.sel{border-left-color:#c23d29;background:#3a2214}
+.C .brush{position:absolute;z-index:1;right:-30px;bottom:110px;width:220px;height:14px;background:linear-gradient(90deg,#1a0f08 0 70%,#c9a35a 70% 74%,#5a3a22 74%);border-radius:7px;transform:rotate(-28deg);box-shadow:3px 5px 8px rgba(0,0,0,.6)}
+
+.cap{color:#ddd;font:15px "Noto Serif SC";width:390px;margin:0 0 8px}
+.col{display:flex;flex-direction:column}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .3  0 0 0 .55 0"/></filter>
+ <filter id="fiber"><feTurbulence type="fractalNoise" baseFrequency=".012 .35" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .42  0 0 0 0 .32  0 0 0 .25 0"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+ <filter id="soft2"><feGaussianBlur stdDeviation="1.2"/></filter>
+ <filter id="inkedge"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="10"/></filter>
+</svg>
+<div id="out"></div>
+<script>
+const CATC={story:'#b8352a',money:'#b8862e',build:'#7a6a55',people:'#3f7a63',outside:'#3d6488',rule:'#6b4f8a'};
+const desk=[
+ {k:'story',tag:'要事',who:'知客弟子',hook:'老掌门的头七还没过，山门外跪了一排人：米铺的、布庄的、药铺…'},
+ {k:'story',tag:'要事',who:'刘掌柜 · 当铺',hook:'“小号收了张丹方，您瞧瞧”'},
+ {k:'money',tag:'钱粮',who:'账房',hook:'山下米价涨了三成，伙房问今冬的米还照旧买么'},
+ {k:'people',tag:'人事',who:'山门',hook:'一个落第的书生，说不考了，要修仙'},
+ {k:'build',tag:'营造',who:'老耿',hook:'后山石阶塌了七八级，挑水的绕了半里路'},
+ {k:'rule',tag:'门规',who:'戒律堂',hook:'两个小弟子半夜偷溜下山看灯会，被逮着了'},
+];
+function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function ridge(seed,base,amp,w=390,h=844,steps=60){const r=rng(seed);let ph=[r()*6,r()*6,r()*6];let d=`M0 ${h} `;for(let i=0;i<=steps;i++){const x=i/steps*w;const y=base-amp*(.55*Math.sin(x/w*3.1+ph[0])+.3*Math.sin(x/w*7.3+ph[1])+.15*Math.sin(x/w*17+ph[2]))-amp*.25*Math.pow(Math.sin(x/w*Math.PI*1.4+ph[0]),8);d+=`L${x.toFixed(1)} ${y.toFixed(1)} `}return d+`L${w} ${h}Z`}
+
+function bgA(){return `<svg class="bg" viewBox="0 0 390 844" preserveAspectRatio="none">
+ <defs>${[0,1,2,3].map(i=>`<linearGradient id="ga${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a342e" stop-opacity="${[.22,.35,.5,.75][i]}"/><stop offset="${[.12,.14,.16,.2][i]}" stop-color="#3a342e" stop-opacity="${[.08,.12,.15,.2][i]}"/><stop offset=".3" stop-color="#f2ecdf" stop-opacity="0"/></linearGradient>`).join('')}
+ <radialGradient id="sunA" cx=".78" cy=".08" r=".09"><stop offset="0" stop-color="#c84a35" stop-opacity=".85"/><stop offset="1" stop-color="#c84a35" stop-opacity="0"/></radialGradient></defs>
+ <circle cx="300" cy="380" r="22" fill="#c8503a" opacity=".45" filter="url(#soft2)"/>
+ <path d="${ridge(3,150,60)}" fill="url(#ga0)" filter="url(#soft)"/>
+ <path d="${ridge(11,200,70)}" fill="url(#ga1)" filter="url(#soft2)"/>
+ <path d="${ridge(29,250,55)}" fill="url(#ga2)" filter="url(#inkedge)"/>
+ <path d="${ridge(41,300,40)}" fill="url(#ga3)" filter="url(#inkedge)"/>
+ <path d="${ridge(57,800,50)}" fill="#3a342e" opacity=".12" filter="url(#soft)"/>
+ <g fill="#c25a6a" opacity=".7">${[[40,180],[70,230],[330,260],[355,210],[20,330]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="3.4" ry="2.4" transform="rotate(${i*40} ${x} ${y})"/>`).join('')}</g>
+ <g stroke="#2b2621" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".75"><path d="M390 690 Q340 700 310 740 Q300 760 280 766"/><path d="M335 708 Q325 690 312 688"/></g>
+ <g fill="#c94a5a">${[[312,737],[296,756],[322,696],[282,764],[345,700]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.2" opacity=".85"/><circle cx="${x}" cy="${y}" r="1.4" fill="#f3d26a"/>`).join('')}</g>
+</svg><svg class="paper" viewBox="0 0 390 844"><rect width="390" height="844" filter="url(#grain)"/><rect width="390" height="844" filter="url(#fiber)"/></svg>`}
+
+function bgB(){const st=rng(7);return `<svg class="bg" viewBox="0 0 390 844" preserveAspectRatio="none">
+ <defs><radialGradient id="mg"><stop offset="0" stop-color="#f1e3b8" stop-opacity=".35"/><stop offset="1" stop-color="#f1e3b8" stop-opacity="0"/></radialGradient>
+ <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb8b4" stop-opacity="0"/><stop offset=".5" stop-color="#9fb8b4" stop-opacity=".18"/><stop offset="1" stop-color="#9fb8b4" stop-opacity="0"/></linearGradient></defs>
+ ${Array.from({length:40},()=>`<circle cx="${(st()*390).toFixed(0)}" cy="${(st()*260).toFixed(0)}" r="${(st()*1.1+.3).toFixed(1)}" fill="#f1e3b8" opacity="${(st()*.6+.2).toFixed(2)}"/>`).join('')}
+ <circle cx="312" cy="70" r="70" fill="url(#mg)"/><circle cx="312" cy="70" r="22" fill="#f1e3b8"/><circle cx="320" cy="64" r="20" fill="#16292e" opacity=".0"/>
+ <path d="${ridge(5,470,90)}" fill="#2c4a50" opacity=".55"/>
+ <rect x="0" y="420" width="390" height="120" fill="url(#mist)"/>
+ <path d="${ridge(13,600,80)}" fill="#20393e" opacity=".85"/>
+ <rect x="0" y="580" width="390" height="90" fill="url(#mist)"/>
+ <path d="${ridge(23,740,60)}" fill="#142428"/>
+ <g fill="#142428">${[[40,690],[64,700],[350,700]].map(([x,y])=>`<path d="M${x} ${y-50} L${x-12} ${y-20} L${x-6} ${y-20} L${x-16} ${y} L${x+16} ${y} L${x+6} ${y-20} L${x+12} ${y-20}Z"/>`).join('')}</g>
+ <g fill="#cfdedb" opacity=".10"><ellipse cx="90" cy="300" rx="120" ry="14"/><ellipse cx="300" cy="380" rx="140" ry="16"/></g>
+</svg>${[[30,300,20],[120,420,70],[350,330,-30],[260,520,40],[60,610,10],[330,640,80]].map(([x,y,r])=>`<i class="petal" style="left:${x}px;top:${y}px;transform:rotate(${r}deg)"></i>`).join('')}`}
+
+function bgC(){return `<div class="wood"></div><svg class="bg" viewBox="0 0 390 844" style="z-index:1">
+ <g opacity=".9"><ellipse cx="400" cy="90" rx="62" ry="40" fill="#151110"/><ellipse cx="400" cy="90" rx="46" ry="28" fill="#060505"/><ellipse cx="392" cy="84" rx="14" ry="6" fill="#fff" opacity=".07"/></g>
+ <rect x="-10" y="790" width="140" height="80" rx="4" fill="#9e2b20" opacity=".0"/>
+</svg><div class="brush"></div>`}
+
+function head(dir){const on=dir==='B'?'on':'on';return `<div class="top"><span>第一代掌门 · 在位第一年</span><span class="pills"><span class="${on}">春</span><span>夏</span><span>秋</span><span>冬</span></span></div>
+<div class="stat"><div class="r1"><span class="rl">炼气 · 修为 <b>20</b>/100</span><span style="font-size:13px;opacity:.75">三十二岁 · 寿六十</span></div><div class="bar"><i></i></div>
+<div class="nums"><span><small>灵石</small>600</span><span><small>弟子</small>37 人</span><span><small>名声</small>40</span><span><small>道心</small>60</span></div></div>`}
+
+function deskScreen(dir){return `<div class="ph ${dir}">${{A:bgA,B:bgB,C:bgC}[dir]()}<div class="scr">${head(dir)}
+<div class="sub2"><span>春 · 案头 · 已批 0 / 6</span><span>本季修为 +3</span></div>
+${desk.map((d,i)=>`<button class="tie ${d.k==='story'?'story':''}" style="--c:${CATC[d.k]};--r:${dir==='C'?[-.6,.5,-.3,.7,-.5,.4][i]:0}deg"><span class="hd"><span class="tg">${d.tag}</span>${d.who}</span><span class="hook">${d.hook}</span></button>`).join('')}
+<button class="go">还有两件要事，要你亲自批</button></div></div>`}
+
+function seal(dir){const c=dir==='A'?'#b8352a':'#c23d29';return `<svg class="seal" viewBox="0 0 64 64"><defs><filter id="sf${dir}"><feTurbulence baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.9 1.25"/><feComposite in="SourceGraphic" operator="in"/></filter></defs>
+<g filter="url(#sf${dir})"><rect x="4" y="4" width="56" height="56" rx="5" fill="${c}"/><g fill="none" stroke="#f3ead3" stroke-width="2"><rect x="9" y="9" width="46" height="46" rx="3"/></g>
+<text x="32" y="30" font-family="ZCOOL XiaoWei" font-size="17" fill="#f3ead3" text-anchor="middle">青崖</text><text x="32" y="50" font-family="ZCOOL XiaoWei" font-size="17" fill="#f3ead3" text-anchor="middle">掌门</text></g></svg>`}
+
+function choreScreen(dir){return `<div class="ph ${dir}">${{A:bgA,B:bgB,C:bgC}[dir]()}<div class="scr">${head(dir)}
+<div class="sub2"><span>春 · 人事</span></div>
+<article class="cardv" style="--c:${CATC.people}">${dir==='C'?'<span class="vt">人事</span>':''}
+<p class="who">${dir==='C'?'':`<span class="tg" style="background:${CATC.people}">人事</span>`}山门</p>
+<p class="gist">一个落第的书生，说不考了，要修仙</p>
+<p class="text">书生三十出头，青衫洗得发白，背着一箱子书爬上山来，在堂前作了个长揖：“考了五回，不考了。”教习摸过根骨，说年纪大了，筋都硬了。</p></article>
+<button class="opt sel">收，让他管藏经阁</button><button class="opt">收，先替门里抄账</button><button class="opt">劝他回家</button>
+<div class="tools">${seal(dir)}</div></div></div>`}
+
+const names={A:'A　水墨长卷：宣纸白底，淡墨远山，季节花枝',B:'B　青崖夜色：现在的夜色加厚，月亮、云雾、三层山、落花',C:'C　案几卷宗：俯看书案，木纹桌面，折子和签条'};
+document.getElementById('out').innerHTML=['A','B','C'].map(d=>`<div class="col"><p class="cap">${names[d]}</p><div style="display:flex;gap:16px">${deskScreen(d)}${choreScreen(d)}</div></div>`).join('');
+</script></body></html>
