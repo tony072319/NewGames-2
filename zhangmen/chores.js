@@ -15,6 +15,10 @@ import { N1_CHORES } from './chores-n1.js';
 import { N2_CHORES } from './chores-n2.js';
 import { N3_CHORES } from './chores-n3.js';
 import { N4_CHORES } from './chores-n4.js';
+import { N5_CHORES } from './chores-n5.js';
+import { N6_CHORES } from './chores-n6.js';
+import { N7_CHORES } from './chores-n7.js';
+import { N8_CHORES } from './chores-n8.js';
 
 const BASE_CHORES = [
   // ---- 钱粮 ----
@@ -325,4 +329,4 @@ const BASE_CHORES = [
       { label: '睡个好觉', fx: { d: 1 }, dao: 'yin', res: '你一觉睡到晨钟响，起来精神了许多。那天的帖子，批得比往常快了一半。' },
     ] },
 ];
-export const CHORES = [...BASE_CHORES, ...MORE_CHORES, ...BUILD_CHORES, ...DUE_CHORES, ...FENG_CHORES, ...N1_CHORES, ...N2_CHORES, ...N3_CHORES, ...N4_CHORES];
+export const CHORES = [...BASE_CHORES, ...MORE_CHORES, ...BUILD_CHORES, ...DUE_CHORES, ...FENG_CHORES, ...N1_CHORES, ...N2_CHORES, ...N3_CHORES, ...N4_CHORES, ...N5_CHORES, ...N6_CHORES, ...N7_CHORES, ...N8_CHORES];

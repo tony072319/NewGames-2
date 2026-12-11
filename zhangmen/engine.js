@@ -512,6 +512,7 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
   s.phase = 'desk';
   s.card = null;
   s.last = null;
+  s.choreDGain = 0;
   s.deskIdx = null;
   s.cost = 0;
   s.ledger = [];
@@ -628,8 +629,11 @@ export function sealChore(s, i, k, meta, heirs) {
 function runChore(s, ch, o, meta, heirs, mine = false) {
   // 执事办的事，长不到也伤不到你的道心
   const { d: dd = 0, ...rest } = scaled(s, o.fx);
-  if (!mine && dd < 0) { s.stewD = (s.stewD || 0) + dd / 6; if (s.stewD <= -1) { rest.d = -1; s.stewD += 1; } }
-  const moved = apply(s, mine ? scaled(s, o.fx) : rest);
+  if (!mine && dd < 0) { s.stewD = (s.stewD || 0) + dd / 8; if (s.stewD <= -1) { rest.d = -1; s.stewD += 1; } }
+  // 庶务养道心有个限度：一季里亲手批庶务，道心最多长 2
+  const own = scaled(s, o.fx);
+  if (mine && own.d > 0) { const room = Math.max(0, 2 - (s.choreDGain || 0)); own.d = Math.min(own.d, room); s.choreDGain = (s.choreDGain || 0) + own.d; if (!own.d) delete own.d; }
+  const moved = apply(s, mine ? own : rest);
   if (ch.dis && o.aff) s.aff[ch.dis] = clamp((s.aff[ch.dis] || 0) + o.aff, -4, 4);
   if (ch.dis && o.tx && meta && heirs) teach(s, meta, heirs, ch.dis, o.tx, s.log?.notes || []);
   if (o.up && meta) buildUp(s, meta, o.up);
