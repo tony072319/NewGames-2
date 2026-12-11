@@ -201,6 +201,8 @@ if (!only) {
     if (seenC.has(t.id)) err(w, 'id 重复');
     seenC.add(t.id);
     if (!t.who || !t.text) err(w, '缺 who 或 text');
+    if (!['money', 'build', 'people', 'outside', 'rule'].includes(t.cat)) err(w, '缺 cat（money/build/people/outside/rule）');
+    if (!t.scene) err(w, '缺 scene');
     if (!Array.isArray(t.opts) || t.opts.length < 2 || t.opts.length > 3) err(w, '庶务要两三句批语');
     for (const o of t.opts || []) {
       if (!o.label || !o.res) err(w, '批语缺 label 或 res');

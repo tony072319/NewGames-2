@@ -290,7 +290,7 @@ export function withAfter(cards, after) {
   });
 }
 
-function scaled(s, fx) {
+export function scaled(s, fx) {
   const out = {};
   const k0 = mult(s);
   for (const [k, dv] of Object.entries(fx || {})) {
@@ -372,7 +372,8 @@ export const SEASON_X = 3; // 一季全交给执事，能修的修为（再乘�
 export const CHORE_COST = 0.5; // 亲手批一件庶务，少修的
 export const STORY_COST = 1; // 亲手批一件要事，少修的
 export const RETREAT_X = 8; // 闭关一年的修为
-export const STEWARD0 = { name: '钱伯', dao: 'jing', xp: 0 };
+export const STEWARD0 = { id: 'qian', name: '钱伯', dao: 'jing', xp: 0 };
+export const STEWARD_DAO = { jing: '精明：省灵石，也凉人心', ren: '仁厚：肯花钱，人心暖', ying: '强硬：立威，也树敌', yin: '避世：少生事，也少进项' };
 const STEWARD_ORDER = { jing: ['jing', 'yin', 'ying', 'ren'], ren: ['ren', 'yin', 'jing', 'ying'], ying: ['ying', 'jing', 'ren', 'yin'], yin: ['yin', 'jing', 'ren', 'ying'] };
 export const stewardSkill = (s) => Math.min(1, (s.steward?.xp || 0) / 150);
 export const stewardWord = (s) => { const k = stewardSkill(s); return k < 0.2 ? '生手' : k < 0.5 ? '渐熟' : k < 0.9 ? '老练' : '滴水不漏'; };
@@ -427,7 +428,9 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
   s.ledger = [];
   s.retreatPending = null;
   s.seasonBefore = snap(s);
+  s.choreIdx = null;
   roster(s, meta, heirs);
+  checkSteward(s, meta, heirs);
   const items = [];
   const has = (c) => items.some((it) => it.card?.id === c.id);
   const add = (c) => { if (c && !has(c)) items.push({ k: 'story', card: c, done: null }); };
@@ -468,7 +471,7 @@ export function pickChores(s, meta, heirs, rng, chores, n) {
     const d = t.dis ? ros[Math.floor(rng() * ros.length)] : null;
     const name = FOLK_PICK(rng);
     const fill = (x) => String(x || '').replaceAll('{dis}', d?.name || '').replaceAll('{name}', name);
-    out.push({ id: t.id, dis: d?.id || null, who: fill(t.who), text: fill(t.text), opts: t.opts.map((o) => ({ ...o, label: fill(o.label), res: fill(o.res) })) });
+    out.push({ id: t.id, dis: d?.id || null, cat: t.cat || 'rule', who: fill(t.who), text: fill(t.text), scene: fill(t.scene || t.text), heart: t.heart ? fill(t.heart) : '', opts: t.opts.map((o) => ({ ...o, label: fill(o.label), res: fill(o.res) })) });
     recent.unshift(t.id);
   }
   s.choreRecent = recent.slice(0, 16);
@@ -502,6 +505,41 @@ function stewardPick(s, opts) {
   return opts[0];
 }
 
+// 打开一件庶务
+export function openChore(s, i) {
+  const it = s.desk?.[i];
+  if (!it || it.k !== 'chore' || it.done) return null;
+  s.choreIdx = i;
+  s.revealed = false;
+  return it.ch;
+}
+export function closeChore(s) { s.choreIdx = null; s.revealed = false; }
+
+// 换执事：钱伯，或者名册上的弟子。换人从生手做起；各人攒下的经验记着
+export function stewardList(s, meta, heirs) {
+  return [{ id: 'qian', name: '钱伯', title: '老执事', dao: 'jing', desc: '跟过三代掌门的老账房。' },
+    ...roster(s, meta, heirs).map((d) => ({ id: d.id, name: d.name, title: d.title, dao: heirs[d.id]?.dao || 'ren', desc: d.desc }))];
+}
+export function setSteward(s, meta, heirs, id) {
+  const st = s.steward || { ...STEWARD0 };
+  if (st.id === id) return st;
+  const c = stewardList(s, meta, heirs).find((x) => x.id === id);
+  if (!c) return st;
+  const xps = (meta.stewardXp ||= {});
+  xps[st.id || 'qian'] = st.xp || 0;
+  s.steward = { id: c.id, name: c.name, dao: c.dao, xp: c.id === 'qian' ? xps.qian || 0 : 0 };
+  return s.steward;
+}
+// 执事是弟子：走了、死了、接了班，就换回钱伯
+export function checkSteward(s, meta, heirs) {
+  const st = s.steward;
+  if (!st || !st.id || st.id === 'qian') return;
+  if (!stewardList(s, meta, heirs).some((x) => x.id === st.id)) {
+    (meta.stewardXp ||= {}).qian ??= 0;
+    s.steward = { ...STEWARD0, xp: meta.stewardXp.qian };
+  }
+}
+
 // 打开一件要事
 export function openStory(s, i) {
   const it = s.desk[i];
@@ -513,6 +551,7 @@ export function openStory(s, i) {
 }
 // 看完要事的结果，回到案头
 export function backToDesk(s) {
+  s.choreIdx = null;
   s.last = null;
   s.card = null;
   s.deskIdx = null;
@@ -521,6 +560,7 @@ export function backToDesk(s) {
 
 // 这一季批完：剩下的交执事，算修为，记交代。冬天连这一年一起结。返回结局键或 null
 export function endSeason(s, cards, meta, heirs, rng = Math.random, opts = {}) {
+  s.choreIdx = null;
   for (const it of s.desk || []) {
     if (it.done) continue;
     if (it.k === 'chore') {

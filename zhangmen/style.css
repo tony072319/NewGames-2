@@ -296,3 +296,23 @@ button.tie:hover, button.tie:focus-visible { outline: 2px solid var(--gold); out
 .ledger .lr .p { color: #2f6b3c; } .ledger .lr .n { color: #a23a2e; }
 .ledger > p:not(.who):not(.trio) { margin: 0 0 4px; font-size: 14px; line-height: 1.65; }
 .ledger .yb-h { margin-top: 8px; color: var(--seal); }
+
+/* 帖子按种类分颜色：要事朱红，其余各有各的签色 */
+.k-story { --k: var(--seal); }
+.k-world { --k: #2f3a56; }
+.k-ask { --k: #4a4f86; }
+.k-money { --k: #a67a22; }
+.k-build { --k: #7d5c3a; }
+.k-people { --k: #2f7564; }
+.k-outside { --k: #3f659c; }
+.k-rule { --k: #74507f; }
+.tie .tg, .chorecard .tg { background: var(--k, var(--seal)); color: var(--paper); font-size: 12px; padding: 1px 6px; border-radius: 2px; flex: none; }
+.tie.small { padding: 8px 12px; gap: 2px; }
+.tie.small .tt { font-size: 15px; }
+.tie.small .hook { font-size: 15px; }
+.chores.desk { margin-bottom: 12px; }
+.mark.steward { color: var(--ink-soft); border-color: var(--ink-soft); }
+.chorecard .who { display: flex; gap: 8px; align-items: center; }
+.pickst { display: block; width: 100%; text-align: left; background: none; color: inherit; font: inherit; cursor: pointer; }
+.pickst.on { outline: 1px solid var(--gold); }
+.pickst b { font-weight: 400; color: var(--gold); margin-left: 6px; }

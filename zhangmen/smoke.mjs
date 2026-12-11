@@ -37,15 +37,16 @@ for (let reign = 0; reign < 3; reign++) {
   for (let step = 0; await page.isHidden('#end'); step++) {
     if (step > 20000) throw new Error('一直没死');
     if (await has('.opt')) {
-      await once('card');
+      const isChore = await has('.chorecard');
+      await once(isChore ? 'chorecard' : 'card');
       if (!(await page.isDisabled('#sense')) && Math.random() < 0.15) { await page.click('#sense'); senses++; }
       const n = await page.locator('.opt').count();
       const opt = page.locator('.opt').nth(Math.floor(Math.random() * n));
       await opt.click();
       if (Math.random() < 0.5) await opt.click(); else await page.click('#seal');
       await page.waitForSelector('#goon', { timeout: 3000 });
-      await once('result');
-      cards++;
+      await once(isChore ? 'choreresult' : 'result');
+      if (isChore) chores++; else cards++;
       await page.click('#goon');
     } else if (await has('#endseason')) {
       await once('desk');
@@ -54,8 +55,12 @@ for (let reign = 0; reign < 3; reign++) {
       else if (r < 0.6 && await has('[data-act=chore]')) {
         const n = await page.locator('[data-act=chore]').count();
         await page.locator('[data-act=chore]').nth(Math.floor(Math.random() * n)).click();
-        chores++;
       } else {
+        if (years === 2 && !taken.has('steward')) {
+          await page.locator('#more [data-act=steward]').click(); await once('steward');
+          await page.locator('[data-act=pickst]').last().click();
+          if (!(await page.isHidden('#steward'))) throw new Error('换执事后名单没合上');
+        }
         if (years === 3 && !taken.has('roster')) { await page.click('[data-act=roster]'); await once('roster'); await page.click('#r-close'); }
         await page.click('#endseason');
         seasons++;

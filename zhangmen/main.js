@@ -2,6 +2,7 @@ import {
   METERS, REALMS, FIRST_HEIR, HEART_OK, PILL_COST, DAO, DAO_NAME, SEASONS, SEASON_X,
   newMeta, newReign, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore,
   retreat, leaveRetreat, nextTrial, retreatBonus, optKeys, optOf, stewardWord,
+  openChore, closeChore, stewardList, setSteward, STEWARD_DAO, scaled,
   prepState, trialChance, roster, useSense, outcomes, isRisky, candidates, close, year, realm, withAfter,
   fameWord, heartWord, tieWord, topDao, echoOf, RELICS, relicChoices, leaveRelic,
 } from './engine.js';
@@ -97,7 +98,7 @@ import { AFTER, EXTRA } from './content.js';
       const low = (k === 'p' && v <= 10) || (k === 'd' && v <= 25) || (k === 'l' && v <= 5);
       return `<span class="val${low ? ' low' : ''}">${name}<br><b>${SHOW(k, v)}${unit(k)}</b>${word(k, v) ? ` <small>${word(k, v)}</small>` : ''}${d ? ` <i class="${d > 0 ? 'p' : 'n'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</i>` : ''}</span>`;
     }).join('');
-    $('more').innerHTML = `<span>破境丹 ${cn(run.pills)}颗</span>${topDao(run) ? `<span>为人${DAO_NAME[topDao(run)]}</span>` : ''}${(run.relics || []).length ? `<span title="传家之物">传家：${run.relics.map((r) => RELICS[r].name).join('、')}</span>` : ''}<span>执事${esc(T(run.steward?.name || ''))} · ${stewardWord(run)}</span><button class="link" data-act="roster">弟子名册 ›</button>`;
+    $('more').innerHTML = `<span>破境丹 ${cn(run.pills)}颗</span>${topDao(run) ? `<span>为人${DAO_NAME[topDao(run)]}</span>` : ''}${(run.relics || []).length ? `<span title="传家之物">传家：${run.relics.map((r) => RELICS[r].name).join('、')}</span>` : ''}<button class="link" data-act="steward">执事${esc(T(run.steward?.name || ''))} · ${stewardWord(run)} ›</button><button class="link" data-act="roster">弟子名册 ›</button>`;
   }
 
   // ---------- 各个画面 ----------
@@ -117,6 +118,7 @@ import { AFTER, EXTRA } from './content.js';
     drawTop(before);
     if (run.phase === 'out') return viewOut();
     if (run.card) return viewCard();
+    if (run.choreIdx != null && run.desk?.[run.choreIdx]) return run.desk[run.choreIdx].done ? viewChoreResult() : viewChore();
     if (run.last) return viewResult();
     if (run.phase === 'ledger') return viewLedger();
     if (run.phase === 'trial') { nextTrial(run, DECK, meta, rng); save(); return viewCard(); }
@@ -127,6 +129,7 @@ import { AFTER, EXTRA } from './content.js';
   }
   const firstLine = (t) => { const m = T(t).match(/^[^。！？]+[。！？]?/); const x = m ? m[0] : T(t); return x.length > 30 ? x.slice(0, 29) + '…' : x; };
   const stew = () => T(run.steward?.name || '执事');
+  const CAT = { money: '钱粮', build: '营造', people: '人事', outside: '山外', rule: '门规' };
   // 这一季照现在的批法，能修多少
   const seasonGain = () => Math.max(0, SEASON_X - run.cost) * realm(run).rate;
   const gainTxt = (g) => (g >= 1 ? '+' + Math.round(g) : g > 0 ? '+' + g.toFixed(1) : '+0');
@@ -147,9 +150,9 @@ import { AFTER, EXTRA } from './content.js';
     const g = seasonGain();
     const storyHtml = (it, i) => {
       const c = it.card;
-      const tag = c.id === 'ask' ? '修为满了' : c.world ? '江湖大事' : '要事';
-      if (it.done) return `<div class="tie done"><span class="tg">${tag}</span><span class="tt">${esc(T(c.brief || short(c.who)))}</span><span class="mark">${esc(T(it.done.label))}</span></div>`;
-      return `<button class="tie" data-act="story" data-i="${i}">
+      const [tag, cls] = c.id === 'ask' ? ['修为满了', 'k-ask'] : c.world ? ['江湖大事', 'k-world'] : ['要事', 'k-story'];
+      if (it.done) return `<div class="tie done ${cls}"><span class="tg">${tag}</span><span class="tt">${esc(T(c.brief || short(c.who)))}</span><span class="mark">${esc(T(it.done.label))}</span></div>`;
+      return `<button class="tie ${cls}" data-act="story" data-i="${i}">
         <span class="hd"><span class="tg">${tag}</span><span class="tt">${esc(T(c.who))}</span></span>
         ${causeHtml(c)}
         <span class="hook">${esc(T(c.hook ? '“' + c.hook + '”' : firstLine(c.text)))}</span>
@@ -158,16 +161,91 @@ import { AFTER, EXTRA } from './content.js';
     };
     const choreHtml = (it, i) => {
       const ch = it.ch;
-      if (it.done) return `<div class="chore done"><span class="tx"><b>${esc(T(ch.who))}</b>　${esc(T(ch.text))}</span><span class="mark">${esc(T(it.done.label))}</span></div>`;
-      return `<div class="chore"><span class="tx"><b>${esc(T(ch.who))}</b>　${esc(T(ch.text))}</span>
-        <span class="cops">${ch.opts.map((o, k) => `<button class="cop" data-act="chore" data-i="${i}" data-k="${k}">${esc(T(o.label))}</button>`).join('')}</span></div>`;
+      const cls = 'k-' + (CAT[ch.cat] ? ch.cat : 'rule');
+      const tag = CAT[ch.cat] || '庶务';
+      if (it.done) return `<div class="tie small done ${cls}"><span class="tg">${tag}</span><span class="tt">${esc(T(ch.text))}</span><span class="mark${it.done.by === 'you' ? '' : ' steward'}">${esc(T(it.done.label))}</span></div>`;
+      return `<button class="tie small ${cls}" data-act="chore" data-i="${i}">
+        <span class="hd"><span class="tg">${tag}</span><span class="tt">${esc(T(ch.who))}</span></span>
+        <span class="hook">${esc(T(ch.text))}</span>
+        <span class="n">${ch.opts.length}种批法 ›</span>
+      </button>`;
     };
+    const st = run.steward || {};
     setView(`<p class="sub2">${SEASONS[run.season]} · 案头 · 已批 ${done} / ${items.length}<span class="gain">本季修为 ${gainTxt(g)}</span></p>
       <div class="desk">${items.map((it, i) => (it.k === 'story' ? storyHtml(it, i) : '')).join('')}</div>
-      <div class="chores">${items.map((it, i) => (it.k === 'chore' ? choreHtml(it, i) : '')).join('')}</div>
-      <p class="note">亲手批一件，就少修炼一分。交给执事的，省下的工夫都变成修为；执事也越办越熟，你闭关时门里更稳。可他照自己的脾气办：${esc(stew())}精明，省灵石，也寒人心。</p>`,
-    `<button class="go wide" id="endseason" data-act="endseason">${left ? `其余交${esc(stew())} · 修为 ${gainTxt(g)}` : `这一季批完 · 修为 ${gainTxt(g)}`}</button>`);
+      <div class="desk chores">${items.map((it, i) => (it.k === 'chore' ? choreHtml(it, i) : '')).join('')}</div>
+      <p class="note">亲手批一件，就少修炼一分。交给执事的，省下的工夫都变成修为；执事也越办越熟，你闭关时门里更稳。可他照自己的脾气办。眼下的执事是${esc(T(st.name || ''))}，${esc(STEWARD_DAO[st.dao] || '')}。<button class="link" data-act="steward">换执事 ›</button></p>`,
+    `<button class="go wide" id="endseason" data-act="endseason">${left ? `其余交执事${esc(stew())} · 修为 ${gainTxt(g)}` : `这一季批完 · 修为 ${gainTxt(g)}`}</button>`);
   }
+
+  // 一件庶务，也是一张帖子
+  function viewChore() {
+    const it = run.desk[run.choreIdx];
+    const ch = it.ch;
+    const cls = 'k-' + (CAT[ch.cat] ? ch.cat : 'rule');
+    setView(`<p class="sub2">${SEASONS[run.season]} · ${CAT[ch.cat] || '庶务'}</p>
+      <article class="card enter chorecard ${cls}" id="card">
+        <p class="who" id="who"><span class="tg">${CAT[ch.cat] || '庶务'}</span>${esc(T(ch.who))}</p>
+        <p class="text">${esc(T(ch.scene || ch.text))}</p>
+        ${run.revealed && ch.heart ? `<p class="heart">神识一扫：${esc(T(ch.heart))}</p>` : ''}
+        <p class="pi" id="pi"></p>
+        <span class="stamp" id="stamp" aria-hidden="true"><b>青崖</b><b>掌门</b></span>
+      </article>`,
+    `<nav class="opts${ch.opts.length > 2 ? ' many' : ''}">${ch.opts.map((o, k) => `<button id="opt-${k}" class="opt" data-act="copt" data-side="${k}"><span class="lab">${esc(T(o.label))}</span>${run.revealed ? `<span class="fx">${fxHtml(scaled(run, o.fx)) || '没什么变化'}</span>` : ''}</button>`).join('')}</nav>
+     <div class="tools"><button class="tool" data-act="cback">放回案头</button><button id="sense" class="tool" data-act="csense" ${run.sense <= 0 || run.revealed || !ch.heart ? 'disabled' : ''}>神识 <b>${run.sense}</b></button><span class="hint" id="hint">选一句批语</span><button id="seal" class="tool seal-btn" data-act="cseal" disabled>落印</button></div>`);
+    armed = null;
+    enter();
+  }
+  function viewChoreResult() {
+    const it = run.desk[run.choreIdx];
+    const d = it.done;
+    setView(`<p class="sub2">${SEASONS[run.season]} · ${CAT[it.ch.cat] || '庶务'}</p>${backHtml({ who: it.ch.who, label: d.label, after: d.res, moved: d.moved })}`,
+      `<button class="go wide" id="goon" data-act="cdone">回到案头</button>`);
+    enter();
+    $('goon').focus({ preventScroll: true });
+  }
+  function armChore(k) {
+    const ch = run.desk[run.choreIdx]?.ch;
+    if (busy || !ch?.opts[k]) return;
+    armed = String(k);
+    $('pi').textContent = T(ch.opts[k].label);
+    ch.opts.forEach((_, j) => $('opt-' + j).classList.toggle('on', String(j) === armed));
+    $('seal').disabled = false;
+    $('hint').textContent = '再点一次落印';
+  }
+  function commitChore() {
+    if (busy || armed == null) return;
+    const k = Number(armed);
+    busy = true;
+    $('stamp').className = 'stamp on';
+    $('seal').disabled = true;
+    setTimeout(() => {
+      const before = { ...run.v };
+      sealChore(run, run.choreIdx, k, meta, HEIRS);
+      save();
+      $('card').classList.add('gone');
+      setTimeout(() => { busy = false; drawTop(before); viewChoreResult(); }, 320);
+    }, 420);
+  }
+
+  // 换执事
+  function openSteward() {
+    const list = stewardList(run, meta, HEIRS);
+    const cur = run.steward?.id || 'qian';
+    $('s-list').innerHTML = list.map((c) => `<button class="dis pickst${c.id === cur ? ' on' : ''}" data-act="pickst" data-id="${c.id}">
+        <div class="headline"><span class="nm">${esc(c.name)} <small>${esc(c.title)}</small></span><span class="dim">${c.id === cur ? `现任 · ${stewardWord(run)}` : c.id === 'qian' && meta.stewardXp?.qian ? '老手' : '生手'}</span></div>
+        <div>脾气<b>${esc(STEWARD_DAO[c.dao] || '')}</b></div>
+        <p class="ds">${esc(c.desc)}</p>
+      </button>`).join('');
+    $('steward').hidden = false;
+    $('s-close').focus({ preventScroll: true });
+  }
+  $('s-close').addEventListener('click', () => { $('steward').hidden = true; });
+  $('steward').addEventListener('click', (e) => {
+    if (e.target.id === 'steward') { $('steward').hidden = true; return; }
+    const b = e.target.closest('[data-act=pickst]');
+    if (b) { setSteward(run, meta, HEIRS, b.dataset.id); save(); $('steward').hidden = true; if (run.phase === 'desk' && !run.card && run.choreIdx == null) viewDesk(); drawTop(); }
+  });
 
   // 一张帖子（要事、渡劫）
   function prepHtml() {
@@ -333,18 +411,14 @@ import { AFTER, EXTRA } from './content.js';
   function act(b) {
     const a = b.dataset.act;
     if (a === 'roster') return openRoster();
+    if (a === 'steward') return openSteward();
     if (busy) return;
     if (a === 'story') { openStory(run, Number(b.dataset.i)); save(); return render(); }
-    if (a === 'chore') {
-      const before = { ...run.v };
-      sealChore(run, Number(b.dataset.i), Number(b.dataset.k), meta, HEIRS);
-      save();
-      const y = $('view').scrollTop;
-      drawTop(before);
-      viewDesk();
-      $('view').scrollTop = y;
-      return;
-    }
+    if (a === 'chore') { openChore(run, Number(b.dataset.i)); save(); return render(); }
+    if (a === 'copt') { const k = b.dataset.side; return armed === k ? commitChore() : armChore(Number(k)); }
+    if (a === 'cseal') return commitChore();
+    if (a === 'csense') { if (useSense(run)) { save(); const k = armed; viewChore(); $('card').classList.remove('enter'); if (k != null) armChore(Number(k)); } return; }
+    if (a === 'cback' || a === 'cdone') { closeChore(run); save(); return render(); }
     if (a === 'back') { run.card = null; run.deskIdx = null; save(); return render(); }
     if (a === 'endseason') {
       const before = { ...run.v };
