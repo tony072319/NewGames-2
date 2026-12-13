@@ -8,6 +8,7 @@ import {
 } from './engine.js';
 import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
+import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VAL_ICON, REALM_ICON, endArt, art } from './art.js';
 
 {
   const KEY = 'zhangmen.v7';
@@ -83,6 +84,8 @@ import { AFTER, EXTRA } from './content.js';
   function drawTop(before) {
     const R = realm(run);
     $('reign').textContent = `${genName(run.gen)}${run.heir.name ? ' ' + run.heir.name : ''} · 在位第${cn(year(run))}年`;
+    $('play').style.setProperty('--scene', `url(${SEASON_ART[run.season] || SEASON_ART[0]})`);
+    $('ricon').src = REALM_ICON[run.realm] || REALM_ICON[0];
     const now = run.season;
     $('when').innerHTML = SEASONS.map((n, i) => `<span class="sz${i === now ? ' on' : i < now ? ' past' : ''}">${n}</span>`).join('');
     $('realm').textContent = `${R.name} · 修为 ${Math.floor(run.x)}/100`;
@@ -96,13 +99,14 @@ import { AFTER, EXTRA } from './content.js';
       const v = run.v[k];
       const d = before ? SHOW(k, v) - SHOW(k, before[k]) : 0;
       const low = (k === 'p' && v <= 10) || (k === 'd' && v <= 25) || (k === 'l' && v <= 5);
-      return `<span class="val${low ? ' low' : ''}">${name}<br><b>${SHOW(k, v)}${unit(k)}</b>${word(k, v) ? ` <small>${word(k, v)}</small>` : ''}${d ? ` <i class="${d > 0 ? 'p' : 'n'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</i>` : ''}</span>`;
+      return `<span class="val${low ? ' low' : ''}"><img class="vi" src="${VAL_ICON[k]}" alt=""><span class="vn">${name}</span><b title="${word(k, v)}">${SHOW(k, v)}</b>${word(k, v) ? ` <small>${word(k, v)}</small>` : ''}${d ? ` <i class="${d > 0 ? 'p' : 'n'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</i>` : ''}</span>`;
     }).join('');
     $('more').innerHTML = `<span>破境丹 ${cn(run.pills)}颗</span>${topDao(run) ? `<span>为人${DAO_NAME[topDao(run)]}</span>` : ''}${(run.relics || []).length ? `<span title="传家之物">传家：${run.relics.map((r) => RELICS[r].name).join('、')}</span>` : ''}${fengOf(meta) ? `<span>门风${FENG_NAME[fengOf(meta)]}</span>` : ''}<button class="link" data-act="steward">执事${esc(T(run.steward?.name || ''))} · ${stewardWord(run)}${powWord(run) ? ' · ' + powWord(run) : ''} ›</button><button class="link" data-act="chron">门史 ›</button><button class="link" data-act="roster">弟子名册 ›</button>`;
   }
 
   // ---------- 各个画面 ----------
   function setView(html, foot = '') {
+    $('play').classList.toggle('on-desk', html.includes('class="stack"'));
     $('view').innerHTML = html;
     $('foot').innerHTML = foot;
     $('view').scrollTop = 0;
@@ -150,28 +154,31 @@ import { AFTER, EXTRA } from './content.js';
     const g = seasonGain();
     const storyHtml = (it, i) => {
       const c = it.card;
-      const [tag, cls] = it.ny ? ['开年大事', 'k-ny'] : c.id === 'ask' ? ['修为满了', 'k-ask'] : c.world ? ['江湖大事', 'k-world'] : ['要事', 'k-story'];
+      const [tag, cls] = it.ny ? ['开年', 'k-ny'] : c.id === 'ask' ? ['修为', 'k-ask'] : c.world ? ['江湖', 'k-world'] : ['要事', 'k-story'];
+      const face = faceOf(T(c.who), moodOfText(c.text));
+      const pic = face ? `<img class="face" src="${face}" alt="" loading="lazy">` : `<img class="thumb" src="${cardArt(c)}" alt="" loading="lazy">`;
       if (it.done) return `<div class="tie done ${cls}"><span class="tg">${tag}</span><span class="tt">${esc(T(c.brief || short(c.who)))}</span><span class="mark">${esc(T(it.done.label))}</span></div>`;
-      return `<button class="tie ${cls}" data-act="story" data-i="${i}">
-        <span class="hd"><span class="tg">${tag}</span><span class="tt">${esc(T(c.who))}</span></span>
+      return `<button class="tie big ${cls}" data-act="story" data-i="${i}">
+        <span class="tg">${tag}</span>
+        <span class="bd"><span class="tt">${esc(T(c.who))}</span>
         ${causeHtml(c)}
-        <span class="hook">${esc(T(c.hook ? '“' + c.hook + '”' : firstLine(c.text)))}</span>
+        <span class="hook">${esc(T(c.hook ? '“' + c.hook + '”' : firstLine(c.text)))}</span></span>${pic}
       </button>`;
     };
     const choreHtml = (it, i) => {
       const ch = it.ch;
-      const cls = 'k-' + (CAT[ch.cat] ? ch.cat : 'rule');
-      const tag = (CAT[ch.cat] || '庶务') + (ch.isEsc ? ' · 拖大了' : ch.due ? ' · 急' : ch.feng ? ' · 门风' : '');
-      if (it.done) return `<div class="tie small done ${cls}"><span class="tg">${tag}</span><span class="tt">${esc(T(ch.text))}</span><span class="mark${it.done.by === 'you' ? '' : ' steward'}">${esc(T(it.done.label))}</span></div>`;
-      return `<button class="tie small ${cls}${ch.due || ch.isEsc ? ' due' : ''}" data-act="chore" data-i="${i}">
-        <span class="hd"><span class="tg">${tag}</span><span class="tt">${esc(T(ch.who))}</span></span>
-        <span class="hook">${esc(T(ch.text))}</span>
-      </button>`;
+      const cat = CAT[ch.cat] ? ch.cat : 'rule';
+      const cls = 'k-' + cat;
+      const badge = ch.isEsc ? '拖大了' : ch.due ? '急' : ch.feng ? '门风' : '';
+      const ic = `<img class="ci" src="${CAT_ICON[cat]}" alt="">`;
+      if (it.done) return `<div class="crow done ${cls}">${ic}<span class="cn">${CAT[cat]}</span><span class="ct">${esc(T(ch.text))}</span><span class="mark${it.done.by === 'you' ? '' : ' steward'}">${esc(T(it.done.label))}</span></div>`;
+      return `<button class="crow ${cls}${ch.due || ch.isEsc ? ' due' : ''}" data-act="chore" data-i="${i}">${ic}<span class="cn">${CAT[cat]}</span><span class="ct">${badge ? `<em>${badge}</em>` : ''}${esc(T(ch.text))}<small>${esc(T(ch.who))}</small></span><span class="chev">›</span></button>`;
     };
     const st = run.steward || {};
-    setView(`<p class="sub2">${SEASONS[run.season]} · 案头 · 已批 ${done} / ${items.length}<span class="gain">本季修为 ${gainTxt(g)}</span></p>
+    setView(`<div class="stack"><p class="stack-h"><span class="ln"></span><b>案头</b><span class="ln"></span><span class="cnt">${done}/${items.length}</span></p>
       <div class="desk">${items.map((it, i) => (it.k === 'story' ? storyHtml(it, i) : '')).join('')}</div>
       <div class="desk chores">${items.map((it, i) => (it.k === 'chore' ? choreHtml(it, i) : '')).join('')}</div>
+      <p class="stack-f"><span>执事 · ${esc(stew())}</span><span>本季修为 <b>${gainTxt(g)}</b></span></p></div>
       ${items.some((it) => it.done?.pre) ? `<p class="note warn">执事${esc(stew())}${powWord(run)}，有${cn(items.filter((it) => it.done?.pre).length)}件庶务没等你过目，就先批了。亲手批的越多，他的威望越低。</p>` : ''}
       <p class="note">亲手批一件，就少修炼一分。交给执事的，省下的工夫都变成修为；执事也越办越熟，你闭关时门里更稳。可他照自己的脾气办。眼下的执事是${esc(T(st.name || ''))}，${esc(STEWARD_DAO[st.dao] || '')}。<button class="link" data-act="steward">换执事 ›</button></p>`,
     (() => {
@@ -189,6 +196,7 @@ import { AFTER, EXTRA } from './content.js';
     const sub = ch.isEsc ? '急件 · 上一季压下的，拖大了' : ch.due ? '急件 · 这一季不批，执事做不了主，事情会拖大' : ch.feng ? `门风${FENG_NAME[ch.feng]}，才有这件事` : '';
     setView(`<p class="sub2">${SEASONS[run.season]} · ${CAT[ch.cat] || '庶务'}${sub ? ` · <span class="dueline">${sub}</span>` : ''}</p>
       <article class="card enter chorecard ${cls}" id="card">
+        ${illHtml(choreArt(ch), faceOf(T(ch.who), moodOfText(ch.scene || ch.text)))}
         <p class="who" id="who"><span class="tg">${CAT[ch.cat] || '庶务'}</span>${esc(T(ch.who))}</p>
         <p class="gist">${esc(T(ch.text))}</p>
         <p class="text">${esc(T(ch.scene || ch.text))}</p>
@@ -204,7 +212,7 @@ import { AFTER, EXTRA } from './content.js';
   function viewChoreResult() {
     const it = run.desk[run.choreIdx];
     const d = it.done;
-    setView(`<p class="sub2">${SEASONS[run.season]} · ${CAT[it.ch.cat] || '庶务'}</p>${backHtml({ who: it.ch.who, text: `${it.ch.text}。${it.ch.scene && it.ch.scene !== it.ch.text ? it.ch.scene : ''}`, label: d.label, after: d.res, moved: d.moved })}`,
+    setView(`<p class="sub2">${SEASONS[run.season]} · ${CAT[it.ch.cat] || '庶务'}</p>${backHtml({ pic: choreArt(it.ch), who: it.ch.who, text: `${it.ch.text}。${it.ch.scene && it.ch.scene !== it.ch.text ? it.ch.scene : ''}`, label: d.label, after: d.res, moved: d.moved })}`,
       `<button class="go wide" id="goon" data-act="cdone">回到案头</button>`);
     enter();
     $('goon').focus({ preventScroll: true });
@@ -259,7 +267,7 @@ import { AFTER, EXTRA } from './content.js';
   function openSteward() {
     const list = stewardList(run, meta, HEIRS);
     const cur = run.steward?.id || 'qian';
-    $('s-list').innerHTML = list.map((c) => `<button class="dis pickst${c.id === cur ? ' on' : ''}" data-act="pickst" data-id="${c.id}">
+    $('s-list').innerHTML = list.map((c) => `<button class="dis pickst${c.id === cur ? ' on' : ''}${faceOf(c.name) ? ' has-face' : ''}" data-act="pickst" data-id="${c.id}">${faceOf(c.name) ? `<img class="dface" src="${faceOf(c.name)}" alt="" loading="lazy">` : ''}
         <div class="headline"><span class="nm">${esc(c.name)} <small>${esc(c.title)}</small></span><span class="dim">${c.id === cur ? `现任 · ${stewardWord(run)}` : (meta.stewardXp?.[c.id] || 0) > 30 ? '办过事' : '生手'}</span></div>
         <div>脾气<b>${esc(STEWARD_DAO[c.dao] || '')}</b></div>
         <p class="ds">${esc(c.desc)}</p>
@@ -303,7 +311,8 @@ import { AFTER, EXTRA } from './content.js';
     };
     setView(`${top}
       <article class="card enter${trial ? ' trial' : ''}" id="card">
-        <p class="who" id="who">${esc(T(c.who))}</p>
+        ${illHtml(cardArt(c), trial ? null : faceOf(T(c.who), moodOfText(c.text)))}
+        <p class="who" id="who"><span class="tg">${trial ? '渡劫' : c.world ? '江湖' : c.id === 'ask' ? '修为' : '要事'}</span>${esc(T(c.who))}</p>
         ${causeHtml(c)}
         <p class="text">${esc(T(c.text))}</p>
         ${c.id === 'ask' ? prepHtml() : ''}
@@ -342,11 +351,17 @@ import { AFTER, EXTRA } from './content.js';
   }
 
   // 帖子翻过来：后来怎么样了
+  function illHtml(src, face, small = false) {
+    if (!src && !face) return '';
+    return `<figure class="ill${small ? ' small' : ''}">${src ? `<img class="sc" src="${src}" alt="">` : ''}${face ? `<img class="fc" src="${face}" alt="">` : ''}</figure>`;
+  }
   function backHtml(last, extra = '') {
     const verdict = last.failed ? '败' : last.risky || (last.trial && last.rolled) ? '成' : '';
     const t = last.taught;
     const orig = last.text ? `<div class="orig" hidden><p class="text">${esc(T(last.text))}</p></div>` : '';
+    const mood = moodOf(last.moved, last.failed);
     return `<article class="card result enter${last.failed ? ' failed' : ''}${last.trial ? ' trial' : ''}" id="card">
+        ${illHtml(last.pic, faceOf(T(last.who), mood), true)}
         <p class="who" data-verdict="${verdict}">${esc(T(last.who))}${orig ? '<button class="flip" data-act="flip" aria-label="翻回去看前情">前情 ↺</button>' : ''}</p>${orig}
         <p class="pi">${esc(T(last.label))}</p>
         <p class="text">${esc(T(last.after || '这件事就这么定了。'))}</p>
@@ -354,10 +369,11 @@ import { AFTER, EXTRA } from './content.js';
         ${extra}
       </article>`;
   }
+  const picFor = (last) => { const c = DECK.find((x) => x.who === last.who && x.text === last.text); return c ? cardArt(c) : last.trial ? art('trial-3') : null; };
   function viewResult() {
     const last = run.last;
     const btn = run.over ? '……' : run.trial ? '下一道劫' : last.trial ? '出关' : run.retreatPending ? '进石室' : '回到案头';
-    setView(`<p class="sub2">${last.trial ? '渡劫' : SEASONS[run.season]}</p>${backHtml(last)}`,
+    setView(`<p class="sub2">${last.trial ? '渡劫' : SEASONS[run.season]}</p>${backHtml({ ...last, pic: last.pic || picFor(last) })}`,
       `<button class="go wide" id="goon" data-act="goon">${btn}</button>`);
     enter();
     $('goon').focus({ preventScroll: true });
@@ -402,6 +418,7 @@ import { AFTER, EXTRA } from './content.js';
     const li = (t) => `<p>${esc(T(t))}</p>`;
     setView(`<p class="sub2">出关 · ${cn(R.from)}岁 → ${cn(run.age)}岁</p>
       <article class="card result ledger enter" id="card">
+        ${illHtml(art(R.trial ? 'trial-3' : 'trial-1'), null, true)}
         <p class="who">你闭关这${cn(R.years)}年</p>
         ${R.years < R.want ? li(run.over === 'old' ? `本想闭关${cn(R.want)}年。到第${cn(R.years)}年，寿元尽了，石室的门再没打开。` : `本想闭关${cn(R.want)}年，没到日子就出来了。`) : ''}
         ${li(`${stew()}替你批了 ${R.count} 件事。`)}
@@ -422,7 +439,8 @@ import { AFTER, EXTRA } from './content.js';
     $('r-list').innerHTML = ros.length ? ros.map((d) => {
       const tieCls = d.tie >= 2 ? 'p' : d.tie < 0 ? 'n' : '';
       const nl = run.neglect[d.id] || 0;
-      return `<div class="dis">
+      const fc = faceOf(d.name, d.age >= 55 ? 3 : null);
+      return `<div class="dis${fc ? ' has-face' : ''}">${fc ? `<img class="dface" src="${fc}" alt="" loading="lazy">` : ''}
         <div class="headline"><span class="nm">${esc(d.name)} <small>${esc(d.title)}</small></span><span class="dim">${cn(d.age)}岁</span></div>
         <div class="xrow"><span>${REALMS[d.realm].name} ${Math.floor(d.x)}</span><span class="bar"><i style="width:${Math.min(100, d.x)}%"></i></span><span class="dim">资质 ${GIFT(d.gift)}</span></div>
         <div>和你：<b class="${tieCls}">${tieWord(d.tie)}</b>${nl >= 3 ? ` <small class="dim">· ${cn(nl)}年没带了</small>` : ''}</div>
@@ -524,6 +542,7 @@ import { AFTER, EXTRA } from './content.js';
     const e = ENDINGS[last.end] || { title: '终', text: '' };
     $('e-who').textContent = genName(last.gen) + (last.name ? ' ' + last.name : '') + (last.dao ? ` · 人称“${DAO[last.dao]}掌门”` : '');
     $('e-title').textContent = e.title;
+    $('e-art').src = endArt(last.end);
     $('e-title').classList.toggle('win', last.end === 'up');
     $('e-text').textContent = e.text;
     $('e-years').textContent = `在位 ${last.years} 年 · ${REALMS[last.realm].name} · 享年${cn(last.age)}`;
@@ -544,7 +563,8 @@ import { AFTER, EXTRA } from './content.js';
             `<span class="${v > 0 ? 'p' : 'n'}">${NAME[k]}${WORD[k][v > 0 ? 0 : 1]}</span>`),
         ];
         if (c.title !== '外门弟子') tags.push(`<span>和前任：${tieWord(c.aff)}</span>`);
-        return `<button class="heir" data-i="${i}"><span class="nm">${esc(c.name)}</span><span class="tt">${esc(c.title)}</span><span class="ds">${esc(c.desc)}</span><span class="tg">${tags.join('')}</span></button>`;
+        const fc = faceOf(c.name, c.age >= 55 ? 3 : null);
+        return `<button class="heir${fc ? ' has-face' : ''}" data-i="${i}">${fc ? `<img class="dface" src="${fc}" alt="" loading="lazy">` : ''}<span class="nm">${esc(c.name)}</span><span class="tt">${esc(c.title)}</span><span class="ds">${esc(c.desc)}</span><span class="tg">${tags.join('')}</span></button>`;
       }).join('');
     }
     $('e-history').innerHTML = historyHtml();

@@ -1,0 +1,1604 @@
+{
+"act-1": {
+"src": "01-基础美术/事务图标/act-1-闭关.png",
+"w": 160,
+"h": 163,
+"alpha": true
+},
+"act-10": {
+"src": "01-基础美术/事务图标/act-10-营造.png",
+"w": 160,
+"h": 157,
+"alpha": true
+},
+"act-11": {
+"src": "01-基础美术/事务图标/act-11-人事.png",
+"w": 160,
+"h": 159,
+"alpha": true
+},
+"act-12": {
+"src": "01-基础美术/事务图标/act-12-山外.png",
+"w": 160,
+"h": 163,
+"alpha": true
+},
+"act-13": {
+"src": "01-基础美术/事务图标/act-13-门规.png",
+"w": 160,
+"h": 162,
+"alpha": true
+},
+"act-14": {
+"src": "01-基础美术/事务图标/act-14-帖子.png",
+"w": 160,
+"h": 156,
+"alpha": true
+},
+"act-15": {
+"src": "01-基础美术/事务图标/act-15-魂灯.png",
+"w": 160,
+"h": 159,
+"alpha": true
+},
+"act-16": {
+"src": "01-基础美术/事务图标/act-16-落印.png",
+"w": 160,
+"h": 162,
+"alpha": true
+},
+"act-2": {
+"src": "01-基础美术/事务图标/act-2-讲道.png",
+"w": 160,
+"h": 157,
+"alpha": true
+},
+"act-3": {
+"src": "01-基础美术/事务图标/act-3-下山.png",
+"w": 160,
+"h": 159,
+"alpha": true
+},
+"act-4": {
+"src": "01-基础美术/事务图标/act-4-理事.png",
+"w": 160,
+"h": 163,
+"alpha": true
+},
+"act-5": {
+"src": "01-基础美术/事务图标/act-5-炼丹.png",
+"w": 160,
+"h": 162,
+"alpha": true
+},
+"act-6": {
+"src": "01-基础美术/事务图标/act-6-渡劫.png",
+"w": 160,
+"h": 156,
+"alpha": true
+},
+"act-7": {
+"src": "01-基础美术/事务图标/act-7-铜镜.png",
+"w": 160,
+"h": 159,
+"alpha": true
+},
+"act-8": {
+"src": "01-基础美术/事务图标/act-8-破境丹.png",
+"w": 160,
+"h": 162,
+"alpha": true
+},
+"act-9": {
+"src": "01-基础美术/事务图标/act-9-钱粮.png",
+"w": 160,
+"h": 163,
+"alpha": true
+},
+"legacy-1": {
+"src": "01-基础美术/传承/legacy-1-祭奠.png",
+"w": 714,
+"h": 319,
+"alpha": false
+},
+"legacy-2": {
+"src": "01-基础美术/传承/legacy-2-集会.png",
+"w": 714,
+"h": 319,
+"alpha": false
+},
+"legacy-3": {
+"src": "01-基础美术/传承/legacy-3-传位.png",
+"w": 714,
+"h": 337,
+"alpha": false
+},
+"legacy-4": {
+"src": "01-基础美术/传承/legacy-4-祖师堂.png",
+"w": 714,
+"h": 337,
+"alpha": false
+},
+"legacy-5": {
+"src": "01-基础美术/传承/legacy-5-门史.png",
+"w": 714,
+"h": 400,
+"alpha": false
+},
+"legacy-6": {
+"src": "01-基础美术/传承/legacy-6-新掌门.png",
+"w": 714,
+"h": 400,
+"alpha": false
+},
+"seasons-1": {
+"src": "01-基础美术/四季/seasons-1-春.png",
+"w": 758,
+"h": 502,
+"alpha": false
+},
+"seasons-2": {
+"src": "01-基础美术/四季/seasons-2-夏.png",
+"w": 758,
+"h": 502,
+"alpha": false
+},
+"seasons-3": {
+"src": "01-基础美术/四季/seasons-3-秋.png",
+"w": 758,
+"h": 502,
+"alpha": false
+},
+"seasons-4": {
+"src": "01-基础美术/四季/seasons-4-冬.png",
+"w": 758,
+"h": 502,
+"alpha": false
+},
+"base-1": {
+"src": "01-基础美术/基础图标/base-1-灵石.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"base-10": {
+"src": "01-基础美术/基础图标/base-10-藏经阁.png",
+"w": 160,
+"h": 161,
+"alpha": true
+},
+"base-11": {
+"src": "01-基础美术/基础图标/base-11-稻穗.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"base-12": {
+"src": "01-基础美术/基础图标/base-12-药葫芦.png",
+"w": 160,
+"h": 161,
+"alpha": true
+},
+"base-13": {
+"src": "01-基础美术/基础图标/base-13-春梅.png",
+"w": 160,
+"h": 159,
+"alpha": true
+},
+"base-14": {
+"src": "01-基础美术/基础图标/base-14-夏荷.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"base-15": {
+"src": "01-基础美术/基础图标/base-15-秋枫.png",
+"w": 160,
+"h": 159,
+"alpha": true
+},
+"base-16": {
+"src": "01-基础美术/基础图标/base-16-冬雪.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"base-2": {
+"src": "01-基础美术/基础图标/base-2-弟子.png",
+"w": 160,
+"h": 161,
+"alpha": true
+},
+"base-3": {
+"src": "01-基础美术/基础图标/base-3-名声.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"base-4": {
+"src": "01-基础美术/基础图标/base-4-道心.png",
+"w": 160,
+"h": 161,
+"alpha": true
+},
+"base-5": {
+"src": "01-基础美术/基础图标/base-5-印章.png",
+"w": 160,
+"h": 159,
+"alpha": true
+},
+"base-6": {
+"src": "01-基础美术/基础图标/base-6-账本.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"base-7": {
+"src": "01-基础美术/基础图标/base-7-书卷.png",
+"w": 160,
+"h": 159,
+"alpha": true
+},
+"base-8": {
+"src": "01-基础美术/基础图标/base-8-掌门令.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"base-9": {
+"src": "01-基础美术/基础图标/base-9-丹炉.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"dao-1": {
+"src": "01-基础美术/境界与操作/dao-1-炼气.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"dao-10": {
+"src": "01-基础美术/境界与操作/dao-10-寿元.png",
+"w": 160,
+"h": 161,
+"alpha": true
+},
+"dao-11": {
+"src": "01-基础美术/境界与操作/dao-11-神识.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"dao-12": {
+"src": "01-基础美术/境界与操作/dao-12-上香.png",
+"w": 160,
+"h": 161,
+"alpha": true
+},
+"dao-13": {
+"src": "01-基础美术/境界与操作/dao-13-关闭.png",
+"w": 160,
+"h": 159,
+"alpha": true
+},
+"dao-14": {
+"src": "01-基础美术/境界与操作/dao-14-返回.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"dao-15": {
+"src": "01-基础美术/境界与操作/dao-15-前进.png",
+"w": 160,
+"h": 159,
+"alpha": true
+},
+"dao-16": {
+"src": "01-基础美术/境界与操作/dao-16-确认.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"dao-2": {
+"src": "01-基础美术/境界与操作/dao-2-筑基.png",
+"w": 160,
+"h": 161,
+"alpha": true
+},
+"dao-3": {
+"src": "01-基础美术/境界与操作/dao-3-金丹.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"dao-4": {
+"src": "01-基础美术/境界与操作/dao-4-元婴.png",
+"w": 160,
+"h": 161,
+"alpha": true
+},
+"dao-5": {
+"src": "01-基础美术/境界与操作/dao-5-仁厚.png",
+"w": 160,
+"h": 159,
+"alpha": true
+},
+"dao-6": {
+"src": "01-基础美术/境界与操作/dao-6-强硬.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"dao-7": {
+"src": "01-基础美术/境界与操作/dao-7-精明.png",
+"w": 160,
+"h": 159,
+"alpha": true
+},
+"dao-8": {
+"src": "01-基础美术/境界与操作/dao-8-避世.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"dao-9": {
+"src": "01-基础美术/境界与操作/dao-9-心.png",
+"w": 160,
+"h": 160,
+"alpha": true
+},
+"world-1": {
+"src": "01-基础美术/山外/world-1-集市.png",
+"w": 502,
+"h": 502,
+"alpha": false
+},
+"world-2": {
+"src": "01-基础美术/山外/world-2-急报.png",
+"w": 502,
+"h": 502,
+"alpha": false
+},
+"world-3": {
+"src": "01-基础美术/山外/world-3-谈判.png",
+"w": 502,
+"h": 502,
+"alpha": false
+},
+"world-4": {
+"src": "01-基础美术/山外/world-4-收徒.png",
+"w": 502,
+"h": 502,
+"alpha": false
+},
+"world-5": {
+"src": "01-基础美术/山外/world-5-来客.png",
+"w": 502,
+"h": 502,
+"alpha": false
+},
+"world-6": {
+"src": "01-基础美术/山外/world-6-远行.png",
+"w": 502,
+"h": 502,
+"alpha": false
+},
+"bg-1": {
+"src": "01-基础美术/底图/bg-1-夜山.png",
+"w": 533,
+"h": 714,
+"alpha": false
+},
+"bg-2": {
+"src": "01-基础美术/底图/bg-2-宣纸.png",
+"w": 533,
+"h": 714,
+"alpha": false
+},
+"bg-3": {
+"src": "01-基础美术/底图/bg-3-案桌.png",
+"w": 533,
+"h": 714,
+"alpha": false
+},
+"bg-4": {
+"src": "01-基础美术/底图/bg-4-书页.png",
+"w": 533,
+"h": 714,
+"alpha": false
+},
+"title-1": {
+"src": "01-基础美术/开屏/title-1-青崖夜色.png",
+"w": 760,
+"h": 1350,
+"alpha": false
+},
+"trial-1": {
+"src": "01-基础美术/渡劫/trial-1-闭关.png",
+"w": 758,
+"h": 502,
+"alpha": false
+},
+"trial-2": {
+"src": "01-基础美术/渡劫/trial-2-心魔.png",
+"w": 758,
+"h": 502,
+"alpha": false
+},
+"trial-3": {
+"src": "01-基础美术/渡劫/trial-3-天雷.png",
+"w": 758,
+"h": 502,
+"alpha": false
+},
+"trial-4": {
+"src": "01-基础美术/渡劫/trial-4-外魔.png",
+"w": 758,
+"h": 502,
+"alpha": false
+},
+"ui-1": {
+"src": "01-基础美术/界面控件/ui-1-红签.png",
+"w": 720,
+"h": 152,
+"alpha": true
+},
+"ui-2": {
+"src": "01-基础美术/界面控件/ui-2-青签.png",
+"w": 720,
+"h": 152,
+"alpha": true
+},
+"ui-3": {
+"src": "01-基础美术/界面控件/ui-3-普通.png",
+"w": 720,
+"h": 121,
+"alpha": true
+},
+"ui-4": {
+"src": "01-基础美术/界面控件/ui-4-选中.png",
+"w": 720,
+"h": 121,
+"alpha": true
+},
+"ui-5": {
+"src": "01-基础美术/界面控件/ui-5-朱砂.png",
+"w": 720,
+"h": 115,
+"alpha": true
+},
+"ui-6": {
+"src": "01-基础美术/界面控件/ui-6-朱砂浅.png",
+"w": 720,
+"h": 115,
+"alpha": true
+},
+"ui-7": {
+"src": "01-基础美术/界面控件/ui-7-页眉甲.png",
+"w": 720,
+"h": 91,
+"alpha": true
+},
+"ui-8": {
+"src": "01-基础美术/界面控件/ui-8-页眉乙.png",
+"w": 720,
+"h": 91,
+"alpha": true
+},
+"end-1": {
+"src": "01-基础美术/结局/end-1-寿尽.png",
+"w": 758,
+"h": 502,
+"alpha": false
+},
+"end-2": {
+"src": "01-基础美术/结局/end-2-散门.png",
+"w": 758,
+"h": 502,
+"alpha": false
+},
+"end-3": {
+"src": "01-基础美术/结局/end-3-入魔.png",
+"w": 758,
+"h": 502,
+"alpha": false
+},
+"end-4": {
+"src": "01-基础美术/结局/end-4-飞升.png",
+"w": 758,
+"h": 502,
+"alpha": false
+},
+"build-1": {
+"src": "01-基础美术/营造/build-1-丹房一.png",
+"w": 453,
+"h": 270,
+"alpha": true
+},
+"build-10": {
+"src": "01-基础美术/营造/build-10-灵田一.png",
+"w": 453,
+"h": 285,
+"alpha": true
+},
+"build-11": {
+"src": "01-基础美术/营造/build-11-灵田二.png",
+"w": 493,
+"h": 285,
+"alpha": true
+},
+"build-12": {
+"src": "01-基础美术/营造/build-12-灵田三.png",
+"w": 502,
+"h": 285,
+"alpha": true
+},
+"build-2": {
+"src": "01-基础美术/营造/build-2-丹房二.png",
+"w": 493,
+"h": 270,
+"alpha": true
+},
+"build-3": {
+"src": "01-基础美术/营造/build-3-丹房三.png",
+"w": 502,
+"h": 270,
+"alpha": true
+},
+"build-4": {
+"src": "01-基础美术/营造/build-4-藏经阁一.png",
+"w": 453,
+"h": 275,
+"alpha": true
+},
+"build-5": {
+"src": "01-基础美术/营造/build-5-藏经阁二.png",
+"w": 493,
+"h": 275,
+"alpha": true
+},
+"build-6": {
+"src": "01-基础美术/营造/build-6-藏经阁三.png",
+"w": 502,
+"h": 275,
+"alpha": true
+},
+"build-7": {
+"src": "01-基础美术/营造/build-7-山门一.png",
+"w": 453,
+"h": 256,
+"alpha": true
+},
+"build-8": {
+"src": "01-基础美术/营造/build-8-山门二.png",
+"w": 493,
+"h": 256,
+"alpha": true
+},
+"build-9": {
+"src": "01-基础美术/营造/build-9-山门三.png",
+"w": 502,
+"h": 256,
+"alpha": true
+},
+"cast-heng": {
+"src": "01-基础美术/角色/cast-heng-阿蘅.png",
+"w": 360,
+"h": 378,
+"alpha": true
+},
+"cast-lu": {
+"src": "01-基础美术/角色/cast-lu-陆青.png",
+"w": 360,
+"h": 352,
+"alpha": true
+},
+"cast-man": {
+"src": "01-基础美术/角色/cast-man-小满.png",
+"w": 360,
+"h": 362,
+"alpha": true
+},
+"cast-qian": {
+"src": "01-基础美术/角色/cast-qian-钱伯.png",
+"w": 360,
+"h": 351,
+"alpha": true
+},
+"cast-shen": {
+"src": "01-基础美术/角色/cast-shen-沈砚.png",
+"w": 360,
+"h": 351,
+"alpha": true
+},
+"cast-song": {
+"src": "01-基础美术/角色/cast-song-松月.png",
+"w": 360,
+"h": 377,
+"alpha": true
+},
+"cast-xie": {
+"src": "01-基础美术/角色/cast-xie-谢孤.png",
+"w": 360,
+"h": 351,
+"alpha": true
+},
+"cast-zhou": {
+"src": "01-基础美术/角色/cast-zhou-周账房.png",
+"w": 360,
+"h": 361,
+"alpha": true
+},
+"story-1": {
+"src": "01-基础美术/门内/story-1-接令.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"story-2": {
+"src": "01-基础美术/门内/story-2-桂花糕.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"story-3": {
+"src": "01-基础美术/门内/story-3-流民.png",
+"w": 758,
+"h": 332,
+"alpha": false
+},
+"story-4": {
+"src": "01-基础美术/门内/story-4-漏雨.png",
+"w": 758,
+"h": 332,
+"alpha": false
+},
+"story-5": {
+"src": "01-基础美术/门内/story-5-讲道.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"story-6": {
+"src": "01-基础美术/门内/story-6-炼丹.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"qian-0": {
+"src": "02-剧情与人物/人物/qian-0-钱伯 · 笑.png",
+"w": 324,
+"h": 314,
+"alpha": true
+},
+"qian-1": {
+"src": "02-剧情与人物/人物/qian-1-钱伯 · 怒.png",
+"w": 324,
+"h": 313,
+"alpha": true
+},
+"qian-2": {
+"src": "02-剧情与人物/人物/qian-2-钱伯 · 悲.png",
+"w": 324,
+"h": 314,
+"alpha": true
+},
+"qian-3": {
+"src": "02-剧情与人物/人物/qian-3-钱伯 · 暮年.png",
+"w": 324,
+"h": 313,
+"alpha": true
+},
+"song-0": {
+"src": "02-剧情与人物/人物/song-0-松月 · 笑.png",
+"w": 289,
+"h": 314,
+"alpha": true
+},
+"song-1": {
+"src": "02-剧情与人物/人物/song-1-松月 · 怒.png",
+"w": 289,
+"h": 313,
+"alpha": true
+},
+"song-2": {
+"src": "02-剧情与人物/人物/song-2-松月 · 悲.png",
+"w": 289,
+"h": 314,
+"alpha": true
+},
+"song-3": {
+"src": "02-剧情与人物/人物/song-3-松月 · 暮年.png",
+"w": 289,
+"h": 313,
+"alpha": true
+},
+"xie-0": {
+"src": "02-剧情与人物/人物/xie-0-谢孤 · 笑.png",
+"w": 328,
+"h": 314,
+"alpha": true
+},
+"xie-1": {
+"src": "02-剧情与人物/人物/xie-1-谢孤 · 怒.png",
+"w": 328,
+"h": 313,
+"alpha": true
+},
+"xie-2": {
+"src": "02-剧情与人物/人物/xie-2-谢孤 · 悲.png",
+"w": 328,
+"h": 314,
+"alpha": true
+},
+"xie-3": {
+"src": "02-剧情与人物/人物/xie-3-谢孤 · 暮年.png",
+"w": 328,
+"h": 313,
+"alpha": true
+},
+"zhou-0": {
+"src": "02-剧情与人物/人物/zhou-0-周账房 · 笑.png",
+"w": 313,
+"h": 314,
+"alpha": true
+},
+"zhou-1": {
+"src": "02-剧情与人物/人物/zhou-1-周账房 · 怒.png",
+"w": 313,
+"h": 313,
+"alpha": true
+},
+"zhou-2": {
+"src": "02-剧情与人物/人物/zhou-2-周账房 · 悲.png",
+"w": 313,
+"h": 314,
+"alpha": true
+},
+"zhou-3": {
+"src": "02-剧情与人物/人物/zhou-3-周账房 · 暮年.png",
+"w": 313,
+"h": 313,
+"alpha": true
+},
+"injury": {
+"src": "02-剧情与人物/劫数/injury-劫后重伤.png",
+"w": 754,
+"h": 328,
+"alpha": false
+},
+"jie_enemy": {
+"src": "02-剧情与人物/劫数/jie_enemy-外魔来袭.png",
+"w": 754,
+"h": 328,
+"alpha": false
+},
+"jie_heart": {
+"src": "02-剧情与人物/劫数/jie_heart-师父入梦.png",
+"w": 754,
+"h": 326,
+"alpha": false
+},
+"jie_heart2": {
+"src": "02-剧情与人物/劫数/jie_heart2-血色幻境.png",
+"w": 754,
+"h": 326,
+"alpha": false
+},
+"jie_thunder": {
+"src": "02-剧情与人物/劫数/jie_thunder-雷落老松.png",
+"w": 754,
+"h": 328,
+"alpha": false
+},
+"jie_thunder2": {
+"src": "02-剧情与人物/劫数/jie_thunder2-乌云压顶.png",
+"w": 754,
+"h": 328,
+"alpha": false
+},
+"fox": {
+"src": "02-剧情与人物/奇遇/fox-狐仙自荐.png",
+"w": 755,
+"h": 326,
+"alpha": false
+},
+"fox_gen": {
+"src": "02-剧情与人物/奇遇/fox_gen-坟前独酌.png",
+"w": 753,
+"h": 329,
+"alpha": false
+},
+"lamp": {
+"src": "02-剧情与人物/奇遇/lamp-魂灯将熄.png",
+"w": 753,
+"h": 327,
+"alpha": false
+},
+"lamp2": {
+"src": "02-剧情与人物/奇遇/lamp2-洞府现世.png",
+"w": 755,
+"h": 327,
+"alpha": false
+},
+"lamp3": {
+"src": "02-剧情与人物/奇遇/lamp3-老祖出关.png",
+"w": 753,
+"h": 326,
+"alpha": false
+},
+"monk": {
+"src": "02-剧情与人物/奇遇/monk-云游僧.png",
+"w": 755,
+"h": 329,
+"alpha": false
+},
+"genius": {
+"src": "02-剧情与人物/少年/genius-天生灵根.png",
+"w": 755,
+"h": 326,
+"alpha": false
+},
+"genius2": {
+"src": "02-剧情与人物/少年/genius2-一鞋筑基.png",
+"w": 753,
+"h": 326,
+"alpha": false
+},
+"lu_sword": {
+"src": "02-剧情与人物/少年/lu_sword-剑招求名.png",
+"w": 753,
+"h": 328,
+"alpha": false
+},
+"man_ask": {
+"src": "02-剧情与人物/少年/man_ask-身世之问.png",
+"w": 755,
+"h": 328,
+"alpha": false
+},
+"rain": {
+"src": "02-剧情与人物/少年/rain-雨中问课.png",
+"w": 755,
+"h": 328,
+"alpha": false
+},
+"runaway": {
+"src": "02-剧情与人物/少年/runaway-连夜出走.png",
+"w": 753,
+"h": 328,
+"alpha": false
+},
+"growth-0": {
+"src": "02-剧情与人物/山门/growth-0-荒庵.png",
+"w": 753,
+"h": 326,
+"alpha": false
+},
+"growth-1": {
+"src": "02-剧情与人物/山门/growth-1-修葺.png",
+"w": 755,
+"h": 326,
+"alpha": false
+},
+"growth-2": {
+"src": "02-剧情与人物/山门/growth-2-立院.png",
+"w": 753,
+"h": 329,
+"alpha": false
+},
+"growth-3": {
+"src": "02-剧情与人物/山门/growth-3-扩建.png",
+"w": 755,
+"h": 329,
+"alpha": false
+},
+"growth-4": {
+"src": "02-剧情与人物/山门/growth-4-兴盛.png",
+"w": 753,
+"h": 327,
+"alpha": false
+},
+"growth-5": {
+"src": "02-剧情与人物/山门/growth-5-仙山.png",
+"w": 755,
+"h": 327,
+"alpha": false
+},
+"heng_wed": {
+"src": "02-剧情与人物/师门/heng_wed-山下提亲.png",
+"w": 754,
+"h": 328,
+"alpha": false
+},
+"mutiny_hint": {
+"src": "02-剧情与人物/师门/mutiny_hint-夜半叩门.png",
+"w": 754,
+"h": 328,
+"alpha": false
+},
+"peach": {
+"src": "02-剧情与人物/师门/peach-后山桃花.png",
+"w": 754,
+"h": 326,
+"alpha": false
+},
+"shen_grudge": {
+"src": "02-剧情与人物/师门/shen_grudge-石阶请罪.png",
+"w": 754,
+"h": 328,
+"alpha": false
+},
+"shen_return": {
+"src": "02-剧情与人物/师门/shen_return-雪夜归来.png",
+"w": 754,
+"h": 326,
+"alpha": false
+},
+"shen_travel": {
+"src": "02-剧情与人物/师门/shen_travel-下山历练.png",
+"w": 754,
+"h": 328,
+"alpha": false
+},
+"heng-0": {
+"src": "02-剧情与人物/弟子/heng-0-阿蘅 · 笑.png",
+"w": 289,
+"h": 314,
+"alpha": true
+},
+"heng-1": {
+"src": "02-剧情与人物/弟子/heng-1-阿蘅 · 怒.png",
+"w": 289,
+"h": 313,
+"alpha": true
+},
+"heng-2": {
+"src": "02-剧情与人物/弟子/heng-2-阿蘅 · 悲.png",
+"w": 289,
+"h": 314,
+"alpha": true
+},
+"heng-3": {
+"src": "02-剧情与人物/弟子/heng-3-阿蘅 · 暮年.png",
+"w": 289,
+"h": 313,
+"alpha": true
+},
+"lu-0": {
+"src": "02-剧情与人物/弟子/lu-0-陆青 · 笑.png",
+"w": 324,
+"h": 314,
+"alpha": true
+},
+"lu-1": {
+"src": "02-剧情与人物/弟子/lu-1-陆青 · 怒.png",
+"w": 324,
+"h": 313,
+"alpha": true
+},
+"lu-2": {
+"src": "02-剧情与人物/弟子/lu-2-陆青 · 悲.png",
+"w": 324,
+"h": 314,
+"alpha": true
+},
+"lu-3": {
+"src": "02-剧情与人物/弟子/lu-3-陆青 · 暮年.png",
+"w": 324,
+"h": 313,
+"alpha": true
+},
+"man-0": {
+"src": "02-剧情与人物/弟子/man-0-小满 · 笑.png",
+"w": 313,
+"h": 314,
+"alpha": true
+},
+"man-1": {
+"src": "02-剧情与人物/弟子/man-1-小满 · 怒.png",
+"w": 313,
+"h": 313,
+"alpha": true
+},
+"man-2": {
+"src": "02-剧情与人物/弟子/man-2-小满 · 悲.png",
+"w": 313,
+"h": 314,
+"alpha": true
+},
+"man-3": {
+"src": "02-剧情与人物/弟子/man-3-小满 · 暮年.png",
+"w": 313,
+"h": 313,
+"alpha": true
+},
+"shen-0": {
+"src": "02-剧情与人物/弟子/shen-0-沈砚 · 笑.png",
+"w": 328,
+"h": 314,
+"alpha": true
+},
+"shen-1": {
+"src": "02-剧情与人物/弟子/shen-1-沈砚 · 怒.png",
+"w": 328,
+"h": 313,
+"alpha": true
+},
+"shen-2": {
+"src": "02-剧情与人物/弟子/shen-2-沈砚 · 悲.png",
+"w": 328,
+"h": 314,
+"alpha": true
+},
+"shen-3": {
+"src": "02-剧情与人物/弟子/shen-3-沈砚 · 暮年.png",
+"w": 328,
+"h": 313,
+"alpha": true
+},
+"demon": {
+"src": "02-剧情与人物/心事/demon-耳边低语.png",
+"w": 754,
+"h": 327,
+"alpha": false
+},
+"ghost": {
+"src": "02-剧情与人物/心事/ghost-祖堂夜哭.png",
+"w": 754,
+"h": 328,
+"alpha": false
+},
+"meditate": {
+"src": "02-剧情与人物/心事/meditate-静坐难安.png",
+"w": 754,
+"h": 327,
+"alpha": false
+},
+"mother": {
+"src": "02-剧情与人物/心事/mother-家书.png",
+"w": 754,
+"h": 327,
+"alpha": false
+},
+"pill_big": {
+"src": "02-剧情与人物/心事/pill_big-最后一炉.png",
+"w": 754,
+"h": 328,
+"alpha": false
+},
+"trance": {
+"src": "02-剧情与人物/心事/trance-定中无岁月.png",
+"w": 754,
+"h": 327,
+"alpha": false
+},
+"loan_due": {
+"src": "02-剧情与人物/江湖/loan_due-债主登门.png",
+"w": 753,
+"h": 328,
+"alpha": false
+},
+"market": {
+"src": "02-剧情与人物/江湖/market-山门开市.png",
+"w": 755,
+"h": 328,
+"alpha": false
+},
+"pills_sell": {
+"src": "02-剧情与人物/江湖/pills_sell-养气丹.png",
+"w": 755,
+"h": 327,
+"alpha": false
+},
+"plague": {
+"src": "02-剧情与人物/江湖/plague-镇中疫病.png",
+"w": 753,
+"h": 327,
+"alpha": false
+},
+"scorn": {
+"src": "02-剧情与人物/江湖/scorn-山门受辱.png",
+"w": 753,
+"h": 327,
+"alpha": false
+},
+"storyteller": {
+"src": "02-剧情与人物/江湖/storyteller-茶楼说书.png",
+"w": 755,
+"h": 327,
+"alpha": false
+},
+"drought": {
+"src": "02-剧情与人物/生计/drought-灵田大旱.png",
+"w": 753,
+"h": 325,
+"alpha": false
+},
+"harvest": {
+"src": "02-剧情与人物/生计/harvest-挑粮上山.png",
+"w": 755,
+"h": 325,
+"alpha": false
+},
+"mine": {
+"src": "02-剧情与人物/生计/mine-后山灵脉.png",
+"w": 755,
+"h": 329,
+"alpha": false
+},
+"poor": {
+"src": "02-剧情与人物/生计/poor-三日余粮.png",
+"w": 755,
+"h": 328,
+"alpha": false
+},
+"rich": {
+"src": "02-剧情与人物/生计/rich-廊下灵石.png",
+"w": 753,
+"h": 329,
+"alpha": false
+},
+"tax": {
+"src": "02-剧情与人物/生计/tax-七村欠供.png",
+"w": 753,
+"h": 328,
+"alpha": false
+},
+"council": {
+"src": "02-剧情与人物/风波/council-五老联名.png",
+"w": 755,
+"h": 328,
+"alpha": false
+},
+"heir": {
+"src": "02-剧情与人物/风波/heir-身后之事.png",
+"w": 753,
+"h": 328,
+"alpha": false
+},
+"tianyan": {
+"src": "02-剧情与人物/风波/tianyan-招降之使.png",
+"w": 755,
+"h": 327,
+"alpha": false
+},
+"ty_peace": {
+"src": "02-剧情与人物/风波/ty_peace-冰释前嫌.png",
+"w": 753,
+"h": 327,
+"alpha": false
+},
+"ty_war": {
+"src": "02-剧情与人物/风波/ty_war-重兵围山.png",
+"w": 753,
+"h": 327,
+"alpha": false
+},
+"ty_war_b": {
+"src": "02-剧情与人物/风波/ty_war_b-报急.png",
+"w": 755,
+"h": 327,
+"alpha": false
+},
+"town-1": {
+"src": "03-青崖二十景/下山/town-1-灵田秋熟.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"town-2": {
+"src": "03-青崖二十景/下山/town-2-水乡晨渡.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"town-3": {
+"src": "03-青崖二十景/下山/town-3-长街灯市.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"town-4": {
+"src": "03-青崖二十景/下山/town-4-古道茶亭.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"season-1": {
+"src": "03-青崖二十景/四时/season-1-春晓.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"season-2": {
+"src": "03-青崖二十景/四时/season-2-夏雨.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"season-3": {
+"src": "03-青崖二十景/四时/season-3-秋照.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"season-4": {
+"src": "03-青崖二十景/四时/season-4-冬月.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"paper-1": {
+"src": "03-青崖二十景/底纹/paper-1-藏青云锦.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"paper-2": {
+"src": "03-青崖二十景/底纹/paper-2-梅竹笺.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"paper-3": {
+"src": "03-青崖二十景/底纹/paper-3-砚台木案.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"paper-4": {
+"src": "03-青崖二十景/底纹/paper-4-青崖金线.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"realm-1": {
+"src": "03-青崖二十景/异境/realm-1-水帘洞府.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"realm-2": {
+"src": "03-青崖二十景/异境/realm-2-心魔古镜.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"realm-3": {
+"src": "03-青崖二十景/异境/realm-3-九霄雷劫.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"realm-4": {
+"src": "03-青崖二十景/异境/realm-4-云海仙阙.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"hall-1": {
+"src": "03-青崖二十景/门内/hall-1-晨光书斋.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"hall-2": {
+"src": "03-青崖二十景/门内/hall-2-藏经阁.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"hall-3": {
+"src": "03-青崖二十景/门内/hall-3-丹房炉火.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"hall-4": {
+"src": "03-青崖二十景/门内/hall-4-祖师灯堂.png",
+"w": 504,
+"h": 760,
+"alpha": false
+},
+"fate-25": {
+"src": "04-山门内外/世事变迁/25-fate-喜绸临门.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"fate-26": {
+"src": "04-山门内外/世事变迁/26-fate-人去室空.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"fate-27": {
+"src": "04-山门内外/世事变迁/27-fate-破瓦接雨.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"fate-28": {
+"src": "04-山门内外/世事变迁/28-fate-劫后残垣.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"fate-29": {
+"src": "04-山门内外/世事变迁/29-fate-失落粮车.png",
+"w": 758,
+"h": 332,
+"alpha": false
+},
+"fate-30": {
+"src": "04-山门内外/世事变迁/30-fate-山村烟火.png",
+"w": 758,
+"h": 332,
+"alpha": false
+},
+"cover-49": {
+"src": "04-山门内外/全屏背景/49-cover-青崖初照.png",
+"w": 760,
+"h": 1350,
+"alpha": false
+},
+"cover-50": {
+"src": "04-山门内外/全屏背景/50-cover-听雨长廊.png",
+"w": 760,
+"h": 1350,
+"alpha": false
+},
+"wild-13": {
+"src": "04-山门内外/后山小径/13-wild-竹径破晓.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"wild-14": {
+"src": "04-山门内外/后山小径/14-wild-桃林秋千.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"wild-15": {
+"src": "04-山门内外/后山小径/15-wild-碧荷游鲤.png",
+"w": 758,
+"h": 330,
+"alpha": false
+},
+"wild-16": {
+"src": "04-山门内外/后山小径/16-wild-桂树石凳.png",
+"w": 758,
+"h": 330,
+"alpha": false
+},
+"wild-17": {
+"src": "04-山门内外/后山小径/17-wild-黑松雪踪.png",
+"w": 758,
+"h": 333,
+"alpha": false
+},
+"wild-18": {
+"src": "04-山门内外/后山小径/18-wild-丹枫索桥.png",
+"w": 758,
+"h": 333,
+"alpha": false
+},
+"home-01": {
+"src": "04-山门内外/山中起居/01-home-弟子通铺.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"home-02": {
+"src": "04-山门内外/山中起居/02-home-灶上晨炊.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"home-03": {
+"src": "04-山门内外/山中起居/03-home-斋堂候饭.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"home-04": {
+"src": "04-山门内外/山中起居/04-home-晒衣小院.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"home-05": {
+"src": "04-山门内外/山中起居/05-home-药庐养伤.png",
+"w": 758,
+"h": 332,
+"alpha": false
+},
+"home-06": {
+"src": "04-山门内外/山中起居/06-home-粮仓盘点.png",
+"w": 758,
+"h": 332,
+"alpha": false
+},
+"dream-43": {
+"src": "04-山门内外/心境幻象/43-dream-寒潭映月.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"dream-44": {
+"src": "04-山门内外/心境幻象/44-dream-铁索深渊.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"dream-45": {
+"src": "04-山门内外/心境幻象/45-dream-古刹魂火.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"dream-46": {
+"src": "04-山门内外/心境幻象/46-dream-赤月花海.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"dream-47": {
+"src": "04-山门内外/心境幻象/47-dream-暮江归鹤.png",
+"w": 758,
+"h": 332,
+"alpha": false
+},
+"dream-48": {
+"src": "04-山门内外/心境幻象/48-dream-星河一莲.png",
+"w": 758,
+"h": 332,
+"alpha": false
+},
+"memory-37": {
+"src": "04-山门内外/故人旧物/37-memory-故人来信.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"memory-38": {
+"src": "04-山门内外/故人旧物/38-memory-阿蘅的桂花糕.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"memory-39": {
+"src": "04-山门内外/故人旧物/39-memory-算盘余钱.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"memory-40": {
+"src": "04-山门内外/故人旧物/40-memory-门前布鞋.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"memory-41": {
+"src": "04-山门内外/故人旧物/41-memory-一碗汤药.png",
+"w": 758,
+"h": 332,
+"alpha": false
+},
+"memory-42": {
+"src": "04-山门内外/故人旧物/42-memory-床下遗匣.png",
+"w": 758,
+"h": 332,
+"alpha": false
+},
+"secret-31": {
+"src": "04-山门内外/秘境寻踪/31-secret-灵石矿脉.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"secret-32": {
+"src": "04-山门内外/秘境寻踪/32-secret-白狐栖处.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"secret-33": {
+"src": "04-山门内外/秘境寻踪/33-secret-古树祈愿.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"secret-34": {
+"src": "04-山门内外/秘境寻踪/34-secret-残碑迷阵.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"secret-35": {
+"src": "04-山门内外/秘境寻踪/35-secret-水底玉阙.png",
+"w": 758,
+"h": 332,
+"alpha": false
+},
+"secret-36": {
+"src": "04-山门内外/秘境寻踪/36-secret-星河天阶.png",
+"w": 758,
+"h": 332,
+"alpha": false
+},
+"road-19": {
+"src": "04-山门内外/远行山河/19-road-大漠驼队.png",
+"w": 758,
+"h": 330,
+"alpha": false
+},
+"road-20": {
+"src": "04-山门内外/远行山河/20-road-山驿黄昏.png",
+"w": 758,
+"h": 330,
+"alpha": false
+},
+"road-21": {
+"src": "04-山门内外/远行山河/21-road-芦岸渔村.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"road-22": {
+"src": "04-山门内外/远行山河/22-road-洪水断道.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"road-23": {
+"src": "04-山门内外/远行山河/23-road-雪落城关.png",
+"w": 758,
+"h": 333,
+"alpha": false
+},
+"road-24": {
+"src": "04-山门内外/远行山河/24-road-名门远眺.png",
+"w": 758,
+"h": 333,
+"alpha": false
+},
+"hall-07": {
+"src": "04-山门内外/门中诸事/07-hall-崖上钟楼.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"hall-08": {
+"src": "04-山门内外/门中诸事/08-hall-演武坪.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"hall-09": {
+"src": "04-山门内外/门中诸事/09-hall-晨课学堂.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"hall-10": {
+"src": "04-山门内外/门中诸事/10-hall-长老议厅.png",
+"w": 758,
+"h": 331,
+"alpha": false
+},
+"hall-11": {
+"src": "04-山门内外/门中诸事/11-hall-清明旧冢.png",
+"w": 758,
+"h": 332,
+"alpha": false
+},
+"hall-12": {
+"src": "04-山门内外/门中诸事/12-hall-信鸽归巢.png",
+"w": 758,
+"h": 332,
+"alpha": false
+}
+}

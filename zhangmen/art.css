@@ -1,0 +1,185 @@
+/* 画风：照作者的两张界面参考图（ChatGPT掌门美术素材/01-基础美术/界面参考）。
+   上面一条夜色墨青的顶栏压在当季的山门画上，下面是一叠宣纸；要事是红签，庶务一行一个图标；朱砂按钮。 */
+:root {
+  --ink: #2a221c;
+  --ink-soft: #6a5a4a;
+  --paper: #efe4cb;
+  --paper-edge: #cdbb98;
+  --seal: #b2392a;
+  --seal-dim: #6e2219;
+  --teal: #16282b;
+  --f-title: "Noto Serif SC", "Songti SC", serif;
+}
+body { background: #2a1e15 url(art/bg-3.webp) center / cover fixed; }
+
+/* ---------- 标题 ---------- */
+#title { background: #0e1a1c url(art/title-1.webp) center top / cover no-repeat; }
+#title::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(10, 18, 20, .55) 55%, rgba(10, 18, 20, .92)); pointer-events: none; }
+#title .title-box { z-index: 1; margin: auto 0 0; padding-bottom: 4vh; }
+#title h1 { font-weight: 700; text-shadow: 0 3px 14px rgba(0, 0, 0, .7); }
+#title .how { background: rgba(239, 228, 203, .92); color: var(--ink); padding: 12px 16px; border-radius: 3px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+#title .how b { color: var(--seal); font-weight: 700; }
+#title .sub { color: #d8cfb8; text-shadow: 0 1px 4px #000; }
+
+/* ---------- 顶栏 ---------- */
+#play { padding-top: 0; }
+#play::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 330px; background: var(--scene) center 30% / cover no-repeat; z-index: 0;
+  -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
+#play.on-desk::before { height: 360px; }
+#play .top { margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding: 10px max(16px, env(safe-area-inset-left, 0px)) 8px;
+  background: linear-gradient(rgba(14, 28, 30, .94), rgba(18, 36, 38, .86) 75%, rgba(18, 36, 38, .55)); border-bottom: 1px solid rgba(214, 196, 150, .25); }
+.top .headline { align-items: center; }
+.logo { width: 34px; height: 34px; flex: none; border-radius: 3px; }
+#reign { flex: 1; font: 700 18px/1.3 var(--f-title); color: #f2e8d0; letter-spacing: .06em; }
+.panel { background: none; border: 0; padding: 0; gap: 5px; }
+.cult { align-items: center; justify-content: flex-start; gap: 8px; }
+.ri { width: 26px; height: 26px; border-radius: 4px; }
+.realm { font: 700 16px var(--f-title); color: #e8dcc0; }
+.age { margin-left: auto; color: #a9b8b2; }
+.bar { height: 7px; background: rgba(0, 0, 0, .45); border: 1px solid rgba(214, 196, 150, .35); border-radius: 4px; }
+.bar i { background: linear-gradient(90deg, #6fb3a0, #a8dccb); }
+.vals { border-top: 1px solid rgba(214, 196, 150, .25); padding-top: 6px; }
+.val { display: grid; grid-template-columns: 24px 1fr; column-gap: 4px; align-items: center; color: #b9c6c0; }
+.val br { display: none; }
+.val .vi { grid-row: span 2; width: 24px; height: 24px; object-fit: contain; }
+.val b { font: 700 15px var(--f-title); color: #f2e8d0; }
+.val small, .val i { grid-column: 2; }
+.more { color: #a9b8b2; }
+.more .link { color: #e6c27a; }
+.sz { border-color: rgba(214, 196, 150, .35); color: #8fa29c; }
+.sz.on { background: var(--seal); color: #f5ead2; border-color: var(--seal); }
+.sz.past { background: rgba(214, 196, 150, .25); color: #d8cfb8; }
+
+/* ---------- 中间：一叠宣纸 ---------- */
+.view { padding-top: 10px; }
+#play.on-desk .view { padding-top: 120px; }
+.sub2 { color: #d8cfb8; text-shadow: 0 1px 3px #000; }
+.stack { position: relative; background: #efe4cb url(art/bg-2.webp) center / cover; color: var(--ink); border-radius: 3px; padding: 10px 14px 12px;
+  box-shadow: 0 0 0 1px #c9b48d, 6px 6px 0 -1px #e3d5b5, 6px 6px 0 0 #b9a47d, 12px 12px 0 -1px #dccdab, 12px 12px 0 0 #a8946e, 0 18px 30px rgba(0, 0, 0, .55); }
+.stack-h { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; }
+.stack-h b { font: 700 24px var(--f-title); letter-spacing: .3em; }
+.stack-h .ln { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--seal), transparent); }
+.stack-h .cnt { position: absolute; right: 14px; font: 15px var(--f-title); color: var(--ink-soft); }
+.stack-f { display: flex; justify-content: space-between; margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--paper-edge); font: 15px var(--f-title); }
+.stack-f b { color: var(--seal); font-weight: 700; }
+.stack .note { color: var(--ink-soft); }
+.on-desk .view > .note { color: #d8cfb8; text-shadow: 0 1px 3px #000; }
+
+/* 要事：红签，右边一张画或一个人 */
+.desk { gap: 10px; margin: 0 0 8px; }
+.tie.big { position: relative; display: flex; align-items: stretch; gap: 0; padding: 0; min-height: 92px; overflow: hidden;
+  background: #f2e8d2 url(art/ui-3.webp) center / 100% 100%; box-shadow: 0 2px 6px rgba(60, 40, 20, .35); border-radius: 2px; }
+.tie.big .tg { writing-mode: vertical-rl; letter-spacing: .25em; font: 700 17px var(--f-title); padding: 10px 6px 16px; margin: 6px 0 auto 10px; border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%); background: var(--k, var(--seal)); color: #f5ead2; }
+.tie.big .bd { flex: 1; display: grid; align-content: center; gap: 2px; padding: 10px 8px 10px 12px; z-index: 1; }
+.tie.big .tt { font: 700 18px var(--f-title); }
+.tie.big .hook { font: 15px/1.55 var(--f-say); color: #3b3027; }
+.tie.big .thumb { width: 42%; max-width: 160px; object-fit: cover; -webkit-mask: linear-gradient(90deg, transparent, #000 35%); mask: linear-gradient(90deg, transparent, #000 35%); filter: sepia(.15); }
+.tie.big .face { width: 92px; align-self: flex-end; object-fit: contain; object-position: bottom; margin: 6px 6px 0 0; }
+.tie.big .cause { font-size: 11px; background: rgba(178, 57, 42, .1); color: var(--ink-soft); }
+button.tie.big:hover, button.tie.big:focus-visible { outline: 2px solid var(--seal); outline-offset: 1px; }
+.tie.done { background: rgba(255, 252, 244, .45); box-shadow: none; border-bottom: 1px dashed var(--paper-edge); border-radius: 0; opacity: .8; }
+
+/* 庶务：一行一件 */
+.chores.desk { gap: 0; margin: 2px 0 0; }
+.crow { display: grid; grid-template-columns: 44px 3em minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: 0;
+  border-top: 1px solid rgba(160, 135, 95, .45); padding: 6px 2px; color: var(--ink); font-family: var(--f-body); min-height: 54px; }
+.crow .ci { width: 44px; height: 40px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
+.crow .cn { font: 700 16px var(--f-title); color: var(--k); border-left: 1px solid var(--paper-edge); padding-left: 8px; }
+.crow .ct { font: 15px/1.45 var(--f-say); color: #3b3027; }
+.crow .ct small { display: block; font: 12px var(--f-body); color: var(--ink-soft); }
+.crow .ct em { font: 12px var(--f-body); font-style: normal; color: #f5ead2; background: var(--seal); padding: 0 5px; border-radius: 2px; margin-right: 6px; }
+.crow .chev { font-size: 22px; color: var(--ink-soft); padding-right: 4px; }
+button.crow:hover, button.crow:focus-visible { background: rgba(178, 57, 42, .07); outline: none; }
+.crow.done { opacity: .62; }
+.crow.done .ci { filter: grayscale(.8); }
+.crow .mark { font-size: 12px; }
+
+/* ---------- 一张帖子：上面一幅画，下面宣纸 ---------- */
+.card { background: #efe4cb url(art/bg-2.webp) center / cover; border-radius: 3px; box-shadow: 0 0 0 1px #c9b48d, 0 14px 28px rgba(0, 0, 0, .5); padding-top: 0; overflow: hidden; }
+.card .ill { position: relative; margin: 0 -20px 12px; height: 230px; background: #1d2a2b; }
+.card .ill.small { height: 150px; }
+.card .ill .sc { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .ill::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 38px; background: linear-gradient(transparent, #efe4cb); }
+.card .ill .fc { position: absolute; right: 8px; bottom: 0; height: 92%; max-width: 48%; object-fit: contain; object-position: bottom; z-index: 1; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .4)); }
+.card .ill:not(:has(.sc)) { background: linear-gradient(#cdbb98, #efe4cb); height: 190px; }
+.card .ill:not(:has(.sc)) .fc { left: 0; right: 0; margin: auto; }
+.who { color: var(--ink); font: 700 22px/1.3 var(--f-title); display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(178, 57, 42, .45); }
+.who .tg { writing-mode: vertical-rl; font: 700 14px var(--f-title); letter-spacing: .15em; padding: 6px 4px; background: var(--k, var(--seal)); color: #f5ead2; border-radius: 2px; }
+.card .text { color: var(--ink); font-size: 17px; }
+.pi { color: var(--seal); }
+.stamp { width: 74px; height: 74px; border: 0; background: url(art/act-16.webp) center / contain no-repeat; color: transparent; }
+.flip { float: none; }
+.card.result .who::after { margin-left: auto; }
+@media (max-height: 760px) { .card .ill { height: 170px; } .card .ill.small { height: 110px; } }
+
+/* 批语：纸签；选中描朱 */
+.opt { background: url(art/ui-3.webp) center / 100% 100%; border: 0; color: var(--ink); font: 700 17px/1.4 var(--f-title); min-height: 54px; box-shadow: 0 2px 4px rgba(0, 0, 0, .35); }
+.opt .fx { color: var(--ink-soft); }
+.opt .fx .p { color: #2f6b3c; }
+.opt .fx .n { color: #a23a2e; }
+.opt.on { background: url(art/ui-4.webp) center / 100% 100%; color: var(--seal); }
+.opt.on .fx, .opt.on .fx .p, .opt.on .fx .n { color: inherit; }
+.opt.on .risk { color: var(--seal); }
+
+/* 朱砂按钮 */
+.go { background: url(art/ui-5.webp) center / 100% 100%; box-shadow: 0 3px 8px rgba(0, 0, 0, .45); font: 700 20px var(--f-title); letter-spacing: .3em; color: #f7ecd4; border-radius: 4px; text-shadow: 0 1px 2px rgba(60, 10, 0, .6); }
+.go:disabled { background: url(art/ui-6.webp) center / 100% 100%; opacity: .85; color: #fff3e0; }
+.tool { background: rgba(239, 228, 203, .92); color: var(--ink); border: 1px solid #8a7556; font-weight: 700; }
+.tool b { color: var(--seal); }
+.tool:disabled { opacity: .55; }
+.seal-btn:not(:disabled) { background: url(art/ui-5.webp) center / 100% 100%; border: 0; color: #f7ecd4; }
+.hint { color: #d8cfb8; text-shadow: 0 1px 3px #000; }
+.foot { padding-bottom: 4px; }
+
+/* ---------- 名册、门史、执事：宣纸抽屉 ---------- */
+.sheet-box { background: #efe4cb url(art/bg-2.webp) center / cover; color: var(--ink); }
+.sheet-box .h { color: var(--ink); font-weight: 700; }
+.sheet-box .note, .sheet-box .dim { color: var(--ink-soft); }
+.dis { background: rgba(255, 252, 244, .55); border-color: var(--paper-edge); color: var(--ink); }
+.dis .nm { color: var(--ink); font-weight: 700; }
+.dis .ds, .dis small { color: var(--ink-soft); }
+.chron b, .pickst b { color: var(--seal); }
+.ghost { border-color: #8a7556; color: var(--ink); }
+
+/* ---------- 结局 ---------- */
+#end { background: #14201f url(art/bg-1.webp) center / cover; }
+.end-art { display: block; width: calc(100% + 32px); margin: -12px -16px 10px; aspect-ratio: 16 / 9; object-fit: cover; -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
+.end-art:not([src]) { display: none; }
+.heir { background: rgba(239, 228, 203, .92); border-color: #8a7556; color: var(--ink); }
+.heir .nm { color: var(--ink); font-weight: 700; }
+.heir .ds { color: #3b3027; }
+.heir .tt, .heir .tg { color: var(--ink-soft); }
+.relic { background: rgba(239, 228, 203, .92); color: var(--ink); }
+.relic .nm { color: var(--ink); }
+.relic .ds { color: var(--ink-soft); }
+
+/* 顶栏收紧：家底一行，像参考图那样 */
+#reign { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sz { width: 22px; height: 22px; font-size: 12px; }
+.vals { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+.val { grid-template-columns: 22px auto 1fr; column-gap: 4px; font-size: 13px; padding: 0 4px; border-left: 1px solid rgba(214, 196, 150, .25); }
+.val:first-child { border-left: 0; padding-left: 0; }
+.val .vi { grid-row: auto; width: 22px; height: 22px; }
+.val b { font-size: 14px; }
+.val small { display: none; }
+.val i { grid-column: 1 / -1; text-align: right; }
+.more { gap: 2px 12px; font-size: 12px; }
+.more .link { min-height: 26px; font-size: 12px; }
+.tools { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.card .ill { height: 180px; }
+.card .ill.small { height: 120px; }
+#play:not(.on-desk)::before { height: 260px; }
+.opt { min-height: 46px; }
+.opts { gap: 8px; }
+@media (max-height: 760px) { .card .ill { height: 140px; } .card .ill.small { height: 96px; } }
+/* 宣纸底：素一点，字要看得清 */
+.stack, .card, .sheet-box { background: linear-gradient(rgba(242, 233, 211, .5), rgba(242, 233, 211, .5)), url(art/bg-2.webp) center / cover #efe4cb; }
+.card .ill::after { background: linear-gradient(transparent, #efe4cb); }
+.opt { padding: 8px 22px; }
+.go { letter-spacing: .14em; font-size: 18px; padding: 0 16px; }
+.go:not(:disabled) { letter-spacing: .25em; }
+/* 名册、执事、接班人：有画的人带一张小像 */
+.has-face { position: relative; padding-right: 96px; overflow: hidden; }
+.dface { position: absolute; right: 0; bottom: 0; width: 92px; height: 100%; max-height: 120px; object-fit: contain; object-position: bottom right; pointer-events: none; }
+.heir.has-face .tg { padding-right: 0; }
