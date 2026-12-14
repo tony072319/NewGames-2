@@ -15,6 +15,8 @@ export const FACE = { 钱伯: 'qian', 钱禄: 'qian', 周账房: 'zhou', 阿蘅:
 const KEYS = [
   [/老掌门|坐化|咽气|临终|灵堂|出殡|下葬/, ['legacy-1', 'story-1']],
   [/传位|接班|继任|新掌门/, ['legacy-3', 'legacy-6']],
+  [/飞升|仙人|天阶|仙阙|云海/, ['secret-36', 'realm-4']],
+  [/寺|僧|鬼|魂火|闹鬼/, ['dream-45', 'monk']],
   [/魔|血衣|心魔|走火/, ['dream-46', 'dream-44', 'trial-2']],
   [/天衍|围山|兵|打上门|踢馆|比武|比试/, ['ty_war', 'world-3', 'hall-08']],
   [/雷|劫/, ['realm-3', 'trial-3']],
@@ -65,7 +67,7 @@ const CAT_POOL = {
   money: ['home-06', 'memory-39', 'poor', 'rich', 'world-1', 'harvest'],
   build: ['build-7', 'build-4', 'build-1', 'build-10', 'fate-27', 'growth-2', 'growth-3'],
   people: ['home-01', 'home-02', 'home-03', 'home-04', 'home-05', 'hall-09', 'hall-08'],
-  outside: ['world-1', 'world-5', 'world-6', 'town-1', 'town-2', 'town-3', 'town-4', 'road-20', 'road-21'],
+  outside: ['fate-30', 'world-1', 'world-5', 'world-6', 'town-1', 'town-2', 'town-3', 'town-4', 'road-20', 'road-21'],
   rule: ['hall-09', 'hall-10', 'hall-07', 'hall-4', 'hall-1', 'legacy-4'],
 };
 const GENERIC = ['hall-1', 'hall-07', 'hall-09', 'home-03', 'wild-13', 'wild-16', 'world-5', 'hall-10', 'season-1', 'season-3'];
@@ -77,7 +79,7 @@ const byWords = (t, id) => { for (const [re, ks] of KEYS) if (re.test(t)) return
 // 要事帖的画
 export function cardArt(c) {
   if (!c) return null;
-  if (c.trial !== undefined) return A(['trial-2', 'trial-3', 'trial-4'][c.trial] || 'trial-3');
+  if (c.trial !== undefined) return A(['realm-2', 'realm-3', 'trial-4'][c.trial] || 'trial-3');
   if (c.id === 'ask') return A('trial-1');
   if (OWN.has(c.id)) return A(c.id === 'injury' ? 'injury' : c.id);
   if (ALIAS[c.id]) return A(ALIAS[c.id]);
@@ -116,3 +118,11 @@ export const REALM_ICON = [A('dao-1'), A('dao-2'), A('dao-3'), A('dao-4'), A('da
 export const END_ART = { up: A('end-4'), mo: A('end-3'), san: A('end-2'), jie: A('trial-3'), old: A('end-1') };
 export const endArt = (k) => END_ART[k] || A(k?.startsWith('r-') ? 'council' : k?.startsWith('l-0') ? 'poor' : k?.startsWith('l-') ? 'rich' : 'end-1');
 export const art = A;
+
+// 其余小图标
+export const SEASON_ICON = ['base-13', 'base-14', 'base-15', 'base-16'].map(A);
+export const DAO_ICON = { ren: A('dao-5'), ying: A('dao-6'), jing: A('dao-7'), yin: A('dao-8') };
+export const ACT_ICON = { close: A('act-1'), teach: A('act-2'), down: A('act-3'), manage: A('act-4'), pill: A('act-5'), trial: A('act-6') };
+export const BLD_ICON = { dan: A('base-9'), cang: A('base-10'), gate: A('build-7'), field: A('base-11') };
+// 门派的样子：弟子多少、屋子修了几层
+export const growthArt = (people, bldSum) => A('growth-' + Math.max(0, Math.min(5, Math.floor(people / 25 + bldSum / 2))));

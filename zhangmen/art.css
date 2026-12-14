@@ -183,3 +183,50 @@ button.crow:hover, button.crow:focus-visible { background: rgba(178, 57, 42, .07
 .has-face { position: relative; padding-right: 96px; overflow: hidden; }
 .dface { position: absolute; right: 0; bottom: 0; width: 92px; height: 100%; max-height: 120px; object-fit: contain; object-position: bottom right; pointer-events: none; }
 .heir.has-face .tg { padding-right: 0; }
+/* 批过的庶务：盖个“已批”，点开看结果 */
+.crow.done { opacity: 1; background: rgba(120, 100, 70, .08); }
+.crow.done .ci { filter: grayscale(.85) opacity(.7); }
+.crow.done .cn, .crow.done .ct { color: #8a7a66; }
+.crow.done .ct small b { color: var(--seal); font-weight: 700; }
+.crow.done.pre .ct small b { color: #9a6a12; }
+.crow.done::after { content: "已批"; position: absolute; right: 30px; top: 50%; transform: translateY(-50%) rotate(-12deg); font: 700 13px var(--f-title); color: var(--seal);
+  border: 2px solid var(--seal); border-radius: 3px; padding: 0 4px; opacity: .7; pointer-events: none; }
+.crow { position: relative; }
+
+/* ---- 第二批：把剩下的素材都用上 ---- */
+.flower { width: 24px; height: 24px; object-fit: contain; margin-right: 2px; }
+#when { align-items: center; }
+.mi { width: 18px; height: 18px; object-fit: contain; vertical-align: -4px; margin-right: 3px; }
+.ti { width: 20px; height: 20px; object-fit: contain; vertical-align: -4px; margin-right: 4px; }
+.tool { display: inline-flex; align-items: center; justify-content: center; }
+.heart::before { content: ""; display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: 4px; background: url(art/dao-11.webp) center / contain no-repeat; }
+.tie.big .aicon { width: 76px; height: 76px; align-self: center; margin-right: 10px; object-fit: contain; }
+/* 开年大事、江湖大事：红签、青签 */
+.tie.big.k-ny { background-image: url(art/ui-1.webp); }
+.tie.big.k-world { background-image: url(art/ui-2.webp); }
+/* 渡劫帖：金线笺 */
+.card.trial { background: linear-gradient(rgba(242, 233, 211, .35), rgba(242, 233, 211, .35)), url(art/paper-4.webp) center / cover #e9dcbc; }
+/* 抽屉页眉 */
+.sheet-box > .headline { background: url(art/ui-7.webp) center / 100% 100%; padding: 8px 18px; margin: -4px -4px 0; }
+.sheet-box > .headline .h, .sheet-box > .headline span { color: #f2e8d0; }
+.sheet { background: rgba(10, 20, 22, .55) url(art/paper-1.webp) center / cover; background-blend-mode: multiply; }
+/* 门史：书页 */
+#chron .sheet-box { background: linear-gradient(rgba(242, 233, 211, .4), rgba(242, 233, 211, .4)), url(art/bg-4.webp) center / 100% 100% #efe4cb; }
+.growth { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 3px; box-shadow: 0 0 0 1px var(--paper-edge); }
+.chron-art { width: 100%; aspect-ratio: 16 / 5; object-fit: cover; border-radius: 3px; opacity: .9; margin-top: 6px; }
+.brow { display: flex; align-items: center; gap: 6px; }
+.brow .bi { width: 34px; height: 34px; object-fit: contain; flex: none; }
+/* 季末交代 */
+.wi { width: 26px; height: 26px; object-fit: contain; margin-right: 6px; }
+.ledger .lrow { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; }
+.ledger .lrow .li { grid-row: span 2; width: 30px; height: 30px; object-fit: contain; margin-top: 2px; }
+.ledger .lrow .lr { grid-column: 2; }
+/* 标题 */
+.ling { width: 64px; height: 64px; display: block; margin: 0 auto 4px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .6)); }
+#title.later { background-image: url(art/cover-50.webp); }
+/* 结局 */
+#end.win { background-image: url(art/cover-49.webp); }
+.heirs-art { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 3px; margin: 18px 0 -6px; opacity: .92; }
+.heirs-art:not([src]) { display: none; }
+.prep .mi { margin-right: 6px; }
+.hint { font-size: 12px; line-height: 1.3; }

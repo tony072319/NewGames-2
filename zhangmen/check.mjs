@@ -46,10 +46,10 @@ const addSet = (o) => { for (const f of [].concat(o?.set || [], o?.unset || []))
 for (const c of all) { addSet(c.left); addSet(c.right); for (const o of c.more || []) addSet(o); }
 for (const data of Object.values(afterFiles)) for (const sides of Object.values(data)) for (const o of Object.values(sides)) addSet(o);
 
-function checkFx(where, fx) {
+function checkFx(where, fx, up = false) {
   for (const [k, v] of Object.entries(fx || {})) {
     if (!['l', 'p', 'm', 'd', 'x', 'r'].includes(k)) err(where, `fx 键只能是 l p m d x，不能是 ${k}`);
-    else if (typeof v !== 'number' || Math.abs(v) > 25) err(where, `fx.${k} = ${v}，绝对值不能超过 25`);
+    else if (typeof v !== 'number' || Math.abs(v) > (up && k === "l" ? 200 : 25)) err(where, `fx.${k} = ${v}，绝对值不能超过 25`);
   }
 }
 function checkNames(where, card, text) {
@@ -216,7 +216,7 @@ if (!only) {
     for (const o of t.opts || []) {
       if (!o.label || !o.res) err(w, '批语缺 label 或 res');
       if (!DAOS.includes(o.dao)) err(w, `批语“${o.label}”缺 dao`);
-      checkFx(w, o.fx);
+      checkFx(w, o.fx, !!o.up);
       if ((o.aff || o.tx) && !t.dis) err(w, '没有 dis 的庶务不能写 aff、tx');
     }
   }

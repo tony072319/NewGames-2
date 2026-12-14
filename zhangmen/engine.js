@@ -38,6 +38,8 @@ export const RISKY_BELOW = 0.8;
 export const FAIL_SCALE = 0.8;
 // 门派开销：弟子要吃饭（每 UPKEEP 个弟子一年一份灵石），山下香火看名声。灵石一份显示成十块。
 export const UPKEEP = 15;
+export const RISE_NOTE = ['', '\n\n往后门里的屋子能修到二层；山下的人、别的门派，看青崖的眼光也要变了，会有新的人上门。', '\n\n屋子能修到三层了。你成了一方宗师，找上门来的事，比从前大得多。', '\n\n元婴的寿数长得看不到头。认得你小时候的人，一个个都没了。'];
+export const HOARD = 100; // 库里过一千灵石，开销跟着涨
 export const INCOME = (m) => 3 + Math.floor(m / 25);
 export const RECRUIT = 30; // 名声过这个数，隔年有人来拜师；过 60 每年来
 export const FAME_HOME = 30; // 名声不经营，一年年淡回这里
@@ -484,9 +486,11 @@ const BUILD_AFTER = {
   gate: ['山门前立起石门，添了门房。外人上山，总算有人先拦一拦。', '百级石阶修到山腰，牌楼上刻着青崖二字，远远就看得见。', '护山大阵布成那天，山门外起了一层薄雾，生人走进来就转回原处。'],
   field: ['荒坡开出五亩梯田，头一季的灵稻长得稀，可总归是自家的。', '石渠引来了山泉，又开了五亩，秋收时伙房的米缸第一回装满。', '田边埋下聚灵石，一年三熟，钱伯算账时手都在抖。'],
 };
-const BUILD_COST = [5, 8, 12];
+const BUILD_COST = [20, 50, 120]; // 两百、五百、一千二灵石
+// 境界越高，屋子能修得越高：炼气只能修一层，筑基两层，金丹以上三层
+export const bldCap = (s) => Math.min(3, (s.realm || 0) + 1);
 function newYearCard(s, cards, meta, rng) {
-  const ups = Object.keys(BLD).filter((k) => bldLv(meta, k) < 3 && BUILD_COST[bldLv(meta, k)] <= s.v.l - 6);
+  const ups = Object.keys(BLD).filter((k) => bldLv(meta, k) < bldCap(s) && BUILD_COST[bldLv(meta, k)] <= s.v.l - 6);
   const pool = cards.filter((c) => c.newyear && eligible(c, s, meta) && !s.recent.includes(c.id));
   const useBuild = ups.length && (!pool.length || rng() < 0.45);
   if (!useBuild) return pool.length ? pick(pool, rng) : null;
@@ -560,9 +564,10 @@ export function pickChores(s, meta, heirs, rng, chores, n) {
   const ros = roster(s, meta, heirs);
   const recent = (s.choreRecent ||= []);
   const feng = fengOf(meta);
-  const ok = chores.filter((t) => (!t.s || t.s.includes(s.season)) && (!t.dis || ros.length)
+  const ok = chores.filter((t) => (!t.s || t.s.includes(s.season)) && (!t.realm || s.realm >= t.realm) && (!t.dis || ros.length)
     && !Object.entries(t.need || {}).some(([k, r]) => !cmp(s.v[k], r))
     && (!t.feng || t.feng === feng)
+    && (!t.lv || (t.lv <= bldCap(s) && s.v.l > BUILD_COST[t.lv - 1]))
     && (!t.bld || Object.entries(t.bld).every(([k, r]) => cmp(bldLv(meta, k), r) && (!t.lv || bldLv(meta, k) === t.lv - 1))));
   const wt = (t) => (t.feng ? 4 : t.lv ? 2.5 : t.bld ? 1.5 : t.due ? 0.6 : 1);
   // 像一副牌：没见过的先出，全见过一轮再洗牌
@@ -633,6 +638,8 @@ function runChore(s, ch, o, meta, heirs, mine = false) {
   // 庶务养道心有个限度：一季里亲手批庶务，道心最多长 2
   const own = scaled(s, o.fx);
   if (mine && own.d > 0) { const room = Math.max(0, 2 - (s.choreDGain || 0)); own.d = Math.min(own.d, room); s.choreDGain = (s.choreDGain || 0) + own.d; if (!own.d) delete own.d; }
+  // 执事经手的进项，到库里总要打个折扣
+  if (!mine && rest.l > 0) rest.l = Math.round(rest.l * 0.75);
   const moved = apply(s, mine ? own : rest);
   if (ch.dis && o.aff) s.aff[ch.dis] = clamp((s.aff[ch.dis] || 0) + o.aff, -4, 4);
   if (ch.dis && o.tx && meta && heirs) teach(s, meta, heirs, ch.dis, o.tx, s.log?.notes || []);
@@ -937,7 +944,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
       s.flags['rose' + s.realm] = true;
       delete s.flags.jie_hurt;
       s.news = { type: 'rise', realm: realm(s).name, life: realm(s).life };
-      s.last.after = `${s.last.after}\n\n三道劫过了${safe === 3 ? '三' : '两'}道。你成了${realm(s).name}，寿元到了${realm(s).life}。`;
+      s.last.after = `${s.last.after}\n\n三道劫过了${safe === 3 ? '三' : '两'}道。你成了${realm(s).name}，寿元到了${realm(s).life}。${RISE_NOTE[s.realm] || ''}`;
       s.log?.lines.push(['渡劫', `三道劫过了${safe === 3 ? '三' : '两'}道，你成了${realm(s).name}。`]);
       s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `渡劫成了${realm(s).name}`, label: '', w: 3, rise: true });
     } else if (safe === 1) {
@@ -985,6 +992,13 @@ export function trialChance(s, prep, bonus = 0) {
   const [a, b, c] = ps;
   return a * b * c + a * b * (1 - c) + a * (1 - b) * c + (1 - a) * b * c;
 }
+// 出关时手头没丹，可以先开一炉
+export function buyPill(s) {
+  if (s.v.l < PILL_COST) return false;
+  apply(s, { l: -PILL_COST });
+  s.pills = (s.pills || 0) + 1;
+  return true;
+}
 export function startTrial(s, prep, bonus = 0) {
   if (prep.pill) s.pills -= 1;
   s.trial = { step: 0, safe: 0, bonus, prep: { heart: prep.heart, pill: prep.pill, guard: prep.guard } };
@@ -1030,7 +1044,12 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   }
   // 屋子的进项
   const fl = bldLv(meta, 'field');
-  if (fl) { apply(s, { l: fl }); why.l += `，灵田多收${fl * 10}`; }
+  if (fl) { apply(s, { l: 3 * fl }); why.l += `，灵田多收${fl * 30}`; }
+  // 屋子要养：每层每年十灵石
+  const keepUp = Object.values(meta.bld || {}).reduce((a, b) => a + b, 0);
+  if (keepUp) { apply(s, { l: -keepUp }); why.l += `，屋子修缮${keepUp * 10}`; }
+  // 家大业大：库里存过一千，多出的部分每年要花掉一成五（打点、人情、被人惦记）
+  if (s.v.l > HOARD) { const lose = Math.ceil((s.v.l - HOARD) * 0.15); apply(s, { l: -lose }); why.l += `，家大业大花销${lose * 10}`; }
   const dn = bldLv(meta, 'dan');
   if (dn && rng() < 0.07 * dn) { s.pills = (s.pills || 0) + 1; log.notes.push('丹房今年出了一颗破境丹。'); }
   bumpPow(s, -1);

@@ -118,12 +118,14 @@ const players = {
 const choreGain = (s, ch) => { const base = after(s, {}); return Math.max(...ch.opts.map((o) => after(s, o.fx || {}))) - after(s, (ch.opts.find((o) => o.dao === 'jing') || ch.opts[0]).fx || {}) + 0 * base; };
 
 for (const [name, P] of Object.entries(players)) {
+  if (process.env.ONLY && name !== process.env.ONLY) continue;
   const years = [];
   const deaths = {};
   const realms = [0, 0, 0, 0];
   const seen = {};
   let ups = 0, falls = 0, lines = 0, reigns = 0, mineN = 0, stewN = 0, seasons = 0, retreatY = 0, retreats = 0, echoes = 0, worlds = 0, stories = 0;
   const daos = {};
+  const lAt = {}; let trials = 0, trialPill = 0;
   for (let i = 0; i < N / LINE; i++) {
     lines++;
     const meta = newMeta();
@@ -147,12 +149,14 @@ for (const [name, P] of Object.entries(players)) {
           if (s.over || s.phase === 'out') continue;
           stewN += s.desk.filter((it) => !it.done).length;
           seasons++;
+          if (s.season === 3) { const b = Math.min(40, Math.floor(s.turn / 5) * 5); (lAt[b] ||= []).push(s.v.l); }
           if (endSeason(s, CARDS, meta, HEIRS, rng)) break;
           nextSeason(s, CARDS, meta, HEIRS, rng);
         } else if (s.phase === 'out') {
           retreats++; retreatY += s.out.years;
           leaveRetreat(s, CARDS, meta, HEIRS, rng);
         } else if (s.phase === 'trial') {
+          trials++; if (s.trial?.prep?.pill) trialPill++;
           while (s.trial && !s.over) { choose(s, P.pick(s, meta), rng, meta, HEIRS); if (s.trial) nextTrial(s, CARDS, meta, rng); }
           if (s.over) break;
           startYear(s, CARDS, meta, HEIRS, rng);
@@ -182,6 +186,7 @@ for (const [name, P] of Object.entries(players)) {
   console.log('道：', Object.entries(daos).map(([k, v]) => `${DAO_NAME[k] || '无'} ${pct(v)}`).join('  '));
   console.log('境界：', REALMS.map((r, i) => `${r.name} ${pct(realms[i])}`).join('  '), ` 飞升 ${pct(ups)}`);
   console.log('死法：', Object.entries(deaths).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${ENDINGS[k]?.title || k} ${pct(v)}`).join('  '));
+  if (process.env.ECON) { console.log('灵石（显示值）按在位年数：', Object.entries(lAt).map(([k, a]) => { a.sort((x, y) => x - y); return `${k}年 中${a[a.length >> 1] * 10}/高${a[Math.floor(a.length * 0.9)] * 10}`; }).join('  ')); console.log(`渡劫 ${trials} 回，带丹 ${trialPill}`); }
   for (const [k, v] of Object.entries(seen)) SEEN_ALL[k] = (SEEN_ALL[k] || 0) + v;
   const never = CARDS.filter((c) => !seen[c.id] && c.trial === undefined && c.act !== 'trial').map((c) => c.id);
   if (never.length) console.log(`从没出现 ${never.length} 张：`, never.slice(0, 40).join(', '));

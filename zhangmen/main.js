@@ -3,12 +3,12 @@ import {
   newMeta, newReign, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore,
   retreat, leaveRetreat, nextTrial, retreatBonus, optKeys, optOf, stewardWord,
   openChore, closeChore, stewardList, setSteward, STEWARD_DAO, scaled, deskGain, fengOf, FENG_NAME, BLD, bldLv, powWord,
-  prepState, trialChance, roster, useSense, outcomes, isRisky, candidates, close, year, realm, withAfter,
+  prepState, trialChance, buyPill, roster, useSense, outcomes, isRisky, candidates, close, year, realm, withAfter,
   fameWord, heartWord, tieWord, topDao, echoOf, RELICS, relicChoices, leaveRelic,
 } from './engine.js';
 import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
-import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VAL_ICON, REALM_ICON, endArt, art } from './art.js';
+import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VAL_ICON, REALM_ICON, endArt, art, SEASON_ICON, DAO_ICON, ACT_ICON, BLD_ICON, growthArt } from './art.js';
 
 {
   const KEY = 'zhangmen.v7';
@@ -68,6 +68,7 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
 
   // ---------- 标题 ----------
   function title() {
+    $('title').classList.toggle('later', meta.gens % 2 === 1);
     $('t-gen').textContent = run ? `${genName(run.gen)}在位中` : meta.pending ? '掌门新丧，待立遗命' : genName(meta.gens + 1);
     $('start').textContent = run ? '继续' : meta.pending ? '立遗命' : '接掌门令';
     $('t-history').innerHTML = historyHtml();
@@ -89,7 +90,7 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
     const now = run.season;
     $('when').innerHTML = SEASONS.map((n, i) => `<span class="sz${i === now ? ' on' : i < now ? ' past' : ''}">${n}</span>`).join('');
     $('realm').textContent = `${R.name} · 修为 ${Math.floor(run.x)}/100`;
-    $('age').textContent = `${cn(run.age)}岁 · 寿${cn(R.life)}`;
+    $('age').innerHTML = `<img class="mi" src="${art('dao-10')}" alt="">${cn(run.age)}岁 · 寿${cn(R.life)}`;
     $('age').classList.toggle('late', R.life - run.age <= 6);
     $('xbar').style.width = Math.min(100, run.x) + '%';
     const left = R.life - run.age;
@@ -101,7 +102,7 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
       const low = (k === 'p' && v <= 10) || (k === 'd' && v <= 25) || (k === 'l' && v <= 5);
       return `<span class="val${low ? ' low' : ''}"><img class="vi" src="${VAL_ICON[k]}" alt=""><span class="vn">${name}</span><b title="${word(k, v)}">${SHOW(k, v)}</b>${word(k, v) ? ` <small>${word(k, v)}</small>` : ''}${d ? ` <i class="${d > 0 ? 'p' : 'n'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</i>` : ''}</span>`;
     }).join('');
-    $('more').innerHTML = `<span>破境丹 ${cn(run.pills)}颗</span>${topDao(run) ? `<span>为人${DAO_NAME[topDao(run)]}</span>` : ''}${(run.relics || []).length ? `<span title="传家之物">传家：${run.relics.map((r) => RELICS[r].name).join('、')}</span>` : ''}${fengOf(meta) ? `<span>门风${FENG_NAME[fengOf(meta)]}</span>` : ''}<button class="link" data-act="steward">执事${esc(T(run.steward?.name || ''))} · ${stewardWord(run)}${powWord(run) ? ' · ' + powWord(run) : ''} ›</button><button class="link" data-act="chron">门史 ›</button><button class="link" data-act="roster">弟子名册 ›</button>`;
+    $('more').innerHTML = `<span><img class="mi" src="${art('act-8')}" alt="">破境丹 ${cn(run.pills)}颗</span>${topDao(run) ? `<span><img class="mi" src="${DAO_ICON[topDao(run)]}" alt="">为人${DAO_NAME[topDao(run)]}</span>` : ''}${(run.relics || []).length ? `<span title="传家之物">传家：${run.relics.map((r) => RELICS[r].name).join('、')}</span>` : ''}${fengOf(meta) ? `<span><img class="mi" src="${DAO_ICON[fengOf(meta)] || DAO_ICON.ren}" alt="">门风${FENG_NAME[fengOf(meta)]}</span>` : ''}<button class="link" data-act="steward">执事${esc(T(run.steward?.name || ''))} · ${stewardWord(run)}${powWord(run) ? ' · ' + powWord(run) : ''} ›</button><button class="link" data-act="chron">门史 ›</button><button class="link" data-act="roster">弟子名册 ›</button>`;
   }
 
   // ---------- 各个画面 ----------
@@ -156,7 +157,7 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
       const c = it.card;
       const [tag, cls] = it.ny ? ['开年', 'k-ny'] : c.id === 'ask' ? ['修为', 'k-ask'] : c.world ? ['江湖', 'k-world'] : ['要事', 'k-story'];
       const face = faceOf(T(c.who), moodOfText(c.text));
-      const pic = face ? `<img class="face" src="${face}" alt="" loading="lazy">` : `<img class="thumb" src="${cardArt(c)}" alt="" loading="lazy">`;
+      const pic = face ? `<img class="face" src="${face}" alt="" loading="lazy">` : c.act && ACT_ICON[c.act] ? `<img class="aicon" src="${ACT_ICON[c.act]}" alt="">` : `<img class="thumb" src="${cardArt(c)}" alt="" loading="lazy">`;
       if (it.done) return `<div class="tie done ${cls}"><span class="tg">${tag}</span><span class="tt">${esc(T(c.brief || short(c.who)))}</span><span class="mark">${esc(T(it.done.label))}</span></div>`;
       return `<button class="tie big ${cls}" data-act="story" data-i="${i}">
         <span class="tg">${tag}</span>
@@ -171,11 +172,14 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
       const cls = 'k-' + cat;
       const badge = ch.isEsc ? '拖大了' : ch.due ? '急' : ch.feng ? '门风' : '';
       const ic = `<img class="ci" src="${CAT_ICON[cat]}" alt="">`;
-      if (it.done) return `<div class="crow done ${cls}">${ic}<span class="cn">${CAT[cat]}</span><span class="ct">${esc(T(ch.text))}</span><span class="mark${it.done.by === 'you' ? '' : ' steward'}">${esc(T(it.done.label))}</span></div>`;
+      if (it.done) {
+        const by = it.done.by === 'you' ? '你批' : it.done.pre ? `${stew()}先批了` : `${stew()}批`;
+        return `<button class="crow done ${cls}${it.done.pre ? ' pre' : ''}" data-act="seen" data-i="${i}">${ic}<span class="cn">${CAT[cat]}</span><span class="ct">${esc(T(ch.text))}<small><b>${esc(by)}</b>：${esc(T(it.done.label))}</small></span><span class="chev">›</span></button>`;
+      }
       return `<button class="crow ${cls}${ch.due || ch.isEsc ? ' due' : ''}" data-act="chore" data-i="${i}">${ic}<span class="cn">${CAT[cat]}</span><span class="ct">${badge ? `<em>${badge}</em>` : ''}${esc(T(ch.text))}<small>${esc(T(ch.who))}</small></span><span class="chev">›</span></button>`;
     };
     const st = run.steward || {};
-    setView(`<div class="stack"><p class="stack-h"><span class="ln"></span><b>案头</b><span class="ln"></span><span class="cnt">${done}/${items.length}</span></p>
+    setView(`<div class="stack"><p class="stack-h"><span class="ln"></span><img class="flower" src="${SEASON_ICON[run.season]}" alt=""><b>案头</b><span class="ln"></span><span class="cnt">${done}/${items.length}</span></p>
       <div class="desk">${items.map((it, i) => (it.k === 'story' ? storyHtml(it, i) : '')).join('')}</div>
       <div class="desk chores">${items.map((it, i) => (it.k === 'chore' ? choreHtml(it, i) : '')).join('')}</div>
       <p class="stack-f"><span>执事 · ${esc(stew())}</span><span>本季修为 <b>${gainTxt(g)}</b></span></p></div>
@@ -205,7 +209,7 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
         <span class="stamp" id="stamp" aria-hidden="true"><b>青崖</b><b>掌门</b></span>
       </article>`,
     `<nav class="opts${ch.opts.length > 2 ? ' many' : ''}">${ch.opts.map((o, k) => `<button id="opt-${k}" class="opt" data-act="copt" data-side="${k}"><span class="lab">${esc(T(o.label))}</span>${run.revealed ? `<span class="fx">${fxHtml(scaled(run, o.fx)) || '没什么变化'}</span>` : ''}</button>`).join('')}</nav>
-     <div class="tools"><button class="tool" data-act="cback">放回案头</button><button id="sense" class="tool" data-act="csense" ${run.sense <= 0 || run.revealed || !ch.heart ? 'disabled' : ''}>神识 <b>${run.sense}</b></button><span class="hint" id="hint">选一句批语</span><button id="seal" class="tool seal-btn" data-act="cseal" disabled>落印</button></div>`);
+     <div class="tools"><button class="tool" data-act="cback"><img class="ti" src="${art('dao-14')}" alt="">放回</button><button id="sense" class="tool" data-act="csense" ${run.sense <= 0 || run.revealed || !ch.heart ? 'disabled' : ''} ><img class="ti" src="${art('act-7')}" alt="">神识 <b>${run.sense}</b></button><span class="hint" id="hint">选一句批语</span><button id="seal" class="tool seal-btn" data-act="cseal" disabled>落印</button></div>`);
     armed = null;
     enter();
   }
@@ -248,7 +252,7 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
     const tot = Object.values(fe).reduce((a, b) => a + b, 0) || 1;
     const fengHtml = `<p>${f ? `山下都说青崖派<b>${FENG_NAME[f]}</b>。` : '门风还没定下来。'}<span class="dim">　${Object.entries(FENG_NAME).map(([k, n]) => `${n} ${Math.round((fe[k] || 0) / tot * 100)}%`).join('　')}</span></p>
       <p class="dim">你和执事每批一件事，都往门风里添一笔。门风定了，会有冲着门风来的人和事。</p>`;
-    const bHtml = Object.entries(BLD).map(([k, b]) => { const lv = bldLv(meta, k); return `<p><b>${b.name}</b> ${lv ? ['', '一', '二', '三'][lv] + '层' : '没修'}　<span class="dim">${b.desc}${lv ? '' : '（营造帖里修）'}</span></p>`; }).join('');
+    const bHtml = Object.entries(BLD).map(([k, b]) => { const lv = bldLv(meta, k); return `<p class="brow"><img class="bi" src="${BLD_ICON[k] || art('build-7')}" alt=""><b>${b.name}</b> ${lv ? ['', '一', '二', '三'][lv] + '层' : '没修'}　<span class="dim">${b.desc}${lv ? '' : '（营造帖里修）'}</span></p>`; }).join('');
     const rows = (meta.chron || []).slice().reverse();
     let g = null;
     const cHtml = rows.length ? rows.slice(0, 200).map((e) => {
@@ -256,7 +260,8 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
       g = e.g;
       return `${head}<p class="cl"><span class="dim">第${cn(e.y)}年 · ${cn(e.a)}岁</span>　${esc(T(e.t))}</p>`;
     }).join('') : '<p class="note">过完第一年，门史上就有字了。</p>';
-    $('c-body').innerHTML = `<p class="yb-h">门风</p>${fengHtml}<p class="yb-h">门里的屋子</p>${bHtml}<p class="yb-h">编年</p>${cHtml}`;
+    const bsum = Object.keys(BLD).reduce((a, k) => a + bldLv(meta, k), 0);
+    $('c-body').innerHTML = `<img class="growth" src="${growthArt(run?.v?.p ?? 30, bsum)}" alt=""><p class="yb-h">门风</p>${fengHtml}<p class="yb-h">门里的屋子</p>${bHtml}<img class="chron-art" src="${art('legacy-5')}" alt=""><p class="yb-h">编年</p>${cHtml}`;
     $('chron').hidden = false;
     $('c-close').focus({ preventScroll: true });
   }
@@ -285,11 +290,11 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
   // 一张帖子（要事、渡劫）
   function prepHtml() {
     const p = prepState(run, meta, HEIRS);
-    const li = (ok, t) => `<p><b class="${ok ? 'ok' : 'no'}">${ok ? '成' : '缺'}</b>${t}</p>`;
+    const li = (ok, t, ic) => `<p><img class="mi" src="${art(ic)}" alt=""><b class="${ok ? 'ok' : 'no'}">${ok ? '成' : '缺'}</b>${t}</p>`;
     return `<div class="prep">
-      ${li(p.heart, `道心 ${run.v.d}，心魔那关要${HEART_OK}以上才稳`)}
-      ${li(p.pill, p.pill ? `破境丹${cn(run.pills)}颗，天雷那关用得上` : `没有破境丹，天雷那关凶险（一炉${PILL_COST * 10}灵石）`)}
-      ${li(p.guard, p.guard ? `${esc(p.guardName)}护法，外魔那关有人挡` : '没有亲近的弟子护法，外魔那关没人挡')}
+      ${li(p.heart, `道心 ${run.v.d}，心魔那关要${HEART_OK}以上才稳`, 'base-4')}
+      ${li(p.pill, p.pill ? `破境丹${cn(run.pills)}颗，天雷那关用得上` : `没有破境丹，天雷那关凶险（一炉${PILL_COST * 10}灵石）`, 'act-8')}
+      ${li(p.guard, p.guard ? `${esc(p.guardName)}护法，外魔那关有人挡` : '没有亲近的弟子护法，外魔那关没人挡', 'base-2')}
       <p class="dim">闭三年${PCT(trialChance(run, p))}，七年${PCT(trialChance(run, p, retreatBonus(7)))}，十五年${PCT(trialChance(run, p, retreatBonus(15)))}。寿元还剩${cn(realm(run).life - run.age)}年。</p>
     </div>`;
   }
@@ -303,7 +308,7 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
     const trial = c.trial !== undefined;
     const keys = optKeys(c);
     const top = trial
-      ? `<p class="sub2">渡劫 · 第${cn(c.trial + 1)}道劫（已过${cn(run.trial.safe)}道，过两道就成）</p>`
+      ? `<p class="sub2">渡劫 · 第${cn(c.trial + 1)}道劫（已过${cn(run.trial.safe)}道，过两道就成）${['', run.trial.prep?.pill ? ' · 你服下了破境丹' : ' · 身上没有破境丹', run.trial.prep?.guard ? ' · 有弟子护法' : ''][c.trial] || ''}</p>`
       : `<p class="sub2">${SEASONS[run.season]} · ${c.world ? '江湖大事' : '要事'}</p>`;
     const opt = (k) => {
       const o = optOf(c, k);
@@ -321,7 +326,7 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
         <span class="stamp" id="stamp" aria-hidden="true"><b>青崖</b><b>掌门</b></span>
       </article>`,
     `<nav class="opts${keys.length > 2 ? ' many' : ''}">${keys.map(opt).join('')}</nav>
-     <div class="tools">${trial ? '' : '<button class="tool" data-act="back">放回案头</button>'}<button id="sense" class="tool" data-act="sense" ${run.sense <= 0 || run.revealed ? 'disabled' : ''}>神识 <b>${run.sense}</b></button><span class="hint" id="hint">${trial ? '三道劫过两道就成' : '选一句批语'}</span><button id="seal" class="tool seal-btn" data-act="seal" disabled>落印</button></div>`);
+     <div class="tools">${trial ? '' : `<button class="tool" data-act="back"><img class="ti" src="${art('dao-14')}" alt="">放回</button>`}<button id="sense" class="tool" data-act="sense" ${run.sense <= 0 || run.revealed ? 'disabled' : ''} ><img class="ti" src="${art('act-7')}" alt="">神识 <b>${run.sense}</b></button><span class="hint" id="hint">${trial ? '三道劫过两道就成' : '选一句批语'}</span><button id="seal" class="tool seal-btn" data-act="seal" disabled>落印</button></div>`);
     armed = null;
     enter();
   }
@@ -369,7 +374,7 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
         ${extra}
       </article>`;
   }
-  const picFor = (last) => { const c = DECK.find((x) => x.who === last.who && x.text === last.text); return c ? cardArt(c) : last.trial ? art('trial-3') : null; };
+  const picFor = (last) => { const c = DECK.find((x) => x.who === last.who && x.text === last.text); return c ? cardArt(c) : last.trial ? art(last.failed ? 'jie_thunder2' : 'realm-4') : null; };
   function viewResult() {
     const last = run.last;
     const btn = run.over ? '……' : run.trial ? '下一道劫' : last.trial ? '出关' : run.retreatPending ? '进石室' : '回到案头';
@@ -393,7 +398,8 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
       const what = it.k === 'story' ? T(it.card.brief || firstLine(it.card.text)) : T(it.ch.text);
       const by = d.by === 'you' ? '你批' : d.pre ? `${stew()}先批了` : `${stew()}批`;
       const res = d.res ? (it.k === 'story' ? firstLine(d.res) : T(d.res)) : '';
-      return `<div class="lrow${d.by === 'you' ? ' mine' : ''}"><p class="lw">${esc(who)}<span>　${esc(what)}</span></p>
+      const ic = it.k === 'story' ? art('act-14') : CAT_ICON[CAT[it.ch.cat] ? it.ch.cat : 'rule'];
+      return `<div class="lrow${d.by === 'you' ? ' mine' : ''}"><img class="li" src="${ic}" alt=""><p class="lw">${esc(who)}<span>　${esc(what)}</span></p>
         <p class="lr"><b>${by}：${esc(T(d.label || ''))}</b>${d.failed ? '，没办好' : ''}　${esc(res)} ${fxHtml(d.moved)}</p></div>`;
     }).join('');
     const winter = run.season === 3;
@@ -406,27 +412,35 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
     }
     const sx = run.seasonX ? `<span class="gain">修为 +${run.seasonX >= 1 ? Math.round(run.seasonX) : run.seasonX.toFixed(1)}</span>` : '';
     setView(`<p class="sub2">${SEASONS[run.season]} · 这一季${sx}</p>
-      <article class="card result ledger enter" id="card"><p class="who">${SEASONS[run.season]} · 交代</p>${rows}
+      <article class="card result ledger enter" id="card">${illHtml(art('season-' + (run.season + 1)), null, true)}<p class="who"><img class="wi" src="${art('base-6')}" alt="">${SEASONS[run.season]} · 交代</p>${rows}
         ${winter ? '' : `<p class="trio small">${deltaRow(run.seasonBefore, { ...run.v, x: run.x })}</p>`}${tail}</article>`,
     `<button class="go wide" data-act="nextseason">${run.over ? '……' : winter ? '过年' : `入${SEASONS[run.season + 1]}`}</button>`);
     enter();
   }
 
+  // 出关清单只留要紧的：有名有姓的人、突破、出丹；寻常岔子已经算在数里
+  const keyNotes = (notes) => [...new Set(notes)].filter((t) => /突破|破境丹|下山去了。$|走了|过世|坐化|寿尽/.test(t) && !/有两个弟子|几个弟子|饿得/.test(t)).slice(-3);
+  function outPrep() {
+    const p = prepState(run, meta, HEIRS);
+    const can = !p.pill && run.v.l >= PILL_COST;
+    return `<p class="yb-h">修为圆满，出关便渡劫</p>
+      <p class="dim">道心${p.heart ? '够了' : '不够'} · ${p.pill ? `带着破境丹（天雷那关服下）` : '没有破境丹'} · ${p.guard ? `${esc(T(p.guardName))}护法` : '没人护法'} · 把握${PCT(trialChance(run, p, run.out.bonus))}</p>
+      ${can ? `<button class="go small" data-act="outpill">先开一炉破境丹（${PILL_COST * 10}灵石）</button>` : ''}`;
+  }
   // 出关：这几年执事替你办了什么
   function viewOut() {
     const R = run.out;
     const li = (t) => `<p>${esc(T(t))}</p>`;
     setView(`<p class="sub2">出关 · ${cn(R.from)}岁 → ${cn(run.age)}岁</p>
       <article class="card result ledger enter" id="card">
-        ${illHtml(art(R.trial ? 'trial-3' : 'trial-1'), null, true)}
+        ${illHtml(art(R.trial ? 'realm-3' : 'trial-1'), null, true)}
         <p class="who">你闭关这${cn(R.years)}年</p>
         ${R.years < R.want ? li(run.over === 'old' ? `本想闭关${cn(R.want)}年。到第${cn(R.years)}年，寿元尽了，石室的门再没打开。` : `本想闭关${cn(R.want)}年，没到日子就出来了。`) : ''}
         ${li(`${stew()}替你批了 ${R.count} 件事。`)}
-        ${R.lines.slice(-5).map(li).join('')}
-        ${R.notes.slice(-6).map(li).join('')}
         <p class="trio small">${deltaRow(R.before, R.after)}</p>
-        ${R.kept.length ? `<p class="yb-h">压着等你的要事 · ${cn(R.kept.length)}件</p>${R.kept.map((c) => li(c.brief || short(c.who))).join('')}` : ''}
-        ${R.trial ? `<p class="yb-h">修为圆满，出关便渡劫。</p>` : ''}
+        ${keyNotes(R.notes).map(li).join('')}
+        ${R.kept.length ? li(`压着${cn(R.kept.length)}件要事，等你出关再批。`) : ''}
+        ${R.trial ? outPrep() : ''}
       </article>`,
     `<button class="go wide" data-act="leaveout">${run.over ? '……' : R.trial ? '渡劫' : '回到案头'}</button>`);
     enter();
@@ -471,6 +485,7 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
     if (busy) return;
     if (a === 'story') { openStory(run, Number(b.dataset.i)); save(); return render(); }
     if (a === 'chore') { openChore(run, Number(b.dataset.i)); save(); return render(); }
+    if (a === 'seen') { const i = Number(b.dataset.i); if (run.desk?.[i]?.done) { run.choreIdx = i; save(); return render(); } return; }
     if (a === 'copt') { const k = b.dataset.side; return armed === k ? commitChore() : armChore(Number(k)); }
     if (a === 'cseal') return commitChore();
     if (a === 'csense') { if (useSense(run)) { save(); const k = armed; viewChore(); $('card').classList.remove('enter'); if (k != null) armChore(Number(k)); } return; }
@@ -488,6 +503,7 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
       save();
       return render();
     }
+    if (a === 'outpill') { if (buyPill(run)) { save(); drawTop(); return viewOut(); } return; }
     if (a === 'leaveout') {
       if (run.over) return finish();
       leaveRetreat(run, DECK, meta, HEIRS, rng);
@@ -543,10 +559,12 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
     $('e-who').textContent = genName(last.gen) + (last.name ? ' ' + last.name : '') + (last.dao ? ` · 人称“${DAO[last.dao]}掌门”` : '');
     $('e-title').textContent = e.title;
     $('e-art').src = endArt(last.end);
+    $('end').classList.toggle('win', last.end === 'up');
+    $('e-heirs-art').src = art(meta.fallen ? 'fate-28' : 'legacy-2');
     $('e-title').classList.toggle('win', last.end === 'up');
     $('e-text').textContent = e.text;
     $('e-years').textContent = `在位 ${last.years} 年 · ${REALMS[last.realm].name} · 享年${cn(last.age)}`;
-    $('e-goals').innerHTML = last.life?.length ? `<span class="tag">生平</span>${lifeHtml(last)}` : '';
+    $('e-goals').innerHTML = last.life?.length ? `<span class="tag"><img class="mi" src="${art('base-7')}" alt="">生平</span>${lifeHtml(last)}` : '';
     const rc = meta.fallen ? [] : relicChoices(meta);
     $('e-relic').innerHTML = rc.length && !last.left ? `<h3>留给下一代</h3><p class="note">你这一辈子，能留下一样东西，一代代传下去。</p><div class="relics">${rc.map((r) => `<button class="relic" data-relic="${r}"><span class="nm">${RELICS[r].name}</span><span class="ds">${RELICS[r].desc}</span></button>`).join('')}</div>`
       : last.left ? `<p class="note">你留下了${RELICS[last.left].name}。</p>` : '';
