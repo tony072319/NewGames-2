@@ -230,3 +230,14 @@ button.crow:hover, button.crow:focus-visible { background: rgba(178, 57, 42, .07
 .heirs-art:not([src]) { display: none; }
 .prep .mi { margin-right: 6px; }
 .hint { font-size: 12px; line-height: 1.3; }
+
+/* 声音开关：右上角一枚小印 */
+.snd { position: fixed; top: 8px; right: 8px; z-index: 50; width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid rgba(176, 58, 46, .7); background: rgba(250, 243, 228, .88); color: #a33a2c;
+  font: 700 14px/28px "ZCOOL XiaoWei", "Noto Serif SC", serif; padding: 0; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.snd.off { color: #7a6a58; border-color: rgba(90, 80, 70, .5); }
+body:has(#play:not([hidden])) .top .headline { padding-right: 36px; }
+body:has(#play:not([hidden])) .snd { top: 12px; right: 8px; width: 28px; height: 28px; line-height: 26px; font-size: 13px; }
+body:has(#play:not([hidden])) #when { gap: 2px; }
+body:has(#play:not([hidden])) .sz { width: 20px; height: 22px; font-size: 12px; }
+body:has(#play:not([hidden])) #reign { font-size: 16px; letter-spacing: .02em; }

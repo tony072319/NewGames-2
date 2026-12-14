@@ -8,6 +8,7 @@ import {
 } from './engine.js';
 import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
+import { audio } from './audio.js';
 import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VAL_ICON, REALM_ICON, endArt, art, SEASON_ICON, DAO_ICON, ACT_ICON, BLD_ICON, growthArt } from './art.js';
 
 {
@@ -27,6 +28,17 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
   let meta = newMeta();
   let run = null;
   let armed = null;
+  // ---------- 声音 ----------
+  const SND_LABEL = { all: '乐', sfx: '音', off: '静' };
+  const SND_TIP = { all: '音乐和音效都开着', sfx: '只留音效', off: '静音' };
+  const sndBtn = $('snd');
+  const sndShow = () => { if (sndBtn) { sndBtn.textContent = SND_LABEL[audio.mode]; sndBtn.title = SND_TIP[audio.mode]; sndBtn.classList.toggle('off', audio.mode !== 'all'); } };
+  sndShow();
+  document.addEventListener('pointerdown', () => audio.unlock(), true);
+  document.addEventListener('keydown', () => audio.unlock(), true);
+  sndBtn?.addEventListener('click', (e) => { e.stopPropagation(); audio.cycle(); sndShow(); audio.sfx('tap'); });
+  const seasonTrack = () => (run.phase === 'trial' || run.trial ? 'trial' : run.phase === 'out' ? 'retreat' : ['spring', 'summer', 'autumn', 'winter'][run.season] || 'spring');
+  let soundedLast = null;
   let busy = false;
 
   const cn = (n) => {
@@ -73,8 +85,11 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
     $('start').textContent = run ? '继续' : meta.pending ? '立遗命' : '接掌门令';
     $('t-history').innerHTML = historyHtml();
     show('title');
+    audio.music('title');
   }
   $('start').addEventListener('click', () => {
+    audio.unlock();
+    audio.sfx('seal');
     if (run) return play();
     if (meta.pending) return showEnd();
     run = newReign(FIRST_HEIR, meta);
@@ -120,6 +135,7 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
   function render(before) {
     if (run.over && !run.last && !['ledger', 'out'].includes(run.phase)) return finish();
     show('play');
+    audio.music(seasonTrack());
     drawTop(before);
     if (run.phase === 'out') return viewOut();
     if (run.card) return viewCard();
@@ -216,6 +232,7 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
   function viewChoreResult() {
     const it = run.desk[run.choreIdx];
     const d = it.done;
+    if (soundedLast !== d) { soundedLast = d; audio.sfx(d.by === 'you' || !d.by ? 'plain' : 'page'); }
     setView(`<p class="sub2">${SEASONS[run.season]} · ${CAT[it.ch.cat] || '庶务'}</p>${backHtml({ pic: choreArt(it.ch), who: it.ch.who, text: `${it.ch.text}。${it.ch.scene && it.ch.scene !== it.ch.text ? it.ch.scene : ''}`, label: d.label, after: d.res, moved: d.moved })}`,
       `<button class="go wide" id="goon" data-act="cdone">回到案头</button>`);
     enter();
@@ -284,6 +301,7 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
   $('steward').addEventListener('click', (e) => {
     if (e.target.id === 'steward') { $('steward').hidden = true; return; }
     const b = e.target.closest('[data-act=pickst]');
+    if (b) audio.sfx('seal');
     if (b) { setSteward(run, meta, HEIRS, b.dataset.id); save(); $('steward').hidden = true; if (run.phase === 'desk' && !run.card && run.choreIdx == null) viewDesk(); drawTop(); }
   });
 
@@ -377,6 +395,12 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
   const picFor = (last) => { const c = DECK.find((x) => x.who === last.who && x.text === last.text); return c ? cardArt(c) : last.trial ? art(last.failed ? 'jie_thunder2' : 'realm-4') : null; };
   function viewResult() {
     const last = run.last;
+    if (soundedLast !== last) {
+      soundedLast = last;
+      if (last.trial && !run.trial && run.news?.type === 'rise') audio.sfx('rise');
+      else if (last.trial) audio.sfx(last.failed ? 'thunder' : 'good');
+      else audio.sfx(last.failed ? 'fail' : last.risky ? 'good' : 'plain');
+    }
     const btn = run.over ? '……' : run.trial ? '下一道劫' : last.trial ? '出关' : run.retreatPending ? '进石室' : '回到案头';
     setView(`<p class="sub2">${last.trial ? '渡劫' : SEASONS[run.season]}</p>${backHtml({ ...last, pic: last.pic || picFor(last) })}`,
       `<button class="go wide" id="goon" data-act="goon">${btn}</button>`);
@@ -468,8 +492,17 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
   $('roster').addEventListener('click', (e) => { if (e.target.id === 'roster') $('roster').hidden = true; });
 
   // ---------- 点哪里 ----------
+  const ACT_SFX = { story: 'open', chore: 'open', seen: 'open', cseal: 'seal', seal: 'seal', csense: 'sense', sense: 'sense', cback: 'back', back: 'back', cdone: 'tap', endseason: 'season', outpill: 'pill', leaveout: 'tap', roster: 'page', chron: 'page', steward: 'page', flip: 'page', pickst: 'seal' };
+  function actSound(b) {
+    const a = b.dataset.act;
+    if (a === 'opt' || a === 'copt') return audio.sfx(armed === b.dataset.side ? 'seal' : 'arm');
+    if (a === 'nextseason') return audio.sfx(run?.season === 3 ? 'year' : 'season');
+    if (a === 'goon') return audio.sfx(run?.retreatPending ? 'retreat' : run?.trial ? 'thunder' : 'tap');
+    if (ACT_SFX[a]) audio.sfx(ACT_SFX[a]);
+  }
   function act(b) {
     const a = b.dataset.act;
+    if (!busy || ['roster', 'steward', 'flip', 'chron'].includes(a)) actSound(b);
     if (a === 'roster') return openRoster();
     if (a === 'steward') return openSteward();
     if (a === 'flip') {
@@ -555,6 +588,8 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
 
   function showEnd() {
     const last = meta.history[meta.history.length - 1];
+    audio.music(last.end === 'up' ? 'win' : 'end');
+    audio.sfx(last.end === 'up' ? 'rise' : 'death');
     const e = ENDINGS[last.end] || { title: '终', text: '' };
     $('e-who').textContent = genName(last.gen) + (last.name ? ' ' + last.name : '') + (last.dao ? ` · 人称“${DAO[last.dao]}掌门”` : '');
     $('e-title').textContent = e.title;
@@ -602,6 +637,7 @@ import { cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VA
   $('heirs').addEventListener('click', (e) => {
     const b = e.target.closest('.heir');
     if (!b || !meta.pending) return;
+    audio.sfx('seal');
     if (b.dataset.new) { meta = newMeta(); run = newReign(FIRST_HEIR, meta); return play(); }
     const c = meta.pending.cands[Number(b.dataset.i)];
     meta.pending = null;

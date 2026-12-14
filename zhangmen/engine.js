@@ -16,9 +16,9 @@ export const METERS = [
 ];
 export const REALMS = [
   { name: '炼气', life: 60, rate: 1 },
-  { name: '筑基', life: 90, rate: 0.6 },
-  { name: '金丹', life: 120, rate: 0.38 },
-  { name: '元婴', life: 150, rate: 0.2 },
+  { name: '筑基', life: 90, rate: 0.5 },
+  { name: '金丹', life: 120, rate: 0.3 },
+  { name: '元婴', life: 150, rate: 0.22 },
 ];
 // 宗门里有名有姓、可能接班的弟子。卡牌的 who 以这些名字开头时，该弟子当了掌门或已故就不再出现。
 export const NPC = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song' };
@@ -52,7 +52,7 @@ export const seasonName = (i) => SEASON[i] || '冬';
 export const ACTS = { close: '闭关', teach: '讲道', down: '下山', manage: '理事', pill: '炼丹', trial: '渡劫' };
 export const PASSIVE = 2; // 不闭关也有的一点修为
 export const TEACH_X = 7; // 太平年照旧讲道，弟子长的修为（再乘资质）
-export const PILL_COST = 20; // 两百灵石一炉
+export const PILL_COST = 35; // 三百五十灵石一炉
 export const BUSY = 0.35; // 一年里事多（春夏秋三张）的机会；有急事必定事多
 export const QUIET = 0.5; // 事少的年份里，干脆一晃而过的机会
 export const XMULT = 1.45; // 帖子上的修为（闭关）再乘这个
@@ -69,7 +69,7 @@ export const RELICS = {
 export const WORLD_GAP = [30, 50]; // 江湖大事，隔几年一回
 export const DAO_NAME = { ren: '仁厚', ying: '强硬', jing: '精明', yin: '避世' };
 // 渡劫：三道劫各看一样准备。道心够了心魔那关稳，有丹天雷那关稳，有人护法外魔那关稳。
-export const TRIAL_HARD = 0.12; // 境界越高，劫越难
+export const TRIAL_HARD = 0.13; // 境界越高，劫越难
 export const PREP_BONUS = 0.12;
 export const HEART_OK = 50;
 
@@ -929,7 +929,8 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   }
 
   if (s.trial) {
-    if (opt.safe && !failed) s.trial.safe += 1;
+    // 稳妥的批语也只是把握大些：境界越高越难，准备齐了、闭关久了稳一点
+    if (opt.safe && !failed) { if (rng() < stepOdds(s, s.trial.prep || {}, s.trial.step, s.trial.bonus || 0)) s.trial.safe += 1; else { s.last.shaken = true; s.last.failed = true; s.last.after = `${s.last.after || ''}\n\n念头是对的，可这一关的劫力太重，你没扛住。`; } }
     s.trial.step += 1;
     if (s.trial.step < 3) return null;
     const safe = s.trial.safe;
@@ -948,13 +949,13 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
       s.log?.lines.push(['渡劫', `三道劫过了${safe === 3 ? '三' : '两'}道，你成了${realm(s).name}。`]);
       s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `渡劫成了${realm(s).name}`, label: '', w: 3, rise: true });
     } else if (safe === 1) {
-      s.x = 40;
-      s.age += 8;
-      apply(s, { d: -8 });
+      s.x = 20;
+      s.age += 10;
+      apply(s, { d: -10 });
       s.news = { type: 'hurt' };
       s.flags.jie_hurt = true;
-      s.last.after = `${s.last.after}\n\n三道劫只过了一道。你没死，可伤了根基，折了八年寿，修为也跌了一截。`;
-      s.log?.lines.push(['渡劫', '三道劫只过了一道，重伤，折寿八年。']);
+      s.last.after = `${s.last.after}\n\n三道劫只过了一道。你没死，可伤了根基，折了十年寿，修为跌回了两成。`;
+      s.log?.lines.push(['渡劫', '三道劫只过了一道，重伤，折寿十年。']);
       s.bio?.push({ t: s.turn, age: s.age, who: '', brief: '渡劫失败，重伤折寿', label: '', w: 2.5 });
     } else return (s.over = 'jie');
     return null;
@@ -986,13 +987,18 @@ export function prepState(s, meta, heirs) {
   };
 }
 // 现在去渡劫，三关过两关的把握（按稳妥的批语、一般的底数估）
+// 每一关选了稳妥的批语，过关的把握
+export function stepOdds(s, prep, i, bonus = 0) {
+  const ok = [prep.heart, prep.pill, prep.guard][i];
+  const base = 0.82 - TRIAL_HARD * s.realm + ((s.relics || []).includes('shouzha') ? 0.05 : 0) + bonus + (ok ? PREP_BONUS : -0.06);
+  const lean2 = i === 0 ? 0.15 * lean(s.v.d, 50) : 0.08 * lean(s.x, 50);
+  return clamp(base + lean2, 0.3, 0.96);
+}
+// 现在去渡劫，三关过两关的把握（假定每关都选稳妥的）
 export function trialChance(s, prep, bonus = 0) {
-  const base = 0.74 - TRIAL_HARD * s.realm + 0.05 * s.realm + ((s.relics || []).includes('shouzha') ? 0.06 : 0) + bonus;
-  const ps = [prep.heart, prep.pill, prep.guard].map((ok, i) => clamp(base + (ok ? PREP_BONUS : 0) + (i === 0 ? 0.2 * lean(s.v.d, 50) : 0.1 * lean(s.x, 50) - 0.05), 0.3, 0.97));
-  const [a, b, c] = ps;
+  const [a, b, c] = [0, 1, 2].map((i) => stepOdds(s, prep, i, bonus));
   return a * b * c + a * b * (1 - c) + a * (1 - b) * c + (1 - a) * b * c;
 }
-// 出关时手头没丹，可以先开一炉
 export function buyPill(s) {
   if (s.v.l < PILL_COST) return false;
   apply(s, { l: -PILL_COST });
