@@ -35,11 +35,25 @@
       "source": "donchitos/claude-code-game-studios",
       "sourceType": "github"
     },
+    "prompt-engineering-patterns": {
+      "commit": "9b69dd01a11618c9aa0477cf70b5022550c611f8",
+      "computedHash": "156b3191f997abe51361186099b749029e372957fcc53ae5a2f7647feeb97be8",
+      "skillPath": "skills/prompt-engineering-patterns/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
     "quick-design": {
       "commit": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a",
       "computedHash": "3fcdeceef5d507db45d40615fed5d20309646bc8720e3bbb1fdf30f2113c5679",
       "skillPath": ".claude/skills/quick-design/SKILL.md",
       "source": "donchitos/claude-code-game-studios",
+      "sourceType": "github"
+    },
+    "senior-prompt-engineer": {
+      "commit": "ad71aa3de688c16d1bb6a411bb64c7b02f40173f",
+      "computedHash": "b9297e43de57abbea71becaaa3223e621810a4ef5967eee605237a3ca416e141",
+      "skillPath": "cli-tool/components/skills/development/senior-prompt-engineer/SKILL.md",
+      "source": "davila7/claude-code-templates",
       "sourceType": "github"
     }
   },
