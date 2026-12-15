@@ -34,8 +34,8 @@
     <header class="top">
       <div class="headline"><img class="logo" src="art/act-16.webp" alt=""><span id="reign"></span><span id="when"></span></div>
       <div class="panel">
-        <div class="cult"><img class="ri" id="ricon" alt=""><span class="realm" id="realm"></span><span class="age" id="age"></span></div>
-        <span class="bar"><i id="xbar"></i></span>
+        <button type="button" class="xbox" id="xbox" data-act="stat" data-stat="x"><span class="cult"><img class="ri" id="ricon" alt=""><span class="realm" id="realm"></span><span class="age" id="age"></span></span>
+        <span class="xline"><span class="bar"><i id="xbar"></i></span><small id="xrate"></small></span></button>
         <p class="fore" id="fore"></p>
         <div class="vals" id="vals"></div>
         <div class="more" id="more"></div>
@@ -76,6 +76,13 @@
       <p class="note">你没批的帖子，都由执事照他的脾气去办。换了人，新执事得从生手做起；各人办过的经验都记着。弟子当执事，要是走了、没了、或者接了你的位子，就换回钱伯。交给执事的事越多，执事威望越高：高了会不等你过目就先批，还会传到下一任掌门手里；弟子执事威望高，会成接班人选。</p>
       <div id="s-list" class="dlist"></div>
       <button id="s-close" class="ghost">不换了</button>
+    </div>
+  </div>
+  <div id="stat" class="sheet" hidden role="dialog" aria-label="说明">
+    <div class="sheet-box">
+      <div class="headline"><span class="h" id="st-h"></span></div>
+      <div id="st-body" class="stat"></div>
+      <button id="st-close" class="ghost">合上</button>
     </div>
   </div>
   <div id="roster" class="sheet" hidden role="dialog" aria-label="弟子名册">

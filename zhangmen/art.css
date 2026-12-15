@@ -252,3 +252,57 @@ body:has(#play:not([hidden])) #reign { font-size: 16px; letter-spacing: .02em; }
 .flow .net { font-weight: 700; }
 .warn { color: #a33a2c; }
 .stack-f small { font-size: 11.5px; margin-left: 2px; }
+
+/* 顶上的数字都能点：修为一行、四样家底，点开看每年进出和好处坏处 */
+.xbox { display: grid; gap: 4px; width: 100%; min-height: 40px; padding: 0; background: none; border: 0; border-radius: 4px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.xbox .cult { display: flex; }
+.xline { display: flex; align-items: center; gap: 8px; }
+.xline .bar { flex: 1; }
+#xrate { font-size: 11.5px; color: #a8dccb; white-space: nowrap; }
+#xrate:empty { display: none; }
+button.val { min-height: 42px; background: none; border: 0; border-left: 1px solid rgba(214, 196, 150, .25); border-radius: 0; font: inherit; color: #b9c6c0; text-align: left; cursor: pointer;
+  grid-template-columns: 22px minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 0; align-content: center; }
+button.val:first-child { border-left: 0; }
+.val .vi { grid-row: 1 / span 2; align-self: center; }
+.val .vt, .val .vs { display: flex; align-items: baseline; gap: 3px; min-width: 0; white-space: nowrap; overflow: hidden; }
+.val .vt i { grid-column: auto; text-align: left; font-size: 11px; }
+.val .vs { font-size: 11px; line-height: 1.3; gap: 2px; }
+.val .vn { color: #a9b8b2; }
+.py { font-style: normal; }
+.py.p { color: #8fd39a; }
+.py.n { color: #f0907e; }
+.py.z { color: #8fa29c; }
+.xbox:hover, button.val:hover, .xbox:focus-visible, button.val:focus-visible { background: rgba(214, 196, 150, .12); outline: none; }
+.more .link { min-height: 36px; }
+.more .link.bag { margin-left: 0; }
+
+/* 数字说明、背包 */
+.stat { display: grid; gap: 6px; }
+.stat .yb-h { margin: 4px 0 0; }
+.srows { display: grid; }
+.srow { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 5px 0; font-size: 14px; border-bottom: 1px dashed var(--paper-edge); }
+.srow b { font-weight: 400; white-space: nowrap; }
+.srow.tot { font-weight: 700; border-bottom: 0; }
+.srow.tot b { font-weight: 700; }
+.srow b.p, .sfx .p { color: #2f6b3c; }
+.srow b.n { color: #a23a2e; }
+.sfx { margin: 0; padding-left: 1.2em; font-size: 14px; line-height: 1.6; }
+.sfx li { margin: 0 0 2px; }
+.stat .item { background: rgba(255, 252, 244, .55); border: 1px solid var(--paper-edge); border-radius: 4px; padding: 10px 12px; display: grid; gap: 4px; }
+.stat .it { margin: 0; display: flex; align-items: center; gap: 6px; font: 17px var(--f-say); }
+.stat .it .cnt, .stat .it .dim { margin-left: auto; font: 14px var(--f-body); }
+.stat .ds { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.55; }
+
+/* 帖子正文永远读得完：案头下面的内容不许被压扁，放不下就让这一块上下滑 */
+.view > * { flex-shrink: 0; }
+/* 对比：出关页的灰字、渡劫帖的红字和“前情”按钮 */
+.card .dim, .card .note { color: var(--ink-soft); }
+.card.trial { background: linear-gradient(rgba(242, 233, 211, .72), rgba(242, 233, 211, .72)), url(art/paper-4.webp) center / cover #e9dcbc; }
+.card.trial .pi { color: #8a2216; font-weight: 700; }
+.flip { min-height: 36px; padding: 0 12px; font-size: 13px; color: var(--ink); background: rgba(255, 252, 244, .7); border-color: #b9a37c; }
+.sub2 { text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+/* 矮屏上看帖子：画小一点、顶上的链接先收起（回案头再出现），正文开头一眼看得到 */
+@media (max-height: 760px) {
+  .card .ill { height: 100px; } .card .ill.small { height: 84px; }
+  #play:not(.on-desk) .more { display: none; }
+}
