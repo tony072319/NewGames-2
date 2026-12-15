@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "balance-check": {
+      "commit": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a",
+      "computedHash": "4884754f2f7acec3b36be2d4853d5e8afa750a0b5bbdcc173d385a07c5000b1b",
+      "skillPath": ".claude/skills/balance-check/SKILL.md",
+      "source": "donchitos/claude-code-game-studios",
+      "sourceType": "github"
+    },
+    "consistency-check": {
+      "commit": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a",
+      "computedHash": "05038736ea5a80cd5fa45192bf4bb62c927332b461daf33cec8ec24f443b73d1",
+      "skillPath": ".claude/skills/consistency-check/SKILL.md",
+      "source": "donchitos/claude-code-game-studios",
+      "sourceType": "github"
+    },
+    "design-review": {
+      "commit": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a",
+      "computedHash": "9bc3c175859f71f86718e8ee9c7a77a7292aa4bedc79f5fa4b62e6299e71ae31",
+      "skillPath": ".claude/skills/design-review/SKILL.md",
+      "source": "donchitos/claude-code-game-studios",
+      "sourceType": "github"
+    },
+    "design-system": {
+      "commit": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a",
+      "computedHash": "e698a700e3dc2c46996347797eeed224af266a209f1d3b00a08955ac3769291f",
+      "skillPath": ".claude/skills/design-system/SKILL.md",
+      "source": "donchitos/claude-code-game-studios",
+      "sourceType": "github"
+    },
+    "map-systems": {
+      "commit": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a",
+      "computedHash": "c9420094cdebc3c976a3a59c259a113f98834ea2a3201d3baecf88b204fa1973",
+      "skillPath": ".claude/skills/map-systems/SKILL.md",
+      "source": "donchitos/claude-code-game-studios",
+      "sourceType": "github"
+    },
+    "quick-design": {
+      "commit": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a",
+      "computedHash": "3fcdeceef5d507db45d40615fed5d20309646bc8720e3bbb1fdf30f2113c5679",
+      "skillPath": ".claude/skills/quick-design/SKILL.md",
+      "source": "donchitos/claude-code-game-studios",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
