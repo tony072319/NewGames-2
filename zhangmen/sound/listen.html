@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>掌门 · 试听声音</title>
+<style>
+  body { margin: 0; padding: 16px; background: #1d1a17; color: #e8dfd0; font: 15px/1.6 system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 22px 0 8px; color: #d8b66a; }
+  p.note { font-size: 13px; color: #a89c8a; margin: 0 0 8px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #332d27; }
+  button { flex: none; width: 64px; height: 40px; border: 0; border-radius: 6px; background: #8c2f23; color: #fff; font-size: 15px; }
+  button.on { background: #d8b66a; color: #1d1a17; }
+  .name { font-weight: 600; }
+  .use { color: #d8b66a; font-size: 13px; }
+  .src { font-size: 12px; color: #a89c8a; }
+  a { color: #a89c8a; }
+</style>
+</head>
+<body>
+<h1>掌门 · 试听声音</h1>
+<p class="note">点“听”播放，再点停。音乐会在游戏里循环播放；这里只放一遍。</p>
+<h2>音乐（Kevin MacLeod，incompetech.com，CC BY 4.0）</h2>
+<div id="music"></div>
+<h2>音效（freesound.org，CC0）</h2>
+<div id="sfx"></div>
+<p class="note" style="margin-top:20px">音乐署名："曲名" Kevin MacLeod (incompetech.com)，Licensed under Creative Commons: By Attribution 4.0 License，<a href="http://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a>。详细来源见 CREDITS.md。</p>
+<script>
+const MUSIC = [
+  ['title', '标题画面', 'Eastminster', 'Kevin MacLeod', 'https://incompetech.com/'],
+  ['spring', '春', 'Ishikari Lore', 'Kevin MacLeod', 'https://incompetech.com/'],
+  ['summer', '夏', 'Shenyang', 'Kevin MacLeod', 'https://incompetech.com/'],
+  ['autumn', '秋', 'Senbazuru', 'Kevin MacLeod', 'https://incompetech.com/'],
+  ['winter', '冬', 'Ripples', 'Kevin MacLeod', 'https://incompetech.com/'],
+  ['retreat', '闭关', 'That Zen Moment', 'Kevin MacLeod', 'https://incompetech.com/'],
+  ['trial', '渡劫', 'Asian Drums', 'Kevin MacLeod', 'https://incompetech.com/'],
+  ['end', '身死结局', 'Nu Flute', 'Kevin MacLeod', 'https://incompetech.com/'],
+  ['win', '飞升结局', 'Finding Movement', 'Kevin MacLeod', 'https://incompetech.com/'],
+];
+const SFX = [
+  ['tap', '轻点', 'Wood block hit', 'thomasjaunism', 'https://freesound.org/people/thomasjaunism/sounds/218460/'],
+  ['arm', '选中选项', 'bamboo1.wav', 'PercussionFiend', 'https://freesound.org/people/PercussionFiend/sounds/66220/'],
+  ['seal', '盖印确定', 'traditional stamp.wav', 'I.fekry', 'https://freesound.org/people/I.fekry/sounds/470710/'],
+  ['open', '打开要事/庶务', 'Page Turn', 'davidbain', 'https://freesound.org/people/davidbain/sounds/136778/'],
+  ['page', '翻页/名册', 'Page Turn 01', 'LilMati', 'https://freesound.org/people/LilMati/sounds/397548/'],
+  ['back', '返回', 'Close Book 2', 'qubodup', 'https://freesound.org/people/qubodup/sounds/862316/'],
+  ['plain', '平常结果', 'Wood Block', 'Sassaby', 'https://freesound.org/people/Sassaby/sounds/533093/'],
+  ['good', '好结果', 'Koto Hit', 'Mondschein90', 'https://freesound.org/people/Mondschein90/sounds/175672/'],
+  ['fail', '失败', 'Mokugyo.wav', 'jonopodmore', 'https://freesound.org/people/jonopodmore/sounds/607215/'],
+  ['sense', '神识/感应', 'Tingsha Cymbal', 'steffcaffrey', 'https://freesound.org/people/steffcaffrey/sounds/435074/'],
+  ['season', '换季', 'singing bowl strike sound', 'inoshirodesign', 'https://freesound.org/people/inoshirodesign/sounds/271370/'],
+  ['year', '新年', 'Bell at Daitokuji temple, kyoto', 'nahmandub', 'https://freesound.org/people/nahmandub/sounds/131348/'],
+  ['thunder', '天劫雷', 'thunder', 'netaj', 'https://freesound.org/people/netaj/sounds/193170/'],
+  ['rise', '突破/飞升', 'Stereo Harmony Bells', 'newagesoup', 'https://freesound.org/people/newagesoup/sounds/400809/'],
+  ['pill', '服丹', 'Teapot Lid Small', 'megashroom', 'https://freesound.org/people/megashroom/sounds/390342/'],
+  ['retreat', '入关', 'singing bowl hit 3.wav', 'ryancacophony', 'https://freesound.org/people/ryancacophony/sounds/202003/'],
+  ['death', '身死', 'memorial bell2.aif', 'mrmayo', 'https://freesound.org/people/mrmayo/sounds/77038/'],
+];
+let playing = null;
+function list(id, dir, rows, lic) {
+  const box = document.getElementById(id);
+  for (const [file, use, title, who, url] of rows) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const b = document.createElement('button');
+    b.textContent = '听';
+    const a = new Audio(dir + file + '.mp3');
+    a.preload = 'none';
+    a.onended = () => { b.textContent = '听'; b.classList.remove('on'); if (playing === a) playing = null; };
+    b.onclick = () => {
+      if (playing === a) { a.pause(); a.currentTime = 0; a.onended(); return; }
+      if (playing) { playing.pause(); playing.currentTime = 0; playing.onended(); }
+      playing = a; a.currentTime = 0; a.play().catch(() => {}); b.textContent = '停'; b.classList.add('on');
+    };
+    const info = document.createElement('div');
+    info.innerHTML = `<div><span class="name">${file}</span> <span class="use">${use}</span></div><div class="src">“${title}” · ${who} · <a href="${url}" target="_blank" rel="noopener">来源</a> · ${lic}</div>`;
+    row.append(b, info);
+    box.append(row);
+  }
+}
+list('music', 'music/', MUSIC, 'CC BY 4.0');
+list('sfx', 'sfx/', SFX, 'CC0');
+</script>
+</body>
+</html>
