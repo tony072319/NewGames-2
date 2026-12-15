@@ -5,13 +5,14 @@
 
 | 部门 | 人数 | 角色（subagent_type × 个数） |
 |---|---|---|
-| 游戏设计 | 3 | design-numbers ×1、design-systems ×1、design-ux ×1 |
-| 剧情 | 10 | story-lead ×1、story-writer ×9（人物线3、要事和故事链2、庶务2、换代结局门史1、润色1） |
-| 美术 | 3 | art-director ×1、art-prompts ×1、art-fit ×1 |
-| 测试 | 10 | qa-numbers ×2、qa-story ×4、qa-art ×1、qa-playtest ×2、qa-regress ×1 |
+| 游戏设计 | 4 | design-numbers、design-systems、design-ux、design-pacing（节奏与新手引导） |
+| 剧情 | 11 | story-lead ×1、story-lore ×1（设定总表）、story-writer ×9（人物线3、要事和故事链2、庶务2、换代结局门史1、润色1） |
+| 美术与音频 | 4 | art-director、art-prompts、art-fit、art-audio |
+| 技术 | 2 | tech-engine（修 bug、旧存档兼容）、tech-tools（检查工具、模拟器） |
+| 测试 | 11 | qa-numbers ×2、qa-story ×4、qa-art ×1、qa-playtest ×2、qa-regress ×1、qa-triage ×1（问题汇总分派） |
 
 规则：
-- **同时最多 4 个 agent**（作者用量额度有限），分批跑。作者明确说可以加才加。
+- 作者 2026-12-15 放宽了人数：**同时最多 10 个 agent**，一次可以把一个部门整个派出去。额度紧时自己收一点。
 - 每轮流程：设计定规则 → 剧情、美术照做 → 测试查 → 总控合并、提交、发布试玩页。
 - 同一个文件同一时间只派给一个 agent。
 - 本环境不能出图：美术部写提示词，图由作者用 ChatGPT 生成后交回。
