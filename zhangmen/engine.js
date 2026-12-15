@@ -16,9 +16,9 @@ export const METERS = [
 ];
 export const REALMS = [
   { name: '炼气', life: 60, rate: 1 },
-  { name: '筑基', life: 90, rate: 0.5 },
+  { name: '筑基', life: 90, rate: 0.55 },
   { name: '金丹', life: 120, rate: 0.3 },
-  { name: '元婴', life: 150, rate: 0.18 },
+  { name: '元婴', life: 150, rate: 0.195 },
 ];
 // 宗门里有名有姓、可能接班的弟子。卡牌的 who 以这些名字开头时，该弟子当了掌门或已故就不再出现。
 export const NPC = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song' };
