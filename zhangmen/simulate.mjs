@@ -164,7 +164,7 @@ for (const [name, P] of Object.entries(players)) {
       }
       daos[topDao(s) || 'none'] = (daos[topDao(s) || 'none'] || 0) + 1;
       reigns++;
-      years.push(s.turn);
+      years.push(s.turn); (globalThis.PEND ||= []).push(s.v.p);
       deaths[s.over] = (deaths[s.over] || 0) + 1;
       realms[s.realm]++;
       if (s.over === 'up') ups++;
@@ -172,7 +172,7 @@ for (const [name, P] of Object.entries(players)) {
       close(s, meta, cands);
       { const rc = relicChoices(meta); if (rc.length) leaveRelic(meta, rc[Math.floor(rng() * rc.length)]); }
       if (meta.fallen) { falls++; break; }
-      s = newReign(cands[0], meta);
+      s = newReign(cands[0], meta, rng);
     }
   }
   const n = years.length;
@@ -187,6 +187,7 @@ for (const [name, P] of Object.entries(players)) {
   console.log('境界：', REALMS.map((r, i) => `${r.name} ${pct(realms[i])}`).join('  '), ` 飞升 ${pct(ups)}`);
   console.log('死法：', Object.entries(deaths).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${ENDINGS[k]?.title || k} ${pct(v)}`).join('  '));
   if (process.env.ECON) { console.log('灵石（显示值）按在位年数：', Object.entries(lAt).map(([k, a]) => { a.sort((x, y) => x - y); return `${k}年 中${a[a.length >> 1] * 10}/高${a[Math.floor(a.length * 0.9)] * 10}`; }).join('  ')); console.log(`渡劫 ${trials} 回，带丹 ${trialPill}`); }
+  if (globalThis.PEND) { const a = globalThis.PEND.sort((x, y) => x - y); console.log(`临终弟子数：低一成 ${a[Math.floor(a.length * 0.1)]}，中 ${a[a.length >> 1]}，高一成 ${a[Math.floor(a.length * 0.9)]}`); globalThis.PEND = null; }
   for (const [k, v] of Object.entries(seen)) SEEN_ALL[k] = (SEEN_ALL[k] || 0) + v;
   const never = CARDS.filter((c) => !seen[c.id] && c.trial === undefined && c.act !== 'trial').map((c) => c.id);
   if (never.length) console.log(`从没出现 ${never.length} 张：`, never.slice(0, 40).join(', '));

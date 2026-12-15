@@ -73,7 +73,11 @@ const CAT_POOL = {
 const GENERIC = ['hall-1', 'hall-07', 'hall-09', 'home-03', 'wild-13', 'wild-16', 'world-5', 'hall-10', 'season-1', 'season-3'];
 
 const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-const pick = (arr, id) => arr[hash(id) % arr.length];
+// 画里有雪的，只在冬天用（帖子本身说到雪、冬天的除外）
+const WINTER = new Set(['world-2', 'world-4', 'wild-17', 'road-23', 'end-2', 'lamp3', 'shen_return', 'shen_travel', 'season-4', 'seasons-4']);
+let SEASON = 0;
+export const setArtSeason = (n) => { SEASON = n || 0; };
+const pick = (arr, id) => { const a = SEASON === 3 ? arr : arr.filter((k) => !WINTER.has(k)); const use = a.length ? a : arr; return use[hash(id) % use.length]; };
 const byWords = (t, id) => { for (const [re, ks] of KEYS) if (re.test(t)) return pick(ks, id); return null; };
 
 // 要事帖的画

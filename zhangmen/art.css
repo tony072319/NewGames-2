@@ -241,3 +241,14 @@ body:has(#play:not([hidden])) .snd { top: 12px; right: 8px; width: 28px; height:
 body:has(#play:not([hidden])) #when { gap: 2px; }
 body:has(#play:not([hidden])) .sz { width: 20px; height: 22px; font-size: 12px; }
 body:has(#play:not([hidden])) #reign { font-size: 16px; letter-spacing: .02em; }
+.split-note { margin: 4px 10px 8px; padding: 6px 10px; border-left: 3px solid var(--seal, #a33a2c); background: rgba(163, 58, 44, .08); font-size: 13px; line-height: 1.5; color: #5a3a2c; }
+#e-lost:empty { display: none; }
+.sheet-box > .headline { padding: 8px 48px; justify-content: center; text-align: center; }
+.sheet-box > .headline .h { letter-spacing: .2em; }
+.flow { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 6px 12px 2px; font-size: 12.5px; color: var(--ink-soft, #5a4a3a); }
+.flow .fh { color: #7a6a58; }
+.flow .p { color: #3f6b3a; }
+.flow .n { color: #a33a2c; }
+.flow .net { font-weight: 700; }
+.warn { color: #a33a2c; }
+.stack-f small { font-size: 11.5px; margin-left: 2px; }

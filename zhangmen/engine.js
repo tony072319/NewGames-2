@@ -18,7 +18,7 @@ export const REALMS = [
   { name: '炼气', life: 60, rate: 1 },
   { name: '筑基', life: 90, rate: 0.5 },
   { name: '金丹', life: 120, rate: 0.3 },
-  { name: '元婴', life: 150, rate: 0.22 },
+  { name: '元婴', life: 150, rate: 0.18 },
 ];
 // 宗门里有名有姓、可能接班的弟子。卡牌的 who 以这些名字开头时，该弟子当了掌门或已故就不再出现。
 export const NPC = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song' };
@@ -39,7 +39,43 @@ export const FAIL_SCALE = 0.8;
 // 门派开销：弟子要吃饭（每 UPKEEP 个弟子一年一份灵石），山下香火看名声。灵石一份显示成十块。
 export const UPKEEP = 15;
 export const RISE_NOTE = ['', '\n\n往后门里的屋子能修到二层；山下的人、别的门派，看青崖的眼光也要变了，会有新的人上门。', '\n\n屋子能修到三层了。你成了一方宗师，找上门来的事，比从前大得多。', '\n\n元婴的寿数长得看不到头。认得你小时候的人，一个个都没了。'];
-export const HOARD = 100; // 库里过一千灵石，开销跟着涨
+export const HOARD = 100;
+// 换代时留下的弟子：寿终正寝最稳，入魔、众叛、逼宫最伤；剩不到 FALL_BELOW 人，门就散了
+export const KEEP = { up: 1.15, old: 0.88, jie: 0.75, mo: 0.6, 'r-0': 0.5, 'r-100': 0.6 };
+export const FALL_BELOW = 15;
+export const TURNOVER = 0.07; // 人总会走：每年学成、年老下山的比例
+// 每季结账：弟子的月例、名声换来的香火、灵田的收成、屋子的修缮
+export const SALARY = 0.06; // 每个弟子每季的月例（份，一份十灵石）
+export const INCENSE = 0.035; // 每点名声每季的香火
+export const bldSum = (meta) => Object.values(meta?.bld || {}).reduce((a, b) => a + b, 0);
+export const pillCost = (meta) => Math.round(PILL_COST * (1 - 0.15 * bldLv(meta, 'dan')));
+// 名声不经营，淡回到这里：门大、境界高，底子就高
+export const fameHome = (s) => Math.round(20 + Math.min(s.v.p, 60) / 5 + s.realm * 8);
+// 道心定修为：心不静，修不动
+export const dMul = (s) => 0.6 + 0.7 * clamp(s.v.d, 0, 100) / 100;
+export function seasonFlow(s, meta) {
+  return { 香火: s.v.m * INCENSE + s.realm * 0.4, 月例: -s.v.p * SALARY * (1 + s.v.p / 100), 灵田: 1.5 * bldLv(meta, 'field'), 修缮: -0.3 * bldSum(meta) };
+}
+function settleSeason(s, meta) {
+  const f = seasonFlow(s, meta);
+  const net = Object.values(f).reduce((a, b) => a + b, 0) + (s.lAcc || 0);
+  const whole = Math.trunc(net);
+  s.lAcc = net - whole;
+  const short = s.v.l + whole < 0;
+  apply(s, { l: whole });
+  const L = s.log;
+  const acc = L ? (L.flow ||= {}) : {};
+  for (const [k, v] of Object.entries(f)) acc[k] = (acc[k] || 0) + v;
+  s.flowLast = Object.fromEntries(Object.entries(f).filter(([, v]) => Math.abs(v) >= 0.05).map(([k, v]) => [k, Math.round(v * 10)]));
+  s.flowShort = 0;
+  if (short) {
+    // 发不出月例：人心散，名声也坏
+    const n = Math.max(1, Math.round(s.v.p * 0.06));
+    apply(s, { p: -n, d: -1, m: -2 });
+    s.flowShort = n;
+    L?.notes.push(`库里发不出月例，${n}个弟子下了山，山下也传开了。`);
+  }
+}
 export const INCOME = (m) => 3 + Math.floor(m / 25);
 export const RECRUIT = 30; // 名声过这个数，隔年有人来拜师；过 60 每年来
 export const FAME_HOME = 30; // 名声不经营，一年年淡回这里
@@ -62,9 +98,9 @@ export const DELEGATE_ODDS = 0.12; // 执事办事，比你亲自批更容易砸
 export const DAO = { ren: '仁', ying: '铁', jing: '算', yin: '隐' };
 // 传家之物：剑让打斗更有把握，手札让渡劫稳一点，门规让门里少出岔子
 export const RELICS = {
-  jian: { name: '佩剑', desc: '打斗更有把握' },
-  shouzha: { name: '修行手札', desc: '渡劫的每一关都稳一点' },
-  mengui: { name: '一条门规', desc: '门里少出岔子，弟子不轻易下山' },
+  jian: { name: '佩剑', desc: '打斗、比试更有把握，上门闹事的人少' },
+  shouzha: { name: '修行手札', desc: '修炼快一成，渡劫每一关都稳一点' },
+  mengui: { name: '一条门规', desc: '弟子少走四成，换代时少有人分家，门里少出岔子' },
 };
 export const WORLD_GAP = [30, 50]; // 江湖大事，隔几年一回
 export const DAO_NAME = { ren: '仁厚', ying: '强硬', jing: '精明', yin: '避世' };
@@ -122,11 +158,22 @@ export function roster(s, meta, heirs) {
   return out;
 }
 
-export function newReign(heir = FIRST_HEIR, meta = newMeta()) {
+export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random) {
   // 门派的家底一代代传下来；道心是掌门自己的
   const v = { ...START, ...(meta.sect ? { l: meta.sect.l, p: meta.sect.p, m: meta.sect.m } : {}), d: START.d };
+  // 新掌门不得人心（和前任不亲，或是外头来的），又走一批
+  let split = null;
+  if (meta.sect && heir.id !== 'you') {
+    const k = heir.aff == null ? 0.9 : heir.aff <= 0 ? 0.85 : 1;
+    v.p = Math.max(1, Math.round(v.p * k));
+    // 分家：有长老不服新掌门，带着自己的人另立门户
+    const bad = ['mo', 'r-0', 'r-100', 'jie'].includes(meta.lastEnd);
+    const odds = 0.15 + (bad ? 0.2 : 0) + (heir.aff == null || heir.aff <= 0 ? 0.15 : 0) - (heir.stew ? 0.12 : 0) - ((meta.relics || []).includes('mengui') ? 0.15 : 0);
+    if (rand() < odds) { const n = Math.round(v.p * (0.3 + rand() * 0.15)); v.p = Math.max(1, v.p - n); split = n; }
+  }
   for (const [k, dv] of Object.entries(upgradeFx(heir.fx) || {})) if (k in v) v[k] = clamp(v[k] + dv, k === 'p' ? 1 : 0, CAP[k]);
   return {
+    split,
     gen: meta.gens + 1,
     heir: { id: heir.id, name: heir.name, title: heir.title },
     v,
@@ -268,7 +315,7 @@ export function draw(s, cards, rng = Math.random, meta = {}, exclude = null) {
 // 日常帖：两张不同的事
 function dailyPool(s, cards, meta) {
   return cards.filter((c) => c.act && c.act !== 'trial' && !c.world && !s.recent.includes(c.id) && eligible(c, s, meta)
-    && !(c.act === 'pill' && s.v.l < PILL_COST));
+    && !(c.act === 'pill' && s.v.l < pillCost(meta)));
 }
 
 export function deal(s, cards, rng, meta) {
@@ -323,7 +370,7 @@ export function odds(s, opt) {
   let p = (opt.fail.odds ?? BASE_ODDS) + (s.trial ? prepBonus(s) - TRIAL_HARD * s.realm : 0);
   const k = opt.kind;
   if (s.trial && (s.relics || []).includes('shouzha')) p += 0.06;
-  if (k === 'fight') p += 0.07 * s.realm + 0.1 * lean(s.x, 50) - 0.05 + ((s.relics || []).includes('jian') ? 0.06 : 0);
+  if (k === 'fight') p += 0.07 * s.realm + 0.1 * lean(s.x, 50) - 0.05 + ((s.relics || []).includes('jian') ? 0.1 : 0);
   else if (k === 'talk') p += 0.2 * lean(s.v.m, 50);
   else if (k === 'money') p += 0.2 * lean(s.v.l, 50);
   else if (k === 'people') p += 0.2 * lean(s.v.p, 35);
@@ -385,10 +432,10 @@ export const STEWARD0 = { id: 'qian', name: '钱伯', dao: 'jing', xp: 0 };
 export const ZHOU = { id: 'zhou', name: '周账房', dao: 'jing', xp: 0 };
 // 门里的屋子：每处 0–3 级，传代
 export const BLD = {
-  dan: { name: '丹房', desc: '每年有几率出一颗破境丹' },
-  cang: { name: '藏经阁', desc: '每季修炼更快' },
-  gate: { name: '山门', desc: '门里少出岔子' },
-  field: { name: '灵田', desc: '每年多收灵石' },
+  dan: { name: '丹房', desc: '每层每年一成多几率出一颗破境丹，炼丹便宜一成半' },
+  cang: { name: '藏经阁', desc: '每层修炼快一成二' },
+  gate: { name: '山门', desc: '每层少出岔子，弟子少走一成半' },
+  field: { name: '灵田', desc: '每层每季收十五灵石' },
 };
 export const bldLv = (meta, k) => (meta?.bld || {})[k] || 0;
 // 门风：你和执事一年年的批法积出来的
@@ -410,7 +457,7 @@ function chron(s, meta, text) {
   if (meta.chron.length > 800) meta.chron.splice(0, meta.chron.length - 800);
 }
 // 这一季全交出去能修多少（藏经阁加成）
-export const deskGain = (s, meta) => Math.max(0, SEASON_X - (s.cost || 0)) * realm(s).rate * (1 + 0.05 * bldLv(meta, 'cang'));
+export const deskGain = (s, meta) => Math.max(0, SEASON_X - (s.cost || 0)) * realm(s).rate * (1 + 0.12 * bldLv(meta, 'cang')) * dMul(s) * ((s.relics || []).includes('shouzha') ? 1.1 : 1);
 const baseSteward = (meta) => (meta?.qianGone ? { ...ZHOU, xp: meta.stewardXp?.zhou || 0 } : { ...STEWARD0, xp: meta?.stewardXp?.qian || 0 });
 // 执事卸任：钱伯是告老，弟子是换回原来的
 export function stewardOut(s, meta) {
@@ -746,6 +793,7 @@ export function endSeason(s, cards, meta, heirs, rng = Math.random, opts = {}) {
   for (const it of s.desk || []) bumpPow(s, it.done?.by === 'you' ? -0.4 : 0.3);
   const gain = deskGain(s, meta);
   s.seasonX = apply(s, { x: gain }).x || 0;
+  settleSeason(s, meta);
   s.phase = 'ledger';
   if (s.over) return s.over;
   if (opts.retreat) return null;
@@ -771,6 +819,7 @@ export function retreat(s, cards, meta, heirs, rng = Math.random, chores = CHORE
     s.act = 'close';
     for (let q = y === 0 ? s.season + 1 : 0; q < 4; q++) {
       s.season = q;
+      settleSeason(s, meta);
       for (const ch of pickChores(s, meta, heirs, rng, chores, 5)) { runChore(s, ch, stewardPick(s, ch.opts), meta, heirs); R.count += 1; s.steward.xp += 1; }
       if (rng() < 0.6) {
         const c = draw(s, cards, rng, meta);
@@ -999,9 +1048,10 @@ export function trialChance(s, prep, bonus = 0) {
   const [a, b, c] = [0, 1, 2].map((i) => stepOdds(s, prep, i, bonus));
   return a * b * c + a * b * (1 - c) + a * (1 - b) * c + (1 - a) * b * c;
 }
-export function buyPill(s) {
-  if (s.v.l < PILL_COST) return false;
-  apply(s, { l: -PILL_COST });
+export function buyPill(s, meta) {
+  const c = pillCost(meta);
+  if (s.v.l < c) return false;
+  apply(s, { l: -c });
   s.pills = (s.pills || 0) + 1;
   return true;
 }
@@ -1022,22 +1072,24 @@ export const MISHAPS = [
 export function endYear(s, meta, heirs, rng = Math.random) {
   const log = (s.log ||= { before: snap(s), lines: [], notes: [], why: {} });
   const why = (log.why ||= {});
-  // 吃用和香火
-  const inc = INCOME(s.v.m), eat = Math.ceil(s.v.p / UPKEEP);
-  apply(s, { l: inc - eat });
-  why.l = `香火进账${inc * 10}，弟子吃用${eat * 10}`;
-  if (s.v.l <= 0) { apply(s, { p: -2, d: -1 }); log.notes.push('库里没钱了，有两个弟子饿得下了山。'); }
+  // 一年的进出（每季已经结过）
+  const F = log.flow || {};
+  why.l = Object.entries(F).filter(([, v]) => Math.abs(v) >= 0.05).map(([k, v]) => `${k}${v > 0 ? '进' : '出'}${Math.round(Math.abs(v) * 10)}`).join('，');
   // 拜师的人
   if (s.v.l > 0 && (s.v.m >= 60 || (s.v.m >= RECRUIT && s.turn % 2 === 0))) { apply(s, { p: 1 }); why.p = '山下来了拜师的'; }
+  // 人总会走：学成下山的、老了回乡的，每年少六分
+  const ruleR = (s.relics || []).includes('mengui');
+  { const e = s.v.p * TURNOVER * (s.v.d < 30 ? 1.5 : s.v.d > 70 ? 0.7 : 1) * (1 - 0.15 * bldLv(meta, 'gate')) * (ruleR ? 0.6 : 1); const n = Math.floor(e) + (rng() < e % 1 ? 1 : 0); if (n) { apply(s, { p: -n }); why.p = (why.p ? why.p + '，' : '') + `${n}人学成或年老下山`; } }
   // 名声淡去
-  if (s.v.m > FAME_HOME) apply(s, { m: -1 });
-  else if (s.v.m < FAME_HOME - 10) apply(s, { m: 1 });
+  const fh = fameHome(s);
+  if (s.v.m > fh) apply(s, { m: -1 });
+  else if (s.v.m < fh - 8) apply(s, { m: 1 });
   // 没人理事，就容易出岔子；名声大、家底厚更招人
   // 执事越熟，门里越少出岔子；闭关的年份没人镇着，岔子多些
   const skill = stewardSkill(s);
   if (!s.trialYear && !s.steady) {
     const rule = (s.relics || []).includes('mengui');
-    const risk = (0.12 + (s.v.m > 70 ? 0.1 : 0) + (s.v.l > 150 ? 0.1 : 0) + (s.retreating ? 0.06 : 0)) * (1 - 0.5 * skill) * (1 - 0.12 * bldLv(meta, 'gate')) - (rule ? 0.06 : 0);
+    const risk = (0.12 - ((s.relics || []).includes('jian') ? 0.04 : 0) + (s.v.m < 20 ? 0.08 : 0) + (s.v.m > 70 ? 0.1 : 0) + (s.v.l > 150 ? 0.1 : 0) + (s.retreating ? 0.06 : 0)) * (1 - 0.5 * skill) * (1 - 0.12 * bldLv(meta, 'gate')) - (rule ? 0.06 : 0);
     if (rng() < risk) {
       const m = R(rng, MISHAPS);
       apply(s, m.fx);
@@ -1048,16 +1100,10 @@ export function endYear(s, meta, heirs, rng = Math.random) {
       log.notes.push('这一年你没顾上门里的人，有两个弟子待不住，下山去了。');
     }
   }
-  // 屋子的进项
-  const fl = bldLv(meta, 'field');
-  if (fl) { apply(s, { l: 3 * fl }); why.l += `，灵田多收${fl * 30}`; }
-  // 屋子要养：每层每年十灵石
-  const keepUp = Object.values(meta.bld || {}).reduce((a, b) => a + b, 0);
-  if (keepUp) { apply(s, { l: -keepUp }); why.l += `，屋子修缮${keepUp * 10}`; }
   // 家大业大：库里存过一千，多出的部分每年要花掉一成五（打点、人情、被人惦记）
   if (s.v.l > HOARD) { const lose = Math.ceil((s.v.l - HOARD) * 0.15); apply(s, { l: -lose }); why.l += `，家大业大花销${lose * 10}`; }
   const dn = bldLv(meta, 'dan');
-  if (dn && rng() < 0.07 * dn) { s.pills = (s.pills || 0) + 1; log.notes.push('丹房今年出了一颗破境丹。'); }
+  if (dn && rng() < 0.12 * dn) { s.pills = (s.pills || 0) + 1; log.notes.push('丹房今年出了一颗破境丹。'); }
   bumpPow(s, -1);
   // 门风慢慢淡
   for (const k of Object.keys(meta.feng || {})) meta.feng[k] *= 0.9;
@@ -1181,9 +1227,12 @@ export function close(s, meta, cands) {
   meta.used = { ...s.used };
   meta.flags = Object.fromEntries(Object.keys(s.flags).filter((f) => CARRY.includes(f) || f.startsWith('c_')).map((f) => [f, true]));
   meta.lastEnd = s.over;
-  const keep = s.over === 'up' ? 1.2 : 0.9;
-  meta.sect = { l: s.v.l, p: Math.max(1, Math.round(s.v.p * keep)), m: s.v.m, pills: s.pills };
-  meta.fallen = s.over === 'san';
+  // 换代是青崖最虚的时候：老掌门怎么走的，决定多少人留下；人太少就撑不起门户
+  const keep = KEEP[s.over] ?? 0.7;
+  const p2 = Math.max(0, Math.round(s.v.p * keep));
+  meta.sect = { l: Math.round(s.v.l * 0.8), p: Math.max(1, p2), m: s.v.m, pills: s.pills };
+  meta.lost = Math.max(0, s.v.p - p2);
+  meta.fallen = s.over === 'san' || p2 < FALL_BELOW;
   meta.clock = (meta.clock || 0) + s.turn;
   meta.seeds = { ...(s.seeds || {}) };
   meta.relics = [...(s.relics || [])];

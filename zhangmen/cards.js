@@ -38,19 +38,19 @@ export const CARDS = [
   },
   {
     id: 'debt', who: '刘掌柜 · 当铺', once: true,
-    text: '“掌门，老掌门在小号押了一把剑，连本带利一百二十灵石。您看是赎，还是……我就自己处置了？”',
+    text: '“掌门，老掌门在小号押了一把剑，连本带利一百四十灵石。您看是赎，还是……我就自己处置了？”',
     left: { label: '让他卖', fx: { r: -8, m: -4 } },
     right: { label: '赎回来', fx: { l: -14, r: 6 } },
   },
   {
     id: 'loan', who: '刘掌柜 · 当铺', req: { not: ['loan'] },
-    text: '“小号愿借贵派三百灵石，利息嘛，好商量。山上这么多张嘴，总得先吃饱。”',
+    text: '“小号愿借贵派二百灵石，利息嘛，好商量。山上这么多张嘴，总得先吃饱。”',
     left: { label: '不借', fx: { x: 3 } },
     right: { label: '借', fx: { l: 20 }, set: 'loan' },
   },
   {
     id: 'loan_due', who: '刘掌柜 · 当铺', req: { has: ['loan'], year: 8 }, urgent: true,
-    text: '刘掌柜带了四个打手站在山门外，笑眯眯的：“掌门，日子到了。连本带利，四百。父债子还，师债徒还，天经地义。”',
+    text: '刘掌柜带了四个打手站在山门外，笑眯眯的：“掌门，日子到了。连本带利，二百四。父债子还，师债徒还，天经地义。”',
     left: { label: '再宽限几年', fx: { m: -12, r: -4 } },
     right: { label: '还', fx: { l: -24 }, unset: 'loan' },
   },
@@ -215,7 +215,7 @@ export const CARDS = [
   },
   {
     id: 'genius', who: '葛老 · 丹房', once: true, also: ['man'],
-    text: '新来的孩子里有一个天生灵根，叫小满。天衍宗听说了，出一千灵石买他过去。',
+    text: '新来的孩子里有一个天生灵根，叫小满。天衍宗听说了，出二百灵石买他过去。',
     left: { label: '不卖', fx: { r: 8, l: -4 }, aff: { man: 2 }, set: 'kept_genius' },
     right: { label: '卖', fx: { l: 24, r: -14, m: -8 } },
   },
@@ -397,7 +397,7 @@ export const CARDS = [
   },
   {
     id: 'lamp2', who: '守灯弟子', req: { has: ['search_zu'], year: 4 }, once: true,
-    text: '“洞府找到了。老祖还活着，只是油尽灯枯，要一株三百年的续命草，开价五百灵石。”',
+    text: '“洞府找到了。老祖还活着，只是油尽灯枯，要一株三百年的续命草，开价二百灵石。”',
     left: { label: '宗门拿不出', fx: { x: -4, r: -4 } },
     right: { label: '砸锅卖铁也买', fx: { l: -20, r: 6 }, set: 'zu_alive' },
   },
@@ -479,13 +479,13 @@ export const CARDS = [
   },
   {
     id: 'sword', who: '铸剑师',
-    text: '一个独眼铸剑师上山，说能用后山的寒铁给掌门打一把好剑。工钱嘛，要一百灵石。',
+    text: '一个独眼铸剑师上山，说能用后山的寒铁给掌门打一把好剑。工钱嘛，要一百五十灵石。',
     left: { label: '旧剑还能用', fx: { x: 3 } },
     right: { label: '打', fx: { l: -12, m: 8, x: 3 } },
   },
   {
     id: 'pill_big', who: '葛老 · 丹房',
-    text: '“老朽这辈子就差一炉破境丹没炼成过。药材要三百灵石，成不成，看天。”',
+    text: '“老朽这辈子就差一炉破境丹没炼成过。药材要一百八十灵石，成不成，看天。”',
     left: { label: '不赌', fx: { x: -2 } },
     right: { label: '炼', fx: { l: -16, x: 20 } },
   },
