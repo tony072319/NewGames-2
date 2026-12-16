@@ -1,6 +1,6 @@
 // 自动玩很多代掌门：平均在位几年、修到什么境界、怎么死的、哪些卡没出现过。
 // 用法：node zhangmen/simulate.mjs 2000
-import { newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, optKeys, optOf } from './engine.js';
+import { handover, roster, isBig, absYear, BOOK_LIFE, COOL, newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, optKeys, optOf } from './engine.js';
 import { CARDS as RAW, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 import { writeFileSync } from 'node:fs';
@@ -36,11 +36,17 @@ for (const c of CARDS) {
     if (o.fail) {
       if ((o.fail.odds !== undefined && !(o.fail.odds > 0 && o.fail.odds < 1)) || !o.fail.after) { console.log('成败分支不完整', c.id, side); bad++; }
       for (const [k, v] of Object.entries(o.fail.fx || {})) if (!'lrmxpd'.includes(k) || Math.abs(v) > 25) { console.log('失败数值', c.id, side, k, v); bad++; }
-      if (o.set || o.unset || o.end) { console.log('带记号的批语不该有成败', c.id, side); bad++; }
+      // 有成败的批语，办砸了记号照样设下。只提醒，不算错（check.mjs 管 after 里新加的）
+      if (o.set || o.unset || o.end) console.log('提醒：带记号的批语有成败分支（办砸了记号照样设）', c.id, side);
     }
-    for (const n of ['沈砚', '阿蘅', '陆青', '小满']) {
+    // 后续提到可能当掌门的弟子：说话人是他、also 里有他、req.heir 排除了他、req.has 有 c_<id>_dead、req.dis 要他在门里，都算护住了
+    for (const [n, id] of [['沈砚', 'shen'], ['阿蘅', 'heng'], ['陆青', 'lu'], ['小满', 'man'], ['谢孤', 'xie'], ['松月', 'song']]) {
       const t = (o.after || '') + (o.fail?.after || '');
-      if (t.includes(n) && !c.who.startsWith(n) && !(c.id === 'genius' && n === '小满')) console.log('后续提到了可能当掌门的弟子', c.id, side, n);
+      if (!t.includes(n)) continue;
+      const q = c.req || {};
+      const guarded = c.who.startsWith(n) || c.npc === id || (c.also || []).includes(id) || (q.heir && !q.heir.includes(id) && !q.heir.includes('outer')) || (q.notHeir || []).includes(id)
+        || (q.has || []).includes(`c_${id}_dead`) || !!q.dis?.[id] || (c.id === 'genius' && id === 'man');
+      if (!guarded) console.log('后续提到了可能当掌门的弟子', c.id, side, n);
     }
   }
 }
@@ -126,13 +132,41 @@ for (const [name, P] of Object.entries(players)) {
   let ups = 0, falls = 0, lines = 0, reigns = 0, mineN = 0, stewN = 0, seasons = 0, retreatY = 0, retreats = 0, echoes = 0, worlds = 0, stories = 0;
   const daos = {};
   const lAt = {}; let trials = 0, trialPill = 0;
+  // 本轮新加的统计
+  const T = { backs: 0, years: 0, bookOld: 0, coolHit: 0, normal: 0, ov: 0, ovN: 0, ovOld: 0, candLow: 0, candN: 0, outMiss: 0, tieBad: 0, origin: 0, firstBig: [], gaps: 0, gapN: 0, worldFirst: [], willDone: 0, willFail: 0, willN: 0, sense10: [], x1: [], gen2world: 0, gen2: 0 };
+  const normal = (c) => !c.once && !c.act && c.trial === undefined && c.world === undefined && !c.first && !c.newyear && c.id !== 'ask';
   for (let i = 0; i < N / LINE; i++) {
     lines++;
     const meta = newMeta();
     let s = newReign(undefined, meta);
+    const genSeen = [];
     for (let g = 0; g < LINE; g++) {
       startYear(s, CARDS, meta, HEIRS, rng);
+      const shownAt = {};
+      const mineSeen = new Set();
+      let lastBigY = 0, firstBig = null, worldY = null;
+      const deskSeen = new Set();
       while (!s.over && s.turn < 400) {
+        if (s.phase === 'desk' && !deskSeen.has(s.desk)) {
+          deskSeen.add(s.desk);
+          const y = s.turn + 1;
+          if (y === 10 && s.season === 0 && name === '常人' && g === 0) T.sense10.push(s.sense);
+          if (y === 2 && s.season === 0 && g === 0) T.x1.push(s.x);
+          for (const ch of s.desk.filter((it) => it.k === 'chore').map((it) => it.ch)) if (ch.backOf) { T.backs++; if (firstBig == null) firstBig = y; if (y - lastBigY > 6) T.gaps++; T.gapN++; lastBigY = y; }
+          for (const it of s.desk) if (it.k === 'story') {
+            const c = it.card;
+            if (c.origin && c.origin.kind !== 'echo') T.origin++;
+            if (isBig(c) && !c.first && c.id !== 'ask') { if (firstBig == null) firstBig = y; if (y - lastBigY > 6) T.gaps++; T.gapN++; lastBigY = y; }
+            if (c.world !== undefined && worldY == null) worldY = y;
+            if (normal(c)) {
+              T.normal++;
+              const a = absYear(s);
+              if (shownAt[c.id] != null && a - shownAt[c.id] < (c.cool ?? COOL)) T.coolHit++;
+              shownAt[c.id] = a;
+              if (!mineSeen.has(c.id)) { mineSeen.add(c.id); if (g === 1) { T.ovN++; if (genSeen[0]?.has(c.id)) { T.ov++; if (c.old) T.ovOld++; } } }
+            }
+          }
+        }
         if (s.phase === 'desk') {
           for (const it of s.desk) if (it.k === 'story') { seen[it.card.id] = (seen[it.card.id] || 0) + 1; stories++; if (it.card.echo) echoes++; if (it.card.world && it.card.step === 0) worlds++; }
           for (let k = 0; k < s.desk.length && !s.over && s.phase === 'desk'; k++) {
@@ -149,7 +183,7 @@ for (const [name, P] of Object.entries(players)) {
           if (s.over || s.phase === 'out') continue;
           stewN += s.desk.filter((it) => !it.done).length;
           seasons++;
-          if (s.season === 3) { const b = Math.min(40, Math.floor(s.turn / 5) * 5); (lAt[b] ||= []).push(s.v.l); }
+          if (s.season === 3) { const b = Math.min(40, Math.floor(s.turn / 5) * 5); (lAt[b] ||= []).push(s.v.l); for (const e of meta.book || []) if (absYear(s) - e.y > BOOK_LIFE) T.bookOld++; }
           if (endSeason(s, CARDS, meta, HEIRS, rng)) break;
           nextSeason(s, CARDS, meta, HEIRS, rng);
         } else if (s.phase === 'out') {
@@ -168,11 +202,26 @@ for (const [name, P] of Object.entries(players)) {
       deaths[s.over] = (deaths[s.over] || 0) + 1;
       realms[s.realm]++;
       if (s.over === 'up') ups++;
+      genSeen[g] = mineSeen;
+      T.years += s.turn;
+      if (g === 0) { if (firstBig != null) T.firstBig.push(firstBig); T.worldFirst.push(worldY ?? 999); }
+      if (g === 1) { T.gen2++; if (worldY != null) T.gen2world++; }
+      for (const gl of s.goals || []) if (gl.will) { T.willN++; if (gl.done) T.willDone++; if (gl.failed) T.willFail++; }
+      const ros = s.over === 'san' ? [] : roster(s, meta, HEIRS);
       const cands = candidates(s, meta, HEIRS, OUTER, rng);
+      // 名册上的关系 = 继位页的关系
+      for (const d of ros) { const c = cands.find((x) => x.id === d.id); if (c && c.aff !== d.tie) T.tieBad++; }
+      if (s.over !== 'san') {
+        T.candN++;
+        if (cands.length < 2) T.candLow++;
+        for (const id of Object.keys(HEIRS)) if (meta.dis[id] && id !== s.heir.id && !meta.served.includes(id) && !cands.some((c) => c.id === id) && !cands.out.some((o) => o.id === id)) T.outMiss++;
+      }
       close(s, meta, cands);
       { const rc = relicChoices(meta); if (rc.length) leaveRelic(meta, rc[Math.floor(rng() * rc.length)]); }
       if (meta.fallen) { falls++; break; }
-      s = newReign(cands[0], meta, rng);
+      const wills = meta.pending.wills || [];
+      const heir = handover(meta, 0, wills.length && !process.env.NOWILL ? wills[Math.floor(rng() * wills.length)].id : null);
+      s = newReign(heir, meta, rng);
     }
   }
   const n = years.length;
@@ -188,6 +237,14 @@ for (const [name, P] of Object.entries(players)) {
   console.log('死法：', Object.entries(deaths).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${ENDINGS[k]?.title || k} ${pct(v)}`).join('  '));
   if (process.env.ECON) { console.log('灵石（显示值）按在位年数：', Object.entries(lAt).map(([k, a]) => { a.sort((x, y) => x - y); return `${k}年 中${a[a.length >> 1] * 10}/高${a[Math.floor(a.length * 0.9)] * 10}`; }).join('  ')); console.log(`渡劫 ${trials} 回，带丹 ${trialPill}`); }
   if (globalThis.PEND) { const a = globalThis.PEND.sort((x, y) => x - y); console.log(`临终弟子数：低一成 ${a[Math.floor(a.length * 0.1)]}，中 ${a[a.length >> 1]}，高一成 ${a[Math.floor(a.length * 0.9)]}`); globalThis.PEND = null; }
+  {
+    const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : '-'; };
+    const pc = (a, b) => (b ? ((a / b) * 100).toFixed(1) + '%' : '-');
+    console.log(`人情账：回头帖 ${T.backs} 张，平均每 ${T.backs ? (T.years / T.backs).toFixed(1) : '∞'} 年一张；超过 ${BOOK_LIFE} 年还挂着的 ${T.bookOld} 笔；带缘起标签（选过哪句/记号）的要事 ${T.origin} 张`);
+    console.log(`去重复：普通要事 ${T.normal} 张，${COOL} 年内重出 ${T.coolHit} 次；第二代与第一代重合 ${pc(T.ov, T.ovN)}，重合的带“旧事重提” ${pc(T.ovOld, T.ov)}`);
+    console.log(`传位：候选不到 2 人 ${T.candLow}/${T.candN}；内门没进名单又没写原因 ${T.outMiss}；名册和继位页关系对不上 ${T.tieBad}；遗命 ${T.willN} 条，做到 ${T.willDone}、没守住 ${T.willFail}`);
+    console.log(`节奏（第一代）：第一件大事中位第 ${med(T.firstBig)} 年；第一件江湖大事中位第 ${med(T.worldFirst)} 年，10 年前遇上 ${pc(T.worldFirst.filter((y) => y <= 10).length, T.worldFirst.length)}；大事间隔 >6 年 ${pc(T.gaps, T.gapN)}；第二代遇上江湖大事 ${pc(T.gen2world, T.gen2)}${T.sense10.length ? `；第 10 年神识中位 ${med(T.sense10)}` : ''}；第 2 年开春修为中位 ${med(T.x1).toFixed ? med(T.x1).toFixed(1) : med(T.x1)}`);
+  }
   for (const [k, v] of Object.entries(seen)) SEEN_ALL[k] = (SEEN_ALL[k] || 0) + v;
   const never = CARDS.filter((c) => !seen[c.id] && c.trial === undefined && c.act !== 'trial').map((c) => c.id);
   if (never.length) console.log(`从没出现 ${never.length} 张：`, never.slice(0, 40).join(', '));

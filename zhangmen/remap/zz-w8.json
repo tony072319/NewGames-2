@@ -1,0 +1,12 @@
+{
+ "xb_zu_jie": {
+  "_card": {
+   "req": {
+    "has": [
+     "c_zu_done",
+     "c_zu_take"
+    ]
+   }
+  }
+ }
+}

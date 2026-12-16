@@ -81,9 +81,17 @@ for (let reign = 0; reign < 3; reign++) {
     }
   }
   if (reign === 0 && shots) await page.screenshot({ path: join(shots, 'end.png'), fullPage: true });
-  if (await page.isVisible('[data-new]')) { await page.click('[data-new]'); await page.waitForSelector('#play:not([hidden])'); continue; }
-  if (await has('[data-relic]')) await page.locator('[data-relic]').first().click();
-  await page.click('.heir');
+  // 换代分屏：结局 → 你走后 → 留一样东西 → 传位 → 确认 → 遗命与交接 → 接掌门令
+  for (let k = 0; k < 20 && await page.isHidden('#play'); k++) {
+    if (shots) await page.screenshot({ path: join(shots, `end-${reign}-${k}.png`) });
+    if (await page.isVisible('[data-new]')) { await page.click('[data-new]'); break; }
+    if (await has('[data-relic]')) { await page.locator('[data-relic]').first().click(); continue; }
+    if (await has('.heir[data-i]')) { await page.locator('.heir[data-i]').first().click(); continue; }
+    if (await has('[data-will]') && await page.isDisabled('[data-step=take]')) { await page.locator('[data-will]').first().click(); continue; }
+    if (await has('[data-step=take]')) { await page.click('[data-step=take]'); continue; }
+    if (await has('[data-step="5"]')) { await page.click('[data-step="5"]'); continue; }
+    await page.locator('[data-step]').last().click();
+  }
   await page.waitForSelector('#play:not([hidden])');
 }
 // 重新载入，存档应该还在

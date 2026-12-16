@@ -102,7 +102,8 @@ export const RELICS = {
   shouzha: { name: '修行手札', desc: '修炼快一成，渡劫每一关都稳一点' },
   mengui: { name: '一条门规', desc: '弟子少走四成，换代时少有人分家，门里少出岔子' },
 };
-export const WORLD_GAP = [30, 50]; // 江湖大事，隔几年一回
+export const WORLD_GAP = [12, 20]; // 江湖大事，隔几年一回
+export const WORLD_FIRST = [5, 8]; // 第一件江湖大事在第几年（这一脉从头算）
 export const DAO_NAME = { ren: '仁厚', ying: '强硬', jing: '精明', yin: '避世' };
 // 渡劫：三道劫各看一样准备。道心够了心魔那关稳，有丹天雷那关稳，有人护法外魔那关稳。
 export const TRIAL_HARD = 0.13; // 境界越高，劫越难
@@ -141,7 +142,41 @@ function upgradeReq(q) {
 }
 
 export function newMeta() {
-  return { gens: 0, history: [], used: {}, flags: {}, served: [], pending: null, lastEnd: null, sect: null, fallen: false, dis: {}, clock: 0, seeds: {}, worldNext: null, worldDone: [], relics: [] };
+  return { gens: 0, history: [], used: {}, flags: {}, served: [], pending: null, lastEnd: null, sect: null, fallen: false, dis: {}, clock: 0, seeds: {}, worldNext: null, worldDone: [], relics: [],
+    book: [], picks: {}, choreOnce: {}, will: null, why: {}, lastAt: {}, worldGen: {}, outerUsed: [], tips: {}, next: null };
+}
+
+// ---------- 记性：选了哪句、为什么出这张卡 ----------
+const CN_D = '零一二三四五六七八九';
+export const cnNum = (n) => { n = Math.max(0, Math.floor(n)); if (n < 10) return CN_D[n]; if (n < 20) return '十' + (n % 10 ? CN_D[n % 10] : ''); if (n < 100) return CN_D[Math.floor(n / 10)] + '十' + (n % 10 ? CN_D[n % 10] : ''); return String(n); };
+// 谁批的：你、执事、师父（上一代）、前人（更早）
+export const byWord = (g, gen, by) => (g === gen ? (by === 'steward' ? '执事替你' : '你') : g === gen - 1 ? '师父' : '前人');
+// 前任怎么走的
+export const PREV_END = { old: '寿尽坐化', jie: '渡劫没能过去', mo: '走火入魔', up: '白日飞升', san: '眼看着门散了', 'r-0': '被弟子逐下了山', 'r-100': '被长老会请去了后山', 'l-0': '在断炊那年走了', 'l-100': '死在了库房里', 'm-0': '被正道盟除了名', 'm-100': '赴宴再没回来' };
+export const prevName = (meta) => { const h = (meta?.history || [])[(meta?.history || []).length - 1]; return h?.name || '师父'; };
+// 卡上的 {prev}、{prevEnd}
+export function fillPrev(meta, obj) {
+  const js = JSON.stringify(obj);
+  if (!js.includes('{prev')) return obj;
+  const end = meta?.lastEnd ? PREV_END[meta.lastEnd] || '走了' : '坐化了';
+  return JSON.parse(js.replaceAll('{prevEnd}', end).replaceAll('{prev}', prevName(meta)));
+}
+// 旧存档：补上新字段
+export function fixMeta(meta) {
+  const d = newMeta();
+  for (const k of ['book', 'picks', 'why', 'lastAt', 'worldGen', 'outerUsed', 'tips', 'choreOnce']) if (!meta[k] || typeof meta[k] !== 'object') meta[k] = d[k];
+  if (meta.will === undefined) meta.will = null;
+  if (meta.next === undefined) meta.next = null;
+  return meta;
+}
+export function fixRun(s) {
+  if (!s) return s;
+  s.lastAt ||= {};
+  s.why ||= {};
+  if (s.lastBig == null) s.lastBig = absYear(s);
+  s.goals ||= [];
+  s.tieDrop ||= {};
+  return s;
 }
 
 // 弟子名册：门里现在有哪些有名有姓的弟子。修为、境界、岁数记在 meta.dis 里，一代代跟着走。
@@ -172,6 +207,13 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random
     if (rand() < odds) { const n = Math.round(v.p * (0.3 + rand() * 0.15)); v.p = Math.max(1, v.p - n); split = n; }
   }
   for (const [k, dv] of Object.entries(upgradeFx(heir.fx) || {})) if (k in v) v[k] = clamp(v[k] + dv, k === 'p' ? 1 : 0, CAP[k]);
+  fixMeta(meta);
+  // 交接时定下的：落选的人和新掌门的关系、前任的遗命
+  const next = meta.next || {};
+  meta.next = null;
+  const will = next.will || null;
+  meta.will = will;
+  const clock0 = meta.clock || 0;
   return {
     split,
     gen: meta.gens + 1,
@@ -182,13 +224,19 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random
     age: heir.age,
     turn: 0,
     pills: meta.sect?.pills || 0,
-    flags: { ...meta.flags },
+    // passed_<弟子id>：这一代接任时落选的内门候选（引擎设，只在这一代）
+    flags: { ...meta.flags, ...Object.fromEntries((next.passed || []).map((id) => ['passed_' + id, true])) },
     used: { ...meta.used },
     usedReign: {},
     recent: [],
-    aff: {},
+    aff: { ...(next.aff || {}) },
     neglect: {},
-    goals: [],
+    goals: will ? [{ ...will, done: false, failed: false }] : [],
+    lastAt: { ...(meta.lastAt || {}) }, // 每张要事最近一次出现在哪一年（这一脉的年）
+    why: { ...(meta.why || {}) }, // 记号是谁、哪年、批了哪句设下的
+    lastBig: clock0, // 上一回出大事的年份
+    tieDrop: {}, // 弟子哪年为什么跟你生分了
+    firstCut: true, // 第一季案头减负
     dao: { ren: 0, ying: 0, jing: 0, yin: 0, ...(heir.dao ? { [heir.dao]: 2 } : {}) },
     seeds: { ...(meta.seeds || {}) },
     clock0: meta.clock || 0,
@@ -233,6 +281,30 @@ export function echoOf(s, card) {
   const sd = card.echo && s.seeds?.[card.echo.flag];
   return sd ? { years: absYear(s) - sd.at, label: sd.label, mine: sd.gen === s.gen } : null;
 }
+// 缘起：这张卡是因为哪一年批的哪一句才出的（伏笔、选过哪句、设下的记号）
+export function originOf(s, meta, card) {
+  const e = echoOf(s, card);
+  if (e) return { ...e, by: e.mine ? '你' : '师父', kind: 'echo' };
+  const q = card.req || {};
+  const now = absYear(s);
+  for (const id of Object.keys(q.chose || {})) {
+    const p = meta?.picks?.[id];
+    if (p) return { years: now - p.y, label: p.label, mine: p.g === s.gen, by: byWord(p.g, s.gen, p.by), kind: 'chose' };
+  }
+  for (const f of q.has || []) {
+    const w = s.why?.[f];
+    if (w && w.label) return { years: now - w.at, label: w.label, mine: w.gen === s.gen, by: byWord(w.gen, s.gen, w.by), kind: 'has' };
+  }
+  return null;
+}
+// 旧事重提：前任出过的同一张卡
+export function oldOf(s, meta, card) {
+  const p = meta?.picks?.[card.id];
+  return p && p.g < s.gen ? { label: p.label, by: byWord(p.g, s.gen), g: p.g } : null;
+}
+// 选过哪句：req.chose = { 卡id: ['left', 'm0'] }，选的那句或它 like 的那句在列表里就算
+export const choseOk = (meta, chose) => Object.entries(chose || {}).every(([id, ks]) => { const p = meta?.picks?.[id]; return p && [].concat(ks).some((k) => k === p.k || k === p.like); });
+export const lifeLeft = (s) => realm(s).life - s.age;
 const val = (s, k) => (k === 'x' ? s.x : k === 'age' ? s.age : s.v[k]);
 
 export function eligible(card, s, meta = {}, inTrial = false) {
@@ -253,6 +325,11 @@ export function eligible(card, s, meta = {}, inTrial = false) {
   }
   const q = card.req || {};
   if (q.has && !q.has.every((f) => s.flags[f])) return false;
+  if (q.chose && !choseOk(meta, q.chose)) return false;
+  // life：寿元剩不到这么多年才出（后事线）
+  if (q.life != null && lifeLeft(s) > q.life) return false;
+  // 讲某个弟子的事、没写 once 的：一代只出一回
+  if (!card.once && !card.act && card.trial === undefined && (who || (card.also || []).length) && (s.usedReign || {})[card.id]) return false;
   // ago：req.has 里的记号要设下至少这么多年，才出
   if (q.ago && !(q.has || []).every((f) => absYear(s) - (s.seeds?.['@' + f]?.at ?? -1e9) >= q.ago)) return false;
   if (q.not && q.not.some((f) => s.flags[f])) return false;
@@ -295,13 +372,28 @@ function pick(list, rng, w = (c) => c.weight || (c.req ? 3 : 1)) {
   return list[list.length - 1];
 }
 
+// ---------- 去重复 ----------
+export const COOL = 8; // 普通要事出过以后，这么多年内不再出（卡上 cool 改短）
+export const OLD_W = 0.25; // 前任出过的卡，再出的机会
+export const DRY = 4; // 连着这么多年没大事，大事和没见过的卡加权
+export const DRY_W = 3;
+export const DRY_MORE = 5; // 满这么多年没大事，这一季多一张要事
+export const DRY_WORLD = 7; // 满这么多年仍没大事，江湖大事提前到今年
+// 大事：伏笔回响、江湖大事、急事、开局、接着记号或选过哪句来的后续、境界卡、后事线
+export const isBig = (c) => !!c && !c.act && (!!c.echo || c.world !== undefined || !!c.urgent || !!c.first || !!c.req?.has || !!c.req?.chose || !!c.req?.realm || c.req?.life != null);
+const coolOf = (c) => (c.cool != null ? c.cool : COOL);
+// 冷却：没写 once 的普通要事，出过以后 cool 年内不再出（日常帖、劫卡、江湖大事不管）
+export const cooled = (c, s) => !c.once && !c.act && c.trial === undefined && c.world === undefined && s.lastAt?.[c.id] != null && absYear(s) - s.lastAt[c.id] < coolOf(c);
+export const dryYears = (s) => absYear(s) - (s.lastBig ?? absYear(s));
+
 // 渡劫中只出劫卡；开局卡优先；有条件的后续卡权重高；urgent 的立刻出
-export function draw(s, cards, rng = Math.random, meta = {}, exclude = null) {
+export function draw(s, cards, rng = Math.random, meta = {}, exclude = null, opts = null) {
   if (s.trial) {
     const list = cards.filter((c) => c.trial === s.trial.step && !s.recent.includes(c.id) && eligible(c, s, meta, true));
     return pick(list.length ? list : cards.filter((c) => c.trial === s.trial.step && !c.realms && !c.req), rng, (c) => (c.realms || c.req ? 4 : 1));
   }
-  const pool = cards.filter((c) => !c.act && !c.world && !c.newyear && eligible(c, s, meta) && !s.recent.includes(c.id) && (!c.first || s.turn === 0) && !(exclude || []).includes(c.id));
+  const base = cards.filter((c) => !c.act && !c.world && !c.newyear && eligible(c, s, meta) && !s.recent.includes(c.id) && (!c.first || s.turn === 0) && !(exclude || []).includes(c.id));
+  const pool = base.filter((c) => !cooled(c, s));
   const firsts = pool.filter((c) => c.first);
   if (firsts.length) {
     const spec = (c) => (c.req?.prev ? 2 : 0) + (c.req?.heir && !c.req.heir.includes('you') ? 2 : 0) + (c.req?.gens ? 1 : 0);
@@ -309,8 +401,22 @@ export function draw(s, cards, rng = Math.random, meta = {}, exclude = null) {
     return pick(firsts.filter((c) => spec(c) === top), rng);
   }
   const urgent = pool.filter((c) => c.urgent);
-  const from = urgent.length ? urgent : pool.length ? pool : cards.filter((c) => !c.act && !c.newyear && !c.once && !c.first && !c.req && c.trial === undefined && !npcOf(c));
-  return pick(from, rng, (c) => (c.echo ? 10 : c.req?.act ? 8 : c.req?.dis || c.req?.relic ? 5 : c.weight || (c.req ? 3 : 1)));
+  const w0 = (c) => (c.echo ? 10 : c.req?.act ? 8 : c.req?.dis || c.req?.relic ? 5 : c.weight || (c.req ? 3 : 1));
+  if (urgent.length) return pick(urgent, rng, w0);
+  // 没卡可出：从冷却里挑最早出过的那张，不把刚出过的原文塞回来
+  if (!pool.length) {
+    if (base.length) return base.slice().sort((a, b) => (s.lastAt?.[a.id] ?? -1e9) - (s.lastAt?.[b.id] ?? -1e9))[0];
+    return pick(cards.filter((c) => !c.act && !c.newyear && !c.once && !c.first && !c.req && c.trial === undefined && !npcOf(c)), rng);
+  }
+  const dry = dryYears(s) >= DRY;
+  const big = opts?.big;
+  const from = big && pool.some(isBig) ? pool.filter(isBig) : pool;
+  return pick(from, rng, (c) => {
+    let w = w0(c);
+    if (!c.again && oldOf(s, meta, c)) w *= OLD_W; // 写了 again 的卡本来就该每代出
+    if (dry && (isBig(c) || !(meta?.picks || {})[c.id])) w *= DRY_W;
+    return w;
+  });
 }
 // 日常帖：两张不同的事
 function dailyPool(s, cards, meta) {
@@ -341,11 +447,18 @@ export function withAfter(cards, after) {
     const more = [...(c.more || [])];
     for (const k of Object.keys(a).filter((k) => /^m\d+$/.test(k)).sort()) more[Number(k.slice(1))] = merge(more[Number(k.slice(1))] || {}, a[k]);
     const out = { ...card, left: upgradeOpt(merge(c.left, a.left)), right: upgradeOpt(merge(c.right, a.right)) };
-    if (more.length) out.more = more.filter(Boolean).map(upgradeOpt);
+    if (more.length) out.more = more.filter(Boolean).map(upgradeOpt).map((o) => ({ ...o }));
+    // like：第三、四句“剧情上算哪一句”，自己没写的记号从那一句抄过来
+    for (const o of out.more || []) {
+      const src = o.like && o.like !== o && optOf(out, o.like);
+      if (!src || src === o) continue;
+      for (const k of LIKE_KEYS) if (o[k] === undefined && src[k] !== undefined) o[k] = src[k];
+    }
     return out;
   });
 }
 
+const LIKE_KEYS = ['set', 'unset', 'seed', 'fate'];
 export function scaled(s, fx) {
   const out = {};
   const k0 = mult(s);
@@ -404,6 +517,7 @@ function checkOver(s) {
 }
 function markUsed(s, c) {
   s.used[c.id] = true;
+  (s.lastAt ||= {})[c.id] = absYear(s);
   (s.usedReign ||= {})[c.id] = true;
   s.recent = [c.id, ...s.recent].slice(0, RECENT);
 }
@@ -457,7 +571,9 @@ function chron(s, meta, text) {
   if (meta.chron.length > 800) meta.chron.splice(0, meta.chron.length - 800);
 }
 // 这一季全交出去能修多少（藏经阁加成）
-export const deskGain = (s, meta) => Math.max(0, SEASON_X - (s.cost || 0)) * realm(s).rate * (1 + 0.12 * bldLv(meta, 'cang')) * dMul(s) * ((s.relics || []).includes('shouzha') ? 1.1 : 1);
+// 第一年亲手批不扣修为（新掌门先熟悉门里的事）
+export const freeYear = (s) => s.turn === 0;
+export const deskGain = (s, meta) => Math.max(0, SEASON_X - (freeYear(s) ? 0 : s.cost || 0)) * realm(s).rate * (1 + 0.12 * bldLv(meta, 'cang')) * dMul(s) * ((s.relics || []).includes('shouzha') ? 1.1 : 1);
 const baseSteward = (meta) => (meta?.qianGone ? { ...ZHOU, xp: meta.stewardXp?.zhou || 0 } : { ...STEWARD0, xp: meta?.stewardXp?.qian || 0 });
 // 执事卸任：钱伯是告老，弟子是换回原来的
 export function stewardOut(s, meta) {
@@ -515,12 +631,27 @@ export function startYear(s, cards, meta, heirs, rng = Math.random, chores = CHO
   s.world = null;
   s.season = 0;
   s.out = null;
-  // 江湖大事：到了年份，这一年春夏秋各一件
-  if (meta.worldNext == null) meta.worldNext = absYear(s) + 20 + Math.floor(rng() * 15);
+  s.worldAgain = false;
+  fixMeta(meta);
+  fixRun(s);
+  // 神识：每年开春回一次
+  const senseCap = SENSE_START + s.realm * SENSE_PER_REALM;
+  if (s.turn > 0 && s.sense < senseCap) s.sense += 1;
+  // 江湖大事：到了年份，这一年春夏秋各一件。第一件在第 5–8 年；太久没大事就提前
+  if (meta.worldNext == null) meta.worldNext = absYear(s) + WORLD_FIRST[0] - 1 + Math.floor(rng() * (WORLD_FIRST[1] - WORLD_FIRST[0] + 1));
+  if (dryYears(s) >= DRY_WORLD && meta.worldNext > absYear(s)) meta.worldNext = absYear(s);
   if (absYear(s) >= meta.worldNext) {
-    const ids = [...new Set(cards.filter((c) => c.world && c.step === 0 && eligible(c, s, meta)).map((c) => c.world))].filter((w) => !(meta.worldDone || []).includes(w));
+    const all = [...new Set(cards.filter((c) => c.world && c.step === 0 && eligible(c, s, meta)).map((c) => c.world))];
+    let ids = all.filter((w) => !(meta.worldDone || []).includes(w));
+    // 都出过了：前几代出过的，换个说法再来一回（卡上写 again）
+    if (!ids.length) {
+      const back = all.filter((w) => (meta.worldGen[w] ?? 0) < s.gen);
+      const g0 = Math.min(...back.map((w) => meta.worldGen[w] ?? 0));
+      ids = back.filter((w) => (meta.worldGen[w] ?? 0) === g0);
+      if (ids.length) s.worldAgain = true;
+    }
     meta.worldNext = absYear(s) + WORLD_GAP[0] + Math.floor(rng() * (WORLD_GAP[1] - WORLD_GAP[0]));
-    if (ids.length) { s.world = ids[Math.floor(rng() * ids.length)]; (meta.worldDone ||= []).push(s.world); }
+    if (ids.length) { s.world = ids[Math.floor(rng() * ids.length)]; if (!(meta.worldDone ||= []).includes(s.world)) meta.worldDone.push(s.world); meta.worldGen[s.world] = s.gen; }
   }
   s.nyCard = s.turn > 0 ? newYearCard(s, cards, meta, rng) : null;
   return openDesk(s, cards, meta, heirs, rng, chores);
@@ -572,26 +703,37 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
   s.choreIdx = null;
   roster(s, meta, heirs);
   checkSteward(s, meta, heirs);
+  fixMeta(meta);
+  fixRun(s);
   const items = [];
   const has = (c) => items.some((it) => it.card?.id === c.id);
-  const add = (c) => { if (c && !has(c)) items.push({ k: 'story', card: c, done: null }); };
+  const add = (c) => {
+    if (!c || has(c)) return;
+    if (isBig(c)) s.lastBig = absYear(s);
+    items.push({ k: 'story', card: c.id === 'ask' ? c : dress(s, meta, c), done: null });
+  };
   if (s.season === 0 && s.nyCard) { items.push({ k: 'story', card: s.nyCard, done: null, ny: true }); s.nyCard = null; }
   while ((s.backlog || []).length && items.length < 3) add(s.backlog.shift());
   if (s.season === 0 && s.x >= 100) add(ASK);
-  if (s.turn === 0 && s.season === 0 && !s.bio.length) { const c = draw(s, cards, rng, meta); if (c.first) add(c); }
+  // 新掌门头一季：案头只放开局那张要事和三件庶务
+  let cut = false;
+  if (s.turn === 0 && s.season === 0 && !s.bio.length) { const c = draw(s, cards, rng, meta); if (c.first) { add(c); cut = s.firstCut !== false; } }
   if (s.world && s.season < 3) {
     const list = cards.filter((c) => c.world === s.world && c.step === s.season && eligible(c, s, meta));
     if (list.length) add(pick(list, rng, (c) => (c.req ? 4 : 1)));
   }
-  let want = 1 + (rng() < 0.45 ? 1 : 0);
-  for (let k = 0; k < 6 && items.length < want + (items.length ? 1 : 0) && items.length < 3; k++) {
+  // 太久没大事：这一季多一张要事，先从大事里挑
+  const dryMore = !cut && dryYears(s) >= DRY_MORE;
+  let want = cut ? 0 : 1 + (rng() < 0.45 ? 1 : 0) + (dryMore ? 1 : 0);
+  for (let k = 0; k < 6 && items.length < want + (items.length ? 1 : 0) && items.length < (dryMore ? 4 : 3); k++) {
     const daily = dailyPool(s, cards, meta).filter((c) => !has(c));
-    const c = daily.length && rng() < (s.season === 0 ? 0.5 : 0.3) ? pick(daily, rng) : draw(s, cards, rng, meta, items.map((it) => it.card.id));
+    const bigFirst = dryMore && k === 0;
+    const c = !bigFirst && daily.length && rng() < (s.season === 0 ? 0.5 : 0.3) ? pick(daily, rng) : draw(s, cards, rng, meta, items.map((it) => it.card.id), bigFirst ? { big: true } : null);
     if (c && !c.first) add(c);
     if (items.length >= want) break;
   }
   for (const ch of (s.dueNext || []).splice(0)) items.push({ k: 'chore', ch, done: null });
-  const n = Math.max(3, 6 + Math.floor(rng() * 3) - items.length);
+  const n = cut ? 3 : Math.max(3, 6 + Math.floor(rng() * 3) - items.length);
   const pre = stewPow(s) >= 55 ? Math.min(0.5, (stewPow(s) - 45) / 80) : 0;
   for (const ch of pickChores(s, meta, heirs, rng, chores, n)) {
     const it = { k: 'chore', ch, done: null };
@@ -606,16 +748,34 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
   return s;
 }
 
+// 要事摆上案头前：填 {prev}，标上缘起、旧事重提；前任出过的卡写了 again 就换那段正文
+function dress(s, meta, c) {
+  let card = fillPrev(meta, c);
+  const old = c.world !== undefined ? (s.worldAgain ? { label: '', by: '', g: 0, world: true } : null) : oldOf(s, meta, c);
+  const org = originOf(s, meta, c);
+  if (!old && !org) return card;
+  card = { ...card };
+  if (org) card.origin = org;
+  if (old) {
+    card.old = old;
+    if (c.again) for (const k of ['text', 'hook', 'brief', 'heart']) if (c.again[k]) card[k] = fillPrev(meta, c.again[k]);
+  }
+  return card;
+}
+
 // 挑几件庶务，填好人名
 export function pickChores(s, meta, heirs, rng, chores, n) {
   const ros = roster(s, meta, heirs);
   const recent = (s.choreRecent ||= []);
   const feng = fengOf(meta);
-  const ok = chores.filter((t) => (!t.s || t.s.includes(s.season)) && (!t.realm || s.realm >= t.realm) && (!t.dis || ros.length)
+  fixMeta(meta);
+  const ok0 = chores.filter((t) => (!t.s || t.s.includes(s.season)) && (!t.realm || s.realm >= t.realm) && (!t.dis || ros.length)
     && !Object.entries(t.need || {}).some(([k, r]) => !cmp(s.v[k], r))
     && (!t.feng || t.feng === feng)
     && (!t.lv || (t.lv <= bldCap(s) && s.v.l > BUILD_COST[t.lv - 1]))
     && (!t.bld || Object.entries(t.bld).every(([k, r]) => cmp(bldLv(meta, k), r) && (!t.lv || bldLv(meta, k) === t.lv - 1))));
+  // 回头帖不进普通的牌堆，账上有对得上的才出；once 的庶务这一脉只出一回
+  const ok = ok0.filter((t) => !t.back && !(t.once && meta.choreOnce?.[t.id]));
   const wt = (t) => (t.feng ? 4 : t.lv ? 2.5 : t.bld ? 1.5 : t.due ? 0.6 : 1);
   // 像一副牌：没见过的先出，全见过一轮再洗牌
   const shown = new Set(meta.choreSeen ||= []);
@@ -646,19 +806,124 @@ export function pickChores(s, meta, heirs, rng, chores, n) {
       for (j = 0; j < pool.length - 1; j++) { x -= wt(pool[j]); if (x < 0) break; }
     }
     const t = pool.splice(j, 1)[0];
-    const d = t.dis ? ros[Math.floor(rng() * ros.length)] : null;
-    const name = FOLK_PICK(rng);
-    const fill = (x) => String(x || '').replaceAll('{dis}', d?.name || '').replaceAll('{name}', name);
-    const inst = (u) => ({ id: t.id, dis: d?.id || null, cat: t.cat || 'rule', who: fill(u.who || t.who), text: fill(u.text), scene: fill(u.scene || u.text), heart: u.heart ? fill(u.heart) : '', opts: u.opts.map((o) => ({ ...o, fx: Object.keys(o.fx || {}).length ? o.fx : EMPTY_FX[o.dao] || { d: 1 }, label: fill(o.label), res: fill(o.res) })) });
-    const ch = inst(t);
-    if (t.feng) ch.feng = t.feng;
-    if (t.due && t.esc) { ch.due = true; ch.esc = { ...inst(t.esc), id: t.id + '_esc', isEsc: true }; }
+    const ch = makeChore(s, meta, t, ros, rng);
     out.push(ch);
     recent.unshift(t.id);
     meta.choreSeen.push(t.id);
   }
+  // 回头帖：账上有一笔满了年份的，一季最多出一张
+  const bk = pickBack(s, meta, ok0.filter((t) => t.back && !(t.once && meta.choreOnce?.[t.id])), rng);
+  if (bk) {
+    out.splice(Math.min(out.length, pin >= 0 ? 1 : 0), 0, makeChore(s, meta, bk.t, ros, rng, bk.e));
+    if (out.length > n) out.pop();
+  }
   s.choreRecent = recent.slice(0, 48);
   return out;
+}
+// ---------- 人情账 ----------
+export const BOOK_MAX = 16; // 账上最多挂这么多笔
+export const BOOK_LIFE = 30; // 满这么多年没回来，自动了结
+export const NUO_DUE = 15; // 诺满这么多年没兑现，变成怨
+export const BACK_ODDS = 0.3; // 一季里有对得上的账，出回头帖的机会
+export const BOOK_KINDS = ['恩', '怨', '诺'];
+// 弟子做坏事的庶务（偷、打人、赌），{dis} 不抽六个有名的弟子，换成外门的无名弟子
+const BAD_DEED = /偷了|偷米|赌坊|打伤|打断了师弟|打了起来|私吞|挪用|贪墨|调戏/;
+const ANON = ['二柱', '阿福', '石头', '小七', '长生', '铁蛋', '狗剩', '六斤'];
+export const isBadDeed = (t) => (t.bad !== undefined ? !!t.bad : !!t.dis && BAD_DEED.test(`${t.text || ''}${t.scene || ''}`));
+const backSpec = (t) => (typeof t.back === 'string' ? { kind: t.back } : t.back || {});
+function backFits(t, e, now) {
+  const b = backSpec(t);
+  if (b.kind && b.kind !== e.kind) return false;
+  if (b.from && !(Array.isArray(b.from) ? b.from : [b.from]).includes(e.id)) return false;
+  const n = now - e.y;
+  return n >= (t.min ?? 3) && n <= (t.max ?? BOOK_LIFE);
+}
+function pickBack(s, meta, backs, rng) {
+  const book = meta.book || [];
+  if (!backs.length || !book.length || rng() >= BACK_ODDS) return null;
+  const now = absYear(s);
+  const pairs = [];
+  for (const t of backs) for (const e of book) if (backFits(t, e, now)) pairs.push({ t, e, w: backSpec(t).from ? 3 : 1 });
+  if (!pairs.length) return null;
+  return pick(pairs, rng, (p) => p.w);
+}
+// 记一笔
+function bookAdd(s, meta, e) {
+  const book = (meta.book ||= []);
+  book.push({ ...e, y: absYear(s), g: s.gen });
+  while (book.length > BOOK_MAX) book.shift();
+}
+// 一件庶务：填好人名，接上人情账
+function makeChore(s, meta, t, ros, rng, backOf = null) {
+  const bad = isBadDeed(t);
+  const d0 = t.dis ? ros[Math.floor(rng() * ros.length)] : null;
+  const d = bad && d0 ? { id: null, name: '外门弟子' + ANON[Math.floor(rng() * ANON.length)] } : d0;
+  const name = FOLK_PICK(rng);
+  const now = absYear(s);
+  const src = JSON.stringify(t);
+  const fill0 = (x) => String(x || '').replaceAll('{dis}', d?.name || '').replaceAll('{name}', name);
+  // 这件事是冲着谁的：{dis} 那个弟子、{name} 那个人，否则就是递帖的人
+  const markWho = backOf ? backOf.who : t.of ? fill0(t.of) : /\{dis\}/.test(src) ? d?.name || '' : /\{name\}/.test(src) ? name : short(t.who);
+  const fill = (x) => {
+    let y = fill0(x);
+    if (backOf) y = y.replaceAll('{who}', backOf.who).replaceAll('{ago}', cnNum(Math.max(1, now - backOf.y))).replaceAll('{label}', backOf.label).replaceAll('{by}', byWord(backOf.g, s.gen, backOf.by));
+    return y.includes('{prev') ? fillPrev(meta, y) : y;
+  };
+  const inst = (u) => ({ id: t.id, dis: d?.id || null, cat: t.cat || 'rule', who: fill(u.who || t.who), text: fill(u.text), scene: fill(u.scene || u.text), heart: u.heart ? fill(u.heart) : '',
+    opts: u.opts.map((o) => ({ ...o, fx: { ...(Object.keys(o.fx || {}).length ? o.fx : EMPTY_FX[o.dao] || { d: 1 }) }, label: fill(o.label), res: fill(o.res), ...(o.of ? { of: fill(o.of) } : {}) })) });
+  const ch = inst(t);
+  ch.markWho = markWho;
+  if (t.feng) ch.feng = t.feng;
+  if (t.once) ch.once = true;
+  if (t.due && t.esc) { ch.due = true; ch.esc = { ...inst(t.esc), id: t.id + '_esc', isEsc: true, markWho }; }
+  if (backOf) {
+    // 回头帖：把那一笔销掉，卡上写缘起
+    meta.book = (meta.book || []).filter((e) => e !== backOf && !(e.y === backOf.y && e.id === backOf.id && e.who === backOf.who && e.kind === backOf.kind));
+    ch.back = backOf.kind;
+    ch.backOf = backOf;
+    ch.origin = { years: Math.max(1, now - backOf.y), label: backOf.label, by: byWord(backOf.g, s.gen, backOf.by), kind: 'back' };
+    s.lastBig = now;
+    return ch;
+  }
+  // 顺带一句：这人账上还挂着一笔，正文前面提一句，数值微调。不销账；同一笔三年内只提一回
+  const e = markWho && (meta.book || []).find((x) => x.who === markWho && now - (x.aside ?? -99) >= 3);
+  if (e && !s.asideAt?.[`${s.turn}.${s.season}`]) {
+    const ago = cnNum(Math.max(1, now - e.y));
+    const by = byWord(e.g, s.gen, e.by);
+    const line = e.kind === '恩' ? `${ago}年前${by}帮过${e.who}一回。` : e.kind === '怨' ? `${e.who}跟青崖还有旧怨：${ago}年前${by}批了“${e.label}”。` : `${ago}年前${by}答应过${e.who}的事，还没办。`;
+    ch.scene = line + ch.scene;
+    ch.aside = { kind: e.kind, line };
+    for (const o of ch.opts) {
+      if (e.kind === '恩' && o.dao === 'ren') o.fx.m = (o.fx.m || 0) + 1;
+      if (e.kind === '怨') o.fx.l = (o.fx.l || 0) - 1;
+    }
+    e.aside = now;
+    (s.asideAt ||= {})[`${s.turn}.${s.season}`] = true;
+  }
+  return ch;
+}
+// 年末：满三十年的了结，诺拖久了变成怨
+function settleBook(s, meta, log) {
+  const now = absYear(s);
+  const keep = [];
+  for (const e of meta.book || []) {
+    if (now - e.y >= BOOK_LIFE) { chron(s, meta, `${e.who}没等到${e.kind === '恩' ? '还这份情' : e.kind === '怨' ? '出这口气' : '那句话兑现'}，这一笔了了`); continue; }
+    if (e.kind === '诺' && now - e.y >= NUO_DUE) {
+      keep.push({ ...e, kind: '怨', label: e.label, was: '诺' });
+      log?.notes.push(`答应${e.who}的事拖了${cnNum(now - e.y)}年也没办，${e.who}记恨上了。`);
+      chron(s, meta, `答应${e.who}的事没办，诺成了怨`);
+      continue;
+    }
+    keep.push(e);
+  }
+  meta.book = keep;
+}
+// 山下人情：给名册看的，最多八笔（诺、怨在前，越久越前）
+export function bookList(s, meta, n = 8) {
+  const now = absYear(s);
+  const rank = { 诺: 0, 怨: 1, 恩: 2 };
+  return (meta?.book || []).slice().sort((a, b) => rank[a.kind] - rank[b.kind] || a.y - b.y).slice(0, n)
+    .map((e) => ({ who: e.who, kind: e.kind, years: now - e.y, label: e.label, by: byWord(e.g, s.gen, e.by), mine: e.g === s.gen, was: e.was || null }));
 }
 // 没写数值的批语，按脾气补一点小变化，免得交代里看着什么都没发生
 const EMPTY_FX = { jing: { l: 1 }, ren: { p: 1, l: -1 }, ying: { m: 1 }, yin: { d: 1, m: -1 } };
@@ -691,6 +956,17 @@ function runChore(s, ch, o, meta, heirs, mine = false) {
   if (ch.dis && o.aff) s.aff[ch.dis] = clamp((s.aff[ch.dis] || 0) + o.aff, -4, 4);
   if (ch.dis && o.tx && meta && heirs) teach(s, meta, heirs, ch.dis, o.tx, s.log?.notes || []);
   if (o.up && meta) buildUp(s, meta, o.up);
+  // 庶务的批语也能设记号、埋伏笔（和要事一样）
+  if (o.set || o.unset) setFlags(s, o, mine ? 'you' : 'steward');
+  if (o.seed && s.seeds) s.seeds[o.seed] = { at: absYear(s), label: o.label, gen: s.gen, who: short(ch.who), by: mine ? 'you' : 'steward' };
+  if (meta && ch.once) (meta.choreOnce ||= {})[ch.id.replace(/_esc$/, '')] = true;
+  // 人情账：写了 mark 的批语，亲批、执事批都记一笔
+  if (meta && o.mark && BOOK_KINDS.includes(o.mark)) bookAdd(s, meta, { who: o.of || ch.markWho || short(ch.who), kind: o.mark, id: ch.id.replace(/_esc$/, ''), label: o.label, by: mine ? 'you' : 'steward' });
+  if (meta && ch.backOf) {
+    meta.bookDone = (meta.bookDone || 0) + 1;
+    s.bookDone = (s.bookDone || 0) + 1;
+    chron(s, meta, `${ch.backOf.who}那笔${ch.backOf.kind}了结：${mine ? '你' : '执事'}批“${o.label}”`);
+  }
   return moved;
 }
 function buildUp(s, meta, k) {
@@ -792,6 +1068,12 @@ export function endSeason(s, cards, meta, heirs, rng = Math.random, opts = {}) {
   }
   for (const it of s.desk || []) bumpPow(s, it.done?.by === 'you' ? -0.4 : 0.3);
   const gain = deskGain(s, meta);
+  // 季末交代里的修为分解：本该修多少、亲批了几件扣了多少
+  {
+    const full = deskGain({ ...s, cost: 0 }, meta);
+    const mine = (s.desk || []).filter((it) => it.done?.by === 'you' && !it.done.pre).length;
+    s.xParts = { full, mine, lost: Math.max(0, full - gain), free: freeYear(s) && (s.cost || 0) > 0 };
+  }
   s.seasonX = apply(s, { x: gain }).x || 0;
   settleSeason(s, meta);
   s.phase = 'ledger';
@@ -872,7 +1154,7 @@ function delegate(s, c, rng, meta, heirs) {
   if (c.act) return { label: '今年没空', after: '执事替你回了：掌门今年抽不开身。', moved: {} };
   // 原来两句带记号的（故事链），执事只在这两句里挑，免得链子断掉
   const chain = ['left', 'right'].some((k) => c[k]?.set || c[k]?.unset);
-  const keys = (chain ? ['left', 'right'] : optKeys(c)).filter((k) => { const o = optOf(c, k); return o && !o.end && !o.trial && !o.retreat && !o.stewOut; });
+  const keys = (chain ? optKeys(c).filter((k) => k === 'left' || k === 'right' || optOf(c, k)?.like) : optKeys(c)).filter((k) => { const o = optOf(c, k); return o && !o.end && !o.trial && !o.retreat && !o.stewOut; });
   const order = STEWARD_ORDER[s.steward?.dao] || STEWARD_ORDER.jing;
   let side = null;
   for (const d of order) { side = keys.find((k) => optOf(c, k).dao === d); if (side) break; }
@@ -886,11 +1168,27 @@ function delegate(s, c, rng, meta, heirs) {
   // 执事办事，修为和道心都长不到你身上
   const { x: _x, d: _d, ...fx } = failed ? failFx(s, opt) : scaled(s, opt.fx);
   const moved = apply(s, fx);
-  for (const f of [].concat(opt.set || [])) { s.flags[f] = true; if (s.seeds && f.startsWith('c_')) s.seeds['@' + f] = { at: absYear(s) }; }
-  for (const f of [].concat(opt.unset || [])) delete s.flags[f];
+  setFlags(s, opt, 'steward');
+  notePick(s, meta, c, side, opt, 'steward');
   aftermath(s, c, opt, meta, heirs);
   addFeng(meta, opt.dao, 1);
   return { label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', failed, moved };
+}
+
+// 设记号，记下是哪一年、谁批的哪一句（“缘起”用）
+function setFlags(s, opt, by) {
+  for (const f of [].concat(opt.set || [])) {
+    s.flags[f] = true;
+    if (s.seeds && f.startsWith('c_')) s.seeds['@' + f] = { at: absYear(s) };
+    (s.why ||= {})[f] = { at: absYear(s), label: opt.label, gen: s.gen, by };
+  }
+  for (const f of [].concat(opt.unset || [])) delete s.flags[f];
+}
+// 每张要事你选了哪句：这一脉一直带着，后面的卡按这个分支（req.chose）
+const NO_PICK = ['ask', 'ny_build'];
+function notePick(s, meta, c, side, opt, by) {
+  if (!meta || c.trial !== undefined || NO_PICK.includes(c.id)) return;
+  (meta.picks ||= {})[c.id] = { k: side, ...(opt.like ? { like: opt.like } : {}), label: opt.label, y: absYear(s), g: s.gen, by };
 }
 
 // 讲道：弟子长修为
@@ -916,7 +1214,7 @@ function aftermath(s, c, opt, meta, heirs) {
     const d = meta.dis[id];
     if (!d) continue;
     const name = heirs?.[id]?.name || '';
-    if (f === 'dead') { d.dead = true; d.gone = true; s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `${name}死了`, label: '', w: 2.5 }); }
+    if (f === 'dead') { d.dead = true; d.gone = true; s.flags['c_' + id + '_dead'] = true; s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `${name}死了`, label: '', w: 2.5 }); }
     else if (f === 'gone') { d.gone = true; s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `${name}离开了青崖派`, label: '', w: 1.5 }); }
     else if (f === 'back' && !d.dead) { d.gone = false; s.aff[id] = Math.max(s.aff[id] || 0, 0); s.neglect[id] = 0; }
   }
@@ -938,8 +1236,8 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   const moved = apply(s, failed ? failFx(s, opt) : scaled(s, opt.fx));
   if (!failed && c.trial === undefined) stingy(s, opt, moved, true);
   for (const [who, n] of Object.entries(opt.aff || {})) s.aff[who] = clamp((s.aff[who] || 0) + n, -4, 4);
-  for (const f of [].concat(opt.set || [])) { s.flags[f] = true; if (s.seeds && f.startsWith('c_')) s.seeds['@' + f] = { at: absYear(s) }; }
-  for (const f of [].concat(opt.unset || [])) delete s.flags[f];
+  setFlags(s, opt, 'you');
+  notePick(s, meta, c, side, opt, 'you');
   if (opt.dao && s.dao && opt.dao in s.dao) s.dao[opt.dao] += DAO_W[opt.dao] || 1;
   if (c.id !== 'ask') addFeng(meta, opt.dao, 1.5);
   if (opt.stewXp && s.steward) s.steward.xp = Math.max(0, (s.steward.xp || 0) + opt.stewXp);
@@ -1057,6 +1355,7 @@ export function buyPill(s, meta) {
 }
 export function startTrial(s, prep, bonus = 0) {
   if (prep.pill) s.pills -= 1;
+  s.lastBig = absYear(s);
   s.trial = { step: 0, safe: 0, bonus, prep: { heart: prep.heart, pill: prep.pill, guard: prep.guard } };
   s.trialYear = true;
 }
@@ -1266,6 +1565,7 @@ export function endYear(s, meta, heirs, rng = Math.random) {
     meta.dis[d.id].age += 1;
     if (meta.dis[d.id].age >= REALMS[d.realm].life) {
       meta.dis[d.id].dead = meta.dis[d.id].gone = true;
+      s.flags['c_' + d.id + '_dead'] = true;
       log.notes.push(`${d.name}寿元尽了，${cn2(meta.dis[d.id].age)}岁，走得很安静。`);
       s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `送走了${d.name}`, label: '', w: 2 });
       continue;
@@ -1275,19 +1575,30 @@ export function endYear(s, meta, heirs, rng = Math.random) {
     if (s.neglect[d.id] >= 6) {
       s.neglect[d.id] = 0;
       s.aff[d.id] = (s.aff[d.id] || 0) - 1;
+      (s.tieDrop ||= {})[d.id] = { t: s.turn, n: 6 };
       if (s.aff[d.id] <= -3) { meta.dis[d.id].gone = true; log.notes.push(`${d.name}心寒了，留了封信，下山去了。`); }
       else log.notes.push(`你好些年没管${d.name}了，${d.name}跟你生分了些。`);
     }
   }
+  settleBook(s, meta, log);
   s.turn += 1;
   s.age += 1;
-  // 这一代的目标
+  // 这一代的目标（前任的遗命也在这里）
   for (const g of s.goals || []) {
-    if (!g.done && goalMet(s, meta, heirs, g)) {
+    if (g.done || g.failed) continue;
+    if (goalMet(s, meta, heirs, g)) {
       g.done = true;
       apply(s, { d: 4, m: 3 });
-      log.notes.push(`做成了一件事：${g.name}。`);
-      s.bio?.push({ t: s.turn, age: s.age, who: '', brief: g.name, label: '', w: 2, goal: true });
+      log.notes.push(g.will ? `师父的遗命，做到了：${g.name}。门里的老人都服了。` : `做成了一件事：${g.name}。`);
+      s.bio?.push({ t: s.turn, age: s.age, who: '', brief: g.will ? `做到了师父的遗命：${g.name}` : g.name, label: '', w: 2, goal: true });
+      if (g.will) chron(s, meta, `遗命“${g.name}”做到了`);
+    } else if (g.will && willBroken(s, meta, heirs, g)) {
+      g.failed = true;
+      const n = Math.max(2, Math.round(s.v.p * 0.06));
+      apply(s, { p: -n, d: -2 });
+      log.notes.push(`师父的遗命没守住：${g.name}。${cnNum(n)}个老弟子不服，下了山。`);
+      s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `违了师父的遗命（${g.name}）`, label: '', w: 2 });
+      chron(s, meta, `遗命“${g.name}”没守住`);
     }
   }
   log.after = snap(s);
@@ -1313,6 +1624,14 @@ export function goalOptions(s, meta, heirs) {
   return list;
 }
 function goalMet(s, meta, heirs, g) {
+  if (g.will) {
+    if (g.kind === 'keep') return s.turn >= g.years && s.v[g.key] >= g.target; // 守到年限那年还在线上就算做到
+    if (g.kind === 'book') return (s.bookDone || 0) >= g.target;
+    if (g.kind === 'flag') return !s.flags[g.key];
+    if (g.key === 'pupil') return roster(s, meta, heirs).some((d) => d.realm >= g.target);
+    if (g.key === 'bld') return bldSum(meta) >= g.target;
+    return (g.key === 'realm' ? s.realm : s.v[g.key]) >= g.target;
+  }
   if (g.id === 'realm') return s.realm >= g.target;
   if (g.id === 'p') return s.v.p >= g.target;
   if (g.id === 'l') return s.v.l >= g.target;
@@ -1320,42 +1639,151 @@ function goalMet(s, meta, heirs, g) {
   if (g.id === 'pupil') return roster(s, meta, heirs).some((d) => d.realm >= g.target);
   return false;
 }
+// 遗命没守住：要守的数掉下去了，或者到了年限还没做到
+function willBroken(s, meta, heirs, g) {
+  return s.turn >= g.years;
+}
+// 遗命：临终挑一句，变成下一代的目标。按局面生成三句
+export function willOptions(s, meta) {
+  const out = [];
+  const sect = meta.sect || { l: s.v.l, p: s.v.p, m: s.v.m };
+  const owed = (meta.book || []).filter((e) => e.kind !== '怨');
+  if (owed.length) { const n = Math.min(2, owed.length); out.push({ id: 'w_book', kind: 'book', key: 'book', target: n, years: 20, name: `还清${n === 2 ? '两' : '一'}笔山下的人情`, desc: `账上还挂着${owed.length === 2 ? '两' : cnNum(owed.length)}笔恩和诺。二十年内等人回来，了结${n === 2 ? '两' : '一'}笔` }); }
+  if (s.flags.loan) out.push({ id: 'w_loan', kind: 'flag', key: 'loan', target: 0, years: 15, name: '还清山下钱庄的债', desc: '十五年内还清' });
+  const p = Math.max(FALL_BELOW, Math.min(sect.p - 3, Math.floor(sect.p * 0.6 / 5) * 5));
+  if (sect.p >= FALL_BELOW + 5) out.push({ id: 'w_p', kind: 'keep', key: 'p', target: p, years: 15, name: `门里人数别掉到${cnNum(p)}以下`, desc: `十五年里守住。眼下约${cnNum(sect.p)}人` });
+  const m = Math.max(10, Math.min(sect.m - 5, Math.floor(sect.m * 0.6 / 5) * 5));
+  if (sect.m >= 20) out.push({ id: 'w_m', kind: 'keep', key: 'm', target: m, years: 15, name: `名声别跌到${cnNum(m)}以下`, desc: `十五年里守住。眼下${cnNum(sect.m)}` });
+  out.push({ id: 'w_pupil', kind: 'reach', key: 'pupil', target: 1, years: 40, name: '带出一个筑基的弟子', desc: '四十年内' });
+  const l = Math.ceil((sect.l + 40) / 10) * 10;
+  out.push({ id: 'w_l', kind: 'reach', key: 'l', target: l, years: 20, name: `库里攒到${l * 10}灵石`, desc: `二十年内。眼下${sect.l * 10}` });
+  return out.slice(0, 3).map((w) => ({ ...w, will: true }));
+}
 export function setGoals(s, goals) {
   s.goals = goals.map((g) => ({ ...g, done: false }));
   s.phase = 'year';
 }
 
 // ---------- 传位 ----------
-// 遗命：从名册里挑。前任器重的人更服众，道心更稳；再加一个外门弟子。
+// 遗命：名册上活着、在门里、没心寒到 -3 的弟子全列出；再加一个外门弟子。内门不到两人，外门补到三人。
+// 没进名单的写原因。返回的数组带 out（落选和原因）。
 export function candidates(s, meta, heirs, outer, rng = Math.random) {
-  if (s.over === 'san') return [];
-  const list = roster(s, meta, heirs).filter((d) => d.tie > -3).map((d) => {
+  if (s.over === 'san') return Object.assign([], { out: [] });
+  const ros = roster(s, meta, heirs);
+  const she = (id) => (['heng', 'song'].includes(id) ? '她' : '他');
+  const list = ros.filter((d) => d.tie > -3).map((d) => {
     const h = heirs[d.id];
-    return { id: d.id, dao: h.dao, name: d.name, title: d.title, desc: d.desc, age: d.age, realm: d.realm, x: d.x, fx: { ...h.fx, d: (h.fx.d || 0) + clamp(d.tie * 3, -9, 9) }, aff: d.tie };
+    const drop = s.tieDrop?.[d.id];
+    const why = drop && s.turn - drop.t <= 5 ? `这些年你没怎么带${she(d.id)}，生分了些` : '';
+    return { id: d.id, dao: h.dao, name: d.name, title: d.title, desc: d.desc, age: d.age, realm: d.realm, x: d.x, fx: { ...h.fx, d: (h.fx.d || 0) + clamp(d.tie * 3, -9, 9) }, aff: d.tie, why: whyHeir(d), drop: why };
   });
   // 当了多年执事、门里都听他的弟子，自然是接班人选
   const st = s.steward;
   for (const d of list) if (st && st.id === d.id && (st.pow || 0) >= 40) {
     d.stew = true;
     d.desc = `当了多年执事，门里都听${d.name}的。` + d.desc;
+    d.why = `当了多年执事，门里都听${d.name}的`;
     d.fx = { ...d.fx, p: (d.fx.p || 0) + 4, l: (d.fx.l || 0) + 6 };
   }
   list.sort((a, b) => (b.stew ? 1 : 0) - (a.stew ? 1 : 0) || b.aff - a.aff || b.realm - a.realm || b.x - a.x);
-  list.splice(3);
+  // 没进名单的：已故、下山、心寒、被逐
+  const out = [];
+  for (const [id, h] of Object.entries(heirs)) {
+    if (id === s.heir.id || (meta.served || []).includes(id)) continue;
+    if (h.need && !s.flags[h.need] && !meta.dis?.[id]) continue;
+    const d = meta.dis?.[id];
+    if (!d) { if (h.not && h.not.some((f) => s.flags[f])) out.push({ id, name: h.name, why: '已经成了亲，不再接门里的事' }); continue; }
+    if (d.dead) out.push({ id, name: h.name, why: '已故' });
+    else if (d.expelled) out.push({ id, name: h.name, why: '被逐出了门墙' });
+    else if (d.gone) out.push({ id, name: h.name, why: (s.aff[id] || 0) <= -3 ? '心寒了，下山去了' : '下山了' });
+    else if (h.not && h.not.some((f) => s.flags[f])) out.push({ id, name: h.name, why: '已经成了亲，不再接门里的事' });
+    else if ((s.aff[id] || 0) <= -3) out.push({ id, name: h.name, why: '心寒了，不肯接' });
+    else if (h.need && !s.flags[h.need]) out.push({ id, name: h.name, why: '已经不在门里了' });
+  }
+  // 外门弟子：至少一个；内门不到两人，补到三人。简介不和上一代外门候选重复
   const r = (n) => Math.floor(rng() * n);
-  const t = outer.traits[r(outer.traits.length)];
-  list.push({
-    id: 'o' + (meta.gens + 1),
-    name: outer.surnames[r(outer.surnames.length)] + outer.given[r(outer.given.length)],
-    title: '外门弟子',
-    desc: t.desc,
-    age: 22 + r(16),
-    realm: 0,
-    x: t.x || 20,
-    fx: t.fx,
-    aff: 0,
-  });
-  return list;
+  const usedDesc = new Set(meta.outerUsed || []);
+  let traits = outer.traits.filter((t) => !usedDesc.has(t.desc));
+  if (!traits.length) traits = outer.traits.slice();
+  const names = new Set(list.map((c) => c.name));
+  const inner = list.length;
+  const nOuter = inner >= 2 ? 1 : 3 - inner;
+  for (let k = 0; k < nOuter; k++) {
+    if (!traits.length) traits = outer.traits.slice();
+    const t = traits.splice(r(traits.length), 1)[0];
+    let name = '';
+    for (let tries = 0; tries < 20 && (!name || names.has(name)); tries++) name = outer.surnames[r(outer.surnames.length)] + outer.given[r(outer.given.length)];
+    names.add(name);
+    list.push({ id: 'o' + (meta.gens + 1) + (k ? '_' + k : ''), name, title: '外门弟子', desc: t.desc, age: 22 + r(16), realm: 0, x: t.x || 20, fx: t.fx, aff: 0, why: k === 0 && !inner ? OUTER_WHY[0] : t.x ? OUTER_WHY[3] : OUTER_WHY[1 + (k % 2)], outer: true });
+  }
+  return Object.assign(list, { out });
+}
+const OUTER_WHY = ['内门没人了，外门里挑出来的', '外门里人缘最好的一个，长老们推上来的', '管过几年外门的杂事，大家都认得', '外门里修为最扎实的一个'];
+// 为什么是他：一句话
+function whyHeir(d) {
+  if (d.tie >= 3) return '最信你，你也最信得过';
+  if (d.realm >= 1) return `已经${REALMS[d.realm].name}，修为门里最高的几个之一`;
+  if (d.tie >= 2) return '跟你亲近，弟子们也服';
+  if (d.x >= 60) return '修为扎实，只差一步筑基';
+  if (d.tie < 0) return '跟你有心结，可门里还有人服';
+  return '名册上的内门弟子';
+}
+
+// 换代要讲的话：开着的故事线（CARRY 里的记号），剧情组可以在 cards.js 里写 CARRY_SAY 覆盖
+export const CARRY_SAY0 = {
+  loan: '钱庄刘掌柜的借据还压在他柜子里，二百灵石，前任的手印',
+  refused_ty: '天衍宗使者磕缺口的那只茶盏还在，天衍宗也还记着那句“不必了”',
+  vassal: '天衍宗的收贡册子最后一页，盖着前任的印，每年三成',
+  ty_war: '和天衍宗打过一仗，后山埋着那年死的人，仇没了',
+  ty_won: '天衍宗在青崖山下吃过亏，面上客气，帖子从不写错字',
+  fox: '牌坊上那只狐狸每月还来讨一坛酒',
+  zu_alive: '老祖在后山洞府里还有一口气，续命草吊着',
+  search_zu: '寻老祖的弟子还在外头，信一年来一封',
+  lied_xueyi: '血衣客那年，青崖对正道盟说了谎，巡察使的名册上记着',
+  gave_xueyi: '血衣客是青崖交出去的，他的人还在找青崖算账',
+  kept_genius: '天衍宗出二百灵石要买的那个孩子，青崖没卖',
+  deeds: '老掌门床板底下那匣地契，还没人开过',
+  heng_wed: '阿蘅嫁到了镇上，教书先生家，逢年还捎东西上山',
+  shen_gone: '沈砚去守了后山，下山的路他不走',
+};
+// 讲某个弟子的那句，新掌门就是他本人时不显示
+const CARRY_WHO = { heng_wed: 'heng', shen_gone: 'shen' };
+// 交接过场：新掌门跪接掌门令，按前任怎么走的（W8 写）。{heir}{prev}{prevEnd}
+export const HANDOVER = {
+  old: '{prev}的灵位摆上去那天，香灰落了一桌。钱伯把掌门令放在{heir}手里，说令牌是热的，{prev}攥了一夜。{heir}跪着接了，起身时膝盖上沾着香灰，没拍。',
+  jie: '青崖顶上的焦土还冒着烟。掌门令是从焦土里扒出来的，绳子烧断了，{heir}拿自己的发带重新系上。跪接的时候，山顶的风把灰吹进了每个人的眼睛。',
+  mo: '禁地的门已经封了。掌门令是在门口找到的，{prev}走进去之前，把它端端正正放在台阶上。{heir}跪下去捡，看见台阶上还有{prev}的一个手印。',
+  up: '{prev}飞升那天照下来的光，把青石板晒得发烫。掌门令留在蒲团上，摸上去是温的。{heir}跪接的时候，满山的人都抬头看天，只有钱伯看着{heir}。',
+  'r-100': '长老会的桌上供着掌门令，五位长老一字排开。{heir}跪着接了，起身前先回头看了一眼后山，{prev}在那儿下棋。',
+  san: '山门外只剩几个没走的人。掌门令是在空了的祖师堂里找到的，压着一张字条，只写了“对不住”。{heir}把字条折好，揣进怀里，跪下去接了令。',
+};
+export const HANDOVER_ELSE = '{prev}{prevEnd}。掌门令交到{heir}手里的时候，祖师堂里没人说话。{heir}跪着接了，令牌比想的重。';
+export function handoverScene(meta, heirName) {
+  const t = HANDOVER[meta.lastEnd] || HANDOVER_ELSE;
+  return t.replaceAll('{heir}', heirName).replaceAll('{prevEnd}', PREV_END[meta.lastEnd] || '走了').replaceAll('{prev}', prevName(meta));
+}
+// 交接清单：人情账最要紧的三笔、还开着的故事线、执事、家底
+export function handoverInfo(meta, say = {}, heirId = null) {
+  const S = { ...CARRY_SAY0, ...say };
+  const rank = { 诺: 0, 怨: 1, 恩: 2 };
+  const now = meta.clock || 0;
+  const book = (meta.book || []).slice().sort((a, b) => rank[a.kind] - rank[b.kind] || a.y - b.y).slice(0, 3).map((e) => ({ who: e.who, kind: e.kind, years: now - e.y, label: e.label }));
+  const lines = Object.keys(meta.flags || {}).filter((f) => S[f] && CARRY_WHO[f] !== heirId).map((f) => S[f]);
+  return { book, lines, steward: meta.steward?.name || '', sect: meta.sect || null };
+}
+// 交接：选定继承人和遗命。落选的内门候选和新掌门从“有心结”起步
+export function handover(meta, i, willId = null) {
+  const P = meta.pending;
+  if (!P) return null;
+  const c = P.cands[i];
+  if (!c) return null;
+  const aff = {};
+  for (const x of P.cands) if (x !== c && !x.outer && !String(x.id).startsWith('o')) aff[x.id] = -1;
+  const will = (P.wills || []).find((w) => w.id === willId) || null;
+  const passed = P.cands.filter((x) => x !== c && !x.outer && !String(x.id).startsWith('o')).map((x) => x.id);
+  meta.next = { aff, will, passed };
+  meta.pending = null;
+  return c;
 }
 
 // 临终留给下一代的东西（每代留一样，攒着传下去）
@@ -1389,5 +1817,10 @@ export function close(s, meta, cands) {
   meta.relics = [...(s.relics || [])];
   meta.steward = { ...s.steward };
   meta.history[meta.history.length - 1].relics = [...meta.relics];
-  meta.pending = { end: s.over, cands };
+  // 去重复、缘起：这一脉带着
+  meta.lastAt = { ...(s.lastAt || {}) };
+  meta.why = Object.fromEntries(Object.entries(s.why || {}).filter(([f]) => meta.flags[f]));
+  meta.outerUsed = [...new Set([...(meta.outerUsed || []), ...(cands || []).filter((c) => c.outer).map((c) => c.desc)])].slice(-3);
+  const wills = meta.fallen ? [] : willOptions(s, meta);
+  meta.pending = { end: s.over, cands, out: cands?.out || [], wills, step: 0, pick: null, will: null };
 }

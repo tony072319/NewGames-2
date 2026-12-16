@@ -1,3 +1,38 @@
+# 最终字段（已实现）
+
+2026-12-16 系统策划实现。字段名和方案一致，没有改名；下面是写手要用的全部写法。
+
+**要事（cards.js / more / after）**
+- 第三四句 `like: 'left' | 'right'`：自己没写的 set/unset/seed/fate 从那句抄；执事代批时也会挑它。
+- `req.chose: { 卡id: ['left', 'm0'] }`：当年选了列表里的某句才出。选的那句写了 like，like 的那句也算。
+- `req.life: 15`：寿元剩不到（≤）15 年才出（后事线）。
+- `cool: 3`：冷却年数（默认 8 年；once、日常帖、劫卡、江湖大事不冷却）。讲某个弟子（npc/also/who 是弟子名）、没写 once 的卡，一代只出一回。
+- `again: { text, hook?, brief?, heart? }`：前任出过这张卡、这一代再出时换的正文。江湖大事整套出完后会换代重来一遍，也用 again。
+- `{prev}` 前任名字（第一代是“师父”），`{prevEnd}` 前任怎么走的（如“寿尽坐化”）。卡、庶务都能用。讲前任做过的事，要用 req.chose / req.has 证明。
+- after 的 `_card` 能改：brief heart hook text req once cause perReign cool again also weight urgent echo who。`_card.req` 整个替换。after 里的 m0/m1 可以只写补丁（如只写 like），合并后整句查。
+- 缘起标签自动出：伏笔（echo）、req.chose、req.has（批语设下的记号）出的卡都标“缘起：N 年前你/执事替你/师父批了……”。前任出过的卡标“旧事重提：师父那年批了……”。
+
+**庶务（chores*.js）**
+- 批语 `mark: '恩' | '怨' | '诺'`，`of: '人名'`（批语上或整张庶务上都行）。记账的人：of → {dis} → {name} → who。who 是地方（山门、伙房……）又没有 of/{dis}/{name}，check 报错。
+- 回头帖：庶务上写 `back: '恩'` 或 `back: { kind: '诺', from: '庶务id' }`，`min`/`max` 年（默认 3/30）。可用 `{who}{ago}{label}{by}`。回头帖放进 CHORES 数组就行，引擎按 back 自己分开。一季最多一张，出了就销账，点名 from 的优先。
+- 批语 `set`/`unset`/`seed` 和要事一样生效（set 给 req.has 用，seed 给 echo 用；seed 不设记号）。
+- 庶务 `once: true`：这一脉只出一回（被批过就不再出）。
+- `bad: true/false`：弟子做坏事的庶务（偷、打人、赌）。不写时引擎按字面猜；是坏事的，{dis} 换成无名外门弟子，不抽六个有名弟子。
+- 账：最多 16 笔；满 30 年没回来自动了结（门史记一句）；诺满 15 年没兑现变成怨（门史、年终各记一句）。玩家在名册“山下人情”里看得见。
+
+**引擎设的记号**
+- `passed_shen / passed_heng / passed_lu / passed_man / passed_xie / passed_song`：这一代接任时落选的内门候选，只在这一代有。写“陆青落选后”的卡用 `req: { has: ['passed_lu'], year: … }`。落选者和新掌门从“有心结”（-1）起步。
+
+- `c_<id>_dead`（c_heng_dead 等）：名册弟子死了（fate dead 或寿尽），引擎自动设，跨代带着。
+- 钱伯：`c_qian_dead` 时界面把“钱伯”换成“钱禄”；`c_qian_retired` 或 `c_qian_home` 时换成“周账房”。
+- 日常帖的 go 写在 m0/m1 上也生效（如 d1_close_poor）。
+- 写了 again 的卡，前任出过也不降权。
+- 交接页、跪接掌门令的文字（W8）已接进 engine.js 的 CARRY_SAY0、HANDOVER、HANDOVER_ELSE；cards.js 若导出 CARRY_SAY 会覆盖。阿蘅、沈砚那两句，新掌门是本人时不显示。
+
+**存档里的新东西**（给程序）：meta.book、meta.picks、meta.why、meta.lastAt、meta.worldGen、meta.outerUsed、meta.tips、meta.choreOnce、meta.will、meta.next、meta.pending.{out,wills,step,pick,will}；run.lastAt、run.why、run.lastBig、run.tieDrop、run.xParts。旧存档读进来都补默认值。
+
+---
+
 # 方案：记性、人情账、去重复、传位（系统部分）
 
 **类型**：新小系统 ×2（人情账、交接）+ 加法 ×2（第三四句记号、去重复）
