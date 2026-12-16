@@ -117,7 +117,8 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   function drawTop(before) {
     setArtSeason(run.season);
     const R = realm(run);
-    $('reign').textContent = `${genName(run.gen)}${run.heir.name ? ' ' + run.heir.name : ''} · 在位第${cn(year(run))}年`;
+    // 两行：上面是谁，下面是第几年；窄屏也不会把年份挤成省略号
+    $('reign').innerHTML = `<small class="rn">${esc(genName(run.gen))}${run.heir.name ? ' ' + esc(run.heir.name) : ''}</small><span class="ry">在位第${cn(year(run))}年</span>`;
     $('play').style.setProperty('--scene', `url(${SEASON_ART[run.season] || SEASON_ART[0]})`);
     $('ricon').src = REALM_ICON[run.realm] || REALM_ICON[0];
     const now = run.season;
@@ -229,7 +230,9 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   const willHtml = () => {
     const g = (run.goals || []).find((x) => x.will);
     if (!g) return '';
-    const st = g.done ? '做到了' : g.failed ? '没守住' : g.kind === 'keep' ? `守到第${cn(g.years)}年` : g.kind === 'flag' ? `${cn(g.years)}年内` : `第${cn(g.years)}年前`;
+    const left = g.years - run.turn;
+    const tail = left > 0 ? `还剩${cn(left)}年` : '今年到期';
+    const st = g.done ? '做到了' : g.failed ? '没守住' : g.kind === 'keep' ? `守到期满 · ${tail}` : tail;
     return `<p class="will-line"><b>师父遗命</b>${esc(g.name)}<span class="dim"> · ${st}</span></p>`;
   };
 
@@ -408,13 +411,15 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const trialLine = (o, k) => {
       const tp = run.trial.prep || {}, tb = run.trial.bonus || 0, i = run.trial.step;
       const p = (o.fail ? outcomes(run, k).odds : 1) * (o.safe ? stepOdds(run, tp, i, tb) : riskOdds(run, tp, i, tb));
-      const spend = (o.safe ? safeCost(run) : 0) - Math.min(0, scaled(run, o.fx || {}).l || 0);
-      const more = [spend > 0 ? `<span class="n">灵石−${spend * 10}</span>` : '', o.safe ? '' : `过关<span class="p">道心+${RISK_D}</span>`].filter(Boolean).join(' ');
+      // 引擎先扣批语本身的灵石，再按剩下的库存算稳路的钱，这里照同样顺序算
+      const l1 = Math.min(999, Math.max(0, run.v.l + (scaled(run, o.fx || {}).l || 0)));
+      const spend = run.v.l - l1 + (o.safe ? safeCost({ v: { l: l1 } }) : 0);
+      const more = [spend > 0 ? `<span class="n">灵石−${spend * 10}</span>` : spend < 0 ? `<span class="p">灵石+${-spend * 10}</span>` : '', o.safe ? '' : `过关<span class="p">道心+${RISK_D}</span>`].filter(Boolean).join(' ');
       return `${PCT(p).replace('大约', '')}${more ? ' · ' + more : ''}`;
     };
     const opt = (k) => {
       const o = optOf(c, k);
-      const tag = trial ? `<span class="risk">${o.safe ? '稳' : '险'}</span>` : isRisky(o) ? '<span class="risk">险</span>' : '';
+      const tag = trial ? `<span class="risk">${o.safe ? '稳' : '险'}</span>` : o.end && o.end !== 'up' ? '<span class="risk">绝路</span>' : isRisky(o) ? '<span class="risk">险</span>' : '';
       const fx = trial ? `<span class="fx">${trialLine(o, k)}</span>` : run.revealed ? `<span class="fx">${senseHtml(k)}</span>` : '';
       return `<button id="opt-${k}" class="opt" data-act="opt" data-side="${k}"><span class="lab">${esc(T(o.label))}${tag}</span>${fx}</button>`;
     };
