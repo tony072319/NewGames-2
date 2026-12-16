@@ -3,6 +3,7 @@
 //   kind：'card' 要事正文 | 'after' 后果 | 'chore' 庶务 | 'book' 门史/列传 | 'letter' 书信 | 'plain' 只转义加粗
 //   opts.seen：Set，跨几段共用“已加粗过的名字”（连场几页用同一个，名字只在第一次出现时加粗）
 //   opts.fade：true 时每句带淡入（后果默认开；外层加 .ts-all 立刻全出）
+//   opts.tail：false 时后果不拆末句（分页后果的前几页）
 // 做的事：引号对白另起一行（“钱伯说：”这种说话人一起放那行）；人名、地名、门派、宝物第一次出现加粗；
 // 后果的最后一句单独成段（.ts-tail）。原文不改。
 // 名单：从 cards.js / content.js / chores.js 的 who、接班人、外门弟子名、山下百姓名里自动收，
@@ -126,7 +127,8 @@ function lines(p) {
     if (e < 0) { nar += p.slice(i); break; }
     const body = p.slice(q + 1, e);
     const before = p.slice(i, q);
-    const colon = /[：:]\s*$/.test(before);
+    // 冒号，或“又说，”“笑道，”这种：引号里是这人说的话
+    const colon = /[：:]\s*$/.test(before) || /(说|道|问|答|笑|喊|叫|骂|嘱咐|念叨|吩咐)[，,]?\s*$/.test(nar + before);
     const atStart = !before.trim() ? (!nar.trim() || BOUND.test(nar.trim().slice(-1))) : BOUND.test(before.trim().slice(-1));
     const say = colon || (atStart && body.length >= 2 && /[。！？!?…，、—～~]$/.test(body));
     if (!say) { nar += p.slice(i, e + 1); i = e + 1; continue; }
@@ -174,9 +176,10 @@ export function typeset(text, kind = 'card', opts = {}) {
   const raw = String(text ?? '').replace(/\r/g, '').trim();
   if (kind === 'plain') return mark(raw, seen);
   const paras = raw.split(/\n+/).map((p) => p.trim()).filter(Boolean);
-  const blocks = paras.map(lines);
+  // 书信、门史列传不拆对白：引的话照原样留在句子里
+  const blocks = paras.map((p) => (kind === 'letter' || kind === 'book' ? [{ say: false, text: p }] : lines(p)));
   // 后果：最后一句单独成段
-  if (kind === 'after') {
+  if (kind === 'after' && opts.tail !== false) {
     const last = blocks[blocks.length - 1];
     const tl = last && last[last.length - 1];
     const many = blocks.length > 1 || (last && last.length > 1);

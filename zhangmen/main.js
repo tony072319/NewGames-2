@@ -13,6 +13,7 @@ import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
 import * as CARDS_MOD from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 import { audio } from './audio.js';
+import { typeset } from './typeset.js';
 import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VAL_ICON, REALM_ICON, endArt, art, SEASON_ICON, DAO_ICON, ACT_ICON, BLD_ICON, growthArt } from './art.js';
 
 {
@@ -75,8 +76,15 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   // 正文、后果、闲笔、回响、列传、书信：统一从这里出。进来的是原文（没转义），出去的是 HTML。
   // kind：text 要事正文 · after 后果 · chore 庶务 · xianbi 闲笔 · later 回响 · zhuan 列传 · letter 书信 · heart 神识
-  // 交互策划的 typeset.js（加粗、对白分行）以后接在这里；现在只是转义原样输出。
-  const rich = (t, kind = 'text') => esc(T(t));
+  // 排版交给 typeset.js：转义、名字第一次出现加粗、对白另起一行、后果末句单独成段、后果逐句淡入。
+  // 块级的（text/after/chore/later/zhuan/letter 正文）出来是 <div class="ts">，外面不能再套 <p>；行内的（xianbi/heart/抬头落款）只转义加粗。
+  // seen：同一个 Set 传给几页，名字只在第一次出现时加粗。
+  const TS_KIND = { text: 'card', after: 'after', chore: 'chore', later: 'book', zhuan: 'book', letter: 'plain', body: 'letter', xianbi: 'plain', heart: 'plain' };
+  const rich = (t, kind = 'text', seen, more = {}) => typeset(T(t), TS_KIND[kind] || 'card', { seen, ...more });
+  // 前几页已经加粗过的名字，这一页不再加粗
+  // 列传分三段排：开头（谁、几岁接任）、生平几件大事、结尾（怎么走的、传给谁）
+  const zhuanParas = (z) => [z.open, (z.mid || []).join(''), zhuanText({ ...z, open: '', mid: [] })].filter(Boolean).join('\n');
+  const seenUpTo = (list, i, kind) => { const seen = new Set(); for (let k = 0; k < i; k++) rich(list[k], kind, seen); return seen; };
   const fxHtml = (fx) => Object.entries(fx || {}).filter(([k, v]) => v && NAME[k] && SHOW(k, v) !== 0).map(([k, v]) =>
     `<span class="${v > 0 ? 'p' : 'n'}">${NAME[k]}${v > 0 ? '+' : '−'}${Math.abs(k === 'x' ? Math.max(1, Math.round(Math.abs(v))) : SHOW(k, v))}</span>`).join(' ');
   const word = (k, v) => (k === 'm' ? fameWord(v) : k === 'd' ? heartWord(v) : '');
@@ -137,7 +145,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     $('xrate').textContent = run.x >= 100 ? '圆满' : `至多${perYearTxt('x', X.perYear)}${X.years ? ` · 约${cn(X.years)}年满` : ''}`;
     $('xbox').title = statTip('x', info.x);
     const left = R.life - run.age;
-    $('fore').textContent = founderLocked(run) && run.x >= 100 ? `修为到顶。开山一代不得飞升，寿元还剩${cn(left)}年` : run.x >= 100 ? `修为圆满。寿元还剩${cn(left)}年` : left <= 10 ? `寿元只剩${cn(left)}年了` : '';
+    $('fore').textContent = founderLocked(run) && run.x >= 100 ? `修为到顶。这一代不得飞升，寿元还剩${cn(left)}年` : run.x >= 100 ? `修为圆满。寿元还剩${cn(left)}年` : left <= 10 ? `寿元只剩${cn(left)}年了` : '';
     $('fore').classList.toggle('late', left <= 10);
     $('vals').innerHTML = METERS.map(({ key: k, name }) => {
       const v = run.v[k];
@@ -157,8 +165,22 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     $('foot').innerHTML = foot;
     $('view').scrollTop = 0;
   }
+  // 帖子一屏放不下（字多、底下压着三四句批语）：收起配图，让正文不用翻就读完
+  const fitCard = (card) => {
+    if (!card || card.classList.contains('result') || !card.querySelector('.ill')) return;
+    const v = $('view'), cs = getComputedStyle(v), kids = [...v.children];
+    const excess = () => kids.reduce((a, k) => a + k.offsetHeight, 0) + (parseFloat(cs.rowGap) || 0) * (kids.length - 1) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) - v.clientHeight;
+    // 差一点：配图压矮；差得多：收起配图；还放不下，字再小一号
+    const ex = excess();
+    if (ex <= 1) return;
+    const ill = card.querySelector('.ill');
+    if (ill.offsetHeight - ex >= 40) { ill.style.height = `${ill.offsetHeight - Math.ceil(ex)}px`; return; }
+    card.classList.add('tight');
+    if (excess() > 1) card.classList.add('tight2');
+  };
   const enter = () => {
     const card = $('card');
+    fitCard(card);
     if (card) requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove('enter')));
   };
 
@@ -299,7 +321,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
         <p class="who" id="who"><span class="tg">${CAT[ch.cat] || '庶务'}</span>${esc(T(ch.who))}</p>
         ${ch.origin ? `<span class="cause">缘起：${agoTxt(ch.origin.years)}，${esc(ch.origin.by)}批了“${esc(T(ch.origin.label))}”</span>` : ''}
         <p class="gist">${esc(T(ch.text))}</p>
-        <p class="text">${rich(ch.scene || ch.text, 'chore')}</p>
+        <div class="text">${rich(ch.scene || ch.text, 'chore')}</div>
         ${run.revealed && ch.heart ? `<p class="heart">神识一扫：${esc(T(ch.heart))}</p>` : ''}
         <p class="pi" id="pi"></p>
         <span class="stamp" id="stamp" aria-hidden="true"><b>青崖</b><b>掌门</b></span>
@@ -363,7 +385,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     }).join('') : '<p class="note">过完第一年，门史上就有字了。</p>';
     const bsum = Object.keys(BLD).reduce((a, k) => a + bldLv(meta, k), 0);
     const zs = (meta.zhuan || []).slice().reverse().filter((z) => zhuanText(z));
-    const zHtml = zs.length ? `<p class="yb-h">历代列传</p>${zs.map((z, i) => `<details class="zhuan-d"${i === 0 ? ' open' : ''}><summary>第${cn(z.g)}代 · ${esc(T(z.name))}${ENDINGS[z.end]?.title ? ` · ${esc(ENDINGS[z.end].title)}` : ''}</summary><p class="zt">${rich(zhuanText(z), 'zhuan')}</p></details>`).join('')}` : '';
+    const zHtml = zs.length ? `<p class="yb-h">历代列传</p>${zs.map((z, i) => `<details class="zhuan-d"${i === 0 ? ' open' : ''}><summary>第${cn(z.g)}代 · ${esc(T(z.name))}${ENDINGS[z.end]?.title ? ` · ${esc(ENDINGS[z.end].title)}` : ''}</summary><div class="zt">${rich(zhuanParas(z), 'zhuan')}</div></details>`).join('')}` : '';
     $('c-body').innerHTML = `<img class="growth" src="${growthArt(run?.v?.p ?? 30, bsum)}" alt=""><p class="yb-h">门风</p>${fengHtml}<p class="yb-h">门里的屋子</p>${bHtml}${zHtml}<img class="chron-art" src="${art('legacy-5')}" alt=""><p class="yb-h">编年</p>${cHtml}`;
     $('chron').hidden = false;
     $('c-close').focus({ preventScroll: true });
@@ -421,7 +443,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const pages = cardPages(c);
     const pg = trial ? pages.length - 1 : Math.min(run.pg || 0, pages.length - 1);
     const lastPg = pg >= pages.length - 1;
-    const body = `<p class="text">${rich(pages[pg], 'text')}</p>`;
+    const body = `<div class="text">${rich(pages[pg], c.letter ? 'body' : 'text', seenUpTo(pages, pg, c.letter ? 'body' : 'text'))}</div>`;
     const top = trial
       ? `<p class="sub2">渡劫 · 第${cn(c.trial + 1)}道劫（已过${cn(run.trial.safe)}道，过两道就成）${['', run.trial.prep?.pill ? ' · 你服下了破境丹' : ' · 身上没有破境丹', run.trial.prep?.guard ? ' · 有弟子护法' : ''][c.trial] || ''}</p>`
       : `<p class="sub2">${SEASONS[run.season]} · ${c.world ? '江湖大事' : '要事'}</p>`;
@@ -497,18 +519,20 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const verdict = last.failed ? '败' : last.risky || (last.trial && last.rolled) ? '成' : '';
     const t = last.taught;
     const pre = [last.text, ...(Array.isArray(last.pages) ? last.pages : [])].filter(Boolean);
-    const orig = last.text ? `<div class="orig" hidden>${pre.map((x) => `<p class="text">${rich(x, 'text')}</p>`).join('')}</div>` : '';
+    const orig = last.text ? `<div class="orig" hidden>${(() => { const seen = new Set(); return pre.map((x) => `<div class="text">${rich(x, 'text', seen)}</div>`).join(''); })()}</div>` : '';
     const ap = pagesOf(last.after || '这件事就这么定了。');
     const i = Math.min(page, ap.length - 1);
     const end = i >= ap.length - 1;
     const mood = moodOf(last.moved, last.failed);
+    const txt = rich(ap[i], 'after', seenUpTo(ap, i, 'after'), { tail: end }); // 末句单独成段只在最后一页
+    const nTs = (txt.match(/ts-s/g) || []).length; // 逐句淡入几句：数值变化等字出完再出
     return `<article class="card result enter${last.failed ? ' failed' : ''}${last.trial ? ' trial' : ''}" id="card">
         ${illHtml(last.pic, faceOf(T(last.who), mood), true)}
         <p class="who" data-verdict="${verdict}">${esc(T(last.who))}${orig ? '<button class="flip" data-act="flip" aria-label="翻回去看前情">前情 ↺</button>' : ''}</p>${orig}
         <p class="pi">${esc(T(last.label))}</p>
-        <p class="text">${rich(ap[i], last.chore ? 'chore' : 'after')}</p>
+        <div class="text">${txt}</div>
         ${pageDots(i, ap.length)}
-        ${end ? `<p class="moved">${fxHtml(last.moved)}${t ? ` <span class="p">${esc(t.name)}修为 ${Math.floor(t.x0)} → ${Math.floor(t.x1)}</span>` : ''}</p>
+        ${end ? `<p class="moved" style="--d:${Math.min(6, nTs * 0.6 + 0.2).toFixed(1)}s">${fxHtml(last.moved)}${t ? ` <span class="p">${esc(t.name)}修为 ${Math.floor(t.x0)} → ${Math.floor(t.x1)}</span>` : ''}</p>
         ${extra}` : ''}
       </article>`;
   }
@@ -561,7 +585,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     let tail = '';
     if (winter && L) {
       const lines = [`${L.why?.l || ''}${L.why?.p ? '，' + L.why.p : ''}。`, ...L.notes];
-      const later = (L.later || []).map((t) => `<p class="later">${rich(t, 'later')}</p>`).join('');
+      const later = (L.later || []).map((t) => `<div class="later">${rich(t, 'later')}</div>`).join('');
       tail = `<div class="year-back"><p class="yb-h">在位第${cn(year(run) - 1)}年 · 年终</p>${later}${lines.map((t) => `<p>${esc(T(t))}</p>`).join('')}
         <p class="trio small">${deltaRow(L.before, L.after || run.seasonBefore)}</p></div>`;
     }
@@ -597,7 +621,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
         ${R.years < R.want ? li(run.over === 'old' ? `本想闭关${cn(R.want)}年。到第${cn(R.years)}年，寿元尽了，石室的门再没打开。` : `本想闭关${cn(R.want)}年，没到日子就出来了。`) : ''}
         ${li(`${stew()}替你批了 ${R.count} 件事。`)}
         <p class="trio small">${deltaRow(R.before, R.after)}</p>
-        ${(R.later || []).map((t) => `<p class="later">${rich(t, 'later')}</p>`).join('')}
+        ${(R.later || []).map((t) => `<div class="later">${rich(t, 'later')}</div>`).join('')}
         ${keyNotes(R.notes).map(li).join('')}
         ${R.kept.length ? li(`压着${cn(R.kept.length)}件要事，等你出关再批。`) : ''}
         ${R.trial ? outPrep() : ''}
@@ -741,6 +765,9 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   }
   $('play').addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
+    // 后果逐句淡入：点一下帖子，剩下的字一下全出来
+    const card = e.target.closest('#card');
+    if (card && !b) card.classList.add('ts-all');
     if (b && !b.disabled) act(b);
   });
 
@@ -774,7 +801,8 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const z = zhuanOf(g);
     const t = zhuanText(z);
     if (!t) return '';
-    return `<div class="done zhuan"><span class="tag"><img class="mi" src="${art('base-7')}" alt="">列传</span><p class="zt">${rich(t, 'zhuan')}</p></div>`;
+    const tp = zhuanParas(z);
+    return `<div class="done zhuan"><span class="tag"><img class="mi" src="${art('base-7')}" alt="">列传</span><div class="zt">${rich(tp, 'zhuan')}</div></div>`;
   }
 
   // 换代分几屏：0 结局与生平 → 1 你走后 → 2 留一样东西 → 3 传位 → 4 确认 → 5 遗命与交接 → 接掌门令

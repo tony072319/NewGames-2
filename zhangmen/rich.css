@@ -1,7 +1,7 @@
 /* 剧情丰富这一轮（程序）：闲笔、分页、书信、回响、列传。排版（加粗、对白分行）归交互策划的 style.css / typeset.js，这里不管。 */
 
 /* 闲笔：案头顶上一句山门小景 */
-.xianbi { margin: 0 0 10px; padding: 0 4px; font: italic 15px/1.7 var(--f-say); color: var(--dim); text-align: center; }
+.xianbi { margin: 0 0 10px; padding: 0 4px; font: 15px/1.7 var(--f-say); color: var(--light); text-align: center; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 8px rgba(0, 0, 0, .6); }
 
 /* 分页：几个小点，当前页亮 */
 .pgdots { display: flex; justify-content: center; gap: 6px; margin: 12px 0 0; }

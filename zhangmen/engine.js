@@ -161,7 +161,7 @@ export const SHOUZHA_X = 1.06; // 手札：修炼（原1.1）
 // 开山一代不得飞升（作者 2026-12-16 定，硬规则）：第一代掌门最多修到元婴，修为满了也没有飞升劫可渡
 export const FOUNDER_NO_ASCEND = true;
 export const founderLocked = (s) => FOUNDER_NO_ASCEND && s?.gen === 1 && s.realm === REALMS.length - 1;
-export const FOUNDER_NOTE = '青崖立派才一代，山门的地脉还浅，祖师堂里只供着你自己的名字。根基未稳，接不住天上那道劫——开山这一代，元婴便是头了，飞升要留给后人。';
+export const FOUNDER_NOTE = '青崖还是个小门派，山门的地脉还浅，祖师堂里只供着两三块牌位。根基未稳，接不住天上那道劫——你这一代，元婴便是头了，飞升要留给后人。';
 export const HURT_YEARS = [10, 20]; // 渡劫重伤折寿：同一境界第一次、第二次（作者 2026-12-16：再败不死，伤得更重）
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -335,7 +335,7 @@ const fillVars = (t, V) => String(t || '').replace(/\{(\w+)\}/g, (m, k) => (k in
 function buildZhuan(s, meta, prev, prevEnd) {
   const Z = ZHUAN || {};
   const founder = s.gen === 1 && !s.heir.name;
-  const name = s.heir.name || (founder ? '开山祖师' : `第${cnNum(s.gen)}代掌门`);
+  const name = s.heir.name || `第${cnNum(s.gen)}代掌门`;
   // {age}{years}{p} 用阿拉伯数字，{m} 是名声词（写手 2026-12-16 定）
   const V = { name, age: String(s.age0 ?? s.age - s.turn), years: String(s.turn), prev, prevEnd, p: String(meta.sect?.p ?? s.v.p), m: fameWord(s.v.m), realm: REALMS[s.realm].name };
   const n0 = s.gen * 7 + s.turn;

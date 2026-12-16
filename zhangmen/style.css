@@ -361,12 +361,11 @@ button.tie:hover, button.tie:focus-visible { outline: 2px solid var(--gold); out
 .ts-fade.ts-all .ts-s, .ts-all .ts-fade .ts-s { animation: none; opacity: 1; }
 @keyframes tsIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ts-fade .ts-s { animation: none; } }
-/* 深色底上（庶务列表、门史）名字用月色 */
-.chore .ts b.nm, .chron .ts b.nm, .ts-book b.nm, .lines .ts b.nm { color: var(--moon); }
-.chore .ts .ts-lead, .chron .ts .ts-lead { color: var(--dim); }
-.chore .ts .ts-say, .chron .ts .ts-say { border-left-color: rgba(226, 189, 106, .35); }
-.chore .ts .ts-tail, .chron .ts .ts-tail { color: var(--paper); }
-.chron .ts, .ts-book { font: 15px/1.75 var(--f-say); }
+/* 门史、列传、回响：书卷体，名字只加粗、颜色跟着正文走（纸底、深底都看得清） */
+.ts-book { font: 15px/1.8 var(--f-say); }
+.ts-book b.nm { color: inherit; }
+/* 深色底上（结局页）名字用月色 */
+#end .ts b.nm { color: var(--moon); }
 /* 后果页：数值变化挪到最底下一行小字 */
 .card.result { display: flex; flex-direction: column; }
 .card.result > .moved { order: 10; margin: 14px 0 0; padding-top: 6px; border-top: 1px dashed var(--paper-edge); font: 13px/1.5 var(--f-body); color: var(--ink-soft); }
@@ -375,3 +374,18 @@ button.tie:hover, button.tie:focus-visible { outline: 2px solid var(--gold); out
 /* 三四句批语时按钮矮一点，给正文让地方 */
 #app .opts.many { gap: 6px; }
 #app .opts.many .opt { min-height: 40px; padding-top: 4px; padding-bottom: 4px; }
+/* 后果页：数值变化等字出完再淡入；点一下帖子（.ts-all）立刻出 */
+.card.result > .moved { animation: tsIn .5s ease both; animation-delay: var(--d, 0s); }
+.card.ts-all > .moved { animation: none; }
+@media (prefers-reduced-motion: reduce) { .card.result > .moved { animation: none; } }
+/* 列传、回响：书卷体，段间空一点 */
+.zt .ts p + p, .later .ts p + p { margin-top: .5em; }
+.zt .ts-p { text-indent: 2em; }
+/* 字多、批语多的那一页：配图收起，正文一屏读完（main.js 给 .card 加 .tight） */
+#app .card.tight .ill { display: none; }
+#app .card.tight { padding-top: 14px; }
+#app .card.tight2 .text, #app .card.tight2 .ts { font-size: 16px; line-height: 1.7; }
+#app .card.tight2 .ts p + p { margin-top: .4em; }
+#app .card.tight2 .who { margin-bottom: 6px; padding-bottom: 4px; }
+#app .card.tight2 .letter .l-from { margin-top: 4px; }
+.card .ts.ts-book, #end .ts.ts-book { font-size: 15px; line-height: 1.8; }
