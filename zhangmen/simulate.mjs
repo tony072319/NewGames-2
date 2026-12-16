@@ -149,6 +149,7 @@ for (const [name, P] of Object.entries(players)) {
   const seen = {};
   let ups = 0, falls = 0, fall2 = 0, upGen1 = 0, gen1 = 0, lines = 0, reigns = 0, mineN = 0, stewN = 0, seasons = 0, retreatY = 0, retreats = 0, echoes = 0, worlds = 0, stories = 0;
   const daos = {};
+  const fallGen = [], upGen = Array(LINE).fill(0), reignGen = Array(LINE).fill(0); let lineUp = 0, lineUpFlag = false;
   const lAt = {}; let trials = 0, trialPill = 0;
   // 本轮新加的统计
   const T = { backs: 0, years: 0, bookOld: 0, coolHit: 0, normal: 0, ov: 0, ovN: 0, ovOld: 0, candLow: 0, candN: 0, outMiss: 0, tieBad: 0, origin: 0, firstBig: [], gaps: 0, gapN: 0, worldFirst: [], willDone: 0, willFail: 0, willN: 0, sense10: [], x1: [], gen2world: 0, gen2: 0 };
@@ -158,6 +159,7 @@ for (const [name, P] of Object.entries(players)) {
     const meta = newMeta();
     let s = newReign(undefined, meta);
     const genSeen = [];
+    lineUpFlag = false;
     for (let g = 0; g < LINE; g++) {
       startYear(s, CARDS, meta, HEIRS, rng);
       const shownAt = {};
@@ -224,7 +226,8 @@ for (const [name, P] of Object.entries(players)) {
       years.push(s.turn); (globalThis.PEND ||= []).push(s.v.p);
       deaths[s.over] = (deaths[s.over] || 0) + 1;
       realms[s.realm]++;
-      if (s.over === 'up') ups++;
+      if (s.over === 'up') { ups++; upGen[g]++; lineUpFlag = true; }
+      reignGen[g]++;
       if (g === 0) { gen1++; if (s.over === 'up') upGen1++; }
       genSeen[g] = mineSeen;
       T.years += s.turn;
@@ -240,13 +243,16 @@ for (const [name, P] of Object.entries(players)) {
         if (cands.length < 2) T.candLow++;
         for (const id of Object.keys(HEIRS)) if (meta.dis[id] && id !== s.heir.id && !meta.served.includes(id) && !cands.some((c) => c.id === id) && !cands.out.some((o) => o.id === id)) T.outMiss++;
       }
-      close(s, meta, cands);
+      if (process.env.DUMPEND) (globalThis.ENDS ||= []).push({ g, p: s.v.p, l: s.v.l, m: s.v.m, d: s.v.d, realm: s.realm, over: s.over, turn: s.turn, age: s.age });
+      close(s, meta, cands, rng);
       { const rc = relicChoices(meta); if (rc.length) leaveRelic(meta, rc[Math.floor(rng() * rc.length)]); }
-      if (meta.fallen) { falls++; if (g < 2) fall2++; break; }
+      if (meta.fallen) { falls++; if (g < 2) fall2++; fallGen.push(g + 1); break; }
+      if (g === LINE - 1) fallGen.push(LINE + 1);
       const wills = meta.pending.wills || [];
       const heir = handover(meta, 0, wills.length && !process.env.NOWILL ? wills[Math.floor(rng() * wills.length)].id : null);
       s = newReign(heir, meta, rng);
     }
+    if (lineUpFlag) lineUp++;
   }
   const n = years.length;
   years.sort((a, b) => a - b);
@@ -254,6 +260,13 @@ for (const [name, P] of Object.entries(players)) {
   const pct = (v) => ((v / n) * 100).toFixed(0) + '%';
   console.log(`\n【${name}】${n} 任掌门，平均在位 ${(total / n).toFixed(1)} 年，中位数 ${years[n >> 1]}，最长 ${years[n - 1]}`);
   console.log(`门派：${lines} 座青崖派里，${falls} 座在十代以内散了，其中两代内散 ${fall2} 座；首代飞升 ${upGen1}/${gen1}`);
+  {
+    const fg = fallGen.slice().sort((a, b) => a - b);
+    const by = (k) => fallGen.filter((x) => x <= k).length;
+    console.log(`散门代数：中位第 ${fg[fg.length >> 1] > LINE ? LINE + '代后仍在' : fg[fg.length >> 1]} 代；两代内散 ${by(2)}/${lines}，四代内 ${by(4)}/${lines}，六代内 ${by(6)}/${lines}`);
+    console.log(`飞升按代（飞升/在位人数）：`, upGen.map((u, i) => `${i + 1}代 ${u}/${reignGen[i]}`).join('  '), `；有人飞升的门派 ${lineUp}/${lines}`);
+    console.log(`#SUM ${JSON.stringify({ name, reigns, ups, upGen1, lines, lineUp, fallGen })}`);
+  }
   console.log(`节奏：每任看 ${(seasons / reigns).toFixed(0)} 张案头，亲手批 ${(mineN / reigns).toFixed(0)} 件，交执事 ${(stewN / reigns).toFixed(0)} 件；闭关 ${(retreats / reigns).toFixed(1)} 回，占在位年数 ${((retreatY / total) * 100).toFixed(0)}%`);
   console.log(`每任平均：要事 ${(stories / reigns).toFixed(0)} 件，伏笔回响 ${(echoes / reigns).toFixed(1)} 回，江湖大事 ${(worlds / reigns).toFixed(2)} 回`);
   console.log('道：', Object.entries(daos).map(([k, v]) => `${DAO_NAME[k] || '无'} ${pct(v)}`).join('  '));
@@ -275,5 +288,6 @@ for (const [name, P] of Object.entries(players)) {
   const never = CARDS.filter((c) => !seen[c.id] && c.trial === undefined && c.act !== 'trial').map((c) => c.id);
   if (never.length) console.log(`从没出现 ${never.length} 张：`, never.slice(0, 40).join(', '));
 }
+if (process.env.DUMPEND) writeFileSync(process.env.DUMPEND, JSON.stringify(globalThis.ENDS || []));
 if (process.env.DUMP) writeFileSync(process.env.DUMP, JSON.stringify(SEEN_ALL));
 if (bad) { console.log(`\n内容有 ${bad} 处错误`); process.exit(1); }

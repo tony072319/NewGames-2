@@ -6,7 +6,7 @@ import {
   prepState, trialChance, buyPill, pillCost, seasonFlow, dMul, roster, useSense, outcomes, isRisky, candidates, close, year, realm, withAfter,
   fameWord, heartWord, tieWord, topDao, echoOf, RELICS, relicChoices, leaveRelic, statInfo, bagInfo,
   fixMeta, fixRun, bookList, handover, handoverInfo, handoverScene, prevName, lifeLeft,
-  stepOdds, riskOdds, safeCost, RISK_D, HURT_YEARS,
+  stepOdds, riskOdds, safeCost, RISK_D, HURT_YEARS, founderLocked,
 } from './engine.js';
 import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
 import * as CARDS_MOD from './cards.js';
@@ -132,7 +132,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     $('xrate').textContent = run.x >= 100 ? '圆满' : `至多${perYearTxt('x', X.perYear)}${X.years ? ` · 约${cn(X.years)}年满` : ''}`;
     $('xbox').title = statTip('x', info.x);
     const left = R.life - run.age;
-    $('fore').textContent = run.x >= 100 ? `修为圆满。寿元还剩${cn(left)}年` : left <= 10 ? `寿元只剩${cn(left)}年了` : '';
+    $('fore').textContent = founderLocked(run) && run.x >= 100 ? `修为到顶。开山一代不得飞升，寿元还剩${cn(left)}年` : run.x >= 100 ? `修为圆满。寿元还剩${cn(left)}年` : left <= 10 ? `寿元只剩${cn(left)}年了` : '';
     $('fore').classList.toggle('late', left <= 10);
     $('vals').innerHTML = METERS.map(({ key: k, name }) => {
       const v = run.v[k];
@@ -268,7 +268,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       return `<button class="crow ${cls}${ch.due || ch.isEsc ? ' due' : ''}" data-act="chore" data-i="${i}">${ic}<span class="cn">${CAT[cat]}</span><span class="ct">${badge ? `<em>${badge}</em>` : ''}${esc(T(ch.text))}<small>${esc(T(ch.who))}</small></span><span class="chev">›</span></button>`;
     };
     const st = run.steward || {};
-    setView(`${willHtml()}${tipsHtml()}<div class="stack"><p class="stack-h"><span class="ln"></span><img class="flower" src="${SEASON_ICON[run.season]}" alt=""><b>案头</b><span class="ln"></span><span class="cnt">${done}/${items.length}</span></p>${run.split && run.turn === 0 && run.season === 0 ? `<p class="split-note">新掌门接任那天，有位长老不服，带着${cn(run.split)}个弟子下山另立了门户。</p>` : ''}
+    setView(`${willHtml()}${tipsHtml()}<div class="stack"><p class="stack-h"><span class="ln"></span><img class="flower" src="${SEASON_ICON[run.season]}" alt=""><b>案头</b><span class="ln"></span><span class="cnt">${done}/${items.length}</span></p>${run.split && run.turn === 0 && run.season === 0 ? `<p class="split-note">交接那几天下山的人里，有${cn(run.split)}个是跟着一位不服的长老走的，另立了门户。</p>` : ''}
       <div class="desk">${items.map((it, i) => (it.k === 'story' ? storyHtml(it, i) : '')).join('')}</div>
       <div class="desk chores">${items.map((it, i) => (it.k === 'chore' ? choreHtml(it, i) : '')).join('')}</div>
       <p class="stack-f"><span>执事 · ${esc(stew())}</span><span>本季修为 <b>${gainTxt(g)}</b>${dMul(run) < 0.9 ? '<small class="warn">（道心不稳，修得慢）</small>' : dMul(run) > 1.1 ? '<small>（心定，修得快）</small>' : ''}</span></p>${flowHtml(seasonFlow(run, meta), '本季开销')}</div>
@@ -609,7 +609,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const flow = I.parts.length
       ? I.parts.map((r) => row(r.name, r.perYear)).join('') + (I.parts.length > 1 ? row('一年合计', I.perYear, ' tot') : '')
       : `<p class="srow"><span>${esc(I.none || '不会自己涨落')}</span><b>±0</b></p>`;
-    const more = k === 'x' ? (run.x >= 100 ? '修为圆满，等你去闭关渡劫。' : I.years ? `照这样，约${cn(I.years)}年修满。` : '')
+    const more = k === 'x' ? (founderLocked(run) ? (run.x >= 100 ? '修为到顶了，没有劫可渡。' : '') : run.x >= 100 ? '修为圆满，等你去闭关渡劫。' : I.years ? `照这样，约${cn(I.years)}年修满。` : '')
       : k === 'p' || k === 'l' ? '照现在的样子推一年。你批的帖子、偶尔的岔子不算在内。' : '';
     $('st-body').innerHTML = `<p class="yb-h">每年进出</p><div class="srows">${flow}</div>${more ? `<p class="note">${more}</p>` : ''}
       <p class="yb-h">现在的好处与坏处</p><ul class="sfx">${I.effects.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>

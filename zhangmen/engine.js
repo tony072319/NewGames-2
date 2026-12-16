@@ -53,7 +53,27 @@ export const oweCost = (s, n) => (n ? n * KIND_BASE + Math.ceil(Math.max(0, s.v.
 export const HOARD = 70; // 库里过七百，多出的每年花掉一成五（原一千：钱堆着没处花，见 design/plan-numbers.md 实施记录）
 // 换代时留下的弟子：寿终正寝最稳，入魔、众叛、逼宫最伤；剩不到 FALL_BELOW 人，门就散了
 export const KEEP = { up: 1.15, old: 0.88, jie: 0.75, mo: 0.6, 'r-0': 0.5, 'r-100': 0.6 };
-export const FALL_BELOW = 20; // 原15：乱点的门派两代内要散
+export const FALL_BELOW = 25; // 原20（更早15）：乱点两代内要散；分家另算，见下
+// 换代分家（作者 2026-12-16：常人三四代散门）。老掌门一走就算，算在散门线之前：
+// 机会 = 底数 + 走得不好（入魔、被逐、渡劫死）+ 门里没有和你亲的弟子；有亲近弟子（关系2以上）、执事在候选里、门规、库里有钱都能压一压。
+// 开山祖师走时门人念旧，机会小些。分走的人占 SPLIT_CUT 之间；分家后剩下的不到原来的 FALL_KEEP，青崖就散了。
+export const SPLIT_BASE = 0.2;
+export const SPLIT_BAD = 0.2;
+export const SPLIT_COLD = 0.15;
+export const SPLIT_WARM = 0.1;
+export const SPLIT_STEW = 0.12;
+export const SPLIT_RULE = 0.15; // 门规
+export const SPLIT_RICH = 0.15; // 库里每个弟子摊得到 RICH_PER 份（一份十灵石）以上：钱能留人
+export const RICH_PER = 2;
+export const SPLIT_FOUNDER = 0.25;
+export const SPLIT_CUT = [0.3, 0.55]; // 原0.3–0.45
+export const FALL_KEEP = 0.5;
+const BAD_END = ['mo', 'r-0', 'r-100', 'jie'];
+export function splitOdds(s, best, stew, end = s.over) {
+  const rich = s.v.l >= Math.max(1, s.v.p) * RICH_PER;
+  return clamp(SPLIT_BASE - (s.gen === 1 ? SPLIT_FOUNDER : 0) + (BAD_END.includes(end) ? SPLIT_BAD : 0) + (best <= 0 ? SPLIT_COLD : 0) - (best >= 2 ? SPLIT_WARM : 0)
+    - (stew ? SPLIT_STEW : 0) - ((s.relics || []).includes('mengui') ? SPLIT_RULE : 0) - (rich ? SPLIT_RICH : 0), 0, 0.9);
+}
 export const CHORE_MIN = 3; // 一年亲手批的庶务少于这个数，门里觉得没人管
 export const NEGLECT = 0.05; // 那一年再走百分之五的弟子
 export const TURNOVER = 0.07; // 人总会走：每年学成、年老下山的比例
@@ -124,6 +144,7 @@ export const WORLD_FIRST = [5, 8]; // 第一件江湖大事在第几年（这一
 export const DAO_NAME = { ren: '仁厚', ying: '强硬', jing: '精明', yin: '避世' };
 // 渡劫：三道劫各看一样准备。道心够了心魔那关稳，有丹天雷那关稳，有人护法外魔那关稳。
 export const TRIAL_BASE = 0.82; // 稳路每关的底数
+export const ASCEND_HARD = 0.16; // 飞升劫（元婴渡的那一回）每关再难这么多（作者 2026-12-16：飞升要难）
 export const TRIAL_HARD = 0.06; // 境界越高，劫越难（原0.13；难处改到“修得慢、寿数紧”上）
 export const PREP_BONUS = 0.12;
 export const HEART_OK = 50;
@@ -135,6 +156,10 @@ export const HEART_MID = 50; // 心魔那关：道心以这个数为准
 export const GUARD_LEAN = 0.12; // 外魔那关看弟子多少，以四十人为准（原看修为0.08）
 export const SHOUZHA_TRIAL = 0.03; // 手札：渡劫每关（原0.05）
 export const SHOUZHA_X = 1.06; // 手札：修炼（原1.1）
+// 开山一代不得飞升（作者 2026-12-16 定，硬规则）：第一代掌门最多修到元婴，修为满了也没有飞升劫可渡
+export const FOUNDER_NO_ASCEND = true;
+export const founderLocked = (s) => FOUNDER_NO_ASCEND && s?.gen === 1 && s.realm === REALMS.length - 1;
+export const FOUNDER_NOTE = '青崖立派才一代，山门的地脉还浅，祖师堂里只供着你自己的名字。根基未稳，接不住天上那道劫——开山这一代，元婴便是头了，飞升要留给后人。';
 export const HURT_YEARS = [10, 20]; // 渡劫重伤折寿：同一境界第一次、第二次（作者 2026-12-16：再败不死，伤得更重）
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -231,10 +256,8 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random
   if (meta.sect && heir.id !== 'you') {
     const k = heir.aff == null ? 0.9 : heir.aff <= 0 ? 0.85 : 1;
     v.p = Math.max(1, Math.round(v.p * k));
-    // 分家：有长老不服新掌门，带着自己的人另立门户
-    const bad = ['mo', 'r-0', 'r-100', 'jie'].includes(meta.lastEnd);
-    const odds = 0.15 + (bad ? 0.2 : 0) + (heir.aff == null || heir.aff <= 0 ? 0.15 : 0) - (heir.stew ? 0.12 : 0) - ((meta.relics || []).includes('mengui') ? 0.15 : 0);
-    if (rand() < odds) { const n = Math.round(v.p * (0.3 + rand() * 0.15)); v.p = Math.max(1, v.p - n); split = n; }
+    // 分家已在老掌门走时（close）算过、扣进了 meta.sect.p；这里只把人数带给案头那句提示
+    split = meta.splitN || null;
   }
   for (const [k, dv] of Object.entries(upgradeFx(heir.fx) || {})) if (k in v) v[k] = clamp(v[k] + dv, k === 'p' ? 1 : 0, CAP[k]);
   fixMeta(meta);
@@ -749,7 +772,7 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
   };
   if (s.season === 0 && s.nyCard) { items.push({ k: 'story', card: s.nyCard, done: null, ny: true }); s.nyCard = null; }
   while ((s.backlog || []).length && items.length < 3) add(s.backlog.shift());
-  if (s.season === 0 && s.x >= 100) add(ASK);
+  if (s.season === 0 && s.x >= 100 && !founderLocked(s)) add(ASK);
   // 新掌门头一季：案头只放开局那张要事和三件庶务
   let cut = false;
   if (s.turn === 0 && s.season === 0 && !s.bio.length) { const c = draw(s, cards, rng, meta); if (c.first) { add(c); cut = s.firstCut !== false; } }
@@ -1162,7 +1185,7 @@ export function retreat(s, cards, meta, heirs, rng = Math.random, chores = CHORE
   }
   s.retreating = false;
   R.after = snap(s);
-  R.trial = s.x >= 100 && !s.over;
+  R.trial = s.x >= 100 && !s.over && !founderLocked(s);
   R.bonus = retreatBonus(years);
   s.out = R;
   s.phase = 'out';
@@ -1332,14 +1355,14 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
     delete s.flags.xa_guard;
     delete s.flags.xa_eyed;
     if (safe >= 2) {
-      if (s.realm === REALMS.length - 1) return (s.over = 'up');
+      if (s.realm === REALMS.length - 1) { if (founderLocked(s)) return null; return (s.over = 'up'); }
       s.realm += 1;
       s.x = 0;
       s.sense += SENSE_PER_REALM;
       s.flags['rose' + s.realm] = true;
       delete s.flags.jie_hurt;
       s.news = { type: 'rise', realm: realm(s).name, life: realm(s).life };
-      s.last.after = `${s.last.after}\n\n三道劫过了${safe === 3 ? '三' : '两'}道。你成了${realm(s).name}，寿元到了${realm(s).life}。${RISE_NOTE[s.realm] || ''}`;
+      s.last.after = `${s.last.after}\n\n三道劫过了${safe === 3 ? '三' : '两'}道。你成了${realm(s).name}，寿元到了${realm(s).life}。${RISE_NOTE[s.realm] || ''}${founderLocked(s) ? '\n\n' + FOUNDER_NOTE : ''}`;
       s.log?.lines.push(['渡劫', `三道劫过了${safe === 3 ? '三' : '两'}道，你成了${realm(s).name}。`]);
       s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `渡劫成了${realm(s).name}`, label: '', w: 3, rise: true });
     } else if (safe === 1) {
@@ -1387,7 +1410,7 @@ export function prepState(s, meta, heirs) {
 // 每一关选了稳妥的批语，过关的把握
 export function stepOdds(s, prep, i, bonus = 0) {
   const ok = [prep.heart, prep.pill, prep.guard][i];
-  const base = TRIAL_BASE - TRIAL_HARD * s.realm + ((s.relics || []).includes('shouzha') ? SHOUZHA_TRIAL : 0) + bonus + (ok ? PREP_BONUS : -0.06);
+  const base = TRIAL_BASE - TRIAL_HARD * s.realm - (s.realm === REALMS.length - 1 ? ASCEND_HARD : 0) + ((s.relics || []).includes('shouzha') ? SHOUZHA_TRIAL : 0) + bonus + (ok ? PREP_BONUS : -0.06);
   const lean2 = i === 0 ? HEART_LEAN * lean(s.v.d, HEART_MID, 100 - HEART_MID) : i === 2 ? GUARD_LEAN * lean(s.v.p, 40) : 0.08 * lean(s.x, 50);
   return clamp(base + lean2, 0.3, 0.96);
 }
@@ -1502,6 +1525,7 @@ export function statInfo(s, meta, heirs = null) {
         `一年亲手批的庶务不到${CHORE_MIN}件（闭关、头一年不算），再走${Math.round(NEGLECT * 100)}%${(s.yearChores || 0) < CHORE_MIN && !freeYear(s) ? `（今年才批了${s.yearChores || 0}件）` : ''}`,
         `门大名声底子也高：名声会淡回${fameHome(s)}`,
         `换代时，寿终正寝约留下${keep}人；少于${FALL_BELOW}人门就散了${v.p < FALL_BELOW + 10 ? '（眼下已经危险）' : ''}`,
+        `换代时有长老分家的机会，眼下约${Math.round(splitOdds(s, heirs ? Math.max(-9, ...roster(s, meta, heirs).map((d) => d.tie)) : 0, false, 'old') * 100)}%；分家后剩下的不到一半，门也散（有和你亲近的弟子、门规、库里每人摊得到${RICH_PER * 10}灵石，都能压一压）`,
       ],
       how: '庶务里收人、赶人，要事的批语；名声高了有人来拜师。',
     };
@@ -1561,7 +1585,7 @@ export function statInfo(s, meta, heirs = null) {
         `${R.name}修得${R.rate === 1 ? '最快' : `慢，只有炼气的${Math.round(R.rate * 100)}%`}；道心×${dMul(s).toFixed(2)}${bldLv(meta, 'cang') ? `，藏经阁×${(1 + 0.12 * bldLv(meta, 'cang')).toFixed(2)}` : ''}${hasRelic(s, 'shouzha') ? `，手札×${SHOUZHA_X}` : ''}`,
         `亲手批一件庶务少修${CHORE_COST}分工夫，一件要事少修${STORY_COST}分（一季共${SEASON_X}分）`,
         `闭关一年另加${Math.round(RETREAT_X * R.rate * 10) / 10}，花${retreatCost(s) * 10}灵石`,
-        s.x >= 100 ? '修为圆满，可以闭关渡劫了' : `修满100就能闭关渡劫；寿元还剩${R.life - s.age}年`,
+        founderLocked(s) ? FOUNDER_NOTE : s.x >= 100 ? '修为圆满，可以闭关渡劫了' : `修满100就能闭关渡劫；寿元还剩${R.life - s.age}年`,
       ],
       how: '每季交给执事的事越多，修得越多；有的批语也加修为。',
     };
@@ -1704,7 +1728,7 @@ export function goalOptions(s, meta, heirs) {
   const m = Math.min(95, Math.ceil((s.v.m + 20) / 5) * 5);
   const list = [];
   if (R2) list.push({ id: 'realm', name: `寿尽前修成${R2.name}`, desc: `你现在是${realm(s).name}，寿元${realm(s).life}`, target: s.realm + 1 });
-  else list.push({ id: 'realm', name: '飞升', desc: '青崖派要出一位真仙', target: 4 });
+  else if (!founderLocked(s)) list.push({ id: 'realm', name: '飞升', desc: '青崖派要出一位真仙', target: 4 });
   list.push({ id: 'p', name: `弟子到${p}人`, desc: `现在${s.v.p}人`, target: p });
   list.push({ id: 'l', name: `库里攒到${l * 10}灵石`, desc: `现在${s.v.l * 10}`, target: l });
   list.push({ id: 'm', name: `名声到${m}`, desc: `现在${s.v.m}，${fameWord(s.v.m)}`, target: m });
@@ -1885,7 +1909,7 @@ export function leaveRelic(meta, id) {
 }
 
 // 一代结束：记入族谱，把该传的东西传下去。门散了，这一脉就断了。
-export function close(s, meta, cands) {
+export function close(s, meta, cands, rand = Math.random) {
   const goals = (s.goals || []).filter((g) => g.done).map((g) => g.name);
   const life = (s.bio || []).slice().sort((a, b) => b.w - a.w).slice(0, 6).sort((a, b) => a.t - b.t || a.age - b.age);
   meta.history.push({ gen: s.gen, name: s.heir.name, years: s.turn, end: s.over, realm: s.realm, age: s.age, goals, dao: topDao(s), life });
@@ -1896,10 +1920,19 @@ export function close(s, meta, cands) {
   meta.lastEnd = s.over;
   // 换代是青崖最虚的时候：老掌门怎么走的，决定多少人留下；人太少就撑不起门户
   const keep = KEEP[s.over] ?? 0.7;
-  const p2 = Math.max(0, Math.round(s.v.p * keep));
+  let p2 = Math.max(0, Math.round(s.v.p * keep));
+  // 分家：有长老不服，带着自己的人另立门户。门里有和你亲近、压得住的弟子，有执事接班，有门规，就少些
+  meta.splitN = 0;
+  if (s.over !== 'san' && s.over !== 'up' && p2 > 0) {
+    const inner = (cands || []).filter((c) => !c.outer && !String(c.id).startsWith('o'));
+    const best = inner.length ? Math.max(...inner.map((c) => c.aff ?? 0)) : -9;
+    const odds = splitOdds(s, best, inner.some((c) => c.stew));
+    meta.splitOdds = odds;
+    if (rand() < odds) { const n = Math.round(p2 * (SPLIT_CUT[0] + rand() * (SPLIT_CUT[1] - SPLIT_CUT[0]))); p2 = Math.max(0, p2 - n); meta.splitN = n; }
+  }
   meta.sect = { l: Math.round(s.v.l * 0.8), p: Math.max(1, p2), m: s.v.m, pills: Math.min(PILL_PASS, s.pills || 0) };
-  meta.lost = Math.max(0, s.v.p - p2);
-  meta.fallen = s.over === 'san' || p2 < FALL_BELOW;
+  meta.lost = Math.max(0, s.v.p - p2); // 含分家走的（meta.splitN）
+  meta.fallen = s.over === 'san' || p2 < FALL_BELOW || (meta.splitN > 0 && p2 < s.v.p * FALL_KEEP);
   meta.clock = (meta.clock || 0) + s.turn;
   meta.seeds = { ...(s.seeds || {}) };
   meta.relics = [...(s.relics || [])];
