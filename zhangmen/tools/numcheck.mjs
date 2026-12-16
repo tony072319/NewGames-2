@@ -12,6 +12,7 @@ function cn(s) { // 简单中文数字
 }
 const out = [];
 const chk = (id, where, text, fx) => {
+  if (Array.isArray(text)) text = text.join('');
   if (!text) return;
   for (const m of text.matchAll(/([零一两二三四五六七八九十百千\d]+)(?:块|颗)?灵石/g)) {
     const n = cn(m[1]); if (n == null) continue;

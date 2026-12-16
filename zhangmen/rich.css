@@ -1,0 +1,28 @@
+/* 剧情丰富这一轮（程序）：闲笔、分页、书信、回响、列传。排版（加粗、对白分行）归交互策划的 style.css / typeset.js，这里不管。 */
+
+/* 闲笔：案头顶上一句山门小景 */
+.xianbi { margin: 0 0 10px; padding: 0 4px; font: italic 15px/1.7 var(--f-say); color: var(--dim); text-align: center; }
+
+/* 分页：几个小点，当前页亮 */
+.pgdots { display: flex; justify-content: center; gap: 6px; margin: 12px 0 0; }
+.pgdots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-soft); opacity: .25; }
+.pgdots i.past { opacity: .5; }
+.pgdots i.on { opacity: .9; background: var(--seal); }
+#pgnext small, #lpgnext small { font-size: 13px; opacity: .7; letter-spacing: 0; margin-left: 6px; }
+#pgnext + .tools { justify-content: center; margin-top: 8px; }
+.go.chain { letter-spacing: .3em; }
+
+/* 书信：抬头靠左，落款靠右 */
+.letter { padding: 6px 4px; }
+.letter .l-to { margin: 0 0 8px; font: 17px/1.6 var(--f-say); color: var(--ink); }
+.letter .text { text-indent: 2em; }
+.letter .l-from { margin: 12px 0 0; text-align: right; font: 16px/1.6 var(--f-say); color: var(--ink-soft); }
+.card.is-letter { background-image: repeating-linear-gradient(transparent 0 32px, rgba(107, 95, 82, .12) 32px 33px); }
+
+/* 回响：年末交代里，几年前那件事冒出来 */
+.year-back .later, .ledger .later { margin: 6px 0 10px; padding: 6px 10px; border-left: 3px solid var(--gold); font: 15px/1.75 var(--f-say); white-space: pre-line; }
+
+/* 列传：结局页和门史 */
+.zhuan .zt, .zhuan-d .zt { margin: 6px 0 0; font: 16px/1.9 var(--f-say); white-space: pre-line; text-align: left; }
+.zhuan-d { margin: 6px 0; }
+.zhuan-d summary { cursor: pointer; font: 15px/1.6 var(--f-title); color: var(--gold); }

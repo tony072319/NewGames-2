@@ -13,13 +13,15 @@ const KINDS = ['fight', 'talk', 'money', 'people', 'mind'];
 const NAMES = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song' };
 const HEIR_IDS = [...Object.keys(HEIRS), 'outer', 'you'];
 // chose：选过哪句（{卡id: ['left','m0']}）；life：寿元剩不到几年
-const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', 'heir', 'notHeir', 'act', 'npc', 'dao', 'dis', 'relic', 'stew', 'stewXp', 'stewPow', 'feng', 'bld', 'ago', 'chose', 'life'];
+const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', 'heir', 'notHeir', 'act', 'npc', 'dao', 'dis', 'relic', 'stew', 'stewXp', 'stewPow', 'feng', 'bld', 'ago', 'chose', 'life', 'gensMax'];
 // cool：冷却年数；again：前任出过、再出时换的正文 {text, hook, brief, heart}
-const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'newyear', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src', 'act', 'hook', 'brief', 'heart', 'cause', 'skip', 'echo', 'world', 'step', 'more', 'cool', 'again'];
+const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'newyear', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src', 'act', 'hook', 'brief', 'heart', 'cause', 'skip', 'echo', 'world', 'step', 'more', 'cool', 'again', 'pages', 'letter', 'part'];
+// pages：选之前的后几页；letter：书信 { from, to? }；part：连场里被接的卡，只能由 next 接出来
 // like：第三四句剧情上算哪一句；mark/of：人情账（要事里也认，但引擎只在庶务里记账）
-const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe', 'dao', 'go', 'tx', 'pill', 'steady', 'trial', 'seed', 'fate', 'dx', 'retreat', 'stewOut', 'stewXp', 'stewPow', 'up', 'like'];
+const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe', 'dao', 'go', 'tx', 'pill', 'steady', 'trial', 'seed', 'fate', 'dx', 'retreat', 'stewOut', 'stewXp', 'stewPow', 'up', 'like', 'next', 'later', 'zhuan'];
+// next：看完后果接着出哪张（part 卡）；later：几年后的回响 { years: [a, b], text, req? }；zhuan：进列传的一句
 // after 里 _card 能改的
-const CARD_PATCH = ['brief', 'heart', 'hook', 'text', 'req', 'once', 'cause', 'perReign', 'cool', 'again', 'also', 'weight', 'urgent', 'echo', 'who'];
+const CARD_PATCH = ['brief', 'heart', 'hook', 'text', 'req', 'once', 'cause', 'perReign', 'cool', 'again', 'also', 'weight', 'urgent', 'echo', 'who', 'pages', 'letter', 'part'];
 const MARKS = ['恩', '怨', '诺'];
 // 地方类的 who：记人情账必须写 of
 const PLACE = /^(山门|外门|内门|伙房|灶房|厨房|账房|库房|知客|门房|后山|灵田|丹房|藏经阁|执事|戒律堂|议事堂|演武场|祖师堂|柴房|山下|镇上|县里|门里|弟子)/;
@@ -65,6 +67,44 @@ for (const data of Object.values(afterFiles)) for (const sides of Object.values(
 // 庶务的批语也能 set / seed
 for (const t of CHORES) for (const o of [...(t.opts || []), ...(t.esc?.opts || [])]) addSet(o);
 
+const txt = (x) => [].concat(x ?? []).filter((y) => typeof y === 'string').join('');
+// ---------- 剧情丰富这一轮：pages、after 数组、next/part、later、zhuan、letter ----------
+function checkPages(w, p) {
+  if (!Array.isArray(p) || !p.length) return err(w, 'pages 写成字符串数组：["第二页", "第三页"]');
+  p.forEach((t, i) => { if (typeof t !== 'string' || !t.trim()) err(w, `pages 第${i + 2}页是空的`); else if (len(t) > 260) warn(w, `pages 第${i + 2}页 ${len(t)} 字，手机上一屏放不下`); });
+}
+function checkAfterPages(w, a) {
+  if (!a.length) return err(w, 'after 数组是空的');
+  a.forEach((t, i) => { if (typeof t !== 'string' || !t.trim()) err(w, `after 第${i + 1}页是空的`); else if (len(t) > 260) warn(w, `after 第${i + 1}页 ${len(t)} 字，手机上一屏放不下`); });
+}
+function checkLetter(w, L) {
+  if (!L || typeof L !== 'object' || Array.isArray(L)) return err(w, 'letter 写成 { from: "落款", to: "抬头" }');
+  if (typeof L.from !== 'string' || !L.from.trim()) err(w, 'letter.from（落款）必填');
+  if (L.to !== undefined && (typeof L.to !== 'string' || !L.to.trim())) err(w, 'letter.to 写抬头（不要就别写）');
+}
+const nextRefs = []; // [where, 卡id]
+function checkRich(where, o) {
+  for (const [k, x] of [['', o], ['fail.', o.fail || {}]]) {
+    if (x.next !== undefined && !(k === 'fail.' && x.next === null)) { // fail 里写 next: null = 办砸了就不接
+      const ids = [].concat(x.next);
+      if (!ids.length || ids.some((id) => typeof id !== 'string' || !id)) err(where, `${k}next 写卡 id（字符串）`);
+      else for (const id of ids) nextRefs.push([where, id]);
+    }
+    if (x.later !== undefined) {
+      const L = x.later;
+      if (!L || typeof L !== 'object') { err(where, `${k}later 写成 { years: [3, 6], text: "…" }`); continue; }
+      const y = L.years;
+      if (!Array.isArray(y) || y.length !== 2 || !y.every((n) => Number.isInteger(n) && n >= 1 && n <= 200) || y[0] > y[1]) err(where, `${k}later.years 写成 [最少几年, 最多几年]，整数，1 起，前面不大于后面`);
+      if (typeof L.text !== 'string' || !L.text.trim()) err(where, `${k}later.text 必填`);
+      else if (len(L.text) > 260) warn(where, `${k}later.text ${len(L.text)} 字，偏长`);
+      for (const q of Object.keys(L.req || {})) if (!REQ_KEYS.includes(q)) err(where, `${k}later.req 里不认识的条件 ${q}`);
+      for (const f of [...(L.req?.has || []), ...(L.req?.not || [])]) if (!written.has(f)) err(where, `${k}later.req 读了记号 ${f}，但没有任何批语 set 它`);
+      for (const q of Object.keys(L)) if (!['years', 'text', 'req'].includes(q)) warn(where, `${k}later 里不认识的字段 ${q}`);
+    }
+    if (x.zhuan !== undefined && (typeof x.zhuan !== 'string' || !x.zhuan.trim())) err(where, `${k}zhuan 写一句话`);
+    else if (x.zhuan && /\{(?!name\}|age\}|years\}|prev\}|prevEnd\}|p\}|m\}|realm\})[^}]*\}/.test(x.zhuan)) warn(where, `${k}zhuan 里有不认识的占位符（能用 {name}{age}{years}{prev}{prevEnd}{p}{m}{realm}）`);
+  }
+}
 function checkFx(where, fx, up = false) {
   for (const [k, v] of Object.entries(fx || {})) {
     if (!['l', 'p', 'm', 'd', 'x', 'r'].includes(k)) err(where, `fx 键只能是 l p m d x，不能是 ${k}`);
@@ -80,7 +120,7 @@ function checkNames(where, card, text) {
 }
 function checkOpt(where, card, o, isNew) {
   if (!o) return err(where, '缺批语');
-  for (const k of Object.keys(o)) if (!OPT_KEYS.includes(k)) err(where, `不认识的字段 ${k}`);
+  for (const k of Object.keys(o)) if (!OPT_KEYS.includes(k)) warn(where, `不认识的字段 ${k}（引擎不管它）`);
   if (o.dao !== undefined && !DAOS.includes(o.dao)) err(where, `dao 只能是 ${DAOS.join(' ')}`);
   if (isNew) {
     if (!o.label) err(where, '缺 label');
@@ -100,22 +140,25 @@ function checkOpt(where, card, o, isNew) {
     }
     checkFx(where, o.fx);
   }
-  if (o.after !== undefined && !o.end && (len(o.after) < 40 || len(o.after) > 110)) err(where, `after ${len(o.after)} 字，要 40 到 110 字`);
+  if (Array.isArray(o.after)) checkAfterPages(where + '.after', o.after);
+  else if (o.after !== undefined && !o.end && (len(o.after) < 40 || len(o.after) > 110)) err(where, `after ${len(o.after)} 字，要 40 到 110 字`);
   if (o.fail?.end && !ENDINGS[o.fail.end]) err(where, `没有这个结局 ${o.fail.end}`);
   if (o.kind && !KINDS.includes(o.kind)) err(where, `kind 只能是 ${KINDS.join(' ')}`);
   if (o.fail) {
     if (!o.fail.after && !(card.left?.fail?.after || card.right?.fail?.after)) { /* 旧卡补 kind 时不查 */ }
-    if (o.fail.after !== undefined && (len(o.fail.after) < 40 || len(o.fail.after) > 110)) err(where, `fail.after ${len(o.fail.after)} 字，要 40 到 110 字`);
+    if (Array.isArray(o.fail.after)) checkAfterPages(where + '.fail.after', o.fail.after);
+    else if (o.fail.after !== undefined && (len(o.fail.after) < 40 || len(o.fail.after) > 110)) err(where, `fail.after ${len(o.fail.after)} 字，要 40 到 110 字`);
     if (o.fail.odds !== undefined && !(o.fail.odds >= 0.5 && o.fail.odds <= 0.8)) err(where, 'fail.odds 要在 0.5 到 0.8 之间（不写就是普通批语，默认 0.88）');
     checkFx(where + '.fail', o.fail.fx);
   }
   for (const [h] of Object.entries(o.aff || {})) if (!HEIRS[h]) err(where, `aff 里没有这个弟子 ${h}`);
   if (o.like !== undefined && !['left', 'right'].includes(o.like)) err(where, 'like 只能是 left 或 right');
-  checkNames(where, card, (o.after || '') + (o.fail?.after || '') + (o.label || ''));
+  checkRich(where, o);
+  checkNames(where, card, txt(o.after) + txt(o.fail?.after) + (o.label || '') + txt(o.later?.text) + txt(o.zhuan));
 }
 function checkCard(c, isNew) {
   const w = c.id;
-  for (const k of Object.keys(c)) if (!CARD_KEYS.includes(k)) err(w, `不认识的字段 ${k}`);
+  for (const k of Object.keys(c)) if (!CARD_KEYS.includes(k)) warn(w, `不认识的字段 ${k}（引擎不管它）`);
   if (c.act !== undefined) {
     if (!ACT_KEYS.includes(c.act)) err(w, `act 只能是 ${ACT_KEYS.join(' ')}`);
     const gos = ['left', 'right'].filter((k) => c[k]?.go || c[k]?.trial).length;
@@ -141,7 +184,9 @@ function checkCard(c, isNew) {
   if (c.first && !(q.prev || q.heir || q.gens || q.fresh)) err(w, '开局卡（first）要有 prev、heir、gens 或 fresh 条件');
   if (c.urgent && !(c.once || c.perReign)) warn(w, 'urgent 卡最好加 once 或 perReign，不然会一直插队');
   newScope.add(c.id);
-  checkNames(w, c, c.text);
+  checkNames(w, c, c.text + txt(c.pages));
+  if (c.pages !== undefined) checkPages(w, c.pages);
+  if (c.letter !== undefined) checkLetter(w, c.letter);
   checkOpt(w + '.left', c, c.left, isNew);
   checkOpt(w + '.right', c, c.right, isNew);
   (c.more || []).forEach((o, i) => checkOpt(`${w}.m${i}`, c, o, isNew));
@@ -159,6 +204,10 @@ function checkNew(c, w) {
     }
   }
   if (q.life !== undefined && !(typeof q.life === 'number' && q.life > 0)) err(w, 'req.life 写一个正数（寿元剩不到几年）');
+  if (q.gensMax !== undefined && !(Number.isInteger(q.gensMax) && q.gensMax >= 0)) err(w, 'req.gensMax 写整数（前面最多几代）');
+  if (q.gensMax !== undefined && q.gens !== undefined && q.gens > q.gensMax) err(w, `req.gens ${q.gens} 比 gensMax ${q.gensMax} 大，这张卡永远出不来`);
+  if (c.part !== undefined && c.part !== true) err(w, 'part 只写 true');
+  if (c.part && (c.first || c.world !== undefined || c.act || c.newyear || c.trial !== undefined)) err(w, 'part 卡（连场里被接的）不能同时是开局、江湖大事、日常帖、开年帖或劫卡');
   if (c.cool !== undefined && !(typeof c.cool === 'number' && c.cool >= 0)) err(w, 'cool 写年数');
   if (c.again !== undefined) { if (typeof c.again !== 'object' || !c.again.text) err(w, 'again 写成 { text: "…" }'); else if (len(c.again.text) < 30 || len(c.again.text) > 200) err(w, `again.text ${len(c.again.text)} 字，要 30 到 200 字`); }
   const all = JSON.stringify(c);
@@ -182,6 +231,8 @@ if (!only || only.includes('/after/')) {
       for (const [side, o] of Object.entries(sides)) {
         if (side === '_card') {
           for (const k of Object.keys(o)) if (!CARD_PATCH.includes(k)) err(id, `after 的 _card 里只能改 ${CARD_PATCH.join('、')}，不能写 ${k}`);
+          if (o.pages !== undefined) checkPages(id + '._card', o.pages);
+          if (o.letter !== undefined) checkLetter(id + '._card', o.letter);
           for (const k of Object.keys(o.req || {})) if (!REQ_KEYS.includes(k)) err(id, `_card.req 里不认识的条件 ${k}`);
           for (const f of [...(o.req?.has || []), ...(o.req?.not || [])]) if (!written.has(f)) err(id, `_card.req 读了记号 ${f}，但没有任何批语 set 它`);
           if (o.text !== undefined && (len(o.text) < 30 || len(o.text) > 200)) err(id, `_card.text ${len(o.text)} 字，要 30 到 200 字`);
@@ -189,7 +240,7 @@ if (!only || only.includes('/after/')) {
         }
         // 第三、四句批语：m0、m1。可以整句新写，也可以给已有的那句打补丁（比如只写 like），合并后再整句查
         newScope.add(id);
-        if (/^m[01]$/.test(side)) { for (const k of Object.keys(o)) if (!OPT_KEYS.includes(k)) err(`${id}.${side}`, `不认识的字段 ${k}`); mTouched.add(id + '|' + side); continue; }
+        if (/^m[01]$/.test(side)) { for (const k of Object.keys(o)) if (!OPT_KEYS.includes(k)) warn(`${id}.${side}`, `不认识的字段 ${k}（引擎不管它）`); mTouched.add(id + '|' + side); continue; }
         if (!['left', 'right'].includes(side)) { err(id, `只能是 left、right、m0、m1 或 _card，不能是 ${side}`); continue; }
         const orig = c[side];
         checkOpt(`${id}.${side}`, c, { ...o, label: undefined, end: orig.end }, false);
@@ -201,6 +252,20 @@ if (!only || only.includes('/after/')) {
 }
 // 新字段：合并以后查（不带参数就查全部卡）
 for (const c of Object.values(merged)) if (!only || newScope.has(c.id)) checkNew(c, c.id);
+// 连场：next 指向的卡要存在、写 part: true；part 卡要有人 next 到。合并以后查全部（after 里也能写 next）
+{
+  // after 文件里新写的批语：补查一遍 next/later/zhuan（after 里的 left/right 上面查过，m0/m1 下面整句查）
+  const into = {};
+  for (const c of Object.values(merged)) for (const o of [c.left, c.right, ...(c.more || [])]) if (o) for (const x of [o, o.fail || {}]) for (const id of [].concat(x.next || [])) (into[id] ||= []).push(c.id);
+  for (const [where, id] of nextRefs) {
+    const t = merged[id];
+    if (!t) err(where, `next 指向的卡 ${id} 不存在`);
+    else if (!t.part) err(where, `next 指向的卡 ${id} 没写 part: true（不写会被平时抽到）`);
+  }
+  const told = new Set(nextRefs.map(([, id]) => id));
+  for (const [id, from] of Object.entries(into)) { if (told.has(id) && !from.includes(id)) continue; if (!merged[id]) err(from[0], `next 指向的卡 ${id} 不存在`); else if (!merged[id].part) err(from[0], `next 指向的卡 ${id} 没写 part: true`); if (from.includes(id)) err(id, 'next 指向自己'); }
+  if (!only) for (const c of Object.values(merged)) if (c.part && !into[c.id]) err(c.id, 'part 卡没有任何批语 next 到它，永远出不来');
+}
 // m0/m1：合并以后整句查一遍
 for (const key of mTouched) {
   const [id, side] = key.split('|');

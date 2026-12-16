@@ -331,3 +331,47 @@ button.tie:hover, button.tie:focus-visible { outline: 2px solid var(--gold); out
 .card.flipped .orig { display: block; }
 .orig .text { color: var(--ink-soft); }
 #endseason:disabled { opacity: .55; }
+
+/* ---- 排版：正文读得舒服（文字由 typeset.js 排好：.ts 外框，.ts-p 叙述，.ts-say 对白，.ts-tail 后果末句，b.nm 名字） ---- */
+/* 配图缩成上方一条窄横幅，正文一打开就整段露出来（#app 前缀压过 art.css 的高度） */
+#app .card .ill { height: 76px; margin-bottom: 8px; }
+#app .card .ill.small { height: 64px; }
+#app .card .ill .sc { object-position: center 38%; }
+#app .card .ill::after { height: 28px; }
+#app .card .ill .fc { height: 100%; max-width: 40%; }
+@media (max-height: 760px) { #app .card .ill { height: 60px; } #app .card .ill.small { height: 52px; } }
+/* 正文：字大一点、行距松一点、段与段之间留口气 */
+.card .text, .card .ts { font: 17px/1.8 var(--f-say); color: var(--ink); }
+.card.result .text, .card.result .ts { font-size: 18px; line-height: 1.9; }
+.ts { white-space: normal; }
+.ts p { margin: 0; }
+.ts p + p { margin-top: .6em; }
+/* 名字：加粗，墨色略偏赭，不抢眼 */
+.ts b.nm { font-weight: 700; color: #4b2a1a; }
+/* 对白：另起一行，往里缩一格，左边一道淡朱线；“钱伯说：”这种说话人字色浅一点 */
+.ts .ts-say { padding-left: .9em; border-left: 2px solid rgba(194, 61, 41, .28); }
+.ts .ts-say + .ts-say { margin-top: .35em; }
+.ts .ts-lead { color: var(--ink-soft); }
+.ts .ts-lead b.nm { color: #4b2a1a; }
+/* 后果末句：单独一段，字大一号，上面空一点 */
+.ts .ts-tail { margin-top: .9em; font-size: 1.12em; line-height: 1.75; color: #1f1a16; }
+.ts .ts-say.ts-tail { font-size: 1.08em; }
+/* 后果逐句淡入：.ts-fade 自动播；外层加 .ts-all（点一下）立刻全出 */
+.ts-fade .ts-s { animation: tsIn .55s ease both; animation-delay: calc(var(--i, 0) * .6s); }
+.ts-fade.ts-all .ts-s, .ts-all .ts-fade .ts-s { animation: none; opacity: 1; }
+@keyframes tsIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ts-fade .ts-s { animation: none; } }
+/* 深色底上（庶务列表、门史）名字用月色 */
+.chore .ts b.nm, .chron .ts b.nm, .ts-book b.nm, .lines .ts b.nm { color: var(--moon); }
+.chore .ts .ts-lead, .chron .ts .ts-lead { color: var(--dim); }
+.chore .ts .ts-say, .chron .ts .ts-say { border-left-color: rgba(226, 189, 106, .35); }
+.chore .ts .ts-tail, .chron .ts .ts-tail { color: var(--paper); }
+.chron .ts, .ts-book { font: 15px/1.75 var(--f-say); }
+/* 后果页：数值变化挪到最底下一行小字 */
+.card.result { display: flex; flex-direction: column; }
+.card.result > .moved { order: 10; margin: 14px 0 0; padding-top: 6px; border-top: 1px dashed var(--paper-edge); font: 13px/1.5 var(--f-body); color: var(--ink-soft); }
+.card.result > .pi { margin: 0 0 6px; }
+@media (max-height: 680px) { .card .text, .card .ts { font-size: 16px; line-height: 1.75; } }
+/* 三四句批语时按钮矮一点，给正文让地方 */
+#app .opts.many { gap: 6px; }
+#app .opts.many .opt { min-height: 40px; padding-top: 4px; padding-bottom: 4px; }

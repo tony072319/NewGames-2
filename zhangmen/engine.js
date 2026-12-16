@@ -7,6 +7,8 @@
 // 修为圆满后有人来问何时渡劫；准备（道心、破境丹、护法）写在帖子上。去渡劫，这一年剩下的就是三道劫。
 // 会要掌门命的：寿尽、渡劫失败、道心崩了入魔、某件冒险的事里遭难。弟子走光，青崖派就散了。
 import { CHORES, FOLK } from './chores.js';
+import { ZHUAN } from './story/zhuan.js';
+import { XIANBI } from './story/xianbi.js';
 
 export const METERS = [
   { key: 'l', name: '灵石' },
@@ -195,12 +197,20 @@ function upgradeReq(q) {
 
 export function newMeta() {
   return { gens: 0, history: [], used: {}, flags: {}, served: [], pending: null, lastEnd: null, sect: null, fallen: false, dis: {}, clock: 0, seeds: {}, worldNext: null, worldDone: [], relics: [],
-    book: [], picks: {}, choreOnce: {}, will: null, why: {}, lastAt: {}, worldGen: {}, outerUsed: [], tips: {}, next: null };
+    book: [], picks: {}, choreOnce: {}, will: null, why: {}, lastAt: {}, worldGen: {}, outerUsed: [], tips: {}, next: null,
+    later: [], zhuan: [], xbSeen: [] };
 }
 
 // ---------- 记性：选了哪句、为什么出这张卡 ----------
 const CN_D = '零一二三四五六七八九';
-export const cnNum = (n) => { n = Math.max(0, Math.floor(n)); if (n < 10) return CN_D[n]; if (n < 20) return '十' + (n % 10 ? CN_D[n % 10] : ''); if (n < 100) return CN_D[Math.floor(n / 10)] + '十' + (n % 10 ? CN_D[n % 10] : ''); return String(n); };
+export const cnNum = (n) => {
+  n = Math.max(0, Math.floor(n));
+  if (n < 10) return CN_D[n];
+  if (n < 20) return '十' + (n % 10 ? CN_D[n % 10] : '');
+  if (n < 100) return CN_D[Math.floor(n / 10)] + '十' + (n % 10 ? CN_D[n % 10] : '');
+  if (n < 1000) { const r = n % 100; return CN_D[Math.floor(n / 100)] + '百' + (r === 0 ? '' : r < 10 ? '零' + CN_D[r] : r < 20 ? '一' + cnNum(r) : cnNum(r)); }
+  return String(n);
+};
 // 谁批的：你、执事、师父（上一代）、前人（更早）
 export const byWord = (g, gen, by) => (g === gen ? (by === 'steward' ? '执事替你' : '你') : g === gen - 1 ? '师父' : '前人');
 // 前任怎么走的
@@ -216,7 +226,7 @@ export function fillPrev(meta, obj) {
 // 旧存档：补上新字段
 export function fixMeta(meta) {
   const d = newMeta();
-  for (const k of ['book', 'picks', 'why', 'lastAt', 'worldGen', 'outerUsed', 'tips', 'choreOnce']) if (!meta[k] || typeof meta[k] !== 'object') meta[k] = d[k];
+  for (const k of ['book', 'picks', 'why', 'lastAt', 'worldGen', 'outerUsed', 'tips', 'choreOnce', 'later', 'zhuan', 'xbSeen']) if (!meta[k] || typeof meta[k] !== 'object') meta[k] = d[k];
   if (meta.will === undefined) meta.will = null;
   if (meta.next === undefined) meta.next = null;
   return meta;
@@ -228,10 +238,157 @@ export function fixRun(s) {
   if (s.lastBig == null) s.lastBig = absYear(s);
   s.goals ||= [];
   s.tieDrop ||= {};
+  s.zhuan ||= [];
+  if (s.age0 == null) s.age0 = s.age - s.turn;
   // 旧存档：领了遗命、却还没有遗命记号的，补上
   s.flags ||= {};
   for (const g of s.goals) if (g?.will && g.id) s.flags[g.id] = true;
   return s;
+}
+
+// ---------- 连场、回响、列传、闲笔（剧情丰富这一轮，见 design/plan-rich.md） ----------
+// 后果分页：批语的 after 写成数组时，引擎用 PAGE 连成一个字符串（存档、交代里照旧是字符串），界面按 PAGE 拆页
+export const PAGE = '\f';
+export const afterText = (a) => (Array.isArray(a) ? a.filter((x) => x != null && x !== '').join(PAGE) : a || '');
+export const pagesOf = (t) => String(t ?? '').split(PAGE).filter((x, i, a) => x !== '' || a.length === 1);
+export const flatText = (t) => String(t ?? '').replaceAll(PAGE, '\n\n');
+// 败了的时候，fail 里写了就用 fail 的（next、later、zhuan 都一样）
+const sideOf = (opt, failed, k) => (failed && opt.fail && opt.fail[k] !== undefined ? opt.fail[k] : opt[k]);
+// 一张卡要不要出：只看 req（闲笔、回响用）
+const reqOk = (req, s, meta) => !req || eligible({ id: '_req', who: '', req }, s, meta);
+// 不耗随机数的“随手挑一个”：模拟器的随机序列不受影响
+const hashPick = (list, n) => list[((Math.imul(n | 0, 2654435761) >>> 0) % list.length)];
+const idNum = (id) => [...String(id || '')].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) | 0, 0);
+
+// 连场：批语写 next，看完后果立刻接着出那张卡（同一季，不占案头名额、不扣修为、不算冷却）。一季最多接这么多张
+export const CHAIN_MAX = 6;
+function findNext(ids, s, cards, meta) {
+  for (const id of [].concat(ids || [])) {
+    const c = cards.find((x) => x.id === id);
+    if (c && eligible(c, s, meta)) return c;
+  }
+  return null;
+}
+// 眼下批完的这张，有没有下一张要接（界面用它决定按钮写“往下看”还是“回到案头”）
+export function nextCard(s, cards, meta) {
+  if (!s.last?.next || s.over || s.trial || s.retreatPending || s.last.trial) return null;
+  if ((s.chainN || 0) >= CHAIN_MAX) return null;
+  return findNext(s.last.next, s, cards, meta);
+}
+// 接着出下一张：放上案头（已经摊开），返回这张卡；没有就返回 null
+export function chainNext(s, cards, meta) {
+  const c = nextCard(s, cards, meta);
+  if (!c) return null;
+  s.chainN = (s.chainN || 0) + 1;
+  s.last = null;
+  s.choreIdx = null;
+  const card = dress(s, meta, c);
+  s.desk.push({ k: 'story', card, done: null, part: true });
+  s.deskIdx = s.desk.length - 1;
+  s.card = card;
+  s.revealed = false;
+  s.pg = 0;
+  s.phase = 'desk';
+  s.lastBig = absYear(s);
+  return card;
+}
+
+// 回响：批语写 later，几年后在年末交代里冒出来，记进门史。存在 meta 里，跨代也算
+export const LATER_MAX = 60;
+function addLater(s, meta, c, opt, failed, by) {
+  const L = sideOf(opt, failed, 'later');
+  if (!meta || !L || !L.text) return;
+  const [a, b] = Array.isArray(L.years) ? L.years : [L.years ?? 3, L.years ?? 3];
+  const lo = Math.max(1, Math.min(a, b)), hi = Math.max(lo, Math.max(a, b));
+  const at = absYear(s) + lo + (Math.abs(idNum(c.id) + absYear(s)) % (hi - lo + 1));
+  (meta.later ||= []).push({ at, text: L.text, ...(L.req ? { req: L.req } : {}), id: c.id, label: opt.label, g: s.gen, by });
+  if (meta.later.length > LATER_MAX) meta.later.splice(0, meta.later.length - LATER_MAX);
+}
+// 年末：到期的回响。条件不满足就作废
+function settleLater(s, meta, log) {
+  const now = absYear(s);
+  const due = (meta.later || []).filter((e) => e.at <= now);
+  if (!due.length) return;
+  meta.later = meta.later.filter((e) => e.at > now);
+  for (const e of due) {
+    if (!reqOk(e.req, s, meta)) continue;
+    const t = fillPrev(meta, e.text);
+    (log.later ||= []).push(t);
+    chron(s, meta, chronLine(t));
+  }
+}
+// 门史一行：长段落只取第一句
+const chronLine = (t) => { const x = flatText(t).replace(/\s+/g, ''); if ([...x].length <= 40) return x; const m = x.match(/^[^。！？]+[。！？]/); return m && [...m[0]].length <= 60 ? m[0] : [...x].slice(0, 39).join('') + '…'; };
+
+// 列传：每张亲手批的大事记一笔；批语写了 zhuan 就用那句，没写的大事用 ZHUAN.plain 兜底。每代最多取 ZHUAN_MAX 件
+export const ZHUAN_MAX = 8;
+const ZHUAN_W = 10; // 写了 zhuan 句的，优先进传
+function noteZhuan(s, c, opt, failed, w) {
+  if (!s.zhuan || c.trial !== undefined || NO_PICK.includes(c.id)) return;
+  const z = sideOf(opt, failed, 'zhuan');
+  if (z) s.zhuan.push({ t: s.turn, a: s.age, w: w + ZHUAN_W, z });
+  else if (isBig(c)) s.zhuan.push({ t: s.turn, a: s.age, w, brief: c.brief || `${short(c.who)}的事`, label: opt.label, failed: !!failed });
+}
+const pickT = (arr, n) => (Array.isArray(arr) ? (arr.length ? hashPick(arr, n) : '') : arr || '');
+const fillVars = (t, V) => String(t || '').replace(/\{(\w+)\}/g, (m, k) => (k in V && k !== 'heir' ? V[k] : m));
+// 把这一代拼成一篇传（close 时调用；{heir} 等传位时再填）
+function buildZhuan(s, meta, prev, prevEnd) {
+  const Z = ZHUAN || {};
+  const founder = s.gen === 1 && !s.heir.name;
+  const name = s.heir.name || (founder ? '开山祖师' : `第${cnNum(s.gen)}代掌门`);
+  // {age}{years}{p} 用阿拉伯数字，{m} 是名声词（写手 2026-12-16 定）
+  const V = { name, age: String(s.age0 ?? s.age - s.turn), years: String(s.turn), prev, prevEnd, p: String(meta.sect?.p ?? s.v.p), m: fameWord(s.v.m), realm: REALMS[s.realm].name };
+  const n0 = s.gen * 7 + s.turn;
+  const list = (s.zhuan || []).map((e, i) => ({ ...e, i })).sort((a, b) => b.w - a.w || a.i - b.i).slice(0, ZHUAN_MAX).sort((a, b) => a.t - b.t || a.i - b.i);
+  // 渡劫成了新境界：写手在 zhuan.js 里给了 rise 句式就用（{now} 是新境界）
+  const rises = Z.rise ? (s.bio || []).filter((b) => b.rise).map((b, i) => ({ t: b.t, i: 1000 + i, rise: b.brief.replace(/^渡劫成了/, '') })) : [];
+  const mid = [...list, ...rises].sort((a, b) => a.t - b.t || a.i - b.i).map((e, i) => {
+    if (e.rise) return fillVars(pickT(Z.rise, n0 + i), { ...V, now: e.rise });
+    if (e.z) return fillVars(e.z, V);
+    return fillVars(pickT(Z.plain, n0 + i), { ...V, brief: e.brief, label: e.label });
+  }).filter(Boolean);
+  const endT = pickT(Z.close?.[s.over] || Z.close?.default, n0);
+  return {
+    g: s.gen, name, end: s.over,
+    open: fillVars(pickT(founder && Z.founder ? Z.founder : Z.open, n0), V),
+    mid: mid.length ? mid : [fillVars(pickT(Z.none, n0), V)].filter(Boolean),
+    close: fillVars(endT, V),
+    heir: null,
+  };
+}
+// 一篇传的全文。还没传位（或门散了）时，带 {heir} 的那一小句不出
+export function zhuanText(z) {
+  if (!z) return '';
+  let end = z.close || '';
+  if (z.heir) end = end.replaceAll('{heir}', z.heir);
+  else if (end.includes('{heir}')) {
+    // 按句拆：{heir} 在句首那一小句，整句不要；在句中，只去掉那一小句
+    end = end.split(/(?<=[。！？])/).map((sen) => {
+      if (!sen.includes('{heir}')) return sen;
+      const cl = sen.split(/(?<=[，；：])/);
+      if (cl[0].includes('{heir}')) return '';
+      return cl.filter((x) => !x.includes('{heir}')).join('').replace(/[，；：]$/, '。');
+    }).join('');
+  }
+  return [z.open, ...(z.mid || []), end].filter(Boolean).join('');
+}
+
+// 闲笔：每季案头顶上一句山门小景。按季节、req 挑，尽量不重复（这一脉记着出过哪些）
+const xbKey = (x) => [...String(x.text)].slice(0, 16).join('');
+function pickXianbi(s, meta) {
+  const ok = (XIANBI || []).filter((x) => x && x.text && (x.season == null || x.season === s.season) && reqOk(x.req, s, meta));
+  if (!ok.length) return null;
+  const seen = new Set((meta.xbSeen ||= []));
+  let fresh = ok.filter((x) => !seen.has(xbKey(x)));
+  if (!fresh.length) {
+    const keys = new Set(ok.map(xbKey));
+    meta.xbSeen = meta.xbSeen.filter((k) => !keys.has(k));
+    fresh = ok;
+  }
+  const x = hashPick(fresh, absYear(s) * 4 + s.season + s.gen * 131);
+  meta.xbSeen.push(xbKey(x));
+  if (meta.xbSeen.length > 600) meta.xbSeen.splice(0, meta.xbSeen.length - 600);
+  return fillPrev(meta, x.text);
 }
 
 // 弟子名册：门里现在有哪些有名有姓的弟子。修为、境界、岁数记在 meta.dis 里，一代代跟着走。
@@ -297,6 +454,11 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random
     relics: [...(meta.relics || [])],
     world: null,
     bio: [],
+    zhuan: [], // 列传：这一代记下的大事（批语上的 zhuan 句，或大事兜底）
+    age0: heir.age, // 接任时的岁数
+    xianbi: null, // 这一季案头顶上的闲笔
+    pg: 0, // 要事正文翻到第几页（pages）
+    lpg: 0, // 后果翻到第几页（after 写成数组）
     season: 0,
     act: null, // 这一年亲自做了什么（日常帖里 go 的那句）
     npc: null, // 讲道带的弟子
@@ -402,6 +564,8 @@ export function eligible(card, s, meta = {}, inTrial = false) {
   }
   if (q.v && !Object.entries(q.v).every(([k, rule]) => cmp(val(s, k), rule))) return false;
   if (q.gens && (meta.gens || 0) < q.gens) return false;
+  // gensMax：前面最多几代（只第二代 = { gens: 1, gensMax: 1 }）
+  if (q.gensMax != null && (meta.gens || 0) > q.gensMax) return false;
   if (q.stew && !q.stew.includes(s.steward?.id || 'qian')) return false;
   if (q.stewXp && !cmp(s.steward?.xp || 0, q.stewXp)) return false;
   if (q.stewPow && !cmp(stewPow(s), q.stewPow)) return false;
@@ -446,7 +610,7 @@ export function draw(s, cards, rng = Math.random, meta = {}, exclude = null, opt
     const list = cards.filter((c) => c.trial === s.trial.step && !s.recent.includes(c.id) && eligible(c, s, meta, true));
     return pick(list.length ? list : cards.filter((c) => c.trial === s.trial.step && !c.realms && !c.req), rng, (c) => (c.realms || c.req ? 4 : 1));
   }
-  const base = cards.filter((c) => !c.act && !c.world && !c.newyear && eligible(c, s, meta) && !s.recent.includes(c.id) && (!c.first || s.turn === 0) && !(exclude || []).includes(c.id));
+  const base = cards.filter((c) => !c.act && !c.world && !c.newyear && !c.part && eligible(c, s, meta) && !s.recent.includes(c.id) && (!c.first || s.turn === 0) && !(exclude || []).includes(c.id));
   const pool = base.filter((c) => !cooled(c, s));
   const firsts = pool.filter((c) => c.first);
   if (firsts.length) {
@@ -460,7 +624,7 @@ export function draw(s, cards, rng = Math.random, meta = {}, exclude = null, opt
   // 没卡可出：从冷却里挑最早出过的那张，不把刚出过的原文塞回来
   if (!pool.length) {
     if (base.length) return base.slice().sort((a, b) => (s.lastAt?.[a.id] ?? -1e9) - (s.lastAt?.[b.id] ?? -1e9))[0];
-    return pick(cards.filter((c) => !c.act && !c.newyear && !c.once && !c.first && !c.req && c.trial === undefined && !npcOf(c)), rng);
+    return pick(cards.filter((c) => !c.act && !c.newyear && !c.once && !c.first && !c.part && !c.req && c.trial === undefined && !npcOf(c)), rng);
   }
   const dry = dryYears(s) >= DRY;
   const big = opts?.big;
@@ -474,7 +638,7 @@ export function draw(s, cards, rng = Math.random, meta = {}, exclude = null, opt
 }
 // 日常帖：两张不同的事
 function dailyPool(s, cards, meta) {
-  return cards.filter((c) => c.act && c.act !== 'trial' && !c.world && !s.recent.includes(c.id) && eligible(c, s, meta)
+  return cards.filter((c) => c.act && c.act !== 'trial' && !c.world && !c.part && !s.recent.includes(c.id) && eligible(c, s, meta)
     && !(c.act === 'pill' && (s.v.l < pillCost(meta, s) || (s.pills || 0) >= PILL_MAX)));
 }
 
@@ -727,7 +891,7 @@ const BUILD_COST = [20, 50, 120]; // 两百、五百、一千二灵石
 export const bldCap = (s) => Math.min(3, (s.realm || 0) + 1);
 function newYearCard(s, cards, meta, rng) {
   const ups = Object.keys(BLD).filter((k) => bldLv(meta, k) < bldCap(s) && BUILD_COST[bldLv(meta, k)] <= s.v.l - 6);
-  const pool = cards.filter((c) => c.newyear && eligible(c, s, meta) && !s.recent.includes(c.id));
+  const pool = cards.filter((c) => c.newyear && !c.part && eligible(c, s, meta) && !s.recent.includes(c.id));
   const useBuild = ups.length && (!pool.length || rng() < 0.45);
   if (!useBuild) return pool.length ? pick(pool, rng) : null;
   const pickK = ups.slice().sort(() => rng() - 0.5).slice(0, 3);
@@ -759,10 +923,12 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
   s.retreatPending = null;
   s.seasonBefore = snap(s);
   s.choreIdx = null;
+  s.chainN = 0;
   roster(s, meta, heirs);
   checkSteward(s, meta, heirs);
   fixMeta(meta);
   fixRun(s);
+  s.xianbi = pickXianbi(s, meta);
   const items = [];
   const has = (c) => items.some((it) => it.card?.id === c.id);
   const add = (c) => {
@@ -777,7 +943,7 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
   let cut = false;
   if (s.turn === 0 && s.season === 0 && !s.bio.length) { const c = draw(s, cards, rng, meta); if (c.first) { add(c); cut = s.firstCut !== false; } }
   if (s.world && s.season < 3) {
-    const list = cards.filter((c) => c.world === s.world && c.step === s.season && eligible(c, s, meta));
+    const list = cards.filter((c) => c.world === s.world && c.step === s.season && !c.part && eligible(c, s, meta));
     if (list.length) add(pick(list, rng, (c) => (c.req ? 4 : 1)));
   }
   // 太久没大事：这一季多一张要事，先从大事里挑
@@ -1089,6 +1255,7 @@ export function openStory(s, i) {
   s.card = it.card;
   s.deskIdx = i;
   s.revealed = false;
+  s.pg = 0;
   return s.card;
 }
 // 看完要事的结果，回到案头
@@ -1116,13 +1283,11 @@ export function endSeason(s, cards, meta, heirs, rng = Math.random, opts = {}) {
       it.done = { by: 'steward', label: o.label, res: o.res, moved: runChore(s, it.ch, o, meta, heirs) };
     } else if (it.card.id === 'ask') {
       it.done = { by: 'steward', label: '压着', res: '执事不敢替你定闭关的事，帖子压回了案头。', moved: {} };
-    } else if (it.card.urgent || it.card.echo || it.card.world || it.card.first) {
-      // 要紧的事，执事办也得办
-      const d = delegate(s, it.card, rng, meta, heirs);
-      it.done = { by: 'steward', label: d.label || '挡下了', res: d.after, moved: d.moved, failed: d.failed };
     } else {
-      const d = delegate(s, it.card, rng, meta, heirs);
+      // 要紧的事（urgent、echo、江湖大事、开局），执事办也得办；连场的下一张，执事接着批
+      const d = delegate(s, it.card, rng, meta, heirs, cards);
       it.done = { by: 'steward', label: d.label || '挡下了', res: d.after, moved: d.moved, failed: d.failed };
+      for (const e of d.chain || []) { s.desk.push({ k: 'story', card: dress(s, meta, e.card), part: true, done: { by: 'steward', label: e.label || '挡下了', res: e.after, moved: e.moved, failed: e.failed } }); s.steward.xp += 1; }
     }
     s.steward.xp += 1;
   }
@@ -1154,7 +1319,7 @@ export function retreat(s, cards, meta, heirs, rng = Math.random, chores = CHORE
   const years = s.retreatPending?.years || 1;
   s.retreatPending = null;
   endSeason(s, cards, meta, heirs, rng, { retreat: true });
-  const R = { years: 0, want: years, from: s.age, before: snap(s), count: 0, lines: [], notes: [], kept: [] };
+  const R = { years: 0, want: years, from: s.age, before: snap(s), count: 0, lines: [], notes: [], kept: [], later: [] };
   s.retreating = true;
   for (let y = 0; y < years && !s.over; y++) {
     if (y > 0) { s.log = freshLog(s); s.season = 0; s.act = null; s.npc = null; s.seen = {}; s.yearSeals = 0; s.yearChores = 0; }
@@ -1171,16 +1336,19 @@ export function retreat(s, cards, meta, heirs, rng = Math.random, chores = CHORE
           s.recent = [c.id, ...s.recent].slice(0, RECENT);
           R.kept.push(c);
         } else {
-          const d = delegate(s, c, rng, meta, heirs);
-          R.count += 1;
-          s.steward.xp += 1;
-          R.lines.push(`${c.brief || short(c.who) + '的事'}：执事批了“${d.label || '挡下了'}”${d.failed ? '，没办好' : ''}。`);
+          const d = delegate(s, c, rng, meta, heirs, cards);
+          for (const e of [{ card: c, ...d }, ...(d.chain || [])]) {
+            R.count += 1;
+            s.steward.xp += 1;
+            R.lines.push(`${e.card.brief || short(e.card.who) + '的事'}：执事批了“${e.label || '挡下了'}”${e.failed ? '，没办好' : ''}。`);
+          }
         }
       }
     }
     apply(s, { x: RETREAT_X * realm(s).rate, l: -retreatCost(s) });
     endYear(s, meta, heirs, rng);
     R.notes.push(...s.log.notes);
+    R.later.push(...(s.log.later || []));
     R.years += 1;
   }
   s.retreating = false;
@@ -1209,7 +1377,8 @@ export function leaveRetreat(s, cards, meta, heirs, rng = Math.random, chores = 
 const short = (who) => String(who || '').split(' · ')[0];
 
 // 日常帖（act）交给执事：执事替你推了
-function delegate(s, c, rng, meta, heirs) {
+// 连场（批语写了 next）：执事接着替你批下一张，最多接 CHAIN_MAX 张，结果放在 chain 里
+function delegate(s, c, rng, meta, heirs, cards = null, depth = 0) {
   markUsed(s, c);
   if (c.act) return { label: '今年没空', after: '执事替你回了：掌门今年抽不开身。', moved: {} };
   // 原来两句带记号的（故事链），执事只在这两句里挑，免得链子断掉
@@ -1232,7 +1401,14 @@ function delegate(s, c, rng, meta, heirs) {
   notePick(s, meta, c, side, opt, 'steward');
   aftermath(s, c, opt, meta, heirs);
   addFeng(meta, opt.dao, 1);
-  return { label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', failed, moved };
+  addLater(s, meta, c, opt, failed, 'steward');
+  const out = { label: opt.label, after: afterText(failed ? opt.fail.after : opt.after), failed, moved };
+  const nx = cards && depth < CHAIN_MAX - 1 && !s.over ? findNext(sideOf(opt, failed, 'next'), s, cards, meta) : null;
+  if (nx) {
+    const d2 = delegate(s, nx, rng, meta, heirs, cards, depth + 1);
+    out.chain = [{ card: nx, label: d2.label, after: d2.after, failed: d2.failed, moved: d2.moved }, ...(d2.chain || [])];
+  }
+  return out;
 }
 
 // 设记号，记下是哪一年、谁批的哪一句（“缘起”用）
@@ -1281,9 +1457,11 @@ function aftermath(s, c, opt, meta, heirs) {
 }
 
 // 记进生平：越要紧的事分量越重
+const weightOf = (c, opt, failed) => (c.act ? (c.act === 'trial' ? 2 : 0.4) : 1 + (c.first ? 2 : 0) + (c.once ? 1 : 0) + (c.urgent ? 1 : 0) + (c.req ? 0.5 : 0) + (failed ? 0.5 : 0) + (opt.end ? 3 : 0) + (c.echo ? 2 : 0) + (c.world ? 1.5 : 0) + (opt.fate ? 1.5 : 0) + (c.part || c.pages ? 1 : 0));
 function remember(s, c, opt, failed) {
-  const w = c.act ? (c.act === 'trial' ? 2 : 0.4) : 1 + (c.first ? 2 : 0) + (c.once ? 1 : 0) + (c.urgent ? 1 : 0) + (c.req ? 0.5 : 0) + (failed ? 0.5 : 0) + (opt.end ? 3 : 0) + (c.echo ? 2 : 0) + (c.world ? 1.5 : 0) + (opt.fate ? 1.5 : 0);
+  const w = weightOf(c, opt, failed);
   if (c.trial !== undefined) return;
+  noteZhuan(s, c, opt, failed, w);
   s.bio.push({ t: s.turn, age: s.age, who: c.who.split(' · ')[0], brief: c.brief || '', label: opt.label, failed, w });
 }
 
@@ -1309,14 +1487,16 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   const npc0 = npcOf(c);
   if (npc0 && s.seen) s.seen[npc0] = true;
   s.card = null;
-  s.last = { who: c.who, text: c.text, label: opt.label, after: (failed ? opt.fail.after : opt.after) || '', risky: isRisky(opt), failed, rolled: !!opt.fail, moved, trial: c.trial !== undefined, act: c.act || null, go: !!opt.go };
+  s.last = { who: c.who, text: c.text, label: opt.label, after: afterText(failed ? opt.fail.after : opt.after), risky: isRisky(opt), failed, rolled: !!opt.fail, moved, trial: c.trial !== undefined, act: c.act || null, go: !!opt.go, next: sideOf(opt, failed, 'next') || null, ...(c.letter ? { letter: c.letter } : {}), ...(c.pages ? { pages: c.pages } : {}) };
+  s.lpg = 0;
   if (s.bio && c.id !== 'ask') remember(s, c, opt, failed);
   aftermath(s, c, opt, meta, heirs);
+  if (c.trial === undefined && c.id !== 'ask') addLater(s, meta, c, opt, failed, 'you');
   // 案头上的这件要事批完了
   const it = s.deskIdx != null ? s.desk?.[s.deskIdx] : null;
   if (it && !s.trial) {
     it.done = { by: 'you', label: opt.label, res: s.last.after, moved, failed };
-    s.cost += STORY_COST;
+    if (!it.part) s.cost += STORY_COST; // 连场接出来的那张不扣修为
     s.yearSeals = (s.yearSeals || 0) + 1;
   }
   if (opt.retreat) s.retreatPending = { years: opt.retreat };
@@ -1693,6 +1873,7 @@ export function endYear(s, meta, heirs, rng = Math.random) {
     }
   }
   settleBook(s, meta, log);
+  settleLater(s, meta, log);
   s.turn += 1;
   s.age += 1;
   // 这一代的目标（前任的遗命也在这里）
@@ -1895,6 +2076,8 @@ export function handover(meta, i, willId = null) {
   const passed = P.cands.filter((x) => x !== c && !x.outer && !String(x.id).startsWith('o')).map((x) => x.id);
   meta.next = { aff, will, passed };
   meta.pending = null;
+  const z = (meta.zhuan || [])[meta.zhuan.length - 1];
+  if (z && z.g === meta.gens && !z.heir) z.heir = c.name;
   return c;
 }
 
@@ -1910,6 +2093,8 @@ export function leaveRelic(meta, id) {
 
 // 一代结束：记入族谱，把该传的东西传下去。门散了，这一脉就断了。
 export function close(s, meta, cands, rand = Math.random) {
+  fixMeta(meta);
+  const prev0 = prevName(meta), prevEnd0 = meta.lastEnd ? PREV_END[meta.lastEnd] || '走了' : '坐化了';
   const goals = (s.goals || []).filter((g) => g.done).map((g) => g.name);
   const life = (s.bio || []).slice().sort((a, b) => b.w - a.w).slice(0, 6).sort((a, b) => a.t - b.t || a.age - b.age);
   meta.history.push({ gen: s.gen, name: s.heir.name, years: s.turn, end: s.over, realm: s.realm, age: s.age, goals, dao: topDao(s), life });
@@ -1944,4 +2129,7 @@ export function close(s, meta, cands, rand = Math.random) {
   meta.outerUsed = [...new Set([...(meta.outerUsed || []), ...(cands || []).filter((c) => c.outer).map((c) => c.desc)])].slice(-3);
   const wills = meta.fallen ? [] : willOptions(s, meta);
   meta.pending = { end: s.over, cands, out: cands?.out || [], wills, step: 0, pick: null, will: null };
+  // 列传：这一代拼成一篇，传位时再填上传给了谁
+  meta.zhuan.push(buildZhuan(s, meta, prev0, prevEnd0));
+  if (meta.zhuan.length > 60) meta.zhuan.splice(0, meta.zhuan.length - 60);
 }

@@ -32,26 +32,34 @@ const has = (sel) => page.$(sel).then((e) => !!e);
 await page.goto(url);
 await page.click('#start');
 await page.waitForSelector('#play:not([hidden])');
-let years = 0, cards = 0, chores = 0, seasons = 0, outs = 0, senses = 0;
+let years = 0, cards = 0, chores = 0, seasons = 0, outs = 0, senses = 0, pages = 0, apages = 0, chains = 0, xianbi = 0, laters = 0, letters = 0;
 for (let reign = 0; reign < 3; reign++) {
   for (let step = 0; await page.isHidden('#end'); step++) {
     if (step > 20000) throw new Error('一直没死');
     if (step % 300 === 0) console.log('代', reign, '步', step, '年', years, await page.textContent('.sub2').catch(() => ''));
+    // 要事分页：先点「往下看」翻到最后一页才有批语
+    if (await has('#pgnext')) { await once('pages'); if (await has('.is-letter')) letters++; await page.click('#pgnext'); pages++; continue; }
     if (await has('.opt')) {
       const isChore = await has('.chorecard');
+      if (await has('.is-letter')) letters++;
       await once(isChore ? 'chorecard' : 'card');
       if (!(await page.isDisabled('#sense')) && Math.random() < 0.15) { await page.click('#sense'); senses++; }
       const n = await page.locator('.opt').count();
       const opt = page.locator('.opt').nth(Math.floor(Math.random() * n));
       await opt.click();
       if (Math.random() < 0.5) await opt.click(); else await page.click('#seal');
+      await page.waitForSelector('#goon, #lpgnext', { timeout: 3000 });
+      // 后果分页
+      for (let k = 0; k < 12 && await has('#lpgnext'); k++) { await once('afterpages'); await page.click('#lpgnext'); apages++; }
       await page.waitForSelector('#goon', { timeout: 3000 });
       await once(isChore ? 'choreresult' : 'result');
+      if (await has('#goon.chain')) { chains++; await once('chain'); }
       if (!taken.has('flip') && await has('[data-act=flip]')) { await page.click('[data-act=flip]'); await once('flip'); await page.click('[data-act=flip]'); }
       if (isChore) chores++; else cards++;
       await page.click('#goon');
     } else if (await has('#endseason')) {
       await once('desk');
+      if (await has('.xianbi')) xianbi++;
       const r = Math.random();
       if (await has('[data-act=story]')) await page.locator('[data-act=story]').first().click();
       else if (r < 0.6 && await has('[data-act=chore]')) {
@@ -70,6 +78,7 @@ for (let reign = 0; reign < 3; reign++) {
       }
     } else if (await has('[data-act=nextseason]')) {
       const txt = await page.textContent('[data-act=nextseason]');
+      if (await has('.later')) { laters++; await once('later'); }
       if (txt.includes('过年')) { await once('winter'); years++; } else await once('ledger');
       await page.click('[data-act=nextseason]');
     } else if (await has('[data-act=leaveout]')) {
@@ -102,4 +111,5 @@ await page.waitForSelector('#play:not([hidden])');
 await browser.close();
 server.close();
 if (errors.length) { console.error('出错：', errors); process.exit(1); }
+console.log(`新字段：正文翻页 ${pages} 次、后果翻页 ${apages} 次、连场 ${chains} 回、书信 ${letters} 封、看到闲笔 ${xianbi} 回、回响 ${laters} 回`);
 console.log(`通过：过了 ${years} 个年、看了 ${seasons} 张案头、亲手批了 ${cards} 件要事和 ${chores} 件庶务、出关 ${outs} 回、神识 ${senses} 次，传了三代；重新载入后标题显示「${t}」`);

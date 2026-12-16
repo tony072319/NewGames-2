@@ -1,12 +1,14 @@
 // 自动玩很多代掌门：平均在位几年、修到什么境界、怎么死的、哪些卡没出现过。
 // 用法：node zhangmen/simulate.mjs 2000
-import { handover, roster, isBig, absYear, BOOK_LIFE, COOL, newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, optKeys, optOf, buyPill, KIND_BASE, KIND_PCT } from './engine.js';
+import { chainNext, zhuanText, handover, roster, isBig, absYear, BOOK_LIFE, COOL, newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, optKeys, optOf, buyPill, KIND_BASE, KIND_PCT } from './engine.js';
 import { CARDS as RAW, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 import { writeFileSync } from 'node:fs';
 const SEEN_ALL = {};
 
-const CARDS = withAfter([...RAW, ...EXTRA], AFTER);
+// SKIP=long.json,g2.json：不算这些文件的新卡（对比改前改后用）
+const SKIP = (process.env.SKIP || '').split(',').filter(Boolean);
+const CARDS = withAfter([...RAW, ...EXTRA.filter((c) => !SKIP.includes(c.src))], AFTER);
 
 const N = Number(process.argv[2] || 2000);
 const LINE = 10; // 每个门派连着传几代
@@ -32,7 +34,7 @@ for (const c of CARDS) {
     if (!o) continue;
     if (!o.end && !o.after) noAfter.push(`${c.id}.${side}`);
     const len = (t) => [...(t || '')].length;
-    if (o.after && (len(o.after) < 30 || len(o.after) > 130)) console.log('后续长度', c.id, side, len(o.after));
+    if (o.after && !Array.isArray(o.after) && (len(o.after) < 30 || len(o.after) > 130)) console.log('后续长度', c.id, side, len(o.after));
     if (o.fail) {
       if ((o.fail.odds !== undefined && !(o.fail.odds > 0 && o.fail.odds < 1)) || !o.fail.after) { console.log('成败分支不完整', c.id, side); bad++; }
       for (const [k, v] of Object.entries(o.fail.fx || {})) if (!'lrmxpd'.includes(k) || Math.abs(v) > 25) { console.log('失败数值', c.id, side, k, v); bad++; }
@@ -41,7 +43,7 @@ for (const c of CARDS) {
     }
     // 后续提到可能当掌门的弟子：说话人是他、also 里有他、req.heir 排除了他、req.has 有 c_<id>_dead、req.dis 要他在门里，都算护住了
     for (const [n, id] of [['沈砚', 'shen'], ['阿蘅', 'heng'], ['陆青', 'lu'], ['小满', 'man'], ['谢孤', 'xie'], ['松月', 'song']]) {
-      const t = (o.after || '') + (o.fail?.after || '');
+      const t = [].concat(o.after || [], o.fail?.after || []).join('');
       if (!t.includes(n)) continue;
       const q = c.req || {};
       const guarded = c.who.startsWith(n) || c.npc === id || (c.also || []).includes(id) || (q.heir && !q.heir.includes(id) && !q.heir.includes('outer')) || (q.notHeir || []).includes(id)
@@ -152,7 +154,7 @@ for (const [name, P] of Object.entries(players)) {
   const fallGen = [], upGen = Array(LINE).fill(0), reignGen = Array(LINE).fill(0); let lineUp = 0, lineUpFlag = false;
   const lAt = {}; let trials = 0, trialPill = 0;
   // 本轮新加的统计
-  const T = { backs: 0, years: 0, bookOld: 0, coolHit: 0, normal: 0, ov: 0, ovN: 0, ovOld: 0, candLow: 0, candN: 0, outMiss: 0, tieBad: 0, origin: 0, firstBig: [], gaps: 0, gapN: 0, worldFirst: [], willDone: 0, willFail: 0, willN: 0, sense10: [], x1: [], gen2world: 0, gen2: 0 };
+  const T = { backs: 0, years: 0, bookOld: 0, coolHit: 0, normal: 0, ov: 0, ovN: 0, ovOld: 0, candLow: 0, candN: 0, outMiss: 0, tieBad: 0, origin: 0, firstBig: [], gaps: 0, gapN: 0, worldFirst: [], willDone: 0, willFail: 0, willN: 0, sense10: [], x1: [], gen2world: 0, gen2: 0, chain: 0, big15: 0, urg15: 0, by15: {}, line15: 0, later: 0, zhuanLen: [], xianbi: 0, deskN: 0 };
   const normal = (c) => !c.once && !c.act && c.trial === undefined && c.world === undefined && !c.first && !c.newyear && c.id !== 'ask';
   for (let i = 0; i < N / LINE; i++) {
     lines++;
@@ -169,6 +171,7 @@ for (const [name, P] of Object.entries(players)) {
       while (!s.over && s.turn < 400) {
         if (s.phase === 'desk' && !deskSeen.has(s.desk)) {
           deskSeen.add(s.desk);
+          T.deskN++; if (s.xianbi) T.xianbi++;
           const y = s.turn + 1;
           if (y === 10 && s.season === 0 && name === '常人' && g === 0) T.sense10.push(s.sense);
           if (y === 2 && s.season === 0 && g === 0) T.x1.push(s.x);
@@ -176,7 +179,7 @@ for (const [name, P] of Object.entries(players)) {
           for (const it of s.desk) if (it.k === 'story') {
             const c = it.card;
             if (c.origin && c.origin.kind !== 'echo') T.origin++;
-            if (isBig(c) && !c.first && c.id !== 'ask') { if (firstBig == null) firstBig = y; if (y - lastBigY > 6) T.gaps++; T.gapN++; lastBigY = y; }
+            if (isBig(c) && !c.first && c.id !== 'ask') { if (g === 0 && y <= 15) { T.big15++; if (c.urgent) T.urg15++; (T.by15[i * 100 + y] = (T.by15[i * 100 + y] || 0) + 1); } if (firstBig == null) firstBig = y; if (y - lastBigY > 6) T.gaps++; T.gapN++; lastBigY = y; }
             if (c.world !== undefined && worldY == null) worldY = y;
             if (normal(c)) {
               T.normal++;
@@ -196,6 +199,8 @@ for (const [name, P] of Object.entries(players)) {
             if (it.k === 'chore') { sealChore(s, k, P.chore(s, it.ch), meta, HEIRS); continue; }
             openStory(s, k);
             choose(s, P.pick(s, meta), rng, meta, HEIRS);
+            // 连场：看完后果接着出下一张，当场批
+            while (!s.over && chainNext(s, CARDS, meta)) { T.chain++; seen[s.card.id] = (seen[s.card.id] || 0) + 1; choose(s, P.pick(s, meta), rng, meta, HEIRS); }
             if (s.over) break;
             if (s.retreatPending) { retreat(s, CARDS, meta, HEIRS, rng); break; }
             backToDesk(s);
@@ -204,9 +209,12 @@ for (const [name, P] of Object.entries(players)) {
           stewN += s.desk.filter((it) => !it.done).length;
           seasons++;
           if (s.season === 3) { const b = Math.min(40, Math.floor(s.turn / 5) * 5); (lAt[b] ||= []).push(s.v.l); for (const e of meta.book || []) if (absYear(s) - e.y > BOOK_LIFE) T.bookOld++; }
-          if (endSeason(s, CARDS, meta, HEIRS, rng)) break;
+          const ov = endSeason(s, CARDS, meta, HEIRS, rng);
+          if (s.season === 3) T.laterY = (T.laterY || 0) + (s.log?.later || []).length;
+          if (ov) break;
           nextSeason(s, CARDS, meta, HEIRS, rng);
         } else if (s.phase === 'out') {
+          T.later += (s.out.later || []).length;
           retreats++; retreatY += s.out.years;
           // 出关要渡劫、身上没丹：全知、只修道心一定先开一炉，常人七成
           if (!process.env.NOBUY && s.out.trial && !s.pills && (name === '全知' || name === '只修道心' || (name === '常人' && rng() < 0.7))) buyPill(s, meta);
@@ -245,6 +253,7 @@ for (const [name, P] of Object.entries(players)) {
       }
       if (process.env.DUMPEND) (globalThis.ENDS ||= []).push({ g, p: s.v.p, l: s.v.l, m: s.v.m, d: s.v.d, realm: s.realm, over: s.over, turn: s.turn, age: s.age });
       close(s, meta, cands, rng);
+      T.zhuanLen.push([...zhuanText(meta.zhuan[meta.zhuan.length - 1])].length);
       { const rc = relicChoices(meta); if (rc.length) leaveRelic(meta, rc[Math.floor(rng() * rc.length)]); }
       if (meta.fallen) { falls++; if (g < 2) fall2++; fallGen.push(g + 1); break; }
       if (g === LINE - 1) fallGen.push(LINE + 1);
@@ -277,6 +286,8 @@ for (const [name, P] of Object.entries(players)) {
   {
     const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : '-'; };
     const pc = (a, b) => (b ? ((a / b) * 100).toFixed(1) + '%' : '-');
+    { const v = Object.values(T.by15); const lines15 = T.firstBig.length || 1; console.log(`第一代前15年：大事每座门派 ${(T.big15 / lines15).toFixed(1)} 件（其中急事 ${(T.urg15 / lines15).toFixed(1)}），有大事的年份里一年最多 ${Math.max(0, ...v)} 件，一年3件以上的年份占 ${pc(v.filter((x) => x >= 3).length, v.length)}`); }
+    console.log(`连场接出 ${T.chain} 张；回响到期（闭关里）${T.later} 段，年末 ${T.laterY || 0} 段；闲笔出现在 ${pc(T.xianbi, T.deskN)} 的案头；列传中位 ${med(T.zhuanLen)} 字，最长 ${Math.max(0, ...T.zhuanLen)} 字`);
     console.log(`人情账：回头帖 ${T.backs} 张，平均每 ${T.backs ? (T.years / T.backs).toFixed(1) : '∞'} 年一张；超过 ${BOOK_LIFE} 年还挂着的 ${T.bookOld} 笔；带缘起标签（选过哪句/记号）的要事 ${T.origin} 张`);
     console.log(`去重复：普通要事 ${T.normal} 张，${COOL} 年内重出 ${T.coolHit} 次；第二代与第一代重合 ${pc(T.ov, T.ovN)}，重合的带“旧事重提” ${pc(T.ovOld, T.ov)}`);
     console.log(`传位：候选不到 2 人 ${T.candLow}/${T.candN}；内门没进名单又没写原因 ${T.outMiss}；名册和继位页关系对不上 ${T.tieBad}；遗命 ${T.willN} 条，做到 ${T.willDone}、没守住 ${T.willFail}`);

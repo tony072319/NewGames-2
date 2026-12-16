@@ -77,3 +77,31 @@ show('非 c_ 记号却要跨代才用得上', cross, usedBy);
   console.log(`\n选过哪句：req.chose ${chose.length} 张，指错的 ${choseBad.length}${choseBad.length ? '\n    ' + choseBad.join('\n    ') : ''}；第三四句写了 like 的 ${likes} 句`);
   console.log(`冷却/旧事重提：写了 cool 的 ${DECK.filter((c) => c.cool != null).length} 张，写了 again 的 ${DECK.filter((c) => c.again).length} 张；后事线（req.life）${DECK.filter((c) => c.req?.life != null).length} 张`);
 }
+
+// ---------- 剧情丰富这一轮：连场、回响、列传、书信、每代专属 ----------
+{
+  const byId = Object.fromEntries(DECK.map((c) => [c.id, c]));
+  const into = {}, bad = [];
+  let afterPages = 0, later = 0, zhuan = 0;
+  for (const c of DECK) for (const k of optKeys(c)) {
+    const o = optOf(c, k); if (!o) continue;
+    for (const x of [o, o.fail || {}]) {
+      for (const id of [].concat(x.next || [])) { add(into, id, c.id); if (!byId[id]) bad.push(`${c.id}.${k} → ${id}（没有这张卡）`); else if (!byId[id].part) bad.push(`${c.id}.${k} → ${id}（没写 part）`); }
+      if (Array.isArray(x.after)) afterPages++;
+      if (x.later) later++;
+      if (x.zhuan) zhuan++;
+    }
+  }
+  const parts = DECK.filter((c) => c.part);
+  const orphan = parts.filter((c) => !into[c.id]).map((c) => c.id);
+  // 连场有多长：从不是 part 的卡出发，顺着 next 走
+  const depth = (id, seen = new Set()) => { if (seen.has(id) || !byId[id]) return 0; seen.add(id); const c = byId[id]; let m = 0; for (const k of optKeys(c)) { const o = optOf(c, k); for (const n of [].concat(o?.next || [], o?.fail?.next || [])) m = Math.max(m, depth(n, seen)); } return 1 + m; };
+  const heads = DECK.filter((c) => !c.part && optKeys(c).some((k) => optOf(c, k)?.next));
+  const loops = [];
+  const walk = (id, path) => { if (path.includes(id)) { loops.push([...path, id].join(' → ')); return; } const c = byId[id]; if (!c) return; for (const k of optKeys(c)) { const o = optOf(c, k); for (const n of [].concat(o?.next || [], o?.fail?.next || [])) walk(n, [...path, id]); } };
+  for (const h of heads) walk(h.id, []);
+  console.log(`\n连场：开头 ${heads.length} 张，被接的 part 卡 ${parts.length} 张，最长 ${Math.max(0, ...heads.map((h) => depth(h.id)))} 张；指错的 ${bad.length}${bad.length ? '\n    ' + bad.join('\n    ') : ''}；没人接的 part 卡 ${orphan.length}${orphan.length ? '：' + orphan.join(', ') : ''}；绕圈的 ${loops.length}${loops.length ? '\n    ' + [...new Set(loops)].slice(0, 10).join('\n    ') : ''}`);
+  console.log(`分页：正文写了 pages 的 ${DECK.filter((c) => c.pages).length} 张，后果分页的批语 ${afterPages} 句；书信 ${DECK.filter((c) => c.letter).length} 封`);
+  console.log(`回响（later）${later} 句，列传句（zhuan）${zhuan} 句；每代专属：只到某代为止（gensMax）的 ${DECK.filter((c) => c.req?.gensMax != null).length} 张`);
+  try { const { XIANBI } = await import('./story/xianbi.js'); const by = [0, 1, 2, 3].map((q) => XIANBI.filter((x) => x.season == null || x.season === q).length); console.log(`闲笔 ${XIANBI.length} 句（春夏秋冬能用的：${by.join('/')}）`); } catch (e) { console.log('闲笔读不出来：' + e.message); }
+}
