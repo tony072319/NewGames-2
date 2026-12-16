@@ -291,7 +291,7 @@ export const CARDS = [
     id: 'storyteller', who: '说书人', req: { v: { m: ['>', 70] } },
     text: '山下的说书先生把您编成了“青崖剑仙”，说您一剑劈开过黄河。听书的人比赶集的还多。',
     left: { label: '让他别说了', fx: { m: -12, x: 3 } },
-    right: { label: '赏他二两银子', fx: { m: 8, x: -6 } },
+    right: { label: '赏他一串铜钱', fx: { m: 8, x: -6 } },
   },
   {
     id: 'scorn', who: '路过的散修', req: { v: { m: ['<', 30] } },
@@ -409,7 +409,7 @@ export const CARDS = [
   },
   {
     id: 'zu_bless', who: '老祖', req: { has: ['zu_alive'], gens: 1 }, once: true,
-    text: '老祖又出关了，看见掌门换了人，愣了半天：“上一个呢？……唉，又走在老夫前头。来，孩子，让老夫看看你的根骨。”',
+    text: '老祖又出关了，看见掌门换了人，拐杖在地上戳了两下：“上一个呢？……唉，又走在老夫前头。来，孩子，让老夫看看你的根骨。”',
     left: { label: '请老祖指点', fx: { x: 25 } },
     right: { label: '请老祖去祭一祭前任', fx: { r: 10, m: 4 } },
   },

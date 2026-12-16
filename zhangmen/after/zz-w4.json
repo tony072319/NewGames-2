@@ -1,0 +1,301 @@
+{
+ "tianyan": {
+  "m0": {
+   "like": "left"
+  },
+  "m1": {
+   "like": "left"
+  }
+ },
+ "ty_revenge": {
+  "right": {
+   "after": "你的剑还没出鞘，弟子们已经把使者围住了。使者拔剑划开一条路，一个弟子的手腕被挑断了筋。他退到山门外冷笑：“好，好。”当晚，打铁铺连夜赶出了几十把刀。"
+  },
+  "m0": {
+   "seed": "e_ty_lease"
+  },
+  "m1": {
+   "seed": "e_ty_court"
+  }
+ },
+ "ty_war": {
+  "m0": {
+   "seed": "e_ty_cede"
+  },
+  "m1": {
+   "like": "left"
+  }
+ },
+ "ty_tribute": {
+  "right": {
+   "after": "你当着使者的面把盟约撕成两半。使者的脸白了又青，拂袖下山。今年已经押下山的那车头贡，再也没有回来。那晚弟子们在院子里点了篝火，钱伯对着账本上那车贡的数目，一夜没合眼。"
+  },
+  "m0": {
+   "like": "left"
+  },
+  "m1": {
+   "like": "left"
+  }
+ },
+ "ty_peace": {
+  "left": {
+   "after": "年轻宗主又上了一炷香，带着人下山了。当年守过山的老弟子在祠堂里坐了一夜。第二天一早，有两个背着包袱站在山门口，冲祠堂磕了三个头，说青崖的账他们算不了，下山去了。"
+  },
+  "m0": {
+   "seed": "e_ty_pact"
+  },
+  "m1": {
+   "like": "left"
+  }
+ },
+ "jie_enemy2": {
+  "left": {
+   "after": "你服下护心丹，一股暖流护住心脉，这一关过得出奇地顺。出关第三天，天衍宗的使者带着盟约上了山，“附庸”两个字写在第一行。你看了半盏茶的工夫，落了印。"
+  }
+ },
+ "lamp": {
+  "right": {
+   "seed": "e_lamp_out"
+  },
+  "m0": {
+   "like": "right"
+  },
+  "m1": {
+   "like": "right"
+  }
+ },
+ "lamp2": {
+  "left": {
+   "seed": "e_lamp_out"
+  },
+  "m0": {
+   "like": "left"
+  }
+ },
+ "loan": {
+  "m0": {
+   "like": "left"
+  }
+ },
+ "loan_due": {
+  "left": {
+   "unset": "loan",
+   "set": "c_liu_owed"
+  },
+  "right": {
+   "set": "c_liu_paid"
+  },
+  "m0": {
+   "like": "left"
+  },
+  "m1": {
+   "like": "left"
+  }
+ },
+ "n4_loan_1": {
+  "m0": {
+   "seed": "e_n4_loan_none"
+  }
+ },
+ "n4_tab_1": {
+  "m0": {
+   "seed": "e_n4_tab_incense"
+  }
+ },
+ "n4_tale_1": {
+  "m0": {
+   "seed": "e_n4_tale_none"
+  }
+ },
+ "n4_tale_2b": {
+  "m0": {
+   "seed": "e_tale_confess",
+   "fx": {
+    "m": 1,
+    "d": 3
+   }
+  }
+ },
+ "s1_scorn1": {
+  "left": {
+   "set": "c_fist_fought"
+  },
+  "right": {
+   "set": [
+    "s1_scorned",
+    "c_fist_shut"
+   ]
+  },
+  "m0": {
+   "set": "c_fist_shut"
+  }
+ },
+ "s1_fame1": {
+  "_card": {
+   "again": {
+    "text": "北邙剑宗的使者又带着十二抬礼上了山。他说上一任掌门在的时候，他也来过，坐的就是这把椅子。“南边魔道又闹起来了。两家结盟，同进同退。”盟书摊在案上，墨还是新的，只等你落印。"
+   }
+  },
+  "m0": {
+   "seed": "e_bm_friend"
+  }
+ },
+ "s1_fame2a": {
+  "right": {
+   "set": "c_bm_torn"
+  },
+  "m0": {
+   "like": "left"
+  },
+  "m1": {
+   "like": "left"
+  },
+  "left": {
+   "after": "你挑了二十个弟子，亲自送到山下。三个月后他们回山，少了两个，剩下的个个晒得黝黑，带着北邙剑宗的谢帖。没回来的那两个，名字刻进了祖师堂的石壁。"
+  }
+ },
+ "d3_road_tianyan": {
+  "m0": {
+   "like": "left"
+  },
+  "m1": {
+   "like": "right"
+  }
+ },
+ "d3_down_debate": {
+  "_card": {
+   "perReign": true
+  }
+ },
+ "s2_tyn_vassal": {
+  "m0": {
+   "like": "right"
+  }
+ },
+ "s2_tyn_refused": {
+  "m0": {
+   "like": "right"
+  }
+ },
+ "s2_tyn_won": {
+  "left": {
+   "set": "c_tyn_exile"
+  },
+  "m0": {
+   "like": "right"
+  }
+ },
+ "s2_tyn_none": {
+  "m0": {
+   "like": "left"
+  }
+ },
+ "s2_tyn_side2": {
+  "m0": {
+   "like": "left"
+  }
+ },
+ "s2_mj1": {
+  "m0": {
+   "seed": "e_mj_door"
+  },
+  "m1": {
+   "seed": "e_mj_tent"
+  }
+ },
+ "s2_mj2": {
+  "m0": {
+   "like": "right"
+  },
+  "m1": {
+   "like": "right"
+  }
+ },
+ "s2_mj3": {
+  "m0": {
+   "like": "left"
+  }
+ },
+ "w1_dabi0": {
+  "m0": {
+   "like": "right"
+  },
+  "m1": {
+   "like": "right"
+  }
+ },
+ "w1_dabi1a": {
+  "m0": {
+   "like": "right"
+  },
+  "m1": {
+   "like": "right"
+  }
+ },
+ "w1_dabi1b": {
+  "m0": {
+   "like": "right"
+  }
+ },
+ "w1_dabi2a": {
+  "m0": {
+   "seed": "e_dabi_draw"
+  },
+  "m1": {
+   "seed": "e_dabi_draw"
+  }
+ },
+ "w1_dabi2b": {
+  "m0": {
+   "seed": "e_dabi_buy"
+  },
+  "m1": {
+   "like": "left"
+  }
+ },
+ "w1_zhengmo0": {
+  "m0": {
+   "like": "right"
+  },
+  "m1": {
+   "like": "right"
+  }
+ },
+ "w1_zhengmo1a": {
+  "m0": {
+   "like": "right"
+  },
+  "m1": {
+   "like": "right"
+  }
+ },
+ "w1_zhengmo1b": {
+  "m0": {
+   "like": "right"
+  },
+  "m1": {
+   "like": "right"
+  }
+ },
+ "w1_zhengmo2a": {
+  "m0": {
+   "like": "right"
+  },
+  "m1": {
+   "like": "right"
+  }
+ },
+ "w1_zhengmo2b": {
+  "m0": {
+   "seed": "e_zm_foster"
+  },
+  "m1": {
+   "like": "right"
+  }
+ },
+ "w1_zhengmo2c": {
+  "m0": {
+   "seed": "e_zm_wall"
+  }
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "ty_revenge": {
+  "right": {
+   "fx": {
+    "m": 10,
+    "l": -6,
+    "p": -1
+   }
+  }
+ },
+ "ty_tribute": {
+  "right": {
+   "fx": {
+    "m": 6,
+    "d": 3,
+    "l": -5
+   }
+  }
+ },
+ "ty_peace": {
+  "left": {
+   "fx": {
+    "m": 6,
+    "d": 4,
+    "p": -2
+   }
+  }
+ },
+ "d3_road_tianyan": {
+  "_card": {
+   "req": {
+    "act": [
+     "down"
+    ],
+    "not": [
+     "vassal",
+     "ty_won"
+    ]
+   }
+  }
+ },
+ "xa_r1_fist": {
+  "_card": {
+   "req": {
+    "has": [
+     "rose1"
+    ],
+    "not": [
+     "rose2",
+     "c_fist_fought",
+     "c_fist_shut"
+    ]
+   }
+  }
+ },
+ "d3_down_pawn": {
+  "_card": {
+   "req": {
+    "not": [
+     "c_liu_paid"
+    ]
+   }
+  }
+ },
+ "d3_pill_recipe": {
+  "_card": {
+   "req": {
+    "v": {
+     "l": [
+      ">",
+      19
+     ]
+    },
+    "not": [
+     "c_liu_owed"
+    ]
+   }
+  }
+ },
+ "s1_fame1": {
+  "_card": {
+   "req": {
+    "v": {
+     "m": [
+      ">",
+      75
+     ]
+    },
+    "not": [
+     "c_bm_torn"
+    ]
+   }
+  }
+ }
+}

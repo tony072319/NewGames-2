@@ -1,0 +1,231 @@
+{
+ "d1_close_poor": {
+  "left": {
+   "fx": {
+    "x": 6,
+    "d": -1
+   },
+   "fail": {
+    "fx": {
+     "x": 3,
+     "d": -2
+    }
+   }
+  },
+  "right": {
+   "fx": {
+    "l": 4,
+    "m": -1
+   },
+   "fail": {
+    "fx": {
+     "l": 1,
+     "m": -2
+    }
+   }
+  }
+ },
+ "d3_down_birthday": {
+  "_card": {
+   "req": {
+    "not": [
+     "c_qs_dead"
+    ]
+   }
+  }
+ },
+ "d3_road_qingsong": {
+  "_card": {
+   "req": {
+    "act": [
+     "down"
+    ],
+    "not": [
+     "c_qs_dead"
+    ]
+   }
+  }
+ },
+ "f1_song_back": {
+  "left": {
+   "fx": {
+    "p": 9,
+    "l": -8,
+    "d": 3
+   }
+  },
+  "right": {
+   "fx": {
+    "p": 6,
+    "m": -3
+   },
+   "fail": {
+    "fx": {
+     "p": 4,
+     "m": -5
+    }
+   }
+  }
+ },
+ "f1_song_hurt": {
+  "_card": {
+   "req": {
+    "has": [
+     "c_songyue",
+     "c_qs_dead"
+    ]
+   }
+  }
+ },
+ "f1_song_leave": {
+  "right": {
+   "fx": {
+    "p": -10,
+    "m": -4
+   }
+  }
+ },
+ "ny_ally": {
+  "_card": {
+   "req": {
+    "not": [
+     "c_n4_foe_owed",
+     "c_n4_foe_cold"
+    ]
+   }
+  }
+ },
+ "ny_g_pact": {
+  "_card": {
+   "req": {
+    "gens": 1,
+    "not": [
+     "c_qs_dead"
+    ]
+   }
+  }
+ },
+ "r1_mg_kin": {
+  "_card": {
+   "req": {
+    "relic": "mengui",
+    "gens": 1,
+    "not": [
+     "c_qian_dead",
+     "c_qian_home"
+    ]
+   }
+  }
+ },
+ "s1_qian_dead": {
+  "_card": {
+   "req": {
+    "gens": 2,
+    "not": [
+     "c_qian_home",
+     "c_qian_retired"
+    ]
+   }
+  }
+ },
+ "s2_qs2": {
+  "_card": {
+   "req": {
+    "has": [
+     "c_qs_feud"
+    ],
+    "year": 6,
+    "not": [
+     "c_qs_dead"
+    ]
+   }
+  }
+ },
+ "s2_qs3": {
+  "_card": {
+   "req": {
+    "has": [
+     "c_qs_feud"
+    ],
+    "year": 9,
+    "not": [
+     "c_qs_dead"
+    ]
+   }
+  }
+ },
+ "s2_qs4": {
+  "_card": {
+   "req": {
+    "has": [
+     "c_qs_feud",
+     "c_qs_dead"
+    ],
+    "year": 12
+   }
+  }
+ },
+ "st_qian_5": {
+  "_card": {
+   "req": {
+    "stew": [
+     "qian"
+    ],
+    "stewXp": [
+     ">",
+     160
+    ],
+    "has": [
+     "c_qian_4"
+    ],
+    "not": [
+     "c_qian_dead",
+     "c_qian_home",
+     "c_qian_inhouse",
+     "c_qian_retired"
+    ]
+   }
+  }
+ },
+ "xa_r1_years": {
+  "_card": {
+   "req": {
+    "has": [
+     "rose1"
+    ],
+    "not": [
+     "rose2",
+     "c_qian_dead",
+     "c_qian_home"
+    ]
+   }
+  }
+ },
+ "xb_qian1": {
+  "_card": {
+   "req": {
+    "gens": 1,
+    "year": 4,
+    "not": [
+     "c_qian_dead",
+     "c_qian_home"
+    ],
+    "has": [
+     "c_qian_1"
+    ]
+   }
+  }
+ },
+ "xb_qian2": {
+  "_card": {
+   "req": {
+    "gens": 1,
+    "year": 9,
+    "not": [
+     "c_qian_dead",
+     "c_qian_home"
+    ]
+   }
+  }
+ }
+}
