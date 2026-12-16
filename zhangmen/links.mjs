@@ -14,7 +14,7 @@ for (const c of DECK) {
     if (o.seed) add(seeds, o.seed, c.id);
     if (o.fail?.seed) add(seeds, o.fail.seed, c.id);
   }
-  for (const f of c.req?.has || []) add(usedBy, f, c.id);
+  for (const f of [...(c.req?.has || []), ...(c.req?.before || [])]) add(usedBy, f, c.id);
   for (const f of c.req?.not || []) add(usedBy, f, c.id + '(not)');
   if (c.echo) add(echoes, c.echo.flag, c.id);
 }

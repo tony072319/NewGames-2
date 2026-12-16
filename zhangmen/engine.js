@@ -337,7 +337,8 @@ function buildZhuan(s, meta, prev, prevEnd) {
   const founder = s.gen === 1 && !s.heir.name;
   const name = s.heir.name || `第${cnNum(s.gen)}代掌门`;
   // {age}{years}{p} 用阿拉伯数字，{m} 是名声词（写手 2026-12-16 定）
-  const V = { name, age: String(s.age0 ?? s.age - s.turn), years: String(s.turn), prev, prevEnd, p: String(meta.sect?.p ?? s.v.p), m: fameWord(s.v.m), realm: REALMS[s.realm].name };
+  // 传是第三人称：前任没有名字时（显示成“师父”）写“前任掌门”
+  const V = { name, age: String(s.age0 ?? s.age - s.turn), years: String(s.turn), prev: !prev || prev === '师父' ? '前任掌门' : prev, prevEnd, p: String(meta.sect?.p ?? s.v.p), m: fameWord(s.v.m), realm: REALMS[s.realm].name };
   const n0 = s.gen * 7 + s.turn;
   const list = (s.zhuan || []).map((e, i) => ({ ...e, i })).sort((a, b) => b.w - a.w || a.i - b.i).slice(0, ZHUAN_MAX).sort((a, b) => a.t - b.t || a.i - b.i);
   // 渡劫成了新境界：写手在 zhuan.js 里给了 rise 句式就用（{now} 是新境界）
@@ -542,6 +543,8 @@ export function eligible(card, s, meta = {}, inTrial = false) {
   const q = card.req || {};
   if (q.has && !q.has.every((f) => s.flags[f])) return false;
   if (q.chose && !choseOk(meta, q.chose)) return false;
+  // before：这些记号必须是前几任设下的（本任自己设的不算），讲“前任做过的事”用
+  if (q.before && !q.before.every((f) => s.flags[f] && (s.why?.[f]?.gen ?? 0) < s.gen)) return false;
   // life：寿元剩不到这么多年才出（后事线）
   if (q.life != null && lifeLeft(s) > q.life) return false;
   // 讲某个弟子的事、没写 once 的：一代只出一回

@@ -13,7 +13,7 @@ const KINDS = ['fight', 'talk', 'money', 'people', 'mind'];
 const NAMES = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song' };
 const HEIR_IDS = [...Object.keys(HEIRS), 'outer', 'you'];
 // chose：选过哪句（{卡id: ['left','m0']}）；life：寿元剩不到几年
-const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', 'heir', 'notHeir', 'act', 'npc', 'dao', 'dis', 'relic', 'stew', 'stewXp', 'stewPow', 'feng', 'bld', 'ago', 'chose', 'life', 'gensMax'];
+const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', 'heir', 'notHeir', 'act', 'npc', 'dao', 'dis', 'relic', 'stew', 'stewXp', 'stewPow', 'feng', 'bld', 'ago', 'chose', 'life', 'gensMax', 'before'];
 // cool：冷却年数；again：前任出过、再出时换的正文 {text, hook, brief, heart}
 const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'newyear', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src', 'act', 'hook', 'brief', 'heart', 'cause', 'skip', 'echo', 'world', 'step', 'more', 'cool', 'again', 'pages', 'letter', 'part'];
 // pages：选之前的后几页；letter：书信 { from, to? }；part：连场里被接的卡，只能由 next 接出来
@@ -173,7 +173,7 @@ function checkCard(c, isNew) {
   }
   const q = c.req || {};
   for (const k of Object.keys(q)) if (!REQ_KEYS.includes(k)) err(w, `req 里不认识的条件 ${k}`);
-  for (const f of [...(q.has || []), ...(q.not || [])]) if (!written.has(f)) err(w, `读了记号 ${f}，但没有任何批语 set 它`);
+  for (const f of [...(q.has || []), ...(q.before || []), ...(q.not || [])]) if (!written.has(f)) err(w, `读了记号 ${f}，但没有任何批语 set 它`);
   if (c.echo && !seeded.has(c.echo.flag)) err(w, `回响 ${c.echo.flag} 没有任何批语 seed 它`);
   if (c.echo && c.cause) warn(w, '伏笔帖不用写 cause，引擎会自己写');
   if (c.world !== undefined && ![0, 1, 2].includes(c.step)) err(w, '江湖大事的卡要写 step 0/1/2');
@@ -211,7 +211,7 @@ function checkNew(c, w) {
   if (c.cool !== undefined && !(typeof c.cool === 'number' && c.cool >= 0)) err(w, 'cool 写年数');
   if (c.again !== undefined) { if (typeof c.again !== 'object' || !c.again.text) err(w, 'again 写成 { text: "…" }'); else if (len(c.again.text) < 30 || len(c.again.text) > 200) err(w, `again.text ${len(c.again.text)} 字，要 30 到 200 字`); }
   const all = JSON.stringify(c);
-  if (/\{prev(End)?\}/.test(all) && !c.first && !(q.has || q.chose || q.prev)) warn(w, '用了 {prev}：讲前任做过的事，要用 req.chose 或 req.has 证明前任真做过');
+  if (/\{prev(End)?\}/.test(all) && !c.first && !(q.has || q.before || q.chose || q.prev)) warn(w, '用了 {prev}：讲前任做过的事，要用 req.chose 或 req.has 证明前任真做过');
   const ks = [c.left, c.right].some((o) => o?.set || o?.seed || o?.unset);
   if (ks) (merged[c.id]?.more || c.more || []).forEach((o, i) => { if (o && !o.like && !o.set && !o.seed && !o.unset && !o.end && !o.fate) warn(`${w}.m${i}`, '左右两句设了记号，这句没写 like，也没自己的记号'); });
 }
