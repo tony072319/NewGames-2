@@ -1,6 +1,6 @@
 // 自动玩很多代掌门：平均在位几年、修到什么境界、怎么死的、哪些卡没出现过。
 // 用法：node zhangmen/simulate.mjs 2000
-import { handover, roster, isBig, absYear, BOOK_LIFE, COOL, newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, optKeys, optOf } from './engine.js';
+import { handover, roster, isBig, absYear, BOOK_LIFE, COOL, newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, optKeys, optOf, buyPill, KIND_BASE, KIND_PCT } from './engine.js';
 import { CARDS as RAW, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 import { writeFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ const CARDS = withAfter([...RAW, ...EXTRA], AFTER);
 
 const N = Number(process.argv[2] || 2000);
 const LINE = 10; // 每个门派连着传几代
-let seed = 12345;
+let seed = Number(process.env.SEED || 12345);
 const rng = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 
 // ---- 校验内容 ----
@@ -55,7 +55,11 @@ for (const k of ['old', 'jie', 'mo', 'up', 'san']) if (!ENDINGS[k]) { console.lo
 
 // ---- 玩家 ----
 // 估一个局面好不好：弟子是根本，道心低了危险，灵石够用就行，修为越高越好
-const worth = (v, x) => Math.min(v.l, 80) * 0.25 + Math.min(v.p, 60) * 1.2 + v.m * 0.15 + (v.d < 40 ? v.d * 2 : 80 + (v.d - 40) * 0.3) + x * 0.4 - (v.l < 10 ? 15 : 0);
+// 全知看得见道心对修炼、渡劫的实际好处（到 60 都很值），也知道白拿的好心几年后要还账
+let smart = false;
+const dWorth = (d) => (smart ? (d < 60 ? d * 2 : 120 + (d - 60) * 0.5) : d < 40 ? d * 2 : 80 + (d - 40) * 0.3);
+const worth = (v, x) => Math.min(v.l, 80) * 0.25 + Math.min(v.p, 60) * 1.2 + v.m * 0.15 + dWorth(v.d) + x * 0.4 - (v.l < 10 ? 15 : 0);
+const kindDebt = (o) => (smart && o?.dao === 'ren' && !Object.values(o.fx || {}).some((v) => v < 0) ? 0.25 * (KIND_BASE + KIND_PCT * 70) : 0);
 const after = (s, fx) => { const v = { ...s.v }; for (const k in fx) if (k in v) v[k] += fx[k]; return worth(v, s.x + (fx.x || 0)); };
 const keysOf = (s) => optKeys(s.card).filter((k) => optOf(s.card, k));
 const steady = (s) => {
@@ -63,7 +67,7 @@ const steady = (s) => {
     const o = optOf(s.card, k);
     if (o.end) return -999;
     const r = outcomes(s, k);
-    return r.bad ? r.odds * after(s, r.ok) + (1 - r.odds) * after(s, r.bad) - (o.fail.end ? 999 * (1 - r.odds) : 0) : after(s, r.ok);
+    return (r.bad ? r.odds * after(s, r.ok) + (1 - r.odds) * after(s, r.bad) - (o.fail.end ? 999 * (1 - r.odds) : 0) : after(s, r.ok)) - kindDebt(o);
   };
   return keysOf(s).reduce((b, k) => (score(k) > score(b) ? k : b));
 };
@@ -80,7 +84,7 @@ const askSide = (s, meta, long) => {
   if (left > 6) return 'left';
   return 'left';
 };
-const choreBest = (s, ch) => { let b = 0, bv = -1e9; ch.opts.forEach((o, i) => { const v = after(s, o.fx || {}); if (v > bv) { bv = v; b = i; } }); return b; };
+const choreBest = (s, ch) => { let b = 0, bv = -1e9; ch.opts.forEach((o, i) => { const v = after(s, o.fx || {}) - kindDebt(o); if (v > bv) { bv = v; b = i; } }); return b; };
 // 每种玩家：mine 这件亲自批不批；pick 选批语；chore 庶务选哪句
 const players = {
   乱点: {
@@ -108,6 +112,19 @@ const players = {
     pick: (s, meta) => (s.card.trial !== undefined ? safeSide(s) : s.card.id === 'ask' ? askSide(s, meta, true) : coin(s)),
     chore: () => 0,
   },
+  // 只修道心：庶务全交执事，要事亲自批、挑加道心和修为最多的，渡劫全选稳、带丹
+  只修道心: {
+    mine: (s, it) => it.k === 'story',
+    pick: (s, meta) => {
+      const c = s.card;
+      if (c.trial !== undefined) return safeSide(s);
+      if (c.id === 'ask') return askSide(s, meta, false);
+      if (c.act) return c.act === 'close' ? goSide(s) : waitSide(s);
+      const sc = (k) => { const o = optOf(c, k); if (o.end) return -999; const r = outcomes(s, k); const f = r.ok; return (f.d || 0) * 2 + (f.x || 0) - (s.v.p < 20 && f.p < 0 ? 50 : 0); };
+      return keysOf(s).reduce((b, k) => (sc(k) > sc(b) ? k : b));
+    },
+    chore: () => 0,
+  },
   // 全知：要事全亲自批、挑最好的；庶务只批能占便宜的
   全知: {
     mine: (s, it) => it.k === 'story' || (choreGain(s, it.ch) > 1.5),
@@ -125,11 +142,12 @@ const choreGain = (s, ch) => { const base = after(s, {}); return Math.max(...ch.
 
 for (const [name, P] of Object.entries(players)) {
   if (process.env.ONLY && name !== process.env.ONLY) continue;
+  smart = name === '全知';
   const years = [];
   const deaths = {};
   const realms = [0, 0, 0, 0];
   const seen = {};
-  let ups = 0, falls = 0, lines = 0, reigns = 0, mineN = 0, stewN = 0, seasons = 0, retreatY = 0, retreats = 0, echoes = 0, worlds = 0, stories = 0;
+  let ups = 0, falls = 0, fall2 = 0, upGen1 = 0, gen1 = 0, lines = 0, reigns = 0, mineN = 0, stewN = 0, seasons = 0, retreatY = 0, retreats = 0, echoes = 0, worlds = 0, stories = 0;
   const daos = {};
   const lAt = {}; let trials = 0, trialPill = 0;
   // 本轮新加的统计
@@ -188,20 +206,26 @@ for (const [name, P] of Object.entries(players)) {
           nextSeason(s, CARDS, meta, HEIRS, rng);
         } else if (s.phase === 'out') {
           retreats++; retreatY += s.out.years;
+          // 出关要渡劫、身上没丹：全知、只修道心一定先开一炉，常人七成
+          if (!process.env.NOBUY && s.out.trial && !s.pills && (name === '全知' || name === '只修道心' || (name === '常人' && rng() < 0.7))) buyPill(s, meta);
           leaveRetreat(s, CARDS, meta, HEIRS, rng);
         } else if (s.phase === 'trial') {
           trials++; if (s.trial?.prep?.pill) trialPill++;
+          if (process.env.TRACE) { (T.tr ||= []).push([s.v.d, s.v.p, s.trial.prep.heart ? 1 : 0, s.trial.prep.guard ? 1 : 0, s.realm, s.age, Math.max(-9, ...roster(s, meta, HEIRS).map((d) => d.tie)), roster(s, meta, HEIRS).length]); }
+          const r0 = s.realm;
           while (s.trial && !s.over) { choose(s, P.pick(s, meta), rng, meta, HEIRS); if (s.trial) nextTrial(s, CARDS, meta, rng); }
+          if (process.env.TRACE) { const R = (T.rr ||= [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]); R[r0][0]++; if (s.realm > r0 || s.over === 'up') R[r0][1]++; if (s.over === 'jie') R[r0][2]++; }
           if (s.over) break;
           startYear(s, CARDS, meta, HEIRS, rng);
         } else throw new Error('卡住了：' + s.phase);
       }
       daos[topDao(s) || 'none'] = (daos[topDao(s) || 'none'] || 0) + 1;
-      reigns++;
+      reigns++; T.kind = (T.kind || 0) + (s.kindN || 0);
       years.push(s.turn); (globalThis.PEND ||= []).push(s.v.p);
       deaths[s.over] = (deaths[s.over] || 0) + 1;
       realms[s.realm]++;
       if (s.over === 'up') ups++;
+      if (g === 0) { gen1++; if (s.over === 'up') upGen1++; }
       genSeen[g] = mineSeen;
       T.years += s.turn;
       if (g === 0) { if (firstBig != null) T.firstBig.push(firstBig); T.worldFirst.push(worldY ?? 999); }
@@ -218,7 +242,7 @@ for (const [name, P] of Object.entries(players)) {
       }
       close(s, meta, cands);
       { const rc = relicChoices(meta); if (rc.length) leaveRelic(meta, rc[Math.floor(rng() * rc.length)]); }
-      if (meta.fallen) { falls++; break; }
+      if (meta.fallen) { falls++; if (g < 2) fall2++; break; }
       const wills = meta.pending.wills || [];
       const heir = handover(meta, 0, wills.length && !process.env.NOWILL ? wills[Math.floor(rng() * wills.length)].id : null);
       s = newReign(heir, meta, rng);
@@ -229,13 +253,13 @@ for (const [name, P] of Object.entries(players)) {
   const total = years.reduce((a, b) => a + b, 0);
   const pct = (v) => ((v / n) * 100).toFixed(0) + '%';
   console.log(`\n【${name}】${n} 任掌门，平均在位 ${(total / n).toFixed(1)} 年，中位数 ${years[n >> 1]}，最长 ${years[n - 1]}`);
-  console.log(`门派：${lines} 座青崖派里，${falls} 座在十代以内散了`);
+  console.log(`门派：${lines} 座青崖派里，${falls} 座在十代以内散了，其中两代内散 ${fall2} 座；首代飞升 ${upGen1}/${gen1}`);
   console.log(`节奏：每任看 ${(seasons / reigns).toFixed(0)} 张案头，亲手批 ${(mineN / reigns).toFixed(0)} 件，交执事 ${(stewN / reigns).toFixed(0)} 件；闭关 ${(retreats / reigns).toFixed(1)} 回，占在位年数 ${((retreatY / total) * 100).toFixed(0)}%`);
   console.log(`每任平均：要事 ${(stories / reigns).toFixed(0)} 件，伏笔回响 ${(echoes / reigns).toFixed(1)} 回，江湖大事 ${(worlds / reigns).toFixed(2)} 回`);
   console.log('道：', Object.entries(daos).map(([k, v]) => `${DAO_NAME[k] || '无'} ${pct(v)}`).join('  '));
   console.log('境界：', REALMS.map((r, i) => `${r.name} ${pct(realms[i])}`).join('  '), ` 飞升 ${pct(ups)}`);
   console.log('死法：', Object.entries(deaths).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${ENDINGS[k]?.title || k} ${pct(v)}`).join('  '));
-  if (process.env.ECON) { console.log('灵石（显示值）按在位年数：', Object.entries(lAt).map(([k, a]) => { a.sort((x, y) => x - y); return `${k}年 中${a[a.length >> 1] * 10}/高${a[Math.floor(a.length * 0.9)] * 10}`; }).join('  ')); console.log(`渡劫 ${trials} 回，带丹 ${trialPill}`); }
+  if (process.env.ECON) { console.log('灵石（显示值）按在位年数：', Object.entries(lAt).map(([k, a]) => { a.sort((x, y) => x - y); return `${k}年 中${a[a.length >> 1] * 10}/高${a[Math.floor(a.length * 0.9)] * 10}`; }).join('  ')); console.log(`渡劫 ${trials} 回，带丹 ${trialPill}；白拿的仁厚批语每任 ${((T.kind || 0) / reigns).toFixed(1)} 回`); }
   if (globalThis.PEND) { const a = globalThis.PEND.sort((x, y) => x - y); console.log(`临终弟子数：低一成 ${a[Math.floor(a.length * 0.1)]}，中 ${a[a.length >> 1]}，高一成 ${a[Math.floor(a.length * 0.9)]}`); globalThis.PEND = null; }
   {
     const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : '-'; };
@@ -245,6 +269,8 @@ for (const [name, P] of Object.entries(players)) {
     console.log(`传位：候选不到 2 人 ${T.candLow}/${T.candN}；内门没进名单又没写原因 ${T.outMiss}；名册和继位页关系对不上 ${T.tieBad}；遗命 ${T.willN} 条，做到 ${T.willDone}、没守住 ${T.willFail}`);
     console.log(`节奏（第一代）：第一件大事中位第 ${med(T.firstBig)} 年；第一件江湖大事中位第 ${med(T.worldFirst)} 年，10 年前遇上 ${pc(T.worldFirst.filter((y) => y <= 10).length, T.worldFirst.length)}；大事间隔 >6 年 ${pc(T.gaps, T.gapN)}；第二代遇上江湖大事 ${pc(T.gen2world, T.gen2)}${T.sense10.length ? `；第 10 年神识中位 ${med(T.sense10)}` : ''}；第 2 年开春修为中位 ${med(T.x1).toFixed ? med(T.x1).toFixed(1) : med(T.x1)}`);
   }
+  if (T.rr) console.log('各境界渡劫 次/过/死：', T.rr.map((r) => r.join('/')).join('  '));
+  if (T.tr) { const m = (i) => { const b = T.tr.map((r) => r[i]).sort((x, y) => x - y); return `${b[b.length >> 2]}/${b[b.length >> 1]}/${b[(b.length * 3) >> 2]}`; }; const avg = (i) => (T.tr.reduce((a, r) => a + r[i], 0) / T.tr.length).toFixed(2); console.log(`渡劫时 道心 ${m(0)} 弟子 ${m(1)} 心备 ${avg(2)} 护法 ${avg(3)} 境界 ${avg(4)} 年龄 ${m(5)} 最亲弟子 ${m(6)} 名册人数 ${m(7)}`); }
   for (const [k, v] of Object.entries(seen)) SEEN_ALL[k] = (SEEN_ALL[k] || 0) + v;
   const never = CARDS.filter((c) => !seen[c.id] && c.trial === undefined && c.act !== 'trial').map((c) => c.id);
   if (never.length) console.log(`从没出现 ${never.length} 张：`, never.slice(0, 40).join(', '));
