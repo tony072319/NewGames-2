@@ -1,0 +1,83 @@
+{
+  "f1_shen_leave": {
+    "right": {
+      "fx": {
+        "p": -4,
+        "d": -3
+      }
+    }
+  },
+  "s2_jiang2": {
+    "left": {
+      "fx": {
+        "p": 1,
+        "m": 1,
+        "l": -2
+      }
+    }
+  },
+  "f1_shen_shield": {
+    "_card": {
+      "req": {
+        "has": [
+          "fu_mine"
+        ],
+        "dis": {
+          "shen": {
+            "tie": [
+              ">",
+              1
+            ]
+          }
+        }
+      }
+    }
+  },
+  "n5_xie_blade": {
+    "_card": {
+      "req": {
+        "has": [
+          "c_xie_blade"
+        ],
+        "not": [
+          "xie_blade_done"
+        ],
+        "year": 10
+      }
+    }
+  },
+  "s2_xie6": {
+    "_card": {
+      "req": {
+        "has": [
+          "c_xie_2"
+        ],
+        "not": [
+          "xie_bury_done"
+        ],
+        "year": 14
+      }
+    }
+  },
+  "s2_jiang4": {
+    "_card": {
+      "req": {
+        "has": [
+          "c_jiang_boy",
+          "c_jiang_stew"
+        ],
+        "gens": 2
+      }
+    }
+  },
+  "f1_shen_back": {
+    "_card": {
+      "req": {
+        "has": [
+          "c_shen_left"
+        ],
+        "ago": 6
+      }
+    }
+  }
+}

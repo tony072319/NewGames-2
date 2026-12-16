@@ -1,0 +1,20 @@
+{
+ "f1_lu_back": {
+  "left": { "fx": { "m": 3, "p": 1, "d": 3, "l": -4 } }
+ },
+ "xb_lu1": {
+  "_card": { "req": { "year": 3, "not": ["lu_sheath"] } }
+ },
+ "xb_man4": {
+  "_card": { "req": { "has": ["kept_genius"], "year": 14, "not": ["xb_man_share"] } }
+ },
+ "d2_t_heng1": {
+  "_card": { "req": { "not": ["heng_wed", "heng_form3"] } }
+ },
+ "d2_s_heng_form": {
+  "_card": { "req": { "act": ["teach"], "npc": "heng", "not": ["heng_wed"], "has": ["heng_form3"] } }
+ },
+ "st_dis_lu_2": {
+  "_card": { "req": { "stew": ["lu"], "stewXp": [">", 15], "has": ["kept_genius"], "not": ["c_man_left"] } }
+ }
+}
