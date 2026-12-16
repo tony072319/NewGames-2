@@ -322,7 +322,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
         ${ch.origin ? `<span class="cause">缘起：${agoTxt(ch.origin.years)}，${esc(ch.origin.by)}批了“${esc(T(ch.origin.label))}”</span>` : ''}
         <p class="gist">${esc(T(ch.text))}</p>
         <div class="text">${rich(ch.scene || ch.text, 'chore')}</div>
-        ${run.revealed && ch.heart ? `<p class="heart">神识一扫：${esc(T(ch.heart))}</p>` : ''}
+        ${run.revealed && ch.heart ? `<p class="heart">神识一扫：${rich(ch.heart, 'heart')}</p>` : ''}
         <p class="pi" id="pi"></p>
         <span class="stamp" id="stamp" aria-hidden="true"><b>青崖</b><b>掌门</b></span>
       </article>`,
@@ -381,12 +381,12 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const cHtml = rows.length ? rows.slice(0, 200).map((e) => {
       const head = e.g !== g ? `<p class="yb-h">第${cn(e.g)}代${e.n ? ' · ' + esc(T(e.n)) : ''}</p>` : '';
       g = e.g;
-      return `${head}<p class="cl"><span class="dim">第${cn(e.y)}年 · ${cn(e.a)}岁</span>　${esc(T(e.t))}</p>`;
+      return `${head}<p class="cl"><span class="dim">第${cn(e.y)}年 · ${cn(e.a)}岁</span>　${rich(e.t, 'heart')}</p>`;
     }).join('') : '<p class="note">过完第一年，门史上就有字了。</p>';
     const bsum = Object.keys(BLD).reduce((a, k) => a + bldLv(meta, k), 0);
     const zs = (meta.zhuan || []).slice().reverse().filter((z) => zhuanText(z));
-    const zHtml = zs.length ? `<p class="yb-h">历代列传</p>${zs.map((z, i) => `<details class="zhuan-d"${i === 0 ? ' open' : ''}><summary>第${cn(z.g)}代 · ${esc(T(z.name))}${ENDINGS[z.end]?.title ? ` · ${esc(ENDINGS[z.end].title)}` : ''}</summary><div class="zt">${rich(zhuanParas(z), 'zhuan')}</div></details>`).join('')}` : '';
-    $('c-body').innerHTML = `<img class="growth" src="${growthArt(run?.v?.p ?? 30, bsum)}" alt=""><p class="yb-h">门风</p>${fengHtml}<p class="yb-h">门里的屋子</p>${bHtml}${zHtml}<img class="chron-art" src="${art('legacy-5')}" alt=""><p class="yb-h">编年</p>${cHtml}`;
+    const zHtml = zs.length ? `<p class="yb-h zhuan-h">历代列传 <small>${cn(zs.length)}篇 · 点开一代读</small></p>${zs.map((z, i) => `<details class="zhuan-d"${i === 0 ? ' open' : ''}><summary>第${cn(z.g)}代 · ${esc(T(z.name))}${ENDINGS[z.end]?.title ? ` · ${esc(ENDINGS[z.end].title)}` : ''}</summary><div class="zt">${rich(zhuanParas(z), 'zhuan')}</div></details>`).join('')}` : '';
+    $('c-body').innerHTML = `${zHtml}<img class="growth" src="${growthArt(run?.v?.p ?? 30, bsum)}" alt=""><p class="yb-h">门风</p>${fengHtml}<p class="yb-h">门里的屋子</p>${bHtml}<img class="chron-art" src="${art('legacy-5')}" alt=""><p class="yb-h">编年</p>${cHtml}`;
     $('chron').hidden = false;
     $('c-close').focus({ preventScroll: true });
   }
@@ -582,11 +582,12 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     }).join('');
     const winter = run.season === 3;
     const L = run.log;
-    let tail = '';
+    let tail = '', laterTop = '';
     if (winter && L) {
       const lines = [`${L.why?.l || ''}${L.why?.p ? '，' + L.why.p : ''}。`, ...L.notes];
-      const later = (L.later || []).map((t) => `<div class="later">${rich(t, 'later')}</div>`).join('');
-      tail = `<div class="year-back"><p class="yb-h">在位第${cn(year(run) - 1)}年 · 年终</p>${later}${lines.map((t) => `<p>${esc(T(t))}</p>`).join('')}
+      // 回响（几年前那件事冒出来）放在交代页最上面，一打开就看见
+      laterTop = (L.later || []).length ? `<div class="year-later"><p class="yb-h">几年后</p>${L.later.map((t) => `<div class="later">${rich(t, 'later')}</div>`).join('')}</div>` : '';
+      tail = `<div class="year-back"><p class="yb-h">在位第${cn(year(run) - 1)}年 · 年终</p>${lines.map((t) => `<p>${rich(t, 'heart')}</p>`).join('')}
         <p class="trio small">${deltaRow(L.before, L.after || run.seasonBefore)}</p></div>`;
     }
     const sx = run.seasonX ? `<span class="gain">修为 +${run.seasonX >= 1 ? Math.round(run.seasonX) : run.seasonX.toFixed(1)}</span>` : '';
@@ -594,7 +595,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const f1 = (v) => (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10);
     const xline = XP ? `<p class="xparts">修为：这一季能修 <b class="p">+${f1(XP.full)}</b>${XP.free ? `；第一年亲批${cn(XP.mine)}件，<b>不扣</b>` : XP.lost > 0.05 ? `；亲批${cn(XP.mine)}件 <b class="n">−${f1(XP.lost)}</b>` : XP.mine ? `；亲批${cn(XP.mine)}件` : '；全交执事'}${run.x >= 100 ? '（已圆满）' : ''}</p>` : '';
     setView(`<p class="sub2">${SEASONS[run.season]} · 这一季${sx}</p>
-      <article class="card result ledger enter" id="card">${illHtml(art('season-' + (run.season + 1)), null, true)}<p class="who"><img class="wi" src="${art('base-6')}" alt="">${SEASONS[run.season]} · 交代</p>${rows}
+      <article class="card result ledger enter" id="card">${illHtml(art('season-' + (run.season + 1)), null, true)}<p class="who"><img class="wi" src="${art('base-6')}" alt="">${SEASONS[run.season]} · 交代</p>${laterTop}${rows}
         ${xline}${run.flowLast ? flowHtml(Object.fromEntries(Object.entries(run.flowLast).map(([k, v]) => [k, v / 10])), '这一季的账') : ''}${run.flowShort ? `<p class="warn">发不出月例，走了${cn(run.flowShort)}个弟子。</p>` : ''}
         ${winter ? '' : `<p class="trio small">${deltaRow(run.seasonBefore, { ...run.v, x: run.x })}</p>`}${tail}</article>`,
     `<button class="go wide" data-act="nextseason">${run.over ? '……' : winter ? '过年' : `入${SEASONS[run.season + 1]}`}</button>`);
@@ -613,7 +614,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   // 出关：这几年执事替你办了什么
   function viewOut() {
     const R = run.out;
-    const li = (t) => `<p>${esc(T(t))}</p>`;
+    const li = (t) => `<p>${rich(t, 'heart')}</p>`;
     setView(`<p class="sub2">出关 · ${cn(R.from)}岁 → ${cn(run.age)}岁</p>
       <article class="card result ledger enter" id="card">
         ${illHtml(art(R.trial ? 'realm-3' : 'trial-1'), null, true)}
