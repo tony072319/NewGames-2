@@ -349,3 +349,5 @@ button.val:first-child { border-left: 0; }
 
 .handover .dim { color: #b9ae94; }
 .top-note { color: #d8cfb8; }
+/* 渡劫败了但人活着：顶上一行标红，一眼看见折了多少寿 */
+.sub2 .hurt { color: #f0a493; font-weight: 400; }

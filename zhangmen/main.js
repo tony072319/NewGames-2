@@ -6,6 +6,7 @@ import {
   prepState, trialChance, buyPill, pillCost, seasonFlow, dMul, roster, useSense, outcomes, isRisky, candidates, close, year, realm, withAfter,
   fameWord, heartWord, tieWord, topDao, echoOf, RELICS, relicChoices, leaveRelic, statInfo, bagInfo,
   fixMeta, fixRun, bookList, handover, handoverInfo, handoverScene, prevName, lifeLeft,
+  stepOdds, riskOdds, safeCost, RISK_D, HURT_YEARS,
 } from './engine.js';
 import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
 import * as CARDS_MOD from './cards.js';
@@ -33,7 +34,8 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     ...I.effects.map((e) => '· ' + e),
     '（点开看详细）',
   ].join('\n');
-  const PCT = (p) => (p >= 0.95 ? '十拿九稳' : '大约' + ['一', '一', '二', '三', '四', '五', '六', '七', '八', '九'][Math.min(9, Math.round(p * 10))] + '成把握');
+  // 把握：照实说几成，不说“十拿九稳”（渡劫稳路最高也就九成六）
+  const PCT = (p) => (p < 0.08 ? '不到一成把握' : p >= 0.95 ? '九成五把握' : '大约' + ['一', '一', '二', '三', '四', '五', '六', '七', '八', '九'][Math.min(9, Math.round(p * 10))] + '成把握');
   const GIFT = (g) => (g >= 1.6 ? '极上' : g >= 1.3 ? '上' : '中');
   // 钱伯去世以后，账房换成他儿子钱禄
   // 钱伯告老回乡以后，账房换成周账房（两条路互斥）
@@ -384,9 +386,9 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const li = (ok, t, ic) => `<p><img class="mi" src="${art(ic)}" alt=""><b class="${ok ? 'ok' : 'no'}">${ok ? '成' : '缺'}</b>${t}</p>`;
     return `<div class="prep">
       ${li(p.heart, `道心 ${run.v.d}，心魔那关要${HEART_OK}以上才稳`, 'base-4')}
-      ${li(p.pill, p.pill ? `破境丹${cn(run.pills)}颗，天雷那关用得上` : `没有破境丹，天雷那关凶险（一炉${pillCost(meta) * 10}灵石）`, 'act-8')}
+      ${li(p.pill, p.pill ? `破境丹${cn(run.pills)}颗，天雷那关用得上` : `没有破境丹，天雷那关凶险（一炉${pillCost(meta, run) * 10}灵石）`, 'act-8')}
       ${li(p.guard, p.guard ? `${esc(p.guardName)}护法，外魔那关有人挡` : '没有亲近的弟子护法，外魔那关没人挡', 'base-2')}
-      <p class="dim">闭三年${PCT(trialChance(run, p))}，七年${PCT(trialChance(run, p, retreatBonus(7)))}，十五年${PCT(trialChance(run, p, retreatBonus(15)))}。寿元还剩${cn(realm(run).life - run.age)}年。</p>
+      <p class="dim">三关都走稳路：闭三年${PCT(trialChance(run, p))}，七年${PCT(trialChance(run, p, retreatBonus(7)))}，十五年${PCT(trialChance(run, p, retreatBonus(15)))}。稳路每关要花库里灵石的一成不到（现在约${safeCost(run) * 10}）；走险路把握低一大截。寿元还剩${cn(realm(run).life - run.age)}年。</p>
     </div>`;
   }
   function senseHtml(side) {
@@ -401,9 +403,20 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const top = trial
       ? `<p class="sub2">渡劫 · 第${cn(c.trial + 1)}道劫（已过${cn(run.trial.safe)}道，过两道就成）${['', run.trial.prep?.pill ? ' · 你服下了破境丹' : ' · 身上没有破境丹', run.trial.prep?.guard ? ' · 有弟子护法' : ''][c.trial] || ''}</p>`
       : `<p class="sub2">${SEASONS[run.season]} · ${c.world ? '江湖大事' : '要事'}</p>`;
+    // 渡劫：每句批语都明说是稳路还是险路、几成把握、花多少
+    // 把握 = 这句批语本身办不办得成 × 这一关扛不扛得住
+    const trialLine = (o, k) => {
+      const tp = run.trial.prep || {}, tb = run.trial.bonus || 0, i = run.trial.step;
+      const p = (o.fail ? outcomes(run, k).odds : 1) * (o.safe ? stepOdds(run, tp, i, tb) : riskOdds(run, tp, i, tb));
+      const spend = (o.safe ? safeCost(run) : 0) - Math.min(0, scaled(run, o.fx || {}).l || 0);
+      const more = [spend > 0 ? `<span class="n">灵石−${spend * 10}</span>` : '', o.safe ? '' : `过关<span class="p">道心+${RISK_D}</span>`].filter(Boolean).join(' ');
+      return `${PCT(p).replace('大约', '')}${more ? ' · ' + more : ''}`;
+    };
     const opt = (k) => {
       const o = optOf(c, k);
-      return `<button id="opt-${k}" class="opt" data-act="opt" data-side="${k}"><span class="lab">${esc(T(o.label))}${isRisky(o) ? '<span class="risk">险</span>' : ''}</span>${run.revealed ? `<span class="fx">${senseHtml(k)}</span>` : ''}</button>`;
+      const tag = trial ? `<span class="risk">${o.safe ? '稳' : '险'}</span>` : isRisky(o) ? '<span class="risk">险</span>' : '';
+      const fx = trial ? `<span class="fx">${trialLine(o, k)}</span>` : run.revealed ? `<span class="fx">${senseHtml(k)}</span>` : '';
+      return `<button id="opt-${k}" class="opt" data-act="opt" data-side="${k}"><span class="lab">${esc(T(o.label))}${tag}</span>${fx}</button>`;
     };
     setView(`${top}
       <article class="card enter${trial ? ' trial' : ''}" id="card">
@@ -417,7 +430,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
         <span class="stamp" id="stamp" aria-hidden="true"><b>青崖</b><b>掌门</b></span>
       </article>`,
     `<nav class="opts${keys.length > 2 ? ' many' : ''}">${keys.map(opt).join('')}</nav>
-     <div class="tools">${trial ? '' : `<button class="tool" data-act="back"><img class="ti" src="${art('dao-14')}" alt="">放回</button>`}<button id="sense" class="tool" data-act="sense" ${run.sense <= 0 || run.revealed ? 'disabled' : ''} ><img class="ti" src="${art('act-7')}" alt="">神识 <b>${run.sense}</b></button><span class="hint" id="hint">${trial ? '三道劫过两道就成' : '选一句批语'}</span><button id="seal" class="tool seal-btn" data-act="seal" disabled>落印</button></div>${senseTip()}`);
+     <div class="tools">${trial ? '' : `<button class="tool" data-act="back"><img class="ti" src="${art('dao-14')}" alt="">放回</button>`}<button id="sense" class="tool" data-act="sense" ${run.sense <= 0 || run.revealed ? 'disabled' : ''} ><img class="ti" src="${art('act-7')}" alt="">神识 <b>${run.sense}</b></button><span class="hint" id="hint">${trial ? '稳路花钱，险路把握低' : '选一句批语'}</span><button id="seal" class="tool seal-btn" data-act="seal" disabled>落印</button></div>${senseTip()}`);
     armed = null;
     enter();
   }
@@ -477,7 +490,13 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       else audio.sfx(last.failed ? 'fail' : last.risky ? 'good' : 'plain');
     }
     const btn = run.over ? '……' : run.trial ? '下一道劫' : last.trial ? '出关' : run.retreatPending ? '进石室' : '回到案头';
-    setView(`<p class="sub2">${last.trial ? '渡劫' : SEASONS[run.season]}</p>${backHtml({ ...last, pic: last.pic || picFor(last) })}`,
+    // 渡劫三关只过一关：人活着，但重伤折寿，说清楚掉了什么
+    const hurt = last.trial && !run.trial && run.news?.type === 'hurt' && !run.over;
+    const again = hurt && run.x <= 10;
+    const hurtBox = hurt ? `<div class="prep"><p><b class="no">伤</b>你活下来了，可伤得${again ? '比上回更重' : '不轻'}。</p>
+        <p class="dim">寿元 <b class="no">−${HURT_YEARS[again ? 1 : 0]}年</b>（还剩${cn(Math.max(0, realm(run).life - run.age))}年） · 修为跌回 ${run.x} · 道心 −${again ? 15 : 10}</p>
+        <p class="dim">养好了还能再闭关渡劫；${again ? '再这样败一回，伤还是这么重' : '同一境界再败一回，伤得更重'}，三关全挂就是道消。</p></div>` : '';
+    setView(`<p class="sub2">${last.trial ? '渡劫' : SEASONS[run.season]}${hurt ? ` · <b class="hurt">没成，人还活着，折寿${cn(HURT_YEARS[again ? 1 : 0])}年</b>` : ''}</p>${backHtml({ ...last, pic: last.pic || picFor(last) }, hurtBox)}`,
       `<button class="go wide" id="goon" data-act="goon">${btn}</button>`);
     enter();
     $('goon').focus({ preventScroll: true });
@@ -525,10 +544,10 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   const keyNotes = (notes) => [...new Set(notes)].filter((t) => /突破|破境丹|下山去了。$|走了|过世|坐化|寿尽/.test(t) && !/有两个弟子|几个弟子|饿得/.test(t)).slice(-3);
   function outPrep() {
     const p = prepState(run, meta, HEIRS);
-    const can = !p.pill && run.v.l >= pillCost(meta);
+    const can = !p.pill && run.v.l >= pillCost(meta, run);
     return `<p class="yb-h">修为圆满，出关便渡劫</p>
-      <p class="dim">道心${p.heart ? '够了' : '不够'} · ${p.pill ? `带着破境丹（天雷那关服下）` : '没有破境丹'} · ${p.guard ? `${esc(T(p.guardName))}护法` : '没人护法'} · 把握${PCT(trialChance(run, p, run.out.bonus))}</p>
-      ${can ? `<button class="go small" data-act="outpill">先开一炉破境丹（${pillCost(meta) * 10}灵石）</button>` : ''}`;
+      <p class="dim">道心${p.heart ? '够了' : '不够'} · ${p.pill ? `带着破境丹（天雷那关服下）` : '没有破境丹'} · ${p.guard ? `${esc(T(p.guardName))}护法` : '没人护法'} · 三关都走稳路${PCT(trialChance(run, p, run.out.bonus))}，每关约花${safeCost(run) * 10}灵石</p>
+      ${can ? `<button class="go small" data-act="outpill">先开一炉破境丹（${pillCost(meta, run) * 10}灵石）</button>` : ''}`;
   }
   // 出关：这几年执事替你办了什么
   function viewOut() {
