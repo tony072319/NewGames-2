@@ -340,20 +340,22 @@ function buildZhuan(s, meta, prev, prevEnd) {
   // 传是第三人称：前任没有名字时（显示成“师父”）写“前任掌门”
   const V = { name, age: String(s.age0 ?? s.age - s.turn), years: String(s.turn), prev: !prev || prev === '师父' ? '前任掌门' : prev, prevEnd, p: String(meta.sect?.p ?? s.v.p), m: fameWord(s.v.m), realm: REALMS[s.realm].name };
   const n0 = s.gen * 7 + s.turn;
+  // 第一代没有名字：开头写全称，正文和结尾改称“掌门”，免得一篇里七八个“第一代掌门”
+  const Vm = founder ? { ...V, name: '掌门' } : V;
   const list = (s.zhuan || []).map((e, i) => ({ ...e, i })).sort((a, b) => b.w - a.w || a.i - b.i).slice(0, ZHUAN_MAX).sort((a, b) => a.t - b.t || a.i - b.i);
   // 渡劫成了新境界：写手在 zhuan.js 里给了 rise 句式就用（{now} 是新境界）
   const rises = Z.rise ? (s.bio || []).filter((b) => b.rise).map((b, i) => ({ t: b.t, i: 1000 + i, rise: b.brief.replace(/^渡劫成了/, '') })) : [];
   const mid = [...list, ...rises].sort((a, b) => a.t - b.t || a.i - b.i).map((e, i) => {
-    if (e.rise) return fillVars(pickT(Z.rise, n0 + i), { ...V, now: e.rise });
-    if (e.z) return fillVars(e.z, V);
-    return fillVars(pickT(Z.plain, n0 + i), { ...V, brief: e.brief, label: e.label });
+    if (e.rise) return fillVars(pickT(Z.rise, n0 + i), { ...Vm, now: e.rise });
+    if (e.z) return fillVars(e.z, Vm);
+    return fillVars(pickT(Z.plain, n0 + i), { ...Vm, brief: e.brief, label: e.label });
   }).filter(Boolean);
   const endT = pickT(Z.close?.[s.over] || Z.close?.default, n0);
   return {
     g: s.gen, name, end: s.over,
     open: fillVars(pickT(founder && Z.founder ? Z.founder : Z.open, n0), V),
-    mid: mid.length ? mid : [fillVars(pickT(Z.none, n0), V)].filter(Boolean),
-    close: fillVars(endT, V),
+    mid: mid.length ? mid : [fillVars(pickT(Z.none, n0), Vm)].filter(Boolean),
+    close: fillVars(endT, Vm),
     heir: null,
   };
 }
@@ -596,6 +598,8 @@ function pick(list, rng, w = (c) => c.weight || (c.req ? 3 : 1)) {
 // ---------- 去重复 ----------
 export const COOL = 8; // 普通要事出过以后，这么多年内不再出（卡上 cool 改短）
 export const OLD_W = 0.25; // 前任出过的卡，再出的机会
+export const OLD_GAP = 3; // 两张旧事重提之间至少隔这么多季（不到就再乘 OLD_NEAR）
+export const OLD_NEAR = 0.15;
 export const DRY = 4; // 连着这么多年没大事，大事和没见过的卡加权
 export const DRY_W = 3;
 export const DRY_MORE = 5; // 满这么多年没大事，这一季多一张要事
@@ -632,12 +636,17 @@ export function draw(s, cards, rng = Math.random, meta = {}, exclude = null, opt
   const dry = dryYears(s) >= DRY;
   const big = opts?.big;
   const from = big && pool.some(isBig) ? pool.filter(isBig) : pool;
-  return pick(from, rng, (c) => {
+  // 旧事重提别连着出：上一张前任出过的卡离现在不到 OLD_GAP 季，再出的机会再压低
+  const qNow = absYear(s) * 4 + (s.season || 0);
+  const oldNear = s.lastOld != null && qNow - s.lastOld < OLD_GAP;
+  const got = pick(from, rng, (c) => {
     let w = w0(c);
-    if (!c.again && oldOf(s, meta, c)) w *= OLD_W; // 写了 again 的卡本来就该每代出
+    if (!c.again && oldOf(s, meta, c)) w *= oldNear ? OLD_W * OLD_NEAR : OLD_W; // 写了 again 的卡本来就该每代出
     if (dry && (isBig(c) || !(meta?.picks || {})[c.id])) w *= DRY_W;
     return w;
   });
+  if (got && !got.again && oldOf(s, meta, got)) s.lastOld = qNow;
+  return got;
 }
 // 日常帖：两张不同的事
 function dailyPool(s, cards, meta) {
