@@ -388,7 +388,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       ${li(p.heart, `道心 ${run.v.d}，心魔那关要${HEART_OK}以上才稳`, 'base-4')}
       ${li(p.pill, p.pill ? `破境丹${cn(run.pills)}颗，天雷那关用得上` : `没有破境丹，天雷那关凶险（一炉${pillCost(meta, run) * 10}灵石）`, 'act-8')}
       ${li(p.guard, p.guard ? `${esc(p.guardName)}护法，外魔那关有人挡` : '没有亲近的弟子护法，外魔那关没人挡', 'base-2')}
-      <p class="dim">三关都走稳路：闭三年${PCT(trialChance(run, p))}，七年${PCT(trialChance(run, p, retreatBonus(7)))}，十五年${PCT(trialChance(run, p, retreatBonus(15)))}。稳路每关要花库里灵石的一成不到（现在约${safeCost(run) * 10}）；走险路把握低一大截。寿元还剩${cn(realm(run).life - run.age)}年。</p>
+      <p class="dim">三关都走稳路：闭三年${PCT(trialChance(run, p, 0, DECK, meta))}，七年${PCT(trialChance(run, p, retreatBonus(7), DECK, meta))}，十五年${PCT(trialChance(run, p, retreatBonus(15), DECK, meta))}。稳路每关要花库里灵石的一成不到（现在约${safeCost(run) * 10}）；走险路把握低一大截。寿元还剩${cn(realm(run).life - run.age)}年。</p>
     </div>`;
   }
   function senseHtml(side) {
@@ -546,7 +546,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const p = prepState(run, meta, HEIRS);
     const can = !p.pill && run.v.l >= pillCost(meta, run);
     return `<p class="yb-h">修为圆满，出关便渡劫</p>
-      <p class="dim">道心${p.heart ? '够了' : '不够'} · ${p.pill ? `带着破境丹（天雷那关服下）` : '没有破境丹'} · ${p.guard ? `${esc(T(p.guardName))}护法` : '没人护法'} · 三关都走稳路${PCT(trialChance(run, p, run.out.bonus))}，每关约花${safeCost(run) * 10}灵石</p>
+      <p class="dim">道心${p.heart ? '够了' : '不够'} · ${p.pill ? `带着破境丹（天雷那关服下）` : '没有破境丹'} · ${p.guard ? `${esc(T(p.guardName))}护法` : '没人护法'} · 三关都走稳路${PCT(trialChance(run, p, run.out.bonus, DECK, meta))}，每关约花${safeCost(run) * 10}灵石</p>
       ${can ? `<button class="go small" data-act="outpill">先开一炉破境丹（${pillCost(meta, run) * 10}灵石）</button>` : ''}`;
   }
   // 出关：这几年执事替你办了什么
@@ -614,7 +614,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   }
   // 背包：破境丹、传家之物
   function openBag() {
-    const B = bagInfo(run, meta, HEIRS);
+    const B = bagInfo(run, meta, HEIRS, DECK);
     $('st-h').textContent = '背包';
     const relics = B.relics.length
       ? B.relics.map((r) => `<div class="item"><p class="it"><b>${esc(r.name)}</b><span class="dim">传家之物</span></p><p class="ds">${esc(r.desc)}</p><ul class="sfx">${r.effects.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>`).join('')

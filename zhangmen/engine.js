@@ -203,6 +203,9 @@ export function fixRun(s) {
   if (s.lastBig == null) s.lastBig = absYear(s);
   s.goals ||= [];
   s.tieDrop ||= {};
+  // 旧存档：领了遗命、却还没有遗命记号的，补上
+  s.flags ||= {};
+  for (const g of s.goals) if (g?.will && g.id) s.flags[g.id] = true;
   return s;
 }
 
@@ -252,7 +255,8 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random
     turn: 0,
     pills: meta.sect?.pills || 0,
     // passed_<弟子id>：这一代接任时落选的内门候选（引擎设，只在这一代）
-    flags: { ...meta.flags, ...Object.fromEntries((next.passed || []).map((id) => ['passed_' + id, true])) },
+    // 遗命 id（w_book 等）：这一代领了哪条遗命，只在这一代（不是 c_ 开头，不传代）
+    flags: { ...meta.flags, ...Object.fromEntries((next.passed || []).map((id) => ['passed_' + id, true])), ...(will ? { [will.id]: true } : {}) },
     used: { ...meta.used },
     usedReign: {},
     recent: [],
@@ -1392,8 +1396,26 @@ export function stepOdds(s, prep, i, bonus = 0) {
 export const riskOdds = (s, prep, i, bonus = 0) => clamp(stepOdds(s, prep, i, bonus) - RISK_GAP, 0.05, 0.9);
 // 稳路这一关要另花多少（内部单位）
 export const safeCost = (s) => Math.round(Math.max(0, s.v.l) * SAFE_COST);
-export function trialChance(s, prep, bonus = 0) {
-  const [a, b, c] = [0, 1, 2].map((i) => stepOdds(s, prep, i, bonus));
+// 第 i 关稳路那句批语本身成的把握（劫卡上的稳路批语多半还要过一道判定，没成这关就不算过）。
+// 按这一关可能抽到的劫卡、照 draw 的权重平均；不给 deck 就当 1（只看劫力）
+export function safeOptOdds(s, prep, i, bonus = 0, deck = null, meta = {}) {
+  if (!deck) return 1;
+  const t = { ...s, trial: { step: i, safe: 0, bonus, prep } };
+  let list = deck.filter((c) => c.trial === i && !(s.recent || []).includes(c.id) && eligible(c, t, meta, true));
+  if (!list.length) list = deck.filter((c) => c.trial === i && !c.realms && !c.req);
+  let w = 0, sum = 0;
+  for (const c of list) {
+    const o = optKeys(c).map((k) => optOf(c, k)).find((x) => x?.safe);
+    if (!o) continue;
+    const wt = c.realms || c.req ? 4 : 1;
+    w += wt;
+    sum += wt * odds(t, o);
+  }
+  return w ? sum / w : 1;
+}
+// 三关过两关的总把握。给了 deck，每关 = 稳路批语成 × 这一关扛住（和渡劫卡上每关显示的一致）
+export function trialChance(s, prep, bonus = 0, deck = null, meta = {}) {
+  const [a, b, c] = [0, 1, 2].map((i) => safeOptOdds(s, prep, i, bonus, deck, meta) * stepOdds(s, prep, i, bonus));
   return a * b * c + a * b * (1 - c) + a * (1 - b) * c + (1 - a) * b * c;
 }
 export function buyPill(s, meta) {
@@ -1547,12 +1569,12 @@ export function statInfo(s, meta, heirs = null) {
   return out;
 }
 // 背包：破境丹和传家之物
-export function bagInfo(s, meta, heirs = null) {
+export function bagInfo(s, meta, heirs = null, deck = null) {
   const p = heirs ? prepState(s, meta, heirs) : { heart: s.v.d >= HEART_OK, pill: (s.pills || 0) > 0, guard: false };
-  const withP = stepOdds(s, { ...p, pill: true }, 1);
-  const noP = stepOdds(s, { ...p, pill: false }, 1);
-  const tWith = trialChance(s, { ...p, pill: true });
-  const tNo = trialChance(s, { ...p, pill: false });
+  const withP = safeOptOdds(s, { ...p, pill: true }, 1, 0, deck, meta) * stepOdds(s, { ...p, pill: true }, 1);
+  const noP = safeOptOdds(s, { ...p, pill: false }, 1, 0, deck, meta) * stepOdds(s, { ...p, pill: false }, 1);
+  const tWith = trialChance(s, { ...p, pill: true }, 0, deck, meta);
+  const tNo = trialChance(s, { ...p, pill: false }, 0, deck, meta);
   const dn = bldLv(meta, 'dan');
   const pill = {
     n: s.pills || 0, cost: pillCost(meta, s),

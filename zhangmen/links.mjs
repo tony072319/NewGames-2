@@ -5,7 +5,7 @@ import { AFTER, EXTRA } from './content.js';
 const DECK = withAfter([...CARDS, ...EXTRA], AFTER);
 const setBy = {}, usedBy = {}, seeds = {}, echoes = {};
 const add = (m, k, id) => ((m[k] ||= new Set()).add(id));
-const ENGINE_FLAGS = ['rose0', 'rose1', 'rose2', 'rose3', 'jie_hurt', ...['shen', 'heng', 'lu', 'man', 'xie', 'song'].flatMap((id) => ['passed_' + id, 'c_' + id + '_dead'])];
+const ENGINE_FLAGS = ['rose0', 'rose1', 'rose2', 'rose3', 'jie_hurt', ...['shen', 'heng', 'lu', 'man', 'xie', 'song'].flatMap((id) => ['passed_' + id, 'c_' + id + '_dead']), ...['w_book', 'w_loan', 'w_p', 'w_m', 'w_pupil', 'w_l']];
 for (const c of DECK) {
   for (const k of optKeys(c)) {
     const o = optOf(c, k); if (!o) continue;

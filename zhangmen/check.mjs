@@ -23,7 +23,7 @@ const CARD_PATCH = ['brief', 'heart', 'hook', 'text', 'req', 'once', 'cause', 'p
 const MARKS = ['恩', '怨', '诺'];
 // 地方类的 who：记人情账必须写 of
 const PLACE = /^(山门|外门|内门|伙房|灶房|厨房|账房|库房|知客|门房|后山|灵田|丹房|藏经阁|执事|戒律堂|议事堂|演武场|祖师堂|柴房|山下|镇上|县里|门里|弟子)/;
-const ENGINE_FLAGS = ['shen', 'heng', 'lu', 'man', 'xie', 'song'].flatMap((id) => ['passed_' + id, 'c_' + id + '_dead']);
+const ENGINE_FLAGS = [...['shen', 'heng', 'lu', 'man', 'xie', 'song'].flatMap((id) => ['passed_' + id, 'c_' + id + '_dead']), ...['w_book', 'w_loan', 'w_p', 'w_m', 'w_pupil', 'w_l']]; // 遗命 id：引擎在领了遗命的那一代设
 const ACT_KEYS = ['close', 'teach', 'down', 'manage', 'pill', 'trial'];
 const DAOS = ['ren', 'ying', 'jing', 'yin'];
 const len = (t) => [...(t || '')].length;
