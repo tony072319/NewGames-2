@@ -1,6 +1,6 @@
 // 自动玩很多代掌门：平均在位几年、修到什么境界、怎么死的、哪些卡没出现过。
 // 用法：node zhangmen/simulate.mjs 2000
-import { chainNext, zhuanText, handover, roster, isBig, absYear, BOOK_LIFE, COOL, newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, optKeys, optOf, buyPill, KIND_BASE, KIND_PCT, skyAt, skyOf, SKY_CYCLE, retreatBonus } from './engine.js';
+import { chainNext, zhuanText, handover, roster, isBig, absYear, BOOK_LIFE, COOL, newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, optKeys, optOf, buyPill, KIND_BASE, KIND_PCT, skyAt, skyOf, SKY_CYCLE, retreatBonus, canWaitSky, waitSky } from './engine.js';
 import { CARDS as RAW, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 import { writeFileSync } from 'node:fs';
@@ -249,6 +249,8 @@ for (const [name, P] of Object.entries(players)) {
           if (ov) break;
           nextSeason(s, CARDS, meta, HEIRS, rng);
         } else if (s.phase === 'out') {
+          // 出关撞上雷厚：常人看得见字，三成会压着修为再等一年（2026-12-17 加的退路）
+          if (name === '常人' && canWaitSky(s) && s.out.sky === 'hou' && REALMS[s.realm].life - s.age > 2 && rng() < 0.3) { T.wait = (T.wait || 0) + 1; waitSky(s, CARDS, meta, HEIRS, rng); continue; }
           T.later += (s.out.later || []).length;
           retreats++; retreatY += s.out.years;
           // 出关要渡劫、身上没丹：全知、只修道心一定先开一炉，常人七成

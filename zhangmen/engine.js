@@ -911,7 +911,13 @@ export function skyMarks(s) {
   for (let y = now; y >= 0 && out.length < 2; y--) if (skyPhase(y, skyOf(s)) === 0 && y < now) out.push(now - y);
   return out;
 }
-export const SKY_HINT = '老执事说，飞升那道劫要看天时，看的是出关那一年的天：赶上天净，劫轻一截；赶上雷厚，劫重一截。';
+const CN_N = ['零', '一', '两', '三', '四', '五', '六', '七', '八', '九', '十'];
+// 每关加减几成（给玩家看的说法）
+export const SKY_FX_TEXT = `天净那年出关，每关多${CN_N[Math.round(SKY_GOOD * 10)]}成把握；雷厚那年出关，每关少${CN_N[Math.round(SKY_BAD * 10)]}成`;
+// 盲玩（2026-12-17）：规则要讲清，答案留给玩家自己算。周期结构写明，今年是哪一段、哪年出关赶上什么，玩家自己推
+export const SKY_HINT = `老执事说，飞升那道劫看出关那一年的天。北边的雷云${CN_N[SKY_CYCLE]}年一转：${SKY.map((k) => k.name + CN_N[k.len] + '年').join('、')}，转完又从天净起头。${SKY_FX_TEXT}；云聚、雷稀不加不减。`;
+// 今年天象，带名字
+export const skyLine = (s) => { const k = skyAt(absYear(s), skyOf(s)); return `今年天象·${k.name}：${k.say}`; };
 
 function freshLog(s) { return { before: snap(s), lines: [], notes: [], why: {} }; }
 
@@ -1445,12 +1451,28 @@ export function retreat(s, cards, meta, heirs, rng = Math.random, chores = CHORE
   const years = s.retreatPending?.years || 1;
   s.retreatPending = null;
   endSeason(s, cards, meta, heirs, rng, { retreat: true });
-  const R = { years: 0, want: years, from: s.age, before: snap(s), count: 0, lines: [], notes: [], kept: [], later: [] };
+  const R = { years: 0, want: years, base: years, from: s.age, before: snap(s), count: 0, lines: [], notes: [], kept: [], later: [] };
+  retreatRun(s, R, years, true, cards, meta, heirs, rng, chores);
+  s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `闭关${years}年`, label: '', w: years >= 7 ? 1.5 : 0.6 });
+  return s.over || null;
+}
+// 修为满了、出关那年天时不好：压着修为在石室里再等一年（耗一年寿数），明年再看天（作者 2026-12-17，盲玩说雷厚出关没退路）
+export const canWaitSky = (s) => !!s.out?.trial && s.realm === REALMS.length - 1 && s.out.sky !== 'jing' && !s.over;
+export function waitSky(s, cards, meta, heirs, rng = Math.random, chores = CHORES) {
+  const R = s.out;
+  if (!canWaitSky(s)) return null;
+  s.out = null;
+  R.want += 1;
+  R.waited = (R.waited || 0) + 1;
+  retreatRun(s, R, 1, false, cards, meta, heirs, rng, chores);
+  return s.over || null;
+}
+function retreatRun(s, R, years, first, cards, meta, heirs, rng, chores) {
   s.retreating = true;
   for (let y = 0; y < years && !s.over; y++) {
-    if (y > 0) { s.log = freshLog(s); s.season = 0; s.act = null; s.npc = null; s.seen = {}; s.yearSeals = 0; s.yearChores = 0; }
+    if (y > 0 || !first) { s.log = freshLog(s); s.season = 0; s.act = null; s.npc = null; s.seen = {}; s.yearSeals = 0; s.yearChores = 0; }
     s.act = 'close';
-    for (let q = y === 0 ? s.season + 1 : 0; q < 4; q++) {
+    for (let q = y === 0 && first ? s.season + 1 : 0; q < 4; q++) {
       s.season = q;
       settleSeason(s, meta);
       for (const ch of pickChores(s, meta, heirs, rng, chores, 5)) { runChore(s, ch, stewardPick(s, ch.opts), meta, heirs); R.count += 1; s.steward.xp += 1; }
@@ -1480,12 +1502,10 @@ export function retreat(s, cards, meta, heirs, rng = Math.random, chores = CHORE
   s.retreating = false;
   R.after = snap(s);
   R.trial = s.x >= 100 && !s.over && !founderLocked(s);
-  R.bonus = retreatBonus(years) + (R.trial ? skyFx(s) : 0);
+  R.bonus = retreatBonus(R.base ?? R.want) + (R.trial ? skyFx(s) : 0);
   R.sky = R.trial && s.realm === REALMS.length - 1 ? skyAt(absYear(s), skyOf(s)).id : null;
   s.out = R;
   s.phase = 'out';
-  s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `闭关${years}年`, label: '', w: years >= 7 ? 1.5 : 0.6 });
-  return s.over || null;
 }
 // 出关以后：修为满了就渡劫，否则回案头过新的一年
 export function leaveRetreat(s, cards, meta, heirs, rng = Math.random, chores = CHORES) {
@@ -1656,20 +1676,26 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
       else { s.last.shaken = true; s.last.failed = true; s.last.after = `${s.last.after || ''}\n\n${opt.safe ? '念头是对的，可这一关的劫力太重，你没扛住。' : '这一步走险了，劫力压下来，你没扛住。'}`; }
     }
     s.trial.step += 1;
-    if (s.trial.step < 3) return null;
+    // 头两道都过了，成败已定：第三道不再渡（盲玩：过了两道还打第三道、败了盖“败”又飞升，自相矛盾）
+    const skip = s.trial.step === 2 && s.trial.safe >= 2;
+    if (s.trial.step < 3 && !skip) return null;
     const safe = s.trial.safe;
     s.trial = null;
     delete s.flags.xa_guard;
     delete s.flags.xa_eyed;
     if (safe >= 2) {
-      if (s.realm === REALMS.length - 1) { if (founderLocked(s)) return null; return (s.over = 'up'); }
+      if (s.realm === REALMS.length - 1) {
+        if (founderLocked(s)) return null;
+        s.last.after = `${s.last.after || ''}\n\n${skip ? '两道劫都过了，第三道雷没再落下来。' : `三道劫过了${safe === 3 ? '三' : '两'}道。`}飞升已成。`;
+        return (s.over = 'up');
+      }
       s.realm += 1;
       s.x = 0;
       s.sense += SENSE_PER_REALM;
       s.flags['rose' + s.realm] = true;
       delete s.flags.jie_hurt;
       s.news = { type: 'rise', realm: realm(s).name, life: realm(s).life };
-      s.last.after = `${s.last.after}\n\n三道劫过了${safe === 3 ? '三' : '两'}道。你成了${realm(s).name}，寿元到了${realm(s).life}。${RISE_NOTE[s.realm] || ''}${founderLocked(s) ? '\n\n' + FOUNDER_NOTE : ''}`;
+      s.last.after = `${s.last.after}\n\n${skip ? '头两道劫都过了，第三道不必再渡。' : `三道劫过了${safe === 3 ? '三' : '两'}道。`}你成了${realm(s).name}，寿元到了${realm(s).life}。${RISE_NOTE[s.realm] || ''}${founderLocked(s) ? '\n\n' + FOUNDER_NOTE : ''}`;
       s.log?.lines.push(['渡劫', `三道劫过了${safe === 3 ? '三' : '两'}道，你成了${realm(s).name}。`]);
       s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `渡劫成了${realm(s).name}`, label: '', w: 3, rise: true });
     } else if (safe === 1) {
@@ -1903,7 +1929,7 @@ export function statInfo(s, meta, heirs = null) {
         `亲手批一件庶务少修${CHORE_COST}分工夫，一件要事少修${STORY_COST}分（一季共${SEASON_X}分）`,
         `闭关一年另加${Math.round(RETREAT_X * R.rate * 10) / 10}，花${retreatCost(s) * 10}灵石`,
         founderLocked(s) ? FOUNDER_NOTE : s.x >= 100 ? '修为圆满，可以闭关渡劫了' : `修满100就能闭关渡劫；寿元还剩${R.life - s.age}年`,
-        ...(s.realm >= 2 ? [`天象：${skyAt(absYear(s), skyOf(s)).say}（只关飞升那道劫）`] : []),
+        ...(s.realm >= 2 ? [`${skyLine(s)}（只关飞升那道劫；${SKY_CYCLE}年一转，天净两年、云聚两年、雷厚四年、雷稀两年）`] : []),
       ],
       how: '每季交给执事的事越多，修得越多；有的批语也加修为。',
     };
