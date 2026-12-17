@@ -1,3 +1,4 @@
+import { special } from './scroll.js';
 // 画：作者用 ChatGPT 画的素材（ChatGPT掌门美术素材/），压成 webp 放在 art/ 里。
 // 这里只管“哪张帖子配哪张画”。生成脚本：tools/make-art.py
 const A = (k) => `art/${k}.webp`;
@@ -116,6 +117,8 @@ const trialArt = (c) => {
 // 要事帖的画
 export function cardArt(c) {
   if (!c) return null;
+  const illustration = special(c);
+  if (illustration) return illustration.src;
   const txt = `${c.who} ${c.text}`;
   ES = textSeason(txt) ?? SEASON;
   if (c.trial !== undefined) return A(trialArt(c));

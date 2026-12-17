@@ -1,0 +1,77 @@
+/* 展画入口贴在插画上，不占正文高度。 */
+.ill .qy-open {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2;
+  display: flex; align-items: flex-start; padding: 8px 12px;
+  border: 0; background: transparent; cursor: zoom-in;
+}
+.qy-open span {
+  color: #fff1d8; background: #132a2ae6; padding: 2px 9px;
+  font: 14px/1.6 var(--f-say); letter-spacing: .1em;
+  border: 1px solid #ead5ad96; border-radius: 3px;
+}
+.qy-open:focus-visible, .qy-viewer :focus-visible { outline: 3px solid #ffd786; outline-offset: -4px; }
+.qy-viewer {
+  box-sizing:border-box; position:fixed; left:0; right:0; top:0; bottom:0; margin:auto; width: min(94vw, 960px); max-width: none;
+  max-height: 92vh; max-height: 92dvh;
+  color: var(--paper); background: #152d30;
+  border: 1px solid #b9a481; padding: 0; border-radius: 6px;
+  box-shadow: 0 18px 70px #0008;
+}
+.qy-viewer[open] { display: flex; flex-direction: column; }
+.qy-viewer::backdrop { background: #071515ea; }
+.qy-viewer header, .qy-viewer footer {
+  flex: none; padding: 7px 10px; display: flex; align-items: center; gap: 7px;
+}
+.qy-viewer h2 {
+  flex: 1; margin: 0; font: 20px/1.4 var(--f-title);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.qy-viewer button {
+  min-height: 44px; padding: 4px 12px; border: 1px solid #8a8f7e; border-radius: 4px;
+  background: #233e40; color: var(--paper); font: 17px/1.4 var(--f-say);
+}
+.qy-viewer button[aria-pressed="true"] { background: #963725; border-color: #e3b591; }
+.qy-viewer .qy-zoom { margin-left: auto; }
+.qy-scroll {
+  min-height: 0; overflow: auto; overscroll-behavior: contain;
+  background: #0b1e20; cursor: zoom-in;
+}
+.qy-scroll.qy-portrait { background: radial-gradient(ellipse at bottom, #decba2, #857a5e); }
+.qy-scroll img {
+  display: block; width: 100%; max-height: 63vh; max-height: min(63dvh, 92dvh - 118px);
+  object-fit: contain; margin: auto;
+}
+.qy-scroll.qy-portrait img { height: 58vh; height: min(58dvh, 92dvh - 118px); }
+.qy-scroll.qy-large { cursor: zoom-out; }
+.qy-scroll.qy-large img { width: 200%; max-height: none; height: auto; max-width: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .qy-viewer[open] { animation: qy-open .19s ease-out; }
+  @keyframes qy-open { from { opacity: .2; transform: translateY(8px); } }
+}
+/* 短屏由 fitCard 收起插画时，把入口移至题头，保留原来正文的空间。 */
+#app .card.tight .ill { display: contents; }
+#app .card.tight .ill img,
+#app .card.tight .ill::after { display: none; }
+#app .card.tight .who { padding-right: 51px; }
+#app .card.tight .qy-open {
+  inset: 10px 10px auto auto; width: 60px; height: 44px;
+  align-items: center; justify-content: center; padding: 0;
+}
+#app .ill[data-plate] .fc { display:none }
+#app .card:not(.tight) .ill[data-plate]:not(.small) {height:clamp(94px,17vh,178px)}
+#app .card .ill[data-plate] .sc {object-position:center}
+#app .card.tight .qy-open span {font-size:0}
+#app .card.tight .qy-open span::after {content:"展画";font:14px/1.6 var(--f-say)}
+#app .qy-book {display:block;margin:12px auto 0;padding:8px 16px; color:#efe1bf; border:1px solid #ac966c;background:#162e31dc;font:16px var(--f-say);border-radius:4px}
+#app .qy-book[hidden],.qy-viewer [hidden]{display:none}
+.qy-leaves{overflow:auto;padding:12px 16px;color:#d2c4a9;font:15px/1.6 var(--f-say)}
+.qy-leaves h3{font-size:17px;margin:16px 0 6px;color:#f2d59d}
+.qy-leaves div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.qy-leaves span,.qy-leaves button{padding:4px;display:grid;place-items:center;min-height:54px;border:1px solid #a8926855;font-size:15px}
+.qy-leaves img{width:100%;display:block}
+.qy-leaves span{color:#adb9ae;background:#102528}
+#app #chron .qy-book {margin:0 0 0 auto;font-size:14px}
+#app .card.tight .ill {display:contents}
+#app .card.tight {position:relative}
+#app .card.tight .qy-open {top:4px;right:6px;bottom:auto;left:auto}
+.qy-scroll img {max-width:none}
