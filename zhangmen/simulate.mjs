@@ -5,6 +5,7 @@ import { CARDS as RAW, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 import { writeFileSync } from 'node:fs';
 const SEEN_ALL = {};
+const REP_B = Array(8), REP_ID = {};
 
 // SKIP=long.json,g2.json：不算这些文件的新卡（对比改前改后用）
 const SKIP = (process.env.SKIP || '').split(',').filter(Boolean);
@@ -160,8 +161,9 @@ for (const [name, P] of Object.entries(players)) {
     lines++;
     const meta = newMeta();
     let s = newReign(undefined, meta);
-    const genSeen = [];
+    const genSeen = []; const LS = {}, LC = {}; // 重复统计（REP=1）：这一脉见过的要事、庶务（庶务按写法分）
     lineUpFlag = false;
+    const lineStart = absYear(s);
     for (let g = 0; g < LINE; g++) {
       startYear(s, CARDS, meta, HEIRS, rng);
       const shownAt = {};
@@ -176,6 +178,11 @@ for (const [name, P] of Object.entries(players)) {
           if (y === 10 && s.season === 0 && name === '常人' && g === 0) T.sense10.push(s.sense);
           if (y === 2 && s.season === 0 && g === 0) T.x1.push(s.x);
           for (const ch of s.desk.filter((it) => it.k === 'chore').map((it) => it.ch)) if (ch.backOf) { T.backs++; if (firstBig == null) firstBig = y; if (y - lastBigY > 6) T.gaps++; T.gapN++; lastBigY = y; }
+          if (process.env.REP) for (const it of s.desk) {
+            const b = Math.min(REP_B.length - 1, Math.floor((absYear(s) - lineStart) / 20)), R = (REP_B[b] ||= [0, 0, 0, 0]);
+            if (it.k === 'story') { if (it.card.act || it.card.trial !== undefined) continue; R[0]++; if (LS[it.card.id]) R[1]++; LS[it.card.id] = 1; }
+            else if (it.k === 'chore') { const key = it.ch.id + '#' + (it.ch.ver || 0), a = absYear(s); R[2]++; if (LC[key]) { R[3]++; if (a - LC[key] < 30) R[4] = (R[4] || 0) + 1; REP_ID[it.ch.id] = (REP_ID[it.ch.id] || 0) + 1; } LC[key] = a + 1e-9; }
+          }
           for (const it of s.desk) if (it.k === 'story') {
             const c = it.card;
             if (c.origin && c.origin.kind !== 'echo') T.origin++;
@@ -300,5 +307,10 @@ for (const [name, P] of Object.entries(players)) {
   if (never.length) console.log(`从没出现 ${never.length} 张：`, never.slice(0, 40).join(', '));
 }
 if (process.env.DUMPEND) writeFileSync(process.env.DUMPEND, JSON.stringify(globalThis.ENDS || []));
+if (process.env.REP) {
+  console.log('\n#REP 同一脉开山后，案头见过的占几成（20 年一段；庶务按写法算）');
+  REP_B.forEach((R, b) => R && console.log(`${b * 20}-${b * 20 + 19}${b === REP_B.length - 1 ? '+' : ''}年  要事 ${Math.round((100 * R[1]) / R[0])}%（${R[0]}）  庶务 ${Math.round((100 * R[3]) / R[2])}%（${R[2]}），其中三十年内见过的 ${Math.round((100 * (R[4] || 0)) / R[2])}%`));
+  if (process.env.REP_TOP) writeFileSync(process.env.REP_TOP, Object.entries(REP_ID).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}\t${v}`).join('\n'));
+}
 if (process.env.DUMP) writeFileSync(process.env.DUMP, JSON.stringify(SEEN_ALL));
 if (bad) { console.log(`\n内容有 ${bad} 处错误`); process.exit(1); }

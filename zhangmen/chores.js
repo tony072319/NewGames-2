@@ -26,6 +26,11 @@ import { N11_CHORES } from './chores-n11.js';
 import { N12_CHORES } from './chores-n12.js';
 import { N13_CHORES } from './chores-n13.js';
 import { N14_CHORES } from './chores-n14.js';
+import { ALT1 } from './alt/a1.js';
+import { ALT2 } from './alt/a2.js';
+import { ALT3 } from './alt/a3.js';
+import { ALT4 } from './alt/a4.js';
+import { GEN_CHORES } from './alt/new.js';
 
 const BASE_CHORES = [
   // ---- 钱粮 ----
@@ -337,4 +342,11 @@ const BASE_CHORES = [
       { label: '睡个好觉', fx: { d: 1, x: -1 }, dao: 'yin', res: '你一觉睡到晨钟响，起来精神了许多。那天的帖子，批得比往常快了一半。' },
     ] },
 ];
-export const CHORES = [...BASE_CHORES, ...MORE_CHORES, ...BUILD_CHORES, ...DUE_CHORES, ...FENG_CHORES, ...N1_CHORES, ...N2_CHORES, ...N3_CHORES, ...N4_CHORES, ...N5_CHORES, ...N6_CHORES, ...N7_CHORES, ...N8_CHORES, ...N9_CHORES, ...N10_CHORES, ...N11_CHORES, ...N12_CHORES, ...N13_CHORES, ...N14_CHORES];
+export const CHORES = [...BASE_CHORES, ...MORE_CHORES, ...BUILD_CHORES, ...DUE_CHORES, ...FENG_CHORES, ...N1_CHORES, ...N2_CHORES, ...N3_CHORES, ...N4_CHORES, ...N5_CHORES, ...N6_CHORES, ...N7_CHORES, ...N8_CHORES, ...N9_CHORES, ...N10_CHORES, ...N11_CHORES, ...N12_CHORES, ...N13_CHORES, ...N14_CHORES, ...GEN_CHORES];
+// 另几种写法挂到原庶务上（作者 2026-12-17：庶务防重复）。对不上 id 的记在 ALT_MISS，check.mjs 报错
+export const ALT_MISS = [];
+for (const A of [ALT1, ALT2, ALT3, ALT4]) for (const [id, alts] of Object.entries(A)) {
+  const t = CHORES.find((c) => c.id === id);
+  if (!t) { ALT_MISS.push(id); continue; }
+  t.alt = [...(t.alt || []), ...alts];
+}

@@ -209,7 +209,7 @@ function upgradeReq(q) {
 export function newMeta() {
   return { gens: 0, history: [], used: {}, flags: {}, served: [], pending: null, lastEnd: null, sect: null, fallen: false, dis: {}, clock: 0, seeds: {}, worldNext: null, worldDone: [], relics: [],
     book: [], picks: {}, choreOnce: {}, will: null, why: {}, lastAt: {}, worldGen: {}, outerUsed: [], tips: {}, next: null,
-    later: [], zhuan: [], xbSeen: [] };
+    later: [], zhuan: [], xbSeen: [], choreVer: {}, choreLast: {} };
 }
 
 // ---------- 记性：选了哪句、为什么出这张卡 ----------
@@ -237,7 +237,7 @@ export function fillPrev(meta, obj) {
 // 旧存档：补上新字段
 export function fixMeta(meta) {
   const d = newMeta();
-  for (const k of ['book', 'picks', 'why', 'lastAt', 'worldGen', 'outerUsed', 'tips', 'choreOnce', 'later', 'zhuan', 'xbSeen']) if (!meta[k] || typeof meta[k] !== 'object') meta[k] = d[k];
+  for (const k of ['book', 'picks', 'why', 'lastAt', 'worldGen', 'outerUsed', 'tips', 'choreOnce', 'later', 'zhuan', 'xbSeen', 'choreVer', 'choreLast']) if (!meta[k] || typeof meta[k] !== 'object') meta[k] = d[k];
   if (meta.will === undefined) meta.will = null;
   if (meta.next === undefined) meta.next = null;
   return meta;
@@ -1010,6 +1010,26 @@ function dress(s, meta, c) {
   return card;
 }
 
+const choreOnceOf = (t) => !!(t.once || (t.back && typeof t.back === 'object' && t.back.from));
+// 庶务的几种写法：0 是原文，1..n 是 alt[0..n-1]。alt 可带 when（s 季节、need 数值、gen 至少第几代、gensMax、feng 门风）
+export function choreVers(s, feng, t) {
+  const out = [0];
+  (t.alt || []).forEach((a, i) => {
+    const w = a.when || {};
+    if (w.s && !w.s.includes(s.season)) return;
+    if (w.gen && s.gen < w.gen) return;
+    if (w.gensMax && s.gen > w.gensMax) return;
+    if (w.feng && w.feng !== feng) return;
+    if (Object.entries(w.need || {}).some(([k, r]) => !cmp(s.v[k], r))) return;
+    out.push(i + 1);
+  });
+  return out;
+}
+// 换一种写法：alt 里写了的字段盖掉原文，没写的沿用原文（opts 要么整组换，要么沿用）
+export function choreAlt(t, v) {
+  const { when, ...a } = t.alt[v - 1];
+  return { ...t, ...a };
+}
 // 挑几件庶务，填好人名
 export function pickChores(s, meta, heirs, rng, chores, n) {
   const ros = roster(s, meta, heirs);
@@ -1019,18 +1039,23 @@ export function pickChores(s, meta, heirs, rng, chores, n) {
   const ok0 = chores.filter((t) => (!t.s || t.s.includes(s.season)) && (!t.realm || s.realm >= t.realm) && (!t.dis || ros.length)
     && !Object.entries(t.need || {}).some(([k, r]) => !cmp(s.v[k], r))
     && (!t.feng || t.feng === feng)
+    && (!t.gen || s.gen >= t.gen) && (!t.gensMax || s.gen <= t.gensMax)
     && (!t.lv || (t.lv <= bldCap(s) && s.v.l > BUILD_COST[t.lv - 1]))
     && (!t.bld || Object.entries(t.bld).every(([k, r]) => cmp(bldLv(meta, k), r) && (!t.lv || bldLv(meta, k) === t.lv - 1))));
   // 回头帖不进普通的牌堆，账上有对得上的才出；once 的庶务这一脉只出一回
   const ok = ok0.filter((t) => !t.back && !(t.once && meta.choreOnce?.[t.id]));
   const wt = (t) => (t.feng ? 4 : t.lv ? 2.5 : t.bld ? 1.5 : t.due ? 0.6 : 1);
-  // 像一副牌：没见过的先出，全见过一轮再洗牌
-  const shown = new Set(meta.choreSeen ||= []);
-  let fresh = ok.filter((t) => !shown.has(t.id) && !recent.includes(t.id));
+  // 像一副牌：没见过的先出（一件事有几种写法 alt，每种写法各算一张）；
+  // 全见过了，挑隔得最久没出的那三分之一（作者 2026-12-17：庶务防重复）
+  const vers = (meta.choreVer ||= {});
+  const last = (meta.choreLast ||= {});
+  if (meta.choreSeen?.length) { for (const id of meta.choreSeen) if (!vers[id]) vers[id] = [0]; meta.choreSeen = []; }
+  const now0 = absYear(s);
+  const freshV = (t) => choreVers(s, feng, t).some((k) => !(vers[t.id] || []).includes(k));
+  let fresh = ok.filter((t) => freshV(t) && !recent.includes(t.id));
   if (fresh.length < n) {
-    const keep = new Set(ok.map((t) => t.id));
-    meta.choreSeen = meta.choreSeen.filter((id) => !keep.has(id));
-    fresh = ok.filter((t) => !recent.includes(t.id));
+    const old = ok.filter((t) => !recent.includes(t.id)).sort((a, b) => (last[a.id] ?? -1e9) - (last[b.id] ?? -1e9));
+    fresh = fresh.concat(old.filter((t) => !fresh.includes(t)).slice(0, Math.max(n * 3, Math.ceil(old.length / 3))));
   }
   const pool = (fresh.length >= n ? fresh : ok).slice();
   // 开春总有人来拜师
@@ -1038,7 +1063,7 @@ export function pickChores(s, meta, heirs, rng, chores, n) {
   const recs = s.season === 0 ? ok.filter(isRec) : [];
   let pin = -1;
   if (recs.length) {
-    const unseen = recs.filter((t) => !shown.has(t.id));
+    const unseen = recs.filter(freshV);
     const from = unseen.length ? unseen : recs;
     const r = from[Math.floor(rng() * from.length)];
     for (let k = pool.length - 1; k >= 0; k--) if (isRec(pool[k])) pool.splice(k, 1);
@@ -1053,13 +1078,22 @@ export function pickChores(s, meta, heirs, rng, chores, n) {
       for (j = 0; j < pool.length - 1; j++) { x -= wt(pool[j]); if (x < 0) break; }
     }
     const t = pool.splice(j, 1)[0];
-    const ch = makeChore(s, meta, t, ros, rng);
+    // 挑一种还没出过的写法；都出过了，从头再轮，但不连着出同一种
+    const vs = choreVers(s, feng, t);
+    let used = vers[t.id] || [];
+    let un = vs.filter((k) => !used.includes(k));
+    if (!un.length) { const prev = used[used.length - 1]; used = []; un = vs.length > 1 ? vs.filter((k) => k !== prev) : vs; }
+    const v = un[Math.floor(rng() * un.length)];
+    vers[t.id] = [...used, v];
+    last[t.id] = now0;
+    const ch = makeChore(s, meta, v ? choreAlt(t, v) : t, ros, rng);
+    if (v) ch.ver = v;
     out.push(ch);
     recent.unshift(t.id);
-    meta.choreSeen.push(t.id);
   }
   // 回头帖：账上有一笔满了年份的，一季最多出一张
-  const bk = pickBack(s, meta, ok0.filter((t) => t.back && !(t.once && meta.choreOnce?.[t.id])), rng);
+  // 指名回头帖（back.from）讲的是某个人的后事，一脉只出一回（作者 2026-12-17：庶务防重复）
+  const bk = pickBack(s, meta, ok0.filter((t) => t.back && !(choreOnceOf(t) && meta.choreOnce?.[t.id])), rng);
   if (bk) {
     out.splice(Math.min(out.length, pin >= 0 ? 1 : 0), 0, makeChore(s, meta, bk.t, ros, rng, bk.e));
     if (out.length > n) out.pop();
@@ -1121,7 +1155,7 @@ function makeChore(s, meta, t, ros, rng, backOf = null) {
   const ch = inst(t);
   ch.markWho = markWho;
   if (t.feng) ch.feng = t.feng;
-  if (t.once) ch.once = true;
+  if (choreOnceOf(t)) ch.once = true;
   if (t.due && t.esc) { ch.due = true; ch.esc = { ...inst(t.esc), id: t.id + '_esc', isEsc: true, markWho }; }
   if (backOf) {
     // 回头帖：把那一笔销掉，卡上写缘起

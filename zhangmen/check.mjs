@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { CARDS, ENDINGS, HEIRS } from './cards.js';
 import { CARRY, withAfter } from './engine.js';
-import { CHORES } from './chores.js';
+import { CHORES, ALT_MISS } from './chores.js';
 
 const dir = fileURLToPath(new URL('.', import.meta.url));
 const KINDS = ['fight', 'talk', 'money', 'people', 'mind'];
@@ -317,6 +317,7 @@ if (!only && remapFiles.length) {
 
 // 庶务模板
 if (!only) {
+  for (const id of ALT_MISS) err('alt ' + id, '没有这个 id 的庶务');
   const seenC = new Set();
   for (const t of CHORES) {
     const w = 'chore ' + t.id;
@@ -333,6 +334,35 @@ if (!only) {
     if (t.due) {
       if (!t.esc || !Array.isArray(t.esc.opts) || t.esc.opts.length < 2) err(w, '急件要有 esc 和两三句批语');
       for (const o of t.esc?.opts || []) { if (!o.label || !o.res || !DAOS.includes(o.dao)) err(w, 'esc 批语缺 label/res/dao'); checkFx(w, o.fx); }
+    }
+    if (t.gen !== undefined && !(Number.isInteger(t.gen) && t.gen >= 1)) err(w, 'gen 写至少第几代（整数）');
+    if (t.gensMax !== undefined && !(Number.isInteger(t.gensMax) && t.gensMax >= 1)) err(w, 'gensMax 写最多到第几代（整数）');
+    // 一件事的另几种写法（作者 2026-12-17：庶务防重复）
+    if (t.alt !== undefined) {
+      if (!Array.isArray(t.alt) || !t.alt.length) err(w, 'alt 要写成数组');
+      const ALT_KEYS = ['who', 'text', 'scene', 'heart', 'opts', 'when', 'of'];
+      (Array.isArray(t.alt) ? t.alt : []).forEach((a, i) => {
+        const wa = `${w}.alt${i + 1}`;
+        for (const k of Object.keys(a)) if (!ALT_KEYS.includes(k)) err(wa, `alt 里只能写 ${ALT_KEYS.join('/')}，不能写 ${k}`);
+        if (!a.scene) err(wa, 'alt 要写 scene');
+        if (!a.text) warn(wa, 'alt 没写 text，案头标题和原文一样');
+        if (/\{dis\}/.test(JSON.stringify(a)) && !t.dis) err(wa, '原帖没有 dis，alt 里不能用 {dis}');
+        if (/\{who\}|\{ago\}|\{label\}/.test(JSON.stringify(a)) && t.back === undefined) err(wa, '{who}{ago}{label} 只能用在回头帖里');
+        const wh = a.when || {};
+        for (const k of Object.keys(wh)) if (!['s', 'need', 'gen', 'gensMax', 'feng'].includes(k)) err(wa, `when 里只能写 s/need/gen/gensMax/feng，不能写 ${k}`);
+        if (wh.feng && !DAOS.includes(wh.feng)) err(wa, 'when.feng 写错了');
+        if (a.opts) {
+          if (!Array.isArray(a.opts) || a.opts.length < 2 || a.opts.length > 3) err(wa, 'alt 的 opts 要两三句');
+          for (const o of a.opts || []) {
+            if (!o.label || !o.res) err(wa, '批语缺 label 或 res');
+            if (!DAOS.includes(o.dao)) err(wa, `批语“${o.label}”缺 dao`);
+            if (o.mark !== undefined && !MARKS.includes(o.mark)) err(wa, `mark 只能是 ${MARKS.join(' ')}`);
+            checkFx(wa, o.fx, !!o.up);
+            if ((o.aff || o.tx) && !t.dis) err(wa, '没有 dis 的庶务不能写 aff、tx');
+            if (o.up && !(t.opts || []).some((b) => b.up === o.up)) err(wa, 'alt 不能新加建筑升级');
+          }
+        }
+      });
     }
     if (!Array.isArray(t.opts) || t.opts.length < 2 || t.opts.length > 3) err(w, '庶务要两三句批语');
     // 人情账：mark 恩/怨/诺；who 是地方的要写 of；回头帖 back
