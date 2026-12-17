@@ -171,11 +171,11 @@ function lines(p) {
 }
 
 // 叙述拆句（保留标点；句末的引号跟着前一句）
-const sentences = (t) => t.match(/[^。！？!?…]+(?:[。！？!?]+|…+)[”’」]?|[^。！？!?…]+$/g) || [t];
+const sentences = (t) => t.match(/[^。！？!?…]+(?:[。！？!?]+|…+)[”’」』）)]*|[^。！？!?…]+$/g) || [t];
 
 export function typeset(text, kind = 'card', opts = {}) {
   const seen = opts.seen || new Set();
-  const fade = opts.fade ?? kind === 'after';
+  const fade = opts.fade ?? false; // 作者 2026-12-17：字一下全出，不要逐句淡入
   const raw = String(text ?? '').replace(/\r/g, '').trim();
   if (kind === 'plain') return mark(raw, seen);
   const paras = raw.split(/\n+/).map((p) => p.trim()).filter(Boolean);

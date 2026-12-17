@@ -354,8 +354,7 @@ button.tie:hover, button.tie:focus-visible { outline: 2px solid var(--gold); out
 .ts .ts-lead { color: var(--ink-soft); }
 .ts .ts-lead b.nm { color: #4b2a1a; }
 /* 后果末句：单独一段，字大一号，上面空一点 */
-.ts .ts-tail { margin-top: .9em; font-size: 1.12em; line-height: 1.75; color: #1f1a16; }
-.ts .ts-say.ts-tail { font-size: 1.08em; }
+.ts .ts-tail { margin-top: .9em; color: #1f1a16; } /* 作者：字号和前文一样 */
 /* 后果逐句淡入：.ts-fade 自动播；外层加 .ts-all（点一下）立刻全出 */
 .ts-fade .ts-s { animation: tsIn .55s ease both; animation-delay: calc(var(--i, 0) * .6s); }
 .ts-fade.ts-all .ts-s, .ts-all .ts-fade .ts-s { animation: none; opacity: 1; }
@@ -375,7 +374,7 @@ button.tie:hover, button.tie:focus-visible { outline: 2px solid var(--gold); out
 #app .opts.many { gap: 6px; }
 #app .opts.many .opt { min-height: 40px; padding-top: 4px; padding-bottom: 4px; }
 /* 后果页：数值变化等字出完再淡入；点一下帖子（.ts-all）立刻出 */
-.card.result > .moved { animation: tsIn .5s ease both; animation-delay: var(--d, 0s); }
+.card.result > .moved { animation: none; }
 .card.ts-all > .moved { animation: none; }
 @media (prefers-reduced-motion: reduce) { .card.result > .moved { animation: none; } }
 /* 列传、回响：书卷体，段间空一点 */

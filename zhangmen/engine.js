@@ -1675,6 +1675,10 @@ export function statInfo(s, meta, heirs = null) {
   const v = s.v;
   const flow = seasonFlow(s, meta);
   const seasonNet = Object.values(flow).reduce((a, b) => a + b, 0);
+  // 照这样往后一年，有几季发不出月例（每季走6%弟子、名声−2、道心−1）——各数值面板都算进去（作者 2026-12-17：库空了要看得出影响）
+  let shortQ = 0;
+  if (seasonNet < 0) for (let k = 1; k <= 4; k++) if (v.l + seasonNet * k < 0) shortQ++;
+  const shortP = shortQ ? Math.max(1, Math.round(v.p * 0.06)) * shortQ : 0;
   const out = {};
   // 灵石
   {
@@ -1705,6 +1709,7 @@ export function statInfo(s, meta, heirs = null) {
     const parts = [];
     if (rec) parts.push({ name: rec === 1 ? '拜师（每年一人）' : '拜师（隔年一人）', perYear: rec });
     parts.push({ name: '学成、年老下山', perYear: -v.p * tr });
+    if (shortP) parts.push({ name: `库空，${shortQ}季发不出月例`, perYear: -shortP });
     const pe = kindLean(s, 'people');
     const keep = Math.round(v.p * KEEP.old);
     out.p = {
@@ -1727,10 +1732,11 @@ export function statInfo(s, meta, heirs = null) {
     const fh = fameHome(s);
     const dm = fameDrift(s);
     const parts = dm ? [{ name: dm < 0 ? `淡回${fh}` : `回升到${fh - 8}以上`, perYear: dm }] : [];
+    if (shortQ) parts.push({ name: '发不出月例，山下传开', perYear: -2 * shortQ });
     const ta = kindLean(s, 'talk');
     out.m = {
-      now: v.m, perYear: dm, parts,
-      none: dm ? '' : `名声在${fh - 8}到${fh}之间，不会自己涨落`,
+      now: v.m, perYear: parts.reduce((a, b) => a + b.perYear, 0), parts,
+      none: parts.length ? '' : `名声在${fh - 8}到${fh}之间，不会自己涨落`,
       effects: [
         `香火每季${ling(flow.香火)}灵石（每点名声每季${(INCENSE * 10).toFixed(2)}）`,
         v.m >= 60 ? '每年冬天有人来拜师' : v.m >= RECRUIT ? `隔年有人来拜师（到60每年来）` : `没人来拜师（到${RECRUIT}隔年来，到60每年来）`,
@@ -1753,8 +1759,8 @@ export function statInfo(s, meta, heirs = null) {
       trial = `渡劫心魔那关：把握${Math.round(a * 100)}%${p.heart ? `（道心不到${HEART_OK}只剩${Math.round(b * 100)}%）` : `（道心到${HEART_OK}能到${Math.round(b * 100)}%）`}`;
     }
     out.d = {
-      now: v.d, perYear: 0, parts: [],
-      none: '道心不会自己涨落，只看你的批法',
+      now: v.d, perYear: shortQ ? -shortQ : 0, parts: shortQ ? [{ name: '发不出月例，人心散', perYear: -shortQ }] : [],
+      none: shortQ ? '' : '道心不会自己涨落，只看你的批法',
       effects: [
         `修炼速度×${dMul(s).toFixed(2)}（道心100时×${(D_MUL[0] + D_MUL[1]).toFixed(2)}，0时×${D_MUL[0].toFixed(2)}）`,
         trial || `渡劫心魔那关：道心${HEART_OK}以上才稳`,
