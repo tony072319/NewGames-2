@@ -55,7 +55,7 @@ export const oweCost = (s, n) => (n ? n * KIND_BASE + Math.ceil(Math.max(0, s.v.
 export const HOARD = 70; // 库里过七百，多出的每年花掉一成五（原一千：钱堆着没处花，见 design/plan-numbers.md 实施记录）
 // 换代时留下的弟子：寿终正寝最稳，入魔、众叛、逼宫最伤；剩不到 FALL_BELOW 人，门就散了
 export const KEEP = { up: 1.15, old: 0.88, jie: 0.75, mo: 0.6, 'r-0': 0.5, 'r-100': 0.6 };
-export const FALL_BELOW = 25; // 原20（更早15）：乱点两代内要散；分家另算，见下
+export const FALL_BELOW = 1; // 作者 2026-12-17：弟子走光（0 人）门才散。原 25（更早 20、15）
 // 换代分家（作者 2026-12-16：常人三四代散门）。老掌门一走就算，算在散门线之前：
 // 机会 = 底数 + 走得不好（入魔、被逐、渡劫死）+ 门里没有和你亲的弟子；有亲近弟子（关系2以上）、执事在候选里、门规、库里有钱都能压一压。
 // 开山祖师走时门人念旧，机会小些。分走的人占 SPLIT_CUT 之间；分家后剩下的不到原来的 FALL_KEEP，青崖就散了。
@@ -1721,8 +1721,8 @@ export function statInfo(s, meta, heirs = null) {
         `一年亲手批不到六件，有${Math.round(looseRisk(s) * 100)}%的机会再走两个`,
         `一年亲手批的庶务不到${CHORE_MIN}件（闭关、头一年不算），再走${Math.round(NEGLECT * 100)}%${(s.yearChores || 0) < CHORE_MIN && !freeYear(s) ? `（今年才批了${s.yearChores || 0}件）` : ''}`,
         `门大名声底子也高：名声会淡回${fameHome(s)}`,
-        `换代时，寿终正寝约留下${keep}人；少于${FALL_BELOW}人门就散了${v.p < FALL_BELOW + 10 ? '（眼下已经危险）' : ''}`,
-        `换代时有长老分家的机会，眼下约${Math.round(splitOdds(s, heirs ? Math.max(-9, ...roster(s, meta, heirs).map((d) => d.tie)) : 0, false, 'old') * 100)}%；分家后剩下的不到一半，门也散（有和你亲近的弟子、门规、库里每人摊得到${RICH_PER * 10}灵石，都能压一压）`,
+        `换代时，寿终正寝约留下${keep}人；弟子走光了门就散了${v.p < 10 ? '（眼下已经危险）' : ''}`,
+        `换代时有长老分家的机会，眼下约${Math.round(splitOdds(s, heirs ? Math.max(-9, ...roster(s, meta, heirs).map((d) => d.tie)) : 0, false, 'old') * 100)}%，分家会带走三到五成的人（有和你亲近的弟子、门规、库里每人摊得到${RICH_PER * 10}灵石，都能压一压）`,
       ],
       how: '庶务里收人、赶人，要事的批语；名声高了有人来拜师。',
     };
@@ -2135,7 +2135,7 @@ export function close(s, meta, cands, rand = Math.random) {
   }
   meta.sect = { l: Math.round(s.v.l * 0.8), p: Math.max(1, p2), m: s.v.m, pills: Math.min(PILL_PASS, s.pills || 0) };
   meta.lost = Math.max(0, s.v.p - p2); // 含分家走的（meta.splitN）
-  meta.fallen = s.over === 'san' || p2 < FALL_BELOW || (meta.splitN > 0 && p2 < s.v.p * FALL_KEEP);
+  meta.fallen = s.over === 'san' || p2 < FALL_BELOW; // 分家只带走人，不再直接散门（作者 2026-12-17）
   meta.clock = (meta.clock || 0) + s.turn;
   meta.seeds = { ...(s.seeds || {}) };
   meta.relics = [...(s.relics || [])];
