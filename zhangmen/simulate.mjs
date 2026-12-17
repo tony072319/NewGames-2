@@ -1,6 +1,6 @@
 // 自动玩很多代掌门：平均在位几年、修到什么境界、怎么死的、哪些卡没出现过。
 // 用法：node zhangmen/simulate.mjs 2000
-import { chainNext, zhuanText, handover, roster, isBig, absYear, BOOK_LIFE, COOL, newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, optKeys, optOf, buyPill, KIND_BASE, KIND_PCT } from './engine.js';
+import { chainNext, zhuanText, handover, roster, isBig, absYear, BOOK_LIFE, COOL, newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, optKeys, optOf, buyPill, KIND_BASE, KIND_PCT, skyAt, SKY_CYCLE, retreatBonus } from './engine.js';
 import { CARDS as RAW, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 import { writeFileSync } from 'node:fs';
@@ -89,6 +89,32 @@ const askSide = (s, meta, long) => {
   if (left > 6) return 'left';
   return 'left';
 };
+// 天时（只管飞升劫，见 design/plan-tianshi.md）。闭关三、七、十五年，出关那年渡劫
+const ASK_YRS = { left: 3, right: 7, m0: 15 };
+const skyIn = (s, n) => skyAt(absYear(s) + n).id;
+const UP_REALM = REALMS.length - 1;
+// 全知：把今后能走的路都排一遍（再压几年 × 闭三、七、十五年，出关时还活着），挑天时加闭关加成最大的；早一年出关略好一点
+const smartAsk = (s, meta) => {
+  if (s.realm !== UP_REALM) return askSide(s, meta, false);
+  const left = REALMS[s.realm].life - s.age;
+  let best = null, bv = -1e9;
+  for (let w = 0; w < SKY_CYCLE; w++) for (const k of ['left', 'right', 'm0']) {
+    const n = ASK_YRS[k];
+    if (w + n >= left) continue;
+    const v = skyAt(absYear(s) + w + n).fx + retreatBonus(n) - 0.004 * (w + n);
+    if (v > bv) { bv = v; best = w ? 'm1' : k; }
+  }
+  return best || 'left';
+};
+// 常人：不琢磨几年一转，只看今年的天。三成的时候当回事：雷厚就压一年，天净就赶紧闭三年（其实出关时天净多半过了）
+const plainAsk = (s, meta) => {
+  if (s.realm === UP_REALM && rng() < 0.3) {
+    const now = skyIn(s, 0);
+    if (now === 'hou' && REALMS[s.realm].life - s.age > 12) return 'm1';
+    if (now === 'jing') return 'left';
+  }
+  return askSide(s, meta, false);
+};
 const choreBest = (s, ch) => { let b = 0, bv = -1e9; ch.opts.forEach((o, i) => { const v = after(s, o.fx || {}) - kindDebt(o); if (v > bv) { bv = v; b = i; } }); return b; };
 // 每种玩家：mine 这件亲自批不批；pick 选批语；chore 庶务选哪句
 const players = {
@@ -103,7 +129,7 @@ const players = {
     pick: (s, meta) => {
       const c = s.card;
       if (c.trial !== undefined) return rng() < 0.7 ? safeSide(s) : coin(s);
-      if (c.id === 'ask') return askSide(s, meta, false);
+      if (c.id === 'ask') return plainAsk(s, meta);
       if (c.act) return rng() < 0.75 ? goSide(s) : waitSide(s);
       const danger = s.v.d < 25 || s.v.p < 12 || s.v.l < 10;
       if (danger && useSense(s)) return steady(s);
@@ -136,7 +162,7 @@ const players = {
     pick: (s, meta) => {
       const c = s.card;
       if (c.trial !== undefined) return safeSide(s);
-      if (c.id === 'ask') return askSide(s, meta, false);
+      if (c.id === 'ask') return smartAsk(s, meta);
       if (c.act) return c.act === 'close' && s.x < 60 ? goSide(s) : c.act === 'close' ? waitSide(s) : goSide(s);
       return steady(s);
     },
@@ -230,10 +256,12 @@ for (const [name, P] of Object.entries(players)) {
           leaveRetreat(s, CARDS, meta, HEIRS, rng);
         } else if (s.phase === 'trial') {
           trials++; if (s.trial?.prep?.pill) trialPill++;
+          const skyK = s.realm === UP_REALM ? skyIn(s, 0) : null; if (skyK) (T.sky ||= {})[skyK] = (T.sky[skyK] || 0) + 1;
           if (process.env.TRACE) { (T.tr ||= []).push([s.v.d, s.v.p, s.trial.prep.heart ? 1 : 0, s.trial.prep.guard ? 1 : 0, s.realm, s.age, Math.max(-9, ...roster(s, meta, HEIRS).map((d) => d.tie)), roster(s, meta, HEIRS).length]); }
           const r0 = s.realm;
           while (s.trial && !s.over) { choose(s, P.pick(s, meta), rng, meta, HEIRS); if (s.trial) nextTrial(s, CARDS, meta, rng); }
           if (process.env.TRACE) { const R = (T.rr ||= [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]); R[r0][0]++; if (s.realm > r0 || s.over === 'up') R[r0][1]++; if (s.over === 'jie') R[r0][2]++; }
+          if (skyK && s.over === 'up') (T.skyUp ||= {})[skyK] = (T.skyUp[skyK] || 0) + 1;
           if (s.over) break;
           startYear(s, CARDS, meta, HEIRS, rng);
         } else throw new Error('卡住了：' + s.phase);
@@ -283,7 +311,7 @@ for (const [name, P] of Object.entries(players)) {
     const by = (k) => fallGen.filter((x) => x <= k).length;
     console.log(`散门代数：中位第 ${fg[fg.length >> 1] > LINE ? LINE + '代后仍在' : fg[fg.length >> 1]} 代；两代内散 ${by(2)}/${lines}，四代内 ${by(4)}/${lines}，六代内 ${by(6)}/${lines}`);
     console.log(`飞升按代（飞升/在位人数）：`, upGen.map((u, i) => `${i + 1}代 ${u}/${reignGen[i]}`).join('  '), `；有人飞升的门派 ${lineUp}/${lines}`);
-    console.log(`#SUM ${JSON.stringify({ name, reigns, ups, upGen1, lines, lineUp, fallGen })}`);
+    console.log(`#SUM ${JSON.stringify({ name, reigns, ups, upGen1, lines, lineUp, fallGen, sky: T.sky || {}, skyUp: T.skyUp || {} })}`);
   }
   console.log(`节奏：每任看 ${(seasons / reigns).toFixed(0)} 张案头，亲手批 ${(mineN / reigns).toFixed(0)} 件，交执事 ${(stewN / reigns).toFixed(0)} 件；闭关 ${(retreats / reigns).toFixed(1)} 回，占在位年数 ${((retreatY / total) * 100).toFixed(0)}%`);
   console.log(`每任平均：要事 ${(stories / reigns).toFixed(0)} 件，伏笔回响 ${(echoes / reigns).toFixed(1)} 回，江湖大事 ${(worlds / reigns).toFixed(2)} 回`);

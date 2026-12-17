@@ -157,7 +157,7 @@ export const WORLD_FIRST = [5, 8]; // 第一件江湖大事在第几年（这一
 export const DAO_NAME = { ren: '仁厚', ying: '强硬', jing: '精明', yin: '避世' };
 // 渡劫：三道劫各看一样准备。道心够了心魔那关稳，有丹天雷那关稳，有人护法外魔那关稳。
 export const TRIAL_BASE = 0.82; // 稳路每关的底数
-export const ASCEND_HARD = 0.25; // 飞升劫（元婴渡的那一回）每关再难这么多（作者 2026-12-16：飞升要难）。2026-12-17：0.16→0.15→0.25（元婴修得快了一点，飞升劫跟着难一点，见实施记录五）
+export const ASCEND_HARD = 0.23; // 飞升劫（元婴渡的那一回）每关再难这么多（作者 2026-12-16：飞升要难）。2026-12-17：0.16→0.15→0.25（元婴修得快了一点，飞升劫跟着难一点，见实施记录五）
 export const TRIAL_HARD = 0.06; // 境界越高，劫越难（原0.13；难处改到“修得慢、寿数紧”上）
 export const PREP_BONUS = 0.12;
 export const HEART_OK = 50;
@@ -859,6 +859,34 @@ const ASK = {
   ],
 };
 export const retreatBonus = (years) => (years >= 15 ? 0.08 : years >= 7 ? 0.04 : 0);
+// 天时（2026-12-17，见 design/plan-tianshi.md）：飞升那道劫看出关那一年的天。北边的雷云 SKY_CYCLE 年一转：
+// 天净两年（飞升劫每关 +SKY_GOOD）、云聚两年、雷厚四年（每关 −SKY_BAD）、雷稀两年。只管元婴渡的飞升劫，按这一脉的年份（absYear）算，跨代连着。
+// 要拿到它，得看懂几年一转、掐着出关的年份闭关（闭关三、七、十五年），或者肯压着修为等几年。
+export const SKY_CYCLE = 10;
+export const SKY_OFF = 1; // absYear 9、10（开山第十、十一年）头一回天净，往后每 10 年一回
+export const SKY_GOOD = 0.2;
+export const SKY_BAD = 0.2;
+export const SKY = [
+  { id: 'jing', name: '天净', len: 2, fx: SKY_GOOD, say: '夜里天色干净，北边听不见雷。' },
+  { id: 'ju', name: '云聚', len: 2, fx: 0, say: '北边的云又一层层聚起来了。' },
+  { id: 'hou', name: '雷厚', len: 4, fx: -SKY_BAD, say: '北边的雷云压得很低，夜夜闷雷。' },
+  { id: 'xi', name: '雷稀', len: 2, fx: 0, say: '北边的雷声，一年比一年稀了。' },
+];
+export const skyPhase = (y) => ((((y + SKY_OFF) % SKY_CYCLE) + SKY_CYCLE) % SKY_CYCLE);
+export function skyAt(y) {
+  let p = skyPhase(y);
+  for (const k of SKY) { if (p < k.len) return k; p -= k.len; }
+  return SKY[0];
+}
+// 闭关 years 年、出关那年渡劫，天时给飞升劫每关加减多少（不是飞升劫就是 0）
+export const skyFx = (s, years = 0) => (s.realm === REALMS.length - 1 ? skyAt(absYear(s) + years).fx : 0);
+// 石室墙上前人刻的：最近两回天净起头的年份，离今年几年（这一脉开山以前的不算）
+export function skyMarks(s) {
+  const now = absYear(s), out = [];
+  for (let y = now; y >= 0 && out.length < 2; y--) if (skyPhase(y) === 0 && y < now) out.push(now - y);
+  return out;
+}
+export const SKY_HINT = '老执事说，飞升那道劫要看天时，看的是出关那一年的天：赶上天净，劫轻一截；赶上雷厚，劫重一截。';
 
 function freshLog(s) { return { before: snap(s), lines: [], notes: [], why: {} }; }
 
@@ -1422,7 +1450,8 @@ export function retreat(s, cards, meta, heirs, rng = Math.random, chores = CHORE
   s.retreating = false;
   R.after = snap(s);
   R.trial = s.x >= 100 && !s.over && !founderLocked(s);
-  R.bonus = retreatBonus(years);
+  R.bonus = retreatBonus(years) + (R.trial ? skyFx(s) : 0);
+  R.sky = R.trial && s.realm === REALMS.length - 1 ? skyAt(absYear(s)).id : null;
   s.out = R;
   s.phase = 'out';
   s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `闭关${years}年`, label: '', w: years >= 7 ? 1.5 : 0.6 });
@@ -1844,6 +1873,7 @@ export function statInfo(s, meta, heirs = null) {
         `亲手批一件庶务少修${CHORE_COST}分工夫，一件要事少修${STORY_COST}分（一季共${SEASON_X}分）`,
         `闭关一年另加${Math.round(RETREAT_X * R.rate * 10) / 10}，花${retreatCost(s) * 10}灵石`,
         founderLocked(s) ? FOUNDER_NOTE : s.x >= 100 ? '修为圆满，可以闭关渡劫了' : `修满100就能闭关渡劫；寿元还剩${R.life - s.age}年`,
+        ...(s.realm >= 2 ? [`天象：${skyAt(absYear(s)).say}（只关飞升那道劫）`] : []),
       ],
       how: '每季交给执事的事越多，修得越多；有的批语也加修为。',
     };
