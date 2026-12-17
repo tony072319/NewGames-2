@@ -1,6 +1,6 @@
 // 自动玩很多代掌门：平均在位几年、修到什么境界、怎么死的、哪些卡没出现过。
 // 用法：node zhangmen/simulate.mjs 2000
-import { chainNext, zhuanText, handover, roster, isBig, absYear, BOOK_LIFE, COOL, newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, optKeys, optOf, buyPill, KIND_BASE, KIND_PCT, skyAt, SKY_CYCLE, retreatBonus } from './engine.js';
+import { chainNext, zhuanText, handover, roster, isBig, absYear, BOOK_LIFE, COOL, newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, optKeys, optOf, buyPill, KIND_BASE, KIND_PCT, skyAt, skyOf, SKY_CYCLE, retreatBonus } from './engine.js';
 import { CARDS as RAW, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 import { writeFileSync } from 'node:fs';
@@ -91,7 +91,7 @@ const askSide = (s, meta, long) => {
 };
 // 天时（只管飞升劫，见 design/plan-tianshi.md）。闭关三、七、十五年，出关那年渡劫
 const ASK_YRS = { left: 3, right: 7, m0: 15 };
-const skyIn = (s, n) => skyAt(absYear(s) + n).id;
+const skyIn = (s, n) => skyAt(absYear(s) + n, skyOf(s)).id;
 const UP_REALM = REALMS.length - 1;
 // 全知：把今后能走的路都排一遍（再压几年 × 闭三、七、十五年，出关时还活着），挑天时加闭关加成最大的；早一年出关略好一点
 const smartAsk = (s, meta) => {
@@ -101,7 +101,7 @@ const smartAsk = (s, meta) => {
   for (let w = 0; w < SKY_CYCLE; w++) for (const k of ['left', 'right', 'm0']) {
     const n = ASK_YRS[k];
     if (w + n >= left) continue;
-    const v = skyAt(absYear(s) + w + n).fx + retreatBonus(n) - 0.004 * (w + n);
+    const v = skyAt(absYear(s) + w + n, skyOf(s)).fx + retreatBonus(n) - 0.004 * (w + n);
     if (v > bv) { bv = v; best = w ? 'm1' : k; }
   }
   return best || 'left';

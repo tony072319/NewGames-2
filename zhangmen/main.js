@@ -6,7 +6,7 @@ import {
   prepState, trialChance, buyPill, pillCost, seasonFlow, dMul, roster, useSense, outcomes, isRisky, candidates, close, year, realm, withAfter,
   fameWord, heartWord, tieWord, topDao, echoOf, RELICS, relicChoices, leaveRelic, statInfo, bagInfo,
   fixMeta, fixRun, bookList, handover, handoverInfo, handoverScene, prevName, lifeLeft,
-  stepOdds, riskOdds, safeCost, RISK_D, HURT_YEARS, founderLocked, skyAt, skyMarks, absYear, SKY_HINT,
+  stepOdds, riskOdds, safeCost, RISK_D, HURT_YEARS, founderLocked, skyAt, skyOf, SKY_OFF, skyMarks, absYear, SKY_HINT,
   nextCard, chainNext, pagesOf, flatText, zhuanText,
 } from './engine.js';
 import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
@@ -97,7 +97,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   function load(data) {
     let d = data && data.meta ? data : null;
     if (!d) { try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; } }
-    if (d && d.meta) { meta = fixMeta({ ...newMeta(), ...d.meta }); run = fixRun(d.run || null); }
+    if (d && d.meta) { meta = fixMeta({ ...newMeta(), ...d.meta }); if (d.meta.skyOff === undefined) meta.skyOff = SKY_OFF; run = fixRun(d.run || null); }
   }
   function show(id) {
     for (const s of ['title', 'play', 'end']) $(s).hidden = s !== id;
@@ -423,7 +423,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       ${li(p.pill, p.pill ? `破境丹${cn(run.pills)}颗，天雷那关用得上` : `没有破境丹，天雷那关凶险（一炉${pillCost(meta, run) * 10}灵石）`, 'act-8')}
       ${li(p.guard, p.guard ? `${esc(p.guardName)}护法，外魔那关有人挡` : '没有亲近的弟子护法，外魔那关没人挡', 'base-2')}
       <p class="dim">三关都走稳路：闭三年${PCT(trialChance(run, p, 0, DECK, meta))}，七年${PCT(trialChance(run, p, retreatBonus(7), DECK, meta))}，十五年${PCT(trialChance(run, p, retreatBonus(15), DECK, meta))}${up ? '（天时还没算在里头）' : ''}。稳路每关要花库里灵石的一成不到（现在约${safeCost(run) * 10}）；走险路把握低一大截。寿元还剩${cn(realm(run).life - run.age)}年。</p>
-      ${up ? `<p class="dim">今年天象：${esc(skyAt(absYear(run)).say)}${mk.length ? `石壁上前人刻着天净的年头：${mk.map((n) => cn(n) + '年前').join('、')}。` : ''}${esc(SKY_HINT)}</p>` : ''}
+      ${up ? `<p class="dim">今年天象：${esc(skyAt(absYear(run), skyOf(run)).say)}${mk.length ? `石壁上前人刻着天净的年头：${mk.map((n) => cn(n) + '年前').join('、')}。` : ''}${esc(SKY_HINT)}</p>` : ''}
     </div>`;
   }
   function senseHtml(side) {
@@ -611,7 +611,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const can = !p.pill && run.v.l >= pillCost(meta, run);
     return `<p class="yb-h">修为圆满，出关便渡劫</p>
       <p class="dim">道心${p.heart ? '够了' : '不够'} · ${p.pill ? `带着破境丹（天雷那关服下）` : '没有破境丹'} · ${p.guard ? `${esc(T(p.guardName))}护法` : '没人护法'} · 三关都走稳路${PCT(trialChance(run, p, run.out.bonus, DECK, meta))}，每关约花${safeCost(run) * 10}灵石</p>
-      ${run.out.sky ? `<p class="dim">出关这一年，${esc(skyAt(absYear(run)).say)}${run.out.sky === 'jing' ? '天时帮了你一把。' : run.out.sky === 'hou' ? '天时不帮你。' : ''}</p>` : ''}
+      ${run.out.sky ? `<p class="dim">出关这一年，${esc(skyAt(absYear(run), skyOf(run)).say)}${run.out.sky === 'jing' ? '天时帮了你一把。' : run.out.sky === 'hou' ? '天时不帮你。' : ''}</p>` : ''}
       ${can ? `<button class="go small" data-act="outpill">先开一炉破境丹（${pillCost(meta, run) * 10}灵石）</button>` : ''}`;
   }
   // 出关：这几年执事替你办了什么
