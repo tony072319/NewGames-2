@@ -1,3 +1,4 @@
+import { special, byPicture } from './scroll.js';
 import {
   METERS, REALMS, FIRST_HEIR, HEART_OK, PILL_COST, DAO, DAO_NAME, SEASONS, SEASON_X,
   newMeta, newReign, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore,
@@ -272,7 +273,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const storyHtml = (it, i) => {
       const c = it.card;
       const [tag, cls] = it.ny ? ['开年', 'k-ny'] : c.id === 'ask' ? ['修为', 'k-ask'] : c.world ? ['江湖', 'k-world'] : ['要事', 'k-story'];
-      const face = faceOf(T(c.who), moodOfText(c.text));
+      const face = special(c) ? null : faceOf(T(c.who), moodOfText(c.text));
       const pic = face ? `<img class="face" src="${face}" alt="" loading="lazy">` : c.act && ACT_ICON[c.act] ? `<img class="aicon" src="${ACT_ICON[c.act]}" alt="">` : `<img class="thumb" src="${cardArt(c)}" alt="" loading="lazy">`;
       if (it.done) return `<div class="tie done ${cls}"><span class="tg">${tag}</span><span class="tt">${esc(T(c.brief || short(c.who)))}</span><span class="mark">${esc(T(it.done.label))}</span></div>`;
       return `<button class="tie big ${cls}" data-act="story" data-i="${i}">
@@ -502,7 +503,9 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     $('seal').disabled = true;
     setTimeout(() => {
       const before = { ...run.v };
+      const illustrated = special(run.card);
       choose(run, side, rng, meta, HEIRS);
+      if (illustrated && run.last) run.last.pic = illustrated.src;
       save();
       $('card').classList.add('gone');
       setTimeout(() => { busy = false; drawTop(before); viewResult(); }, 320);
@@ -512,7 +515,9 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   // 帖子翻过来：后来怎么样了
   function illHtml(src, face, small = false) {
     if (!src && !face) return '';
-    return `<figure class="ill${small ? ' small' : ''}">${src ? `<img class="sc" src="${src}" alt="">` : ''}${face ? `<img class="fc" src="${face}" alt="">` : ''}</figure>`;
+    const plate = byPicture.get(src);
+    const label = plate ? ` data-plate="${plate.id}" data-caption="${esc(plate.series + ' · ' + plate.title)}"` : '';
+    return `<figure${label} class="ill${small ? ' small' : ''}">${src ? `<img class="sc" src="${src}" alt="">` : ''}${face ? `<img class="fc" src="${face}" alt="">` : ''}</figure>`;
   }
   // 后果分页：after 写成数组的，一页一页看（page 是第几页）；最后一页才出数值变化
   function backHtml(last, extra = '', page = 0) {
@@ -931,7 +936,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
 
   // ---------- 键盘 ----------
   document.addEventListener('keydown', (e) => {
-    if ($('play').hidden) return;
+    if ($('play').hidden || document.querySelector('dialog[open]')) return;
     const open = ['stat', 'roster', 'chron', 'steward'].find((id) => !$(id).hidden);
     if (open) { if (e.key === 'Escape') $(open).hidden = true; return; }
     if (run?.card && !busy && $('pgnext') && ['Enter', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); return $('pgnext').click(); }
