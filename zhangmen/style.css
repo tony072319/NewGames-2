@@ -25,7 +25,7 @@
   --moon: #f1e3b8;
   --gold: #e2bd6a;
   --f-title: "ZCOOL XiaoWei", "Noto Serif SC", "Songti SC", serif;
-  --f-say: "LXGW WenKai TC", "Kaiti SC", "STKaiti", "KaiTi", serif;
+  --f-say: "LXGW WenKai Screen", "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif SC", "Songti SC", serif;
   --f-body: "Noto Serif SC", "Songti SC", "Source Han Serif SC", serif;
 }
 :root[data-theme=light] { color-scheme: dark; }
@@ -136,7 +136,9 @@ button.val.link { background: none; border: 0; padding: 0; text-align: left; col
 
 /* 中间的画面 */
 .view { flex: 1; overflow-y: auto; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; padding: 12px 0 8px; }
-.foot { position: relative; z-index: 2; display: grid; gap: 8px; padding-top: 6px; }
+.foot { position: relative; z-index: 2; display: grid; gap: 8px; padding-top: 6px; flex-shrink: 0; }
+/* 批语按钮按字的高度撑开，不被上面的帖子挤扁（开神识后每句多两行后果） */
+.foot .opts { flex-shrink: 0; }
 .foot:empty { display: none; }
 .sub2 { margin: 0; font-size: 13px; color: var(--dim); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .did { border: 1px solid var(--far); border-radius: 3px; padding: 0 6px; color: var(--light); }

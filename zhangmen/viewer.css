@@ -83,3 +83,4 @@
 .qy-leaves>:first-child{margin:0}
 .qy-booklet .qy-leaves{flex:1;min-height:0}
 @media (max-width:420px){.qy-leaves div{gap:5px}.qy-leaves{padding:10px}}
+.qy-tip{margin:0 0 4px;padding:6px 10px;border-left:3px solid #e2bd6a;background:#0e1a1c99;color:#f3e6c4;font-size:14px;line-height:1.6}

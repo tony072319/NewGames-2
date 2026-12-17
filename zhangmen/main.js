@@ -351,7 +351,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     $('pi').textContent = T(ch.opts[k].label);
     ch.opts.forEach((_, j) => $('opt-' + j).classList.toggle('on', String(j) === armed));
     $('seal').disabled = false;
-    $('hint').textContent = '再点一次落印';
+    $('hint').innerHTML = '再点一次<wbr>落印';
     $('hint').classList.add('armed');
     $('seal').classList.add('armed');
   }
@@ -493,7 +493,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     $('pi').textContent = T(optOf(run.card, side).label);
     for (const k of optKeys(run.card)) $('opt-' + k).classList.toggle('on', k === side);
     $('seal').disabled = false;
-    $('hint').textContent = '再点一次落印';
+    $('hint').innerHTML = '再点一次<wbr>落印';
     $('hint').classList.add('armed');
     $('seal').classList.add('armed');
   }
@@ -702,6 +702,17 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   }
   $('st-close').addEventListener('click', () => { $('stat').hidden = true; });
   $('stat').addEventListener('click', (e) => { if (e.target.id === 'stat') $('stat').hidden = true; });
+  // 每个弹窗：标题栏右上角一枚“×”，点空处也能合上（都走底下那颗“合上/不换了”）
+  document.querySelectorAll('.sheet').forEach((sh) => {
+    const close = sh.querySelector('.sheet-box > button.ghost:last-child');
+    const head = sh.querySelector('.sheet-box > .headline');
+    if (!close || !head) return;
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'sheet-x'; x.textContent = '×'; x.setAttribute('aria-label', close.textContent.trim() || '合上');
+    x.addEventListener('click', () => close.click());
+    head.append(x);
+    if (sh.id === 'steward') sh.addEventListener('click', (e) => { if (e.target === sh) close.click(); });
+  });
 
   // ---------- 点哪里 ----------
   const ACT_SFX = { pgnext: 'page', lpgnext: 'page', story: 'open', chore: 'open', seen: 'open', cseal: 'seal', seal: 'seal', csense: 'sense', sense: 'sense', cback: 'back', back: 'back', cdone: 'tap', endseason: 'season', outpill: 'pill', leaveout: 'tap', waitsky: 'tap', roster: 'page', chron: 'page', steward: 'page', stat: 'page', bag: 'page', flip: 'page', pickst: 'seal' };
@@ -850,7 +861,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
         <p class="sub">${esc(who)}</p>
         <h2 class="seal-title${last.end === 'up' ? ' win' : ''}">${esc(e.title)}</h2>
         <p class="story">${esc(e.text)}</p>
-        <p class="years">在位 ${last.years} 年 · ${REALMS[last.realm].name} · 享年${cn(last.age)}</p>
+        <p class="years">在位 ${last.years} 年 · ${REALMS[last.realm].name} · ${['up', 'san', 'r-0', 'r-100', 'm-0'].includes(last.end) ? '时年' : '享年'}${cn(last.age)}</p>
         ${zhuanHtml(last.gen) || (last.life?.length ? `<div class="done"><span class="tag"><img class="mi" src="${art('base-7')}" alt="">生平</span>${lifeHtml(last)}</div>` : '')}
         ${stepBtn(1, '往后')}`;
     } else if (step === 1) {
@@ -860,7 +871,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       const lostTxt = last.end === 'san' ? '最后一个弟子也下了山。' : meta.fallen
         ? `你走后，又有${cn(lost)}个弟子下了山。剩下的人撑不起门户，青崖派就这么散了。`
         : lost ? `你走后，有${cn(lost)}个弟子下了山。${S.p < 20 ? `青崖只剩${cn(S.p)}人，再走几个，门就散了。` : ''}新掌门若和你不亲，还要再走一些。` : '你走后，门里没有人走。';
-      html = `<img class="heirs-art" src="${art(meta.fallen ? 'fate-28' : 'legacy-2')}" alt="">
+      html = `<img class="heirs-art" src="${art(meta.fallen ? 'growth-0' : 'legacy-2')}" alt="">
         <h3>你走后</h3>
         <p class="story">${esc(lostTxt)}</p>
         ${meta.fallen ? '' : `<div class="trio after-sum"><span>库里 <b>${S.l * 10}</b> 灵石</span><span>弟子 <b>${S.p}</b> 人</span><span>名声 <b>${S.m}</b> · ${fameWord(S.m)}</span></div>`}

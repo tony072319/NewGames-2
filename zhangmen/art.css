@@ -121,6 +121,8 @@ button.crow:hover, button.crow:focus-visible { background: rgba(178, 57, 42, .07
 .opt.on { background: url(art/ui-4.webp) center / 100% 100%; color: var(--seal); }
 .opt.on .fx, .opt.on .fx .p, .opt.on .fx .n { color: inherit; }
 .opt.on .risk { color: var(--seal); }
+/* 开了神识/渡劫，批语下多两行后果：底图上下有透明边，按高度放大底纸，让字都落在纸上 */
+#app .opts .opt:has(> .fx) { background-size: 100% 140%; padding-top: 6px; padding-bottom: 6px; }
 
 /* 朱砂按钮 */
 .go { background: url(art/ui-5.webp) center / 100% 100%; box-shadow: 0 3px 8px rgba(0, 0, 0, .45); font: 700 20px var(--f-title); letter-spacing: .3em; color: #f7ecd4; border-radius: 4px; text-shadow: 0 1px 2px rgba(60, 10, 0, .6); }
@@ -363,3 +365,13 @@ button.val:first-child { border-left: 0; }
 #end .done { background: rgba(20, 32, 31, .82); padding: 10px 14px; border-radius: 4px; margin: 0 0 6px; }
 #end .done p, #end .zt { text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
 .end-box > .go.wide { position: relative; clear: both; display: block; margin-top: 18px; }
+/* 弹窗右上角的“×”：和底下“合上”同一件事 */
+.sheet-box > .headline { position: relative; }
+.sheet-x { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; padding: 0; border: 1px solid rgba(242, 232, 208, .55); border-radius: 50%;
+  background: rgba(14, 28, 30, .55); color: #f2e8d0; font: 400 20px/30px var(--f-body); cursor: pointer; }
+.sheet-x:focus-visible { outline: 2px solid var(--moon, #f1e3b8); outline-offset: 2px; }
+/* 弹窗后面留出半透明的游戏画面：看得出点空处就能回去 */
+.sheet { background: rgba(10, 20, 22, .62); }
+/* 选了批语：“再点一次落印”断在词上，不拆成“再点一/次落印”；旁边两颗按钮收窄，给提示让地方 */
+.hint.armed { word-break: keep-all; font-size: 17px; }
+.tools:has(.hint.armed) .tool:not(.seal-btn) { padding-left: 8px; padding-right: 8px; }

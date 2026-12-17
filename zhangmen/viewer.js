@@ -118,7 +118,14 @@ function collect(id) {
 }
 function browse() {
   const pages = book.querySelector('.qy-leaves');
-  pages.textContent = '亲自打开绘有专画的要事，即可收入画录。不同抉择会遇见不同画面。';
+  pages.textContent = '';
+  const tip = document.createElement('p');
+  tip.className = 'qy-tip';
+  const who = [...new Set(scrolls.map(x=>String(x.series).split(/\s*[·・]\s*/)[0]))].filter(Boolean);
+  tip.textContent = found.size
+    ? '亲自打开绘有专画的要事，即可收入画录。不同抉择会遇见不同画面。'
+    : '画录还是空的。' + who.slice(0,4).join('、') + (who.length > 4 ? '等人' : '') + '的要事里有专画；案头来了他们的帖子，亲自打开，画就收进这里。不同抉择会遇见不同画面。';
+  pages.append(tip);
   for (const series of new Set(scrolls.map(x=>x.series))) {
     const set = scrolls.filter(x=>x.series===series);
     const seen = set.filter(x=>found.has(x.id));
