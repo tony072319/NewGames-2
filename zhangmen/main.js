@@ -1,4 +1,4 @@
-import { special, byPicture } from './scroll.js';
+import { special, byPicture, setScrollSeason } from './scroll.js';
 import {
   METERS, REALMS, FIRST_HEIR, HEART_OK, PILL_COST, DAO, DAO_NAME, SEASONS, SEASON_X,
   newMeta, newReign, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore,
@@ -130,6 +130,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   // ---------- 顶上：掌门自己和门派家底 ----------
   function drawTop(before) {
     setArtSeason(run.season);
+    setScrollSeason(run.season);
     const R = realm(run);
     // 两行：上面是谁，下面是第几年；窄屏也不会把年份挤成省略号
     $('reign').innerHTML = `<small class="rn">${esc(genName(run.gen))}${run.heir.name ? ' ' + esc(run.heir.name) : ''}</small><span class="ry">在位第${cn(year(run))}年</span>`;

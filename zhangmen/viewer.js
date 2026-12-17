@@ -123,13 +123,14 @@ function browse() {
     const set = scrolls.filter(x=>x.series===series);
     const seen = set.filter(x=>found.has(x.id));
     const heading = document.createElement('h3');
-    heading.textContent = (seen.length ? series : '未遇') + '　' + seen.length + ' / ' + set.length;
+    heading.textContent = series + '　' + (seen.length === set.length ? '已集齐 ' : '') + seen.length + ' / ' + set.length;
     const row = document.createElement('div');
     pages.append(heading,row);
     for (const s of set) {
       if (!found.has(s.id)) {
         const tile = document.createElement('span');
-        tile.textContent = '未展';
+        tile.className = 'qy-lock';
+        tile.textContent = '未得';
         row.append(tile);
         continue;
       }

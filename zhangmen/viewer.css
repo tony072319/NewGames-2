@@ -58,7 +58,7 @@
   align-items: center; justify-content: center; padding: 0;
 }
 #app .ill[data-plate] .fc { display:none }
-#app .card:not(.tight) .ill[data-plate]:not(.small) {height:clamp(94px,17vh,178px)}
+#app .card:not(.tight) .ill[data-plate]:not(.small) {height:clamp(110px,22vh,200px)}
 #app .card .ill[data-plate] .sc {object-position:center}
 #app .card.tight .qy-open span {font-size:0}
 #app .card.tight .qy-open span::after {content:"展画";font:14px/1.6 var(--f-say)}
@@ -75,3 +75,11 @@
 #app .card.tight {position:relative}
 #app .card.tight .qy-open {top:4px;right:6px;bottom:auto;left:auto}
 .qy-scroll img {max-width:none}
+
+/* 画录：未得的画留空位，已得的按原比例排满，三列在手机上也看得清标题 */
+.qy-leaves img{aspect-ratio:757/332;object-fit:cover}
+.qy-leaves button{background:#1d3639;color:#efe1bf;font-size:14px;gap:2px;align-content:start;cursor:pointer}
+.qy-leaves span.qy-lock{aspect-ratio:757/332;min-height:0;background:repeating-linear-gradient(135deg,#0d2023 0 6px,#112a2d 6px 12px);color:#6f8582;letter-spacing:.2em}
+.qy-leaves>:first-child{margin:0}
+.qy-booklet .qy-leaves{flex:1;min-height:0}
+@media (max-width:420px){.qy-leaves div{gap:5px}.qy-leaves{padding:10px}}

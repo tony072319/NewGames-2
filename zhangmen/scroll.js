@@ -8,5 +8,10 @@ export const scrolls = [
  ['旧事 · 余波','p10_w_yw1a p10_w_yw2a p8_first_xie_took p8_first_song_qs p8_fox_leaf g4_reform2','夜访 牌位前 护心丹 一线之隔 红叶 麻绳'],
 ].flatMap(([series,ids,names])=>ids.split(' ').map((id,i)=>({series,id,title:names.split(' ')[i],src:'art/scroll/'+id+'.webp'})));
 const byID = new Map(scrolls.map(x=>[x.id,x]));
-export const special = c => c?.old && c.again?.text ? undefined : byID.get(c?.id);
+// 画里季节分明、卡却不限季节的：只在这个季节用专属画，别的季节用原配图（0春 1夏 2秋 3冬）
+const SEASON_ONLY = { p8_fox_leaf: 2, lg_chang3b: 3 };
+let season = null;
+export const setScrollSeason = (n) => { season = n; };
+export const special = c => c?.old && c.again?.text ? undefined
+  : (SEASON_ONLY[c?.id] != null && season != null && season !== SEASON_ONLY[c.id]) ? undefined : byID.get(c?.id);
 export const byPicture = new Map(scrolls.map(x=>[x.src,x]));
