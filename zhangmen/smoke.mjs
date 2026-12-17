@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = fileURLToPath(new URL('.', import.meta.url));
 const shots = process.argv[2];
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.json': 'application/json' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const server = http.createServer(async (req, res) => {
   const p = req.url === '/' ? '/index.html' : req.url.split('?')[0];
   try {
