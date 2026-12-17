@@ -179,7 +179,14 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const year = (s) => s.turn + 1;
 export const realm = (s) => REALMS[s.realm];
 export const mult = (s) => 1 + Math.max(0, s.turn - AGING_FROM) * AGING_STEP;
-export const npcOf = (card) => card.npc || Object.entries(NPC).find(([n]) => card.who.startsWith(n))?.[1] || null;
+// 每张卡讲的是哪个弟子：只算一次记下来（模拟提速，2026-12-17）
+const NPC_MEMO = new WeakMap();
+export const npcOf = (card) => {
+  if (NPC_MEMO.has(card)) return NPC_MEMO.get(card);
+  const r = card.npc || Object.entries(NPC).find(([n]) => card.who.startsWith(n))?.[1] || null;
+  NPC_MEMO.set(card, r);
+  return r;
+};
 
 // 数值的说法
 export const fameWord = (m) => (m < 20 ? '无人知晓' : m < 45 ? '小有名气' : m < 70 ? '一方名门' : m < 90 ? '名动一州' : '天下皆知');
@@ -545,8 +552,9 @@ export function eligible(card, s, meta = {}, inTrial = false) {
   if (card.perReign && (s.usedReign || {})[card.id]) return false;
   const who = npcOf(card);
   // also：卡里讲到、但不是说话人的弟子，他当了掌门、已故或下山了，这张卡也不再出
-  const back = (w) => card.left?.fate?.[w] === 'back' || card.right?.fate?.[w] === 'back';
-  for (const w of [who, ...(card.also || [])]) if (w && (w === s.heir.id || (meta.served || []).includes(w) || meta.dis?.[w]?.dead || (meta.dis?.[w]?.gone && !back(w)))) return false;
+  const gone = (w) => w && (w === s.heir.id || (meta.served || []).includes(w) || meta.dis?.[w]?.dead || (meta.dis?.[w]?.gone && !(card.left?.fate?.[w] === 'back' || card.right?.fate?.[w] === 'back')));
+  if (gone(who)) return false;
+  if (card.also) for (const w of card.also) if (gone(w)) return false;
   if (card.echo) {
     const sd = s.seeds?.[card.echo.flag];
     if (!sd) return false;
@@ -623,12 +631,24 @@ export const cooled = (c, s) => !c.once && !c.act && c.trial === undefined && c.
 export const dryYears = (s) => absYear(s) - (s.lastBig ?? absYear(s));
 
 // 渡劫中只出劫卡；开局卡优先；有条件的后续卡权重高；urgent 的立刻出
+// 牌堆里不随局面变的那部分筛选，每副牌只做一次（模拟提速，2026-12-17）
+const DECK_MEMO = new WeakMap();
+function deckOf(cards) {
+  let d = DECK_MEMO.get(cards);
+  if (!d || d.n !== cards.length) {
+    d = { n: cards.length, main: cards.filter((c) => !c.act && !c.world && !c.newyear && !c.part),
+      daily: cards.filter((c) => c.act && c.act !== 'trial' && !c.world && !c.part), trial: {} };
+    DECK_MEMO.set(cards, d);
+  }
+  return d;
+}
 export function draw(s, cards, rng = Math.random, meta = {}, exclude = null, opts = null) {
   if (s.trial) {
     const list = cards.filter((c) => c.trial === s.trial.step && !s.recent.includes(c.id) && eligible(c, s, meta, true));
     return pick(list.length ? list : cards.filter((c) => c.trial === s.trial.step && !c.realms && !c.req), rng, (c) => (c.realms || c.req ? 4 : 1));
   }
-  const base = cards.filter((c) => !c.act && !c.world && !c.newyear && !c.part && eligible(c, s, meta) && !s.recent.includes(c.id) && (!c.first || s.turn === 0) && !(exclude || []).includes(c.id));
+  const rec = new Set(s.recent), exc = new Set(exclude || []);
+  const base = deckOf(cards).main.filter((c) => !rec.has(c.id) && (!c.first || s.turn === 0) && !exc.has(c.id) && eligible(c, s, meta));
   const pool = base.filter((c) => !cooled(c, s));
   const firsts = pool.filter((c) => c.first);
   if (firsts.length) {
@@ -661,7 +681,7 @@ export function draw(s, cards, rng = Math.random, meta = {}, exclude = null, opt
 }
 // 日常帖：两张不同的事
 function dailyPool(s, cards, meta) {
-  return cards.filter((c) => c.act && c.act !== 'trial' && !c.world && !c.part && !s.recent.includes(c.id) && eligible(c, s, meta)
+  return deckOf(cards).daily.filter((c) => !s.recent.includes(c.id) && eligible(c, s, meta)
     && !(c.act === 'pill' && (s.v.l < pillCost(meta, s) || (s.pills || 0) >= PILL_MAX)));
 }
 
@@ -1079,11 +1099,16 @@ export function pickChores(s, meta, heirs, rng, chores, n) {
   const last = (meta.choreLast ||= {});
   if (meta.choreSeen?.length) { for (const id of meta.choreSeen) if (!vers[id]) vers[id] = [0]; meta.choreSeen = []; }
   const now0 = absYear(s);
-  const freshV = (t) => choreVers(s, feng, t).some((k) => !(vers[t.id] || []).includes(k));
-  let fresh = ok.filter((t) => freshV(t) && !recent.includes(t.id));
+  const freshV = (t) => (t.alt ? choreVers(s, feng, t).some((k) => !(vers[t.id] || []).includes(k)) : !vers[t.id]?.includes(0));
+  const recSet = new Set(recent);
+  let fresh = ok.filter((t) => !recSet.has(t.id) && freshV(t));
   if (fresh.length < n) {
-    const old = ok.filter((t) => !recent.includes(t.id)).sort((a, b) => (last[a.id] ?? -1e9) - (last[b.id] ?? -1e9));
-    fresh = fresh.concat(old.filter((t) => !fresh.includes(t)).slice(0, Math.max(n * 3, Math.ceil(old.length / 3))));
+    // 先把年份取出来再排（结果同原来的稳定排序一样，只是快）
+    const old0 = ok.filter((t) => !recSet.has(t.id));
+    const key = old0.map((t) => last[t.id] ?? -1e9);
+    const old = old0.map((_, i) => i).sort((a, b) => key[a] - key[b] || a - b).map((i) => old0[i]);
+    const inFresh = new Set(fresh);
+    fresh = fresh.concat(old.filter((t) => !inFresh.has(t)).slice(0, Math.max(n * 3, Math.ceil(old.length / 3))));
   }
   const pool = (fresh.length >= n ? fresh : ok).slice();
   // 开春总有人来拜师
