@@ -20,7 +20,7 @@ export const REALMS = [
   { name: '炼气', life: 60, rate: 1 },
   { name: '筑基', life: 90, rate: 0.55 },
   { name: '金丹', life: 120, rate: 0.23 }, // 原0.3；金丹、元婴修得更慢，寿数开始卡人（见 design/plan-numbers.md 实施记录）
-  { name: '元婴', life: 150, rate: 0.15 }, // 原0.195
+  { name: '元婴', life: 150, rate: 0.16 }, // 原0.195→0.15；2026-12-17 回到0.16（庶务防重复以后进项少了，元婴修满的回数少了，见实施记录五）
 ];
 // 宗门里有名有姓、可能接班的弟子。卡牌的 who 以这些名字开头时，该弟子当了掌门或已故就不再出现。
 export const NPC = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song' };
@@ -101,7 +101,7 @@ export const PILL_MAX = 2; // 身上最多揣两颗；传给下一代最多一�
 // 名声不经营，淡回到这里：门大、境界高，底子就高
 export const fameHome = (s) => Math.round(20 + Math.min(s.v.p, 60) / 5 + s.realm * 8);
 // 道心定修为：心不静，修不动
-export const D_MUL = [0.7, 0.45]; // 道心0时×0.7，100时×1.15（原0.6–1.3：道心一路太赚）
+export const D_MUL = [0.5, 0.7]; // 道心0时×0.5，100时×1.2（原0.7–1.15；更早0.6–1.3）。2026-12-17：道心高的修得快一点，低的慢一点
 export const dMul = (s) => D_MUL[0] + D_MUL[1] * clamp(s.v.d, 0, 100) / 100;
 export function seasonFlow(s, meta) {
   return { 香火: s.v.m * INCENSE + s.realm * 0.4, 月例: -s.v.p * SALARY * (1 + s.v.p / 100), 灵田: 1.5 * bldLv(meta, 'field'), 修缮: -0.3 * bldSum(meta) };
@@ -157,7 +157,7 @@ export const WORLD_FIRST = [5, 8]; // 第一件江湖大事在第几年（这一
 export const DAO_NAME = { ren: '仁厚', ying: '强硬', jing: '精明', yin: '避世' };
 // 渡劫：三道劫各看一样准备。道心够了心魔那关稳，有丹天雷那关稳，有人护法外魔那关稳。
 export const TRIAL_BASE = 0.82; // 稳路每关的底数
-export const ASCEND_HARD = 0.15; // 飞升劫（元婴渡的那一回）每关再难这么多（作者 2026-12-16：飞升要难）。2026-12-17 由0.16回调：门散得快了，全知能飞升的代数少了
+export const ASCEND_HARD = 0.25; // 飞升劫（元婴渡的那一回）每关再难这么多（作者 2026-12-16：飞升要难）。2026-12-17：0.16→0.15→0.25（元婴修得快了一点，飞升劫跟着难一点，见实施记录五）
 export const TRIAL_HARD = 0.06; // 境界越高，劫越难（原0.13；难处改到“修得慢、寿数紧”上）
 export const PREP_BONUS = 0.12;
 export const HEART_OK = 50;
@@ -1119,6 +1119,17 @@ function backFits(t, e, now) {
   const n = now - e.y;
   return n >= (t.min ?? 3) && n <= (t.max ?? BOOK_LIFE);
 }
+// 这一笔账还等得回来吗：有对得上的回头帖，那张还没出过（指名的一脉只出一回），也没过它的年份
+function canBack(s, meta, e) {
+  const now = absYear(s);
+  return CHORES.some((t) => {
+    if (!t.back || (choreOnceOf(t) && meta.choreOnce?.[t.id])) return false;
+    const b = backSpec(t);
+    if (b.kind && b.kind !== e.kind) return false;
+    if (b.from && !(Array.isArray(b.from) ? b.from : [b.from]).includes(e.id)) return false;
+    return now - e.y <= (t.max ?? BOOK_LIFE);
+  });
+}
 function pickBack(s, meta, backs, rng) {
   const book = meta.book || [];
   if (!backs.length || !book.length || rng() >= BACK_ODDS) return null;
@@ -2009,7 +2020,8 @@ function willBroken(s, meta, heirs, g) {
 export function willOptions(s, meta) {
   const out = [];
   const sect = meta.sect || { l: s.v.l, p: s.v.p, m: s.v.m };
-  const owed = (meta.book || []).filter((e) => e.kind !== '怨');
+  // 只算还等得回来的：有对得上的回头帖、还没出过、没过期（指名回头帖一脉只出一回以后，好些账再也回不来，2026-12-17）
+  const owed = (meta.book || []).filter((e) => e.kind !== '怨' && canBack(s, meta, e));
   if (owed.length) { const n = Math.min(2, owed.length); out.push({ id: 'w_book', kind: 'book', key: 'book', target: n, years: 20, name: `还清${n === 2 ? '两' : '一'}笔山下的人情`, desc: `账上还挂着${owed.length === 2 ? '两' : cnNum(owed.length)}笔恩和诺。二十年内等人回来，了结${n === 2 ? '两' : '一'}笔` }); }
   if (s.flags.loan) out.push({ id: 'w_loan', kind: 'flag', key: 'loan', target: 0, years: 15, name: '还清山下钱庄的债', desc: '十五年内还清' });
   const p = Math.max(FALL_BELOW, Math.min(sect.p - 3, Math.floor(sect.p * 0.6 / 5) * 5));

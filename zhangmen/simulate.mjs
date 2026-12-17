@@ -14,7 +14,9 @@ const CARDS = withAfter([...RAW, ...EXTRA.filter((c) => !SKIP.includes(c.src))],
 const N = Number(process.argv[2] || 2000);
 const LINE = 10; // 每个门派连着传几代
 let seed = Number(process.env.SEED || 12345);
-const rng = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+// 2026-12-17 换成 mulberry32。原来的 seed * 1103515245 超出了 JS 浮点的精度，算出来只有 10466 个数一循环，
+// 换种子只是换起点，几处多抽一次随机数就能让结果整体偏几个点（见 design/plan-numbers.md 实施记录五）
+const rng = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 // ---- 校验内容 ----
 let bad = 0;
