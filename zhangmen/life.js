@@ -1,3 +1,4 @@
+import { cast } from "./cast.js";
 // 初见、经年、暮年。按剧情节点匹配，支线代述、后辈接棒时不借用前人的脸。
 const portraits = new Map();
 function assign(person, stages) {
@@ -13,5 +14,5 @@ assign('ji', ['1 2', '3a 3b 4 4b 5b 5c', '6b 6c 6e']);
 assign('wen', ['1 2a', '4a 4b 4c', '5 6a 6b 6c 7']);
 
 export function portrait(id) {
-  return portraits.get(id) || '';
+  return portraits.get(id) || cast.find(c=>c.ids.includes(id))?.src || '';
 }

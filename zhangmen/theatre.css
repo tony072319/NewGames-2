@@ -1,0 +1,66 @@
+.qy-theatre {
+  box-sizing: border-box; position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+  margin: auto; padding: 0; max-width: none; width: min(95vw, 880px);
+  max-height: 94vh; max-height: 94dvh; overflow: auto;
+  background: #122529; color: #efe2c4; border: 1px solid #aa9062;
+  border-radius: 5px; box-shadow: 0 18px 60px #0009;
+}
+.qy-theatre[open] { display: flex; flex-direction: column; }
+.qy-theatre::backdrop { background: rgba(5,15,18,.94); }
+.qy-theatre header, .qy-theatre footer {
+  flex: none; padding: 7px 12px; display: flex; align-items: center;
+}
+.qy-theatre h2 {
+  flex: 1; margin: 0 10px 0 0; font: 22px/1.3 var(--f-title, serif);
+  letter-spacing: .08em; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+}
+.qy-theatre button {
+  border: 1px solid #8b805e; border-radius: 3px; min-height: 44px;
+  padding: 5px 9px; color: inherit; background: #1f383a;
+  font: 17px/1.4 var(--f-say, serif); touch-action: manipulation;
+}
+.qy-theatre button:focus { outline: 2px solid #f4cb79; outline-offset: -3px; }
+.qy-theatre button:disabled { opacity: .48; }
+.qy-theatre footer button { flex: 1; }
+.qy-theatre footer button + button { margin-left: 7px; }
+.qy-theatre .qd-toggle { color: #fff2d7; background: #9c3926; border-color: #bc7956; }
+.qy-theatre .qd-skip { background: none; border: 0; }
+.qd-stage {
+  position: relative; flex: 1 1 auto; height: min(46vw, 48vh, 425px);
+  min-height: 86px; background: #091b1e; overflow: hidden;
+}
+.qd-stage img {
+  display: block; position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%; object-fit: contain; opacity: 0;
+}
+.qd-stage img.qd-current { opacity: 1; }
+.qd-stage.qd-missing::after {
+  content: "此画暂未载入"; position: absolute; top: 50%; left: 0; width: 100%;
+  text-align: center; transform: translateY(-50%); color: #b9c2b7;
+}
+.qd-progress { display: flex; flex: none; background: #0e2225; }
+.qd-progress i { flex: 1; height: 4px; background: #344847; }
+.qd-progress i + i { margin-left: 4px; }
+.qd-progress .qd-past { background: #b59460; }
+.qd-progress .qd-current { background: #e9cc8b; }
+.qd-script {
+  flex: 0 1 auto; min-height: 80px; max-height: 28vh;
+  padding: 14px 6%; overflow: auto; text-align: center;
+  background: linear-gradient(#f4ead5d9,#e3d2b4dc), url(art/bg-2.webp) center / cover, #efe2c4;
+  color: #33281e; font: 19px/1.65 var(--f-say, serif); overflow-wrap: break-word;
+}
+.qd-script p { margin: 3px 0 0; min-height: 3.3em; }
+.qd-script p span { display: block; }
+.qd-count { font: 16px/1 var(--f-title, serif); color: #9c3926; letter-spacing: .15em; }
+.qd-count::before, .qd-count::after { content: ""; display: inline-block; width: 2em;
+  height: 1px; margin: 0 10px; background: #b4755d; vertical-align: middle; }
+@media (max-height: 500px) {
+  .qy-theatre header, .qy-theatre footer { padding: 2px 8px; }
+  .qd-script { padding: 5px 3%; font-size: 16px; line-height: 1.45; }
+  .qd-script p { min-height: 1em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qd-stage img { transition: opacity .58s ease-in-out; }
+  .qd-script p span { animation: qd-caption .46s ease-out; }
+  @keyframes qd-caption { from { opacity: .15; } }
+}

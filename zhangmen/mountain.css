@@ -17,3 +17,9 @@
 .qy-leaves .mt-ages{display:flex;gap:6px;flex-wrap:wrap}
 .mt-ages button{width:30%;flex-grow:0}
 .mt-ages img{height:110px;object-fit:contain}
+.qy-hallbook article{overflow:auto;min-height:0;background:#102426}
+.qy-hallbook img{display:block;width:100%;max-height:50vh;object-fit:contain}
+.qy-hallbook p{font:16px/1.6 var(--f-say);margin:10px 16px;color:#f2ddba}
+.qy-hallbook nav{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:9px}
+.qy-viewer .qy-drama,.qy-viewer .qy-halls{border-color:#e1b575;color:#ffe3ad;background:#753827}
+@media(max-width:410px){.qy-viewer footer{gap:4px;padding:6px}.qy-viewer footer button,.qy-hallbook nav button{font-size:15px;padding:4px 6px}}

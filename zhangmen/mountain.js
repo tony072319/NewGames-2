@@ -12,7 +12,7 @@ export function mountain(run,meta) {
   const caption=['','草创','新筑','云阙','萧条','夜袭','缟素'][id];
   const season=id===6 ? 3 : run.season;
   const weather=['花','雨','叶','雪'][season];
-  return `<button type="button" class="mt-gate mt-s${season}" data-mountain="${id}" aria-label="展画 · 青崖山门 · ${caption}">
+  return `<button type="button" class="mt-gate mt-s${season}" data-mountain="${id}" data-dan="${meta.bld?.dan || 0}" data-cang="${meta.bld?.cang || 0}" data-gate="${meta.bld?.gate || 0}" data-field="${meta.bld?.field || 0}" aria-label="展画 · 青崖山门 · ${caption}">
     <img alt="" src="art/gate/${id}.webp">
     <span class="mt-mist"></span>
     ${Array.from({length:12},(_,i)=>`<i aria-hidden="true" style="left:${(i*37)%102}%;animation-delay:-${i*0.63}s"></i>`).join('')}
