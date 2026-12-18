@@ -6,7 +6,7 @@
 //   冬：最后一张帖子背面写这一年。太平年只批春天那张，或者几年一晃而过（照旧做去年那件事）。
 // 修为圆满后有人来问何时渡劫；准备（道心、破境丹、护法）写在帖子上。去渡劫，这一年剩下的就是三道劫。
 // 会要掌门命的：寿尽、渡劫失败、道心崩了入魔、某件冒险的事里遭难。弟子走光，青崖派就散了。
-import { CHORES, FOLK } from './chores.js';
+import { CHORES, FOLK_M, FOLK_F } from './chores.js';
 import { ZHUAN } from './story/zhuan.js';
 import { XIANBI } from './story/xianbi.js';
 
@@ -1240,7 +1240,7 @@ function makeChore(s, meta, t, ros, rng, backOf = null) {
   const bad = isBadDeed(t);
   const d0 = t.dis ? ros[Math.floor(rng() * ros.length)] : null;
   const d = bad && d0 ? { id: null, name: '外门弟子' + ANON[Math.floor(rng() * ANON.length)] } : d0;
-  const name = FOLK_PICK(rng);
+  const name = FOLK_PICK(rng, t.folk);
   const now = absYear(s);
   const src = JSON.stringify(t);
   const fill0 = (x) => String(x || '').replaceAll('{dis}', d?.name || '').replaceAll('{name}', name);
@@ -1309,7 +1309,8 @@ export function bookList(s, meta, n = 8) {
 }
 // 没写数值的批语，按脾气补一点小变化，免得交代里看着什么都没发生
 const EMPTY_FX = { jing: { l: 1 }, ren: { p: 1, l: -1 }, ying: { m: 1 }, yin: { d: 1, m: -1 } };
-const FOLK_PICK = (rng) => FOLK[Math.floor(rng() * FOLK.length)];
+// 山下人名：folk 'f' 抽女名，不写或 'm' 抽男名。只掷一次骰子
+const FOLK_PICK = (rng, g) => { const L = g === 'f' ? FOLK_F : FOLK_M; return L[Math.floor(rng() * L.length)]; };
 
 // 亲手批一件庶务
 export function sealChore(s, i, k, meta, heirs) {

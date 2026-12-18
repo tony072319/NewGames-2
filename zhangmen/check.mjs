@@ -340,7 +340,7 @@ if (!only) {
     // 一件事的另几种写法（作者 2026-12-17：庶务防重复）
     if (t.alt !== undefined) {
       if (!Array.isArray(t.alt) || !t.alt.length) err(w, 'alt 要写成数组');
-      const ALT_KEYS = ['who', 'text', 'scene', 'heart', 'opts', 'when', 'of'];
+      const ALT_KEYS = ['who', 'text', 'scene', 'heart', 'opts', 'when', 'of', 'folk'];
       (Array.isArray(t.alt) ? t.alt : []).forEach((a, i) => {
         const wa = `${w}.alt${i + 1}`;
         for (const k of Object.keys(a)) if (!ALT_KEYS.includes(k)) err(wa, `alt 里只能写 ${ALT_KEYS.join('/')}，不能写 ${k}`);
@@ -365,6 +365,28 @@ if (!only) {
       });
     }
     if (!Array.isArray(t.opts) || t.opts.length < 2 || t.opts.length > 3) err(w, '庶务要两三句批语');
+    // {name} 的男女：folk 'f' 抽女名，不写或 'm' 抽男名。{name} 后面三十字里出“她”却没标 f，或标了 f 却出“他”，提醒
+    const vers = [t, ...(Array.isArray(t.alt) ? t.alt : []).map((a) => ({ ...t, ...a, alt: undefined }))];
+    const folkSeen = new Set();
+    vers.forEach((v, i) => {
+      const wv = i ? `${w}.alt${i}` : w;
+      if (v.folk !== undefined && !['f', 'm'].includes(v.folk)) err(wv, "folk 只能写 'f' 或 'm'");
+      const strs = [];
+      const walk = (x) => { if (typeof x === 'string') strs.push(x); else if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) if (k !== 'alt' && k !== 'when') walk(y); };
+      walk(v);
+      for (const str of strs) {
+        let k = -1;
+        while ((k = str.indexOf('{name}', k + 1)) >= 0) {
+          const win = str.slice(k + 6, k + 36);
+          const she = win.includes('她');
+          const he = /(?<!其)他(?!们)/.test(win);
+          const key = `${v.folk || ''}|${str.slice(k, k + 36)}`;
+          if (folkSeen.has(key)) continue;
+          if (she && v.folk !== 'f') { folkSeen.add(key); warn(wv, `{name} 后面写了“她”，要标 folk: 'f'：${str.slice(Math.max(0, k - 6), k + 36)}`); }
+          else if (he && v.folk === 'f') { folkSeen.add(key); warn(wv, `标了 folk: 'f'，{name} 后面却写了“他”：${str.slice(Math.max(0, k - 6), k + 36)}`); }
+        }
+      }
+    });
     // 人情账：mark 恩/怨/诺；who 是地方的要写 of；回头帖 back
     const src = JSON.stringify(t);
     const named = /\{dis\}|\{name\}/.test(src);

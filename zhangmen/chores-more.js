@@ -337,7 +337,7 @@ export const MORE_CHORES = [
       { label: '让她交些钱再进门', fx: {}, dao: 'jing', res: '王媒婆骂骂咧咧交了钱，在山上说成一门亲，下山跟人说青崖派连媒婆都要宰。' },
       { label: '修行门派，不说亲', fx: { d: 1, m: -1 }, dao: 'yin', res: '王媒婆收起册子下了山。门外偷看的那几个弟子，那天的早课都没上好。' },
     ] },
-  { id: 'mo_orphan', cat: 'outside', who: '山门', text: '{name}抱着孩子上山，想托给青崖派养',
+  { id: 'mo_orphan', folk: 'f', cat: 'outside', who: '山门', text: '{name}抱着孩子上山，想托给青崖派养',
     scene: '{name}抱着一个三四岁的孩子跪在山门前，孩子穿着一件大人改小的褂子，袖口卷了三道。{name}说丈夫去年死在矿上，她要去城里做帮工，带不了孩子。',
     opts: [
       { label: '收下，当弟子养', fx: { l: -1, p: 1, m: 1 }, dao: 'ren', res: '孩子留在了外门，刘婶带着他睡。他娘每年腊月来看一回，每回都带一双自己做的鞋。' },
