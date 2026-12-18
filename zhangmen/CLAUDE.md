@@ -18,3 +18,4 @@
 - 本环境不能出图：美术部写提示词，图由作者用 ChatGPT 生成后交回。
 - 给作者的文档用 PDF，回复要短、说重点。
 - 每轮结束跑 check.mjs、links.mjs、tools/freecheck.mjs、tools/numcheck.mjs、smoke.mjs，再发布（slug 2e3b682a-e689-4c1c-8873-9609fbab2f69）。
+- 试玩页一个版本最多 512 个文件。发布前把 zhangmen 复制到临时目录，在那里跑 `node tools/pack.mjs <目录>`（图鉴小图、图标、音效合成 pk/ 下几个包），在那个目录跑 smoke，再按目录里的 publish.json 上传、删掉线上多余的文件。仓库里不要跑 pack。
