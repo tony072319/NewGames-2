@@ -1,3 +1,4 @@
+import { openAtlas } from "./atlas.js";
 import { openVault, objectPic, noteItem } from './vault.js';
 import { openShrine } from './shrine.js';
 import { mountain } from "./mountain.js";
@@ -53,6 +54,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
 
   let meta = newMeta();
   let run = null;
+  document.querySelectorAll(".qy-atlas").forEach(b=>b.onclick=()=>openAtlas(meta,run));
   document.addEventListener('click',e=>{
     const el=e.target.closest('.qy-vault,.qy-shrine');
     if(!el || typeof HTMLDialogElement==='undefined')return;
