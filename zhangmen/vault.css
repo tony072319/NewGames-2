@@ -1,0 +1,16 @@
+.qv-links{display:flex;justify-content:center;gap:10px;margin:10px auto}
+#app .qv-links button,#app .qv-link,.qy-viewer .qv-link{font:16px/1.4 var(--f-say);color:#f4ddad;border:1px solid #ac966c;background:#162e31ed;padding:7px 14px;min-height:42px;border-radius:4px}
+#app .qv-pic{width:62px;height:62px;object-fit:cover;border:1px solid #ae8c57;border-radius:4px}
+#app .relic .qv-pic{float:left;margin-right:9px;width:48px;height:48px}
+.qy-vaultbook nav{display:grid;grid-template-columns:1fr 1.45fr 1fr 1fr;padding:6px;gap:5px}
+.qy-vaultbook nav button{font-size:15px;padding:3px 0}
+.qy-vaultbook section{overflow:auto;overscroll-behavior:contain;min-height:0;padding:6px 12px 16px}
+.qy-vaultbook article{display:flex;align-items:center;gap:14px;margin:0 0 14px;background:linear-gradient(110deg,#182e2c,#273f3d);border:1px solid #947f55;padding:10px}
+.qy-vaultbook article img{width:42%;max-width:250px;min-width:0;border:1px solid #a98955}
+.qy-vaultbook article h3{margin:3px 0;color:#ffe4b0;font:22px var(--f-title)}
+.qy-vaultbook article small{font:14px var(--f-say);color:#e6bf87}
+.qy-vaultbook article p{font:16px/1.55 var(--f-say);margin:5px 0;color:#f6e8cb}
+.qv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.qv-grid button{display:grid;justify-items:center;gap:4px;padding:5px;font-size:15px}
+.qv-grid img{width:100%;max-width:138px;display:block}
+@media(max-width:400px){.qy-vaultbook section{padding:4px 6px}.qy-vaultbook article{gap:8px;padding:6px}.qy-vaultbook article p{font-size:14px}.qv-grid button{font-size:14px;padding:3px}}

@@ -10,11 +10,16 @@ export function tour(levels) {
  const d=document.createElement('dialog');
  d.className='qy-viewer qy-hallbook';
  d.setAttribute('aria-label','青崖六景');
- d.innerHTML='<header><h2>青崖六景</h2><button autofocus>出门</button></header><article><img alt=""><p></p></article><nav aria-label="选择去处"></nav>';
+ d.innerHTML='<header><h2>青崖六景</h2><button autofocus>出门</button></header><article><img alt=""><p></p><button class="qv-link" hidden></button></article><nav aria-label="选择去处"></nav>';
  const img=d.querySelector('img'),nav=d.querySelector('nav');
  let active=0;
  function visit(i) {
    active=i;
+   const entry=d.querySelector('.qv-link');
+   entry.hidden=i===0 || i===3;
+   entry.className='qv-link '+(i===5?'qy-shrine':'qy-vault');
+   entry.dataset.group=i===2?'0':'2';
+   entry.textContent=i===5?'查阅历代掌门':i===2?'翻阅经卷':'翻阅药谱';
    const [title,key,desc]=halls[i],lv=Number(levels[key])||0;
    img.src='art/hall/'+(i+1)+'.webp'; img.alt=title;
    d.querySelector('h2').textContent=title+(key ? ' · '+(lv ? ['','一','二','三'][lv]+'层' : '未建图样') : '');

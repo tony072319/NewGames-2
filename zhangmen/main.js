@@ -1,3 +1,5 @@
+import { openVault, objectPic, noteItem } from './vault.js';
+import { openShrine } from './shrine.js';
 import { mountain } from "./mountain.js";
 import { portrait } from "./life.js";
 import { installFX } from "./qfx.js";
@@ -51,6 +53,12 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
 
   let meta = newMeta();
   let run = null;
+  document.addEventListener('click',e=>{
+    const el=e.target.closest('.qy-vault,.qy-shrine');
+    if(!el || typeof HTMLDialogElement==='undefined')return;
+    if(el.classList.contains('qy-shrine'))openShrine(meta);
+    else openVault(meta,run,Number(el.dataset.group)||0);
+  });
   let armed = null;
   // ---------- 声音 ----------
   const SND_LABEL = { all: '乐', sfx: '音', off: '静' };
@@ -442,6 +450,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   }
   const pageDots = (i, n) => (n > 1 ? `<p class="pgdots" aria-label="第${i + 1}页，共${n}页">${Array.from({ length: n }, (_, k) => `<i class="${k === i ? 'on' : k < i ? 'past' : ''}"></i>`).join('')}</p>` : '');
   function viewCard() {
+    noteItem(run.card?.id);
     const c = run.card;
     const trial = c.trial !== undefined;
     const keys = optKeys(c);
@@ -689,12 +698,12 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const B = bagInfo(run, meta, HEIRS, DECK);
     $('st-h').textContent = '背包';
     const relics = B.relics.length
-      ? B.relics.map((r) => `<div class="item"><p class="it"><b>${esc(r.name)}</b><span class="dim">传家之物</span></p><p class="ds">${esc(r.desc)}</p><ul class="sfx">${r.effects.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>`).join('')
+      ? B.relics.map((r) => `<div class="item"><p class="it">${objectPic(r.id)}<b>${esc(r.name)}</b><span class="dim">传家之物</span></p><p class="ds">${esc(r.desc)}</p><ul class="sfx">${r.effects.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>`).join('')
       : '<p class="note">还没有。每一代掌门临终，能留下一样东西传下去。</p>';
-    $('st-body').innerHTML = `<div class="item"><p class="it"><img class="mi" src="${art('act-8')}" alt=""><b>破境丹</b><span class="cnt">${cn(B.pill.n)}颗</span></p>
+    $('st-body').innerHTML = `<div class="item"><p class="it">${objectPic("pill")}<b>破境丹</b><span class="cnt">${cn(B.pill.n)}颗</span></p>
       <ul class="sfx">${B.pill.effects.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
       <p class="ds">炼一炉${B.pill.cost * 10}灵石（库里现有${run.v.l * 10}）。炼丹的帖子、出关渡劫前都能开炉。</p></div>
-      <p class="yb-h">传家之物</p>${relics}`;
+      <p class="yb-h">传家之物</p>${relics}<button class="qy-vault qv-link" data-group="2">翻阅百物志</button>`;
     $('stat').hidden = false;
     $('st-close').focus({ preventScroll: true });
   }
@@ -865,7 +874,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
         ${meta.fallen ? `<button class="heir" data-new="1"><span class="nm">重立山门</span><span class="ds">另起一座青崖派，从头再来。前面这些掌门，只留在这张名录里。</span></button>` : stepBtn(needRelic ? 2 : 3, needRelic ? '留一样东西' : '立遗命')}`;
     } else if (step === 2) {
       html = `<h3>留给下一代</h3><p class="note">你这一辈子，能留下一样东西，一代代传下去。</p>
-        <div class="relics">${rc.map((r) => `<button class="relic" data-relic="${r}"><span class="nm">${RELICS[r].name}</span><span class="ds">${RELICS[r].desc}</span></button>`).join('')}</div>
+        <div class="relics">${rc.map((r) => `<button class="relic" data-relic="${r}">${objectPic(r)}<span class="nm">${RELICS[r].name}</span><span class="ds">${RELICS[r].desc}</span></button>`).join('')}</div>
         ${stepBtn(3, '什么也不留', 'ghost')}`;
     } else if (step === 3) {
       const WORD = { l: ['多', '少'], p: ['多', '少'], m: ['高', '低'], d: ['稳', '浮'] };

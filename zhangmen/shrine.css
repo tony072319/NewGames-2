@@ -1,0 +1,66 @@
+.qy-shrine-dialog {
+  --qs-height: min(48vw, 62vh, 450px);
+  box-sizing:border-box; position:fixed; top:0; bottom:0; left:0; right:0;
+  margin:auto; padding:0; width:min(95vw,900px); max-width:none;
+  max-height:94vh; max-height:94dvh; overflow:auto; overscroll-behavior:contain;
+  border:1px solid #ba955d; border-radius:5px; color:#f7e6be;
+  background:linear-gradient(#0c191ecc,#17211d44,#0b1618cc),url("art/hall/6.webp") center/cover,#132321;
+  box-shadow:0 22px 70px #000a; font-family:var(--f-say,serif);
+}
+.qy-shrine-dialog::backdrop { background:#051314db }
+.qy-shrine-dialog[open] { display:flex; flex-direction:column }
+.qy-shrine-dialog header,.qy-shrine-dialog footer {
+  flex:none; display:flex; align-items:center; justify-content:space-between;
+  background:#09181bba; padding:6px 14px;
+}
+.qy-shrine-dialog h2 { margin:0; font:24px/1.2 var(--f-title,serif); letter-spacing:.2em; color:inherit }
+.qy-shrine-dialog button {
+  min-height:44px; padding:5px 14px; border:1px solid #b59663; color:#f7e6be;
+  background:#182a28; border-radius:3px; font:16px var(--f-say,serif); cursor:pointer;
+}
+.qy-shrine-dialog button:disabled { opacity:.42; cursor:default }
+.qy-shrine-dialog button:enabled:hover { background:#763b29 }
+.qy-shrine-dialog :focus { outline:2px solid #ecbf74; outline-offset:1px }
+.qy-shrine-dialog .qs-body {
+  box-sizing:content-box;
+  display:flex; justify-content:center; align-items:center; padding:16px;
+  min-height:0; height:var(--qs-height);
+}
+.qy-shrine-dialog .qs-tablet {
+  height:100%; width:calc(var(--qs-height) * .66667); position:relative; flex:none;
+  background:url("art/shrine/1.webp") center/100% 100%,#241d17;
+  box-shadow:0 5px 20px #08050299;
+}
+.qy-shrine-dialog .qs-tablet span {
+  position:absolute; top:12%; height:60%; left:50%; transform:translateX(-50%);
+  writing-mode:vertical-rl; text-align:center; white-space:nowrap; color:#efcf86;
+  font-family:var(--f-title,serif); letter-spacing:.14em; text-shadow:1px 2px 3px #080402;
+}
+.qy-shrine-dialog section {
+  box-sizing:border-box; height:100%; flex:1; min-width:0; margin-left:16px;
+  padding:18px 24px; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere;
+  background:linear-gradient(100deg,#e2cba6,#f5ead1 9%,#f0dfc0); color:#292820;
+  border:4px double #977644; box-shadow:0 5px 20px #08050299;
+}
+.qy-shrine-dialog h3 { font:24px/1.35 var(--f-title,serif); color:#233733; margin:0 0 10px }
+.qy-shrine-dialog p { margin:6px 0; font:16px/1.7 var(--f-say,serif); color:inherit }
+.qy-shrine-dialog .qs-seal { display:inline-block; margin:0; padding:0 5px; border:1px solid; color:#8b3526 }
+.qy-shrine-dialog .qs-end { color:#89311d; font-weight:bold }
+.qy-shrine-dialog .qs-life:first-of-type,.qy-shrine-dialog p:not(.qs-life)+.qs-life {
+  border-top:1px solid #93724780; margin-top:12px; padding-top:10px;
+}
+@media(max-width:620px) and (orientation:portrait) {
+  .qy-shrine-dialog { --qs-height:min(33vh,240px) }
+  .qy-shrine-dialog .qs-body { flex-direction:column; padding:8px; height:69vh }
+  .qy-shrine-dialog .qs-tablet { height:var(--qs-height) }
+  .qy-shrine-dialog section { margin:8px 0 0; width:100%; min-height:0 }
+}
+@media(max-height:570px),(max-width:700px) {
+  .qy-shrine-dialog section { padding:8px 12px }
+  .qy-shrine-dialog h3 { font-size:19px; margin-bottom:5px }
+  .qy-shrine-dialog header,.qy-shrine-dialog footer { padding:3px 8px }
+  .qy-shrine-dialog .qs-body { padding:6px }
+}
+@media(max-height:570px) and (orientation:landscape) {
+  .qy-shrine-dialog { --qs-height:calc(94vh - 116px) }
+}
