@@ -7,7 +7,7 @@ import {
   prepState, trialChance, buyPill, pillCost, seasonFlow, dMul, roster, useSense, outcomes, isRisky, candidates, close, year, realm, withAfter,
   fameWord, heartWord, tieWord, topDao, echoOf, RELICS, relicChoices, leaveRelic, relicInfo, leaveNothing, noneBack, NONE_D, willText, statInfo, bagInfo,
   fixMeta, fixRun, bookList, handover, handoverInfo, handoverScene, prevName, lifeLeft,
-  stepOdds, riskOdds, safeCost, RISK_D, HURT_YEARS, founderLocked, skyAt, skyOf, SKY_OFF, skyMarks, absYear, SKY_HINT, SKY_FX_TEXT, skyLine, canWaitSky, waitSky, retreatCost,
+  stepOdds, riskOdds, safeCost, RISK_D, HURT_YEARS, founderLocked, skyAt, skyOf, SKY_OFF, skyMarks, absYear, SKY_HINT, SKY_FX_TEXT, SKY_GOOD, SKY_BAD, skyLine, canWaitSky, waitSky, retreatCost,
   nextCard, chainNext, pagesOf, flatText, zhuanText,
 } from './engine.js';
 import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
@@ -263,7 +263,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const tail = left > 0 ? `还剩${cn(left)}年` : '今年到期';
     const st = g.done ? '做到了' : g.failed ? '没守住' : g.kind === 'keep' ? `守到期满 · ${tail}` : tail;
     const gl = !g.done && !g.failed ? willText(g) : '';
-    return `<p class="will-line"><b>师父遗命</b>${esc(g.name)}<span class="dim"> · ${st}</span>${gl ? `<small class="will-gl">${esc(gl)}</small>` : ''}</p>`;
+    return `<p class="will-line"><img class="mi" src="art/svg/will.svg" alt=""><b>师父遗命</b>${esc(g.name)}<span class="dim"> · ${st}</span>${gl ? `<small class="will-gl">${esc(gl)}</small>` : ''}</p>`;
   };
 
   // ---------- 案头 ----------
@@ -617,9 +617,9 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   function outPrep() {
     const p = prepState(run, meta, HEIRS);
     const can = !p.pill && run.v.l >= pillCost(meta, run);
-    return `<p class="yb-h">修为圆满，出关便渡劫</p>
+    return `<p class="yb-h"><img class="mi lg" src="art/svg/realm-${run.realm}.svg" alt="">修为圆满，出关便渡劫</p>
       <p class="dim">道心${p.heart ? '够了' : '不够'} · ${p.pill ? `带着破境丹（天雷那关服下）` : '没有破境丹'} · ${p.guard ? `${esc(T(p.guardName))}护法` : '没人护法'} · 三关都走稳路${PCT(trialChance(run, p, run.out.bonus, DECK, meta))}，每关约花${safeCost(run) * 10}灵石</p>
-      ${run.out.sky ? `<p class="dim"><img class="mi" src="art/svg/sky-${skyAt(absYear(run), skyOf(run)).id}.svg" alt="">出关这一年天象·${skyAt(absYear(run), skyOf(run)).name}：${esc(skyAt(absYear(run), skyOf(run)).say)}${run.out.sky === 'jing' ? '天时帮了你一把，每关多两成把握，上面的数已经算进去了。' : run.out.sky === 'hou' ? '天时不帮你，每关少两成把握，上面的数已经算进去了。' : '天时不加不减。'}</p>` : ''}
+      ${run.out.sky ? `<p class="dim"><img class="mi" src="art/svg/sky-${skyAt(absYear(run), skyOf(run)).id}.svg" alt="">出关这一年天象·${skyAt(absYear(run), skyOf(run)).name}：${esc(skyAt(absYear(run), skyOf(run)).say)}${run.out.sky === 'jing' ? `天时帮了你一把，每关多${cn(Math.round(SKY_GOOD * 10))}成把握，上面的数已经算进去了。` : run.out.sky === 'hou' ? `天时不帮你，每关少${cn(Math.round(SKY_BAD * 10))}成把握，上面的数已经算进去了。` : '天时不加不减。'}</p>` : ''}
       ${canWaitSky(run) ? `<p class="dim">也可以压着修为，在石室里再等一年，明年再看天：耗一年寿数（寿元还剩${cn(realm(run).life - run.age)}年），花约${retreatCost(run) * 10}灵石。明年是什么天，自己算。</p>` : ''}
       ${can ? `<button class="go small" data-act="outpill">先开一炉破境丹（${pillCost(meta, run) * 10}灵石）</button>` : ''}`;
   }
@@ -675,7 +675,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   function openStat(k) {
     const I = statInfo(run, meta, HEIRS)[k];
     const w = word(k, run.v[k]);
-    $('st-h').textContent = k === 'x' ? `${realm(run).name} · 修为 ${I.now}/100` : `${NAME[k]} ${SHOW(k, I.now)}${w ? ' · ' + w : ''}`;
+    $('st-h').innerHTML = k === 'x' ? `<img class="mi lg" src="art/svg/realm-${run.realm}.svg" alt="">${realm(run).name} · 修为 ${I.now}/100` : `${NAME[k]} ${SHOW(k, I.now)}${w ? ' · ' + w : ''}`;
     const row = (name, v, cls = '') => { const n = SHOWF(k, v); return `<p class="srow${cls}"><span>${esc(name)}</span><b class="${n > 0 ? 'p' : n < 0 ? 'n' : ''}">${signed(n)}${UNIT[k] ? ' ' + UNIT[k] : ''}</b></p>`; };
     const flow = I.parts.length
       ? I.parts.map((r) => row(r.name, r.perYear)).join('') + (I.parts.length > 1 ? row('一年合计', I.perYear, ' tot') : '')
@@ -693,7 +693,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const B = bagInfo(run, meta, HEIRS, DECK);
     $('st-h').textContent = '背包';
     const relics = B.relics.length
-      ? B.relics.map((r) => `<div class="item"><p class="it"><b>${esc(r.name)}</b><span class="dim">传家之物</span></p><p class="ds">${esc(r.desc)}</p><ul class="sfx">${r.effects.map((e) => `<li>${esc(e)}</li>`).join('')}${(r.bad || []).map((e) => `<li class="n">代价：${esc(e)}</li>`).join('')}${r.old ? '<li class="dim">老东西老规矩，不带代价</li>' : ''}</ul></div>`).join('')
+      ? B.relics.map((r) => `<div class="item"><p class="it"><img class="mi lg" src="art/svg/relic-${r.id}.svg" alt=""><b>${esc(r.name)}</b><span class="dim">传家之物</span></p><p class="ds">${esc(r.desc)}</p><ul class="sfx">${r.effects.map((e) => `<li>${esc(e)}</li>`).join('')}${(r.bad || []).map((e) => `<li class="n">代价：${esc(e)}</li>`).join('')}${r.old ? '<li class="dim">老东西老规矩，不带代价</li>' : ''}</ul></div>`).join('')
       : '<p class="note">还没有。每一代掌门临终，能留下一样东西传下去。</p>';
     $('st-body').innerHTML = `<div class="item"><p class="it"><img class="mi" src="${art('act-8')}" alt=""><b>破境丹</b><span class="cnt">${cn(B.pill.n)}颗</span></p>
       <ul class="sfx">${B.pill.effects.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
@@ -885,8 +885,8 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       const nb = noneBack(meta);
       const fx = (a, cls) => a.map((t) => `<span class="${cls}">${esc(t)}</span>`).join('');
       html = `<h3>留给下一代</h3><p class="note">留下的东西一代代传下去，好处和代价都传。${has.length ? `<br>已经传下来的：${esc(has.join('、'))}。` : ''}</p>
-        <div class="relics rl">${rc.map((k) => { const R = relicInfo(k); return `<button class="relic" data-relic="${k}"><span class="nm">${R.name}</span><span class="rfx">${fx(R.good, 'p')}${fx(R.bad.map((t) => '代价：' + t), 'n')}</span><span class="ds">适合：${esc(R.fit)}</span></button>`; }).join('')}
-        <button class="relic none" data-relic="none"><span class="nm">什么也不留</span><span class="rfx">${nb ? `<span class="p">遗物散给要走的老弟子，追回${cn(nb)}人</span>` : ''}<span class="p">新掌门道心+${NONE_D}，不背前人的影子</span><span class="n">代价：这一代少传一件</span></span><span class="ds">适合：换代走人多、门快空了，或不想再背代价</span></button></div>`;
+        <div class="relics rl">${rc.map((k) => { const R = relicInfo(k); return `<button class="relic" data-relic="${k}"><span class="nm"><img class="mi lg" src="art/svg/relic-${k}.svg" alt="">${R.name}</span><span class="rfx">${fx(R.good, 'p')}${fx(R.bad.map((t) => '代价：' + t), 'n')}</span><span class="ds">适合：${esc(R.fit)}</span></button>`; }).join('')}
+        <button class="relic none" data-relic="none"><span class="nm"><img class="mi lg" src="art/svg/relic-none.svg" alt="">什么也不留</span><span class="rfx">${nb ? `<span class="p">遗物散给要走的老弟子，追回${cn(nb)}人</span>` : ''}<span class="p">新掌门道心+${NONE_D}，不背前人的影子</span><span class="n">代价：这一代少传一件</span></span><span class="ds">适合：换代走人多、门快空了，或不想再背代价</span></button></div>`;
     } else if (step === 3) {
       const WORD = { l: ['多', '少'], p: ['多', '少'], m: ['高', '低'], d: ['稳', '浮'] };
       const list = p.cands.map((c, i) => {
@@ -914,7 +914,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       html = `<h3>交接</h3>
         <p class="note top-note">${esc(prevName(meta))}走了。往后青崖的帖子，由${esc(c.name)}来批。</p>
         <p class="story">${lastWord(last)}</p>
-        ${wills.length ? `<p class="yb-h">遗命</p><p class="note">挑一句。说出口的话，下一代要背着。</p><div class="heirs wills">${wills.map((w) => `<button class="heir will${p.will === w.id ? ' on' : ''}" data-will="${w.id}"><span class="nm">${esc(w.name)}</span><span class="ds">${esc(w.desc)}。</span>${w.gain ? `<span class="wgl">${esc(willText(w))}</span>` : '<span class="ds">做到了道心、名声都涨；没守住，老弟子不服，要走人。</span>'}</button>`).join('')}</div>` : ''}
+        ${wills.length ? `<p class="yb-h"><img class="mi" src="art/svg/will.svg" alt="">遗命</p><p class="note">挑一句。说出口的话，下一代要背着。</p><div class="heirs wills">${wills.map((w) => `<button class="heir will${p.will === w.id ? ' on' : ''}" data-will="${w.id}"><span class="nm">${esc(w.name)}</span><span class="ds">${esc(w.desc)}。</span>${w.gain ? `<span class="wgl">${esc(willText(w))}</span>` : '<span class="ds">做到了道心、名声都涨；没守住，老弟子不服，要走人。</span>'}</button>`).join('')}</div>` : ''}
         <p class="yb-h">交接清单</p>
         <div class="handover">
           ${H.book.length ? H.book.map((b) => `<p><span class="smk mk-${b.kind}">${b.kind}</span>${esc(T(b.who))} · ${KW[b.kind]}<small class="dim">（${agoTxt(b.years)}，“${esc(T(b.label))}”）</small>${b.next ? `<small class="bnext">${esc(T(b.next))}</small>` : ''}</p>`).join('') : '<p class="dim">山下没人欠青崖，青崖也不欠谁。</p>'}

@@ -159,6 +159,7 @@ export const SHOUZHA_TEACH = 0.7; // 手札的代价：讲道时弟子长进×0.
 export const MENGUI_PAY = 1.25; // 门规的代价：月例×1.25
 export const NONE_BACK = 0.3; // 什么也不留：把遗物散给要走的老弟子，这次换代走的人追回三成（向上取整）
 export const NONE_BACK_MAX = 6; // 最多追回这么多人
+export const PUPIL_AGE = 40; // 遗命“带出筑基弟子”：炼气弟子不超过这个岁数才算还带得出（炼气寿数六十）
 export const NONE_D = 5; // 什么也不留：下一代道心+5（不背前人的影子）
 // 这件传家之物带不带代价：新留下的带，旧存档里本来就有的（relicOld）不带
 export const relicCost = (s, k) => (s.relics || []).includes(k) && !(s.relicOld || []).includes(k);
@@ -2353,7 +2354,7 @@ function willBroken(s, meta, heirs, g) {
   return s.turn >= g.years;
 }
 // 遗命：临终挑一句，变成下一代的目标。按局面生成三句
-export function willOptions(s, meta) {
+export function willOptions(s, meta, cands = []) {
   const out = [];
   const sect = meta.sect || { l: s.v.l, p: s.v.p, m: s.v.m };
   // 只算还等得回来的：有对得上的回头帖、还没出过、没过期（指名回头帖一脉只出一回以后，好些账再也回不来，2026-12-17）
@@ -2364,7 +2365,14 @@ export function willOptions(s, meta) {
   if (sect.p >= FALL_BELOW + 5) out.push({ id: 'w_p', kind: 'keep', key: 'p', target: p, years: 15, name: `门里人数别掉到${cnNum(p)}以下`, desc: `十五年里守住。眼下约${cnNum(sect.p)}人` });
   const m = Math.max(10, Math.min(sect.m - 5, Math.floor(sect.m * 0.6 / 5) * 5));
   if (sect.m >= 20) out.push({ id: 'w_m', kind: 'keep', key: 'm', target: m, years: 15, name: `名声别跌到${cnNum(m)}以下`, desc: `十五年里守住。眼下${cnNum(sect.m)}` });
-  out.push({ id: 'w_pupil', kind: 'reach', key: 'pupil', target: 1, years: 40, name: '带出一个筑基的弟子', desc: '四十年内' });
+  // 带出筑基弟子：只在门里还有年轻的炼气弟子时才给（2026-12-18）。原来每代都给，第三代以后名册上常常一个人都没有，
+  // 炼气寿数六十，老弟子也等不到四十年——模拟里九成做不到。至少两个（一个可能接了位），年限不超过他们还能活的年数。
+  const young = (cands || []).filter((c) => !c.outer && !String(c.id).startsWith('o') && c.realm === 0 && c.age <= PUPIL_AGE).sort((a, b) => a.age - b.age);
+  if (young.length >= 2 && !(cands || []).some((c) => !c.outer && c.realm >= 1)) {
+    const yrs = Math.min(40, Math.floor((REALMS[0].life - 2 - young[0].age) / 5) * 5);
+    const names = young.slice(0, 3).map((c) => c.name).join('、');
+    out.push({ id: 'w_pupil', kind: 'reach', key: 'pupil', target: 1, years: yrs, name: '带出一个筑基的弟子', desc: `${cnNum(yrs)}年内。眼下${names}还在炼气。炼气寿数六十，要趁早讲道` });
+  }
   const l = Math.ceil((sect.l + 40) / 10) * 10;
   out.push({ id: 'w_l', kind: 'reach', key: 'l', target: l, years: 20, name: `库里攒到${l * 10}灵石`, desc: `二十年内。眼下${sect.l * 10}` });
   // 得失按交接时的家底算好写死（2026-12-18）：难的给得多、罚得重
@@ -2373,7 +2381,7 @@ export function willOptions(s, meta) {
     w_p: [{ d: 3, m: 2 }, { p: go(0.06, 2), d: -2 }],
     w_m: [{ d: 3, m: 2 }, { m: -5, d: -2 }],
     w_l: [{ d: 5, m: 4 }, { p: go(0.1, 3), d: -3 }],
-    w_pupil: [{ d: 5, m: 6 }, { p: go(0.1, 3), d: -3 }],
+    w_pupil: [{ d: 5, m: 6 }, { p: go(0.06, 2), d: -2 }], // 要年年讲道，罚和守人数那条一样
     w_book: [{ m: 6, d: 3 }, { m: -5, d: -2 }],
     w_loan: [{ d: 4, m: 4 }, { p: go(0.06, 2), m: -4 }],
   };
@@ -2592,7 +2600,7 @@ export function close(s, meta, cands, rand = Math.random) {
   meta.lastAt = { ...(s.lastAt || {}) };
   meta.why = Object.fromEntries(Object.entries(s.why || {}).filter(([f]) => meta.flags[f]));
   meta.outerUsed = [...new Set([...(meta.outerUsed || []), ...(cands || []).filter((c) => c.outer).map((c) => c.desc)])].slice(-3);
-  const wills = meta.fallen ? [] : willOptions(s, meta);
+  const wills = meta.fallen ? [] : willOptions(s, meta, cands);
   meta.pending = { end: s.over, cands, out: cands?.out || [], wills, step: 0, pick: null, will: null };
   // 列传：这一代拼成一篇，传位时再填上传给了谁
   meta.zhuan.push(buildZhuan(s, meta, prev0, prevEnd0));

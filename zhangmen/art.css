@@ -387,3 +387,10 @@ button.val:first-child { border-left: 0; }
 .will-line .will-gl { display: block; font-size: 11px; line-height: 1.5; color: #cfc2a2; }
 .handover .bnext { display: block; font-size: 12.5px; line-height: 1.5; color: #e7c98a; margin-top: 1px; }
 .sfx .n { color: #a3352a; }
+
+/* 手绘 SVG 小图标（传家之物、遗命、境界） */
+.mi.lg { width: 30px; height: 30px; vertical-align: -9px; margin-right: 6px; }
+.will-line .mi { width: 20px; height: 20px; background: #efe6cf; border-radius: 3px; padding: 1px; vertical-align: -5px; margin-right: 6px; }
+#st-h .mi.lg, .yb-h .mi.lg, .yb-h .mi { background: #efe6cf; border-radius: 4px; padding: 1px; }
+.relic .nm { display: flex; align-items: center; }
+.relic .nm .mi.lg { flex: none; }
