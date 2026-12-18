@@ -1,3 +1,7 @@
+import { setupExtras, plays } from "./encore.js";
+import { cast } from "./cast.js";
+import { portrait } from "./life.js";
+import { relics } from "./relic.js";
 import { scrolls } from './scroll.js';
 // 展画只读当前帖子的图，不接触存档、选项和落印逻辑。
 const dialog = document.createElement('dialog');
@@ -9,6 +13,7 @@ dialog.innerHTML = `
   <footer><button type="button" data-layer="0">画境</button><button type="button" data-layer="1">人物</button>
     <button type="button" class="qy-zoom" aria-pressed="false">放大</button></footer>`;
 
+const extras=setupExtras(dialog);
 const title = dialog.querySelector('h2');
 const stage = dialog.querySelector('.qy-scroll');
 const image = stage.querySelector('img');
@@ -62,6 +67,8 @@ function bind(figure) {
   if (figure.querySelector('.qy-open')) return;
   if (figure.dataset.plate) collect(figure.dataset.plate);
   const sources = [figure.querySelector('.sc'), figure.querySelector('.fc')];
+  const path = portrait(figure.dataset.plate || "");
+  if(path){sources[1]=new Image(); sources[1].src=path;}
   if (!sources.some(Boolean)) return;
   const who = figure.closest('.card')?.querySelector('.who')?.cloneNode(true);
   who?.querySelectorAll('button,.tg').forEach(node => node.remove());
@@ -72,12 +79,13 @@ function bind(figure) {
   button.setAttribute('aria-haspopup', 'dialog');
   button.setAttribute('aria-label', '展画 · ' + caption);
   button.innerHTML = '<span>展画</span>';
-  if (figure.dataset.plate) button.firstChild.textContent = '展画 · ' + caption.split(' · ').pop();
+  if (figure.dataset.plate) button.firstChild.textContent = (plays.has(figure.dataset.plate)?'展画 · 演出 · ':'展画 · ') + caption.split(' · ').pop();
   button.addEventListener('keydown', e => e.stopPropagation());
   button.addEventListener('click', e => {
     e.stopPropagation();
     opener = button;
     pictures = sources;
+    extras(figure.dataset.plate);
     title.textContent = caption;
     dialog.showModal();
     showLayer(sources[0] ? 0 : 1);
@@ -126,6 +134,7 @@ function browse() {
     ? '亲自打开绘有专画的要事，即可收入画录。不同抉择会遇见不同画面。'
     : '画录还是空的。' + who.slice(0,4).join('、') + (who.length > 4 ? '等人' : '') + '的要事里有专画；案头来了他们的帖子，亲自打开，画就收进这里。不同抉择会遇见不同画面。';
   pages.append(tip);
+  addMemories(pages);
   for (const series of new Set(scrolls.map(x=>x.series))) {
     const set = scrolls.filter(x=>x.series===series);
     const seen = set.filter(x=>found.has(x.id));
@@ -144,10 +153,12 @@ function browse() {
       const card = document.createElement('button');
       const img = new Image();
       img.src = s.src; img.alt = '';
-      card.append(img,s.title);
+      card.append(img,s.title+(plays.has(s.id)?' · 演出':''));
       card.onclick = () => {
         opener = card;
         pictures = [img,null];
+        extras(s.id);
+        if(portrait(s.id)){pictures[1]=new Image();pictures[1].src=portrait(s.id);}
         title.textContent = series + ' · ' + s.title;
         dialog.showModal(); showLayer(0);
       };
@@ -161,4 +172,47 @@ if (typeof book.showModal === 'function') {
   document.body.append(book);
   refresh();
   entries.forEach(b=>{b.hidden=false;b.onclick=browse;});
+}
+
+function openMemory(button,caption,src,isFace=false) {
+  opener=button;
+  extras(null,button.matches(".mt-gate") ? button : null);
+  const pic=new Image();
+  pic.src=src;
+  pictures=isFace ? [null,pic] : [pic,null];
+  title.textContent=caption;
+  dialog.showModal();
+  showLayer(isFace ? 1 : 0);
+}
+if (typeof dialog.showModal==='function') play?.addEventListener('click',e=>{
+  const gate=e.target.closest('.mt-gate');
+  if(gate) openMemory(gate,gate.querySelector('b').textContent,gate.querySelector('img').src);
+});
+function addMemories(pages) {
+  function section(label,cls) {
+    const h=document.createElement('h3'),row=document.createElement('div');
+    h.textContent=label; row.className=cls; pages.append(h,row); return row;
+  }
+  function tile(row,src,label,desc,face=false) {
+    const b=document.createElement('button'),im=new Image();
+    im.src=src; im.alt=''; b.append(im,label);
+    if(desc){const d=document.createElement('small');d.textContent=desc;b.append(d);}
+    b.onclick=()=>openMemory(b,label,src,face);
+    row.append(b);
+  }
+  const names={teng:'滕七',chang:'常顺',ji:'纪长川',wen:'闻九'};
+  const available=Object.entries(relics).filter(([,item])=>item.ids.some(id=>found.has(id)));
+  if(available.length) {
+    const row=section('故人旧物　'+available.length+' / 4','mt-cases');
+    for(const [key,item] of available) tile(row,'art/relic/'+key+'.webp',item.name,item.desc);
+  }
+  const guests=cast.filter(c=>c.ids.some(id=>found.has(id)));
+  if(guests.length){const row=section("江湖来客","mt-ages");for(const c of guests)tile(row,c.src,c.name,null,true);}
+  const paths=new Set([...found].map(id=>portrait(id)).filter(Boolean));
+  for(const [key,name] of Object.entries(names)) {
+    const ages=[1,2,3].filter(age=>paths.has('art/life/'+key+age+'.webp'));
+    if(!ages.length) continue;
+    const row=section('故人录　·　'+name,'mt-ages');
+    for(const age of ages) tile(row,'art/life/'+key+age+'.webp',name+' · '+['','初见','经年','暮年'][age],null,true);
+  }
 }

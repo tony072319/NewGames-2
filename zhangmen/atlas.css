@@ -1,0 +1,60 @@
+#app .qv-links{gap:5px;flex-wrap:wrap}
+#app .qv-links button{padding:6px 10px}
+.qy-atlasbook,.ja-full{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(97vw,1240px);height:min(94vh,840px);height:min(94dvh,840px);max-width:none;max-height:none;overflow:hidden;padding:0;background:#102827;color:#f7e7c7;border:1px solid #b7955f;font:16px/1.5 var(--f-say,serif)}
+.qy-atlasbook *,.ja-full *{box-sizing:border-box}
+.qy-atlasbook[open]{display:flex;flex-direction:column}
+.qy-atlasbook::backdrop,.ja-full::backdrop{background:#051215ee}
+.qy-atlasbook [hidden]{display:none!important}
+.qy-atlasbook header,.ja-tools{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.qy-atlasbook h2,.qy-atlasbook h3{flex:1;margin:0;font:24px/1.25 var(--f-title,serif);letter-spacing:.12em}
+.qy-atlasbook button,.qy-atlasbook select,.ja-full button{background:#1c3936;border:1px solid #9c8c66;border-radius:3px;color:#ffeac0;font:inherit;cursor:pointer;min-height:40px;padding:4px 10px}
+.qy-atlasbook button:hover,.qy-atlasbook button[aria-pressed=true]{background:#903e2c;color:#fff4d8}
+.qy-atlasbook button:focus-visible{outline:3px solid #ffca64;z-index:4}
+.qy-atlasbook button:disabled{opacity:.5}
+.ja-layout{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,2fr) minmax(292px,1fr);grid-template-rows:minmax(0,1fr);border-block:1px solid #aa936a77}
+.ja-west{display:flex;flex-direction:column;min-width:0;min-height:0}
+.ja-port,.ja-ties{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0}
+.ja-port{background:#c9b792;display:flex;align-items:flex-start}
+.ja-chart{flex:none;position:relative;background:url(art/atlas/map.webp) center/100% 100%;margin-block:auto}
+.ja-chart .ja-pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;background:#153431f5;color:#fff2cf;box-shadow:0 2px 6px #1e161788;border:1px solid #f3d594;white-space:nowrap;font-size:14px;padding:3px 6px;min-height:36px}
+.ja-chart .ja-local{background:#6d462b;color:#fff4d5}
+.ja-chart .ja-local:before{content:'◆';color:#e7bb72;font-size:11px}
+.ja-chart .ja-pin[aria-pressed=true]{outline:2px solid #fff1b9;outline-offset:2px;z-index:2}
+.ja-pin img,.ja-ties img,.ja-badge{width:27px;height:27px;border-radius:50%;object-fit:cover}
+.ja-tools button{min-width:42px}
+.ja-tools select{flex:1;min-width:0}
+.qy-atlasbook article{overflow:auto;background:#f1e3c2;color:#263c38;padding:16px;overscroll-behavior:contain}
+.qy-atlasbook article header{padding:0 0 12px}
+.qy-atlasbook article small,.ja-log b{color:#853d2b;letter-spacing:.12em}
+.qy-atlasbook .ja-art{display:block;position:relative;width:100%;padding:0;border:0;overflow:hidden}
+.ja-art span{position:absolute;right:4px;bottom:4px;padding:2px 8px;background:#132721e6;font-size:14px}
+.ja-scene{width:100%;max-height:34vh;object-fit:contain;display:block}
+.ja-badge{width:54px;height:54px}
+.ja-log{border-top:1px solid #a4895e;padding-top:12px}
+.qy-atlasbook article p{margin:10px 0;line-height:1.75}
+.ja-ties{display:grid;gap:8px;padding:12px;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));align-content:start}
+.ja-ties button{display:flex;align-items:center;gap:9px;text-align:left}
+.ja-ties img{width:48px;height:48px}
+.ja-ties span{margin-left:auto;font-size:14px}
+.qy-atlasbook footer{text-align:center;padding:5px;color:#d8c49a;font-size:13px}
+.ja-full[open]{display:grid;place-items:center;grid-template-rows:minmax(0,1fr) auto;padding:10px;gap:8px}
+.ja-full img{width:100%;height:100%;object-fit:contain}
+@media(max-width:760px) and (orientation:portrait){
+.ja-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:53% 47%}
+.qy-atlasbook article{padding:10px}
+.qy-atlasbook article header{padding:0 0 6px}
+.qy-atlasbook .ja-art{float:left;width:39%;margin:4px 12px 6px 0}
+.ja-log{clear:both}
+.ja-badge{width:40px;height:40px}
+.ja-ties{grid-template-columns:1fr 1fr;gap:4px;padding:5px}
+.ja-ties button{padding:4px;gap:4px;flex-wrap:wrap;font-size:14px}
+.ja-ties img{width:26px;height:26px}
+}
+@media(max-width:600px),(max-height:500px){
+.qy-atlasbook header,.ja-tools{gap:4px;padding:4px}
+.qy-atlasbook h2,.qy-atlasbook h3{font-size:18px;letter-spacing:.04em}
+.qy-atlasbook button,.qy-atlasbook select{font-size:14px;padding:3px 6px}
+.qy-atlasbook footer{font-size:11px}
+.qy-atlasbook article p{font-size:15px;line-height:1.5}
+}
+.ja-log b{display:block}.ja-log button{margin:4px 4px 0 0;font-size:14px}
