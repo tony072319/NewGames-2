@@ -1,3 +1,4 @@
+import { people, openPeople } from './people.js';
 import { scrolls } from './scroll.js';
 import { factions } from './factions.js';
 import { locales } from './locales.js';
@@ -48,6 +49,11 @@ export function openAtlas(meta,run,example=false){
    const log=q('.ja-log');log.textContent='';
    if(isSect){
      const lines=records(place);
+     const count=people.filter(p=>p.sect===place.name).length;
+     if(count){
+       const b=document.createElement('button');b.className='rw-sect';b.textContent='门下人物 · '+count;
+       b.onclick=()=>openPeople(place.name,null,example);log.append(b);
+     }
      const heading=document.createElement('b');heading.textContent=i?'与青崖的往来':'本门旧事';log.append(heading);
      for(const line of lines.length?lines:['尚无可查记录。']){const el=document.createElement('p');el.textContent=line;log.append(el);}
    }

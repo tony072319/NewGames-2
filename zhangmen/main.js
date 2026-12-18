@@ -1,8 +1,8 @@
+import { actors, encounter, faceFor, openPeople } from './people.js';
 import { openAtlas } from "./atlas.js";
 import { openVault, objectPic, noteItem } from './vault.js';
 import { openShrine } from './shrine.js';
 import { mountain } from "./mountain.js";
-import { portrait } from "./life.js";
 import { installFX } from "./qfx.js";
 installFX();
 import { special, byPicture } from './scroll.js';
@@ -50,10 +50,16 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   // 钱伯去世以后，账房换成他儿子钱禄
   // 钱伯告老回乡以后，账房换成周账房（两条路互斥）
   const T = (t) => { const f = run?.flags || {}; const x = String(t ?? ''); return f.c_qian_dead ? x.replaceAll('钱伯', '钱禄') : f.c_qian_retired || f.c_qian_home ? x.replaceAll('钱伯', '周账房') : x; };
+  // 账房换人后，复用原卡时不再显示钱伯的肖像。
+  const castCard = c => T('钱伯')!=='钱伯' && actors(c).some(p=>p.name==='钱伯') ? null : c;
   const rng = Math.random;
 
   let meta = newMeta();
   let run = null;
+  document.querySelectorAll('.qy-people').forEach(b=>b.onclick=()=>openPeople());
+  $('play').addEventListener('click',e=>{
+    if(e.target.closest('.rw-card'))openPeople('',run?.card);
+  });
   document.querySelectorAll(".qy-atlas").forEach(b=>b.onclick=()=>openAtlas(meta,run));
   document.addEventListener('click',e=>{
     const el=e.target.closest('.qy-vault,.qy-shrine');
@@ -179,6 +185,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     $('view').innerHTML = html;
     $('foot').innerHTML = foot;
     $('view').scrollTop = 0;
+    $('play').scrollTop = 0;
   }
   // 帖子一屏放不下（字多、底下压着三四句批语）：收起配图，让正文不用翻就读完
   const fitCard = (card) => {
@@ -287,7 +294,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const storyHtml = (it, i) => {
       const c = it.card;
       const [tag, cls] = it.ny ? ['开年', 'k-ny'] : c.id === 'ask' ? ['修为', 'k-ask'] : c.world ? ['江湖', 'k-world'] : ['要事', 'k-story'];
-      const face = special(c) ? portrait(c.id) : faceOf(T(c.who), moodOfText(c.text));
+      const face = faceFor(castCard(c)) || (special(c) ? null : faceOf(T(c.who), moodOfText(c.text)));
       const pic = face ? `<img class="face" src="${face}" alt="" loading="lazy">` : c.act && ACT_ICON[c.act] ? `<img class="aicon" src="${ACT_ICON[c.act]}" alt="">` : `<img class="thumb" src="${cardArt(c)}" alt="" loading="lazy">`;
       if (it.done) return `<div class="tie done ${cls}"><span class="tg">${tag}</span><span class="tt">${esc(T(c.brief || short(c.who)))}</span><span class="mark">${esc(T(it.done.label))}</span></div>`;
       return `<button class="tie big ${cls}" data-act="story" data-i="${i}">
@@ -453,6 +460,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   const pageDots = (i, n) => (n > 1 ? `<p class="pgdots" aria-label="第${i + 1}页，共${n}页">${Array.from({ length: n }, (_, k) => `<i class="${k === i ? 'on' : k < i ? 'past' : ''}"></i>`).join('')}</p>` : '');
   function viewCard() {
     noteItem(run.card?.id);
+    encounter(castCard(run.card));
     const c = run.card;
     const trial = c.trial !== undefined;
     const keys = optKeys(c);
@@ -483,7 +491,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     setView(`${top}
       <article class="card enter${trial ? ' trial' : ''}${c.letter ? ' is-letter' : ''}${pages.length > 1 ? ' paged' : ''}" id="card">
         ${illHtml(cardArt(c), trial ? null : faceOf(T(c.who), moodOfText(c.text)))}
-        <p class="who" id="who"><span class="tg">${trial ? '渡劫' : c.letter ? '书信' : c.world ? '江湖' : c.id === 'ask' ? '修为' : '要事'}</span>${esc(T(c.who))}</p>
+        <p class="who" id="who"><span class="tg">${trial ? '渡劫' : c.letter ? '书信' : c.world ? '江湖' : c.id === 'ask' ? '修为' : '要事'}</span>${esc(T(c.who))}${actors(castCard(c)).length ? `<button type="button" class="rw-card" aria-haspopup="dialog">${faceFor(castCard(c)) ? `<img alt="" src="${faceFor(castCard(c))}">` : ''}人物志</button>` : ''}</p>
         ${pg === 0 ? causeHtml(c) : ''}
         ${c.letter ? letterHtml(c.letter, body, pg === 0, lastPg) : body}
         ${pageDots(pg, pages.length)}
