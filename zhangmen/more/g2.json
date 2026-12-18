@@ -5,7 +5,10 @@
   "req": {
    "gens": 1,
    "gensMax": 1,
-   "year": 1
+   "year": [
+    1,
+    2
+   ]
   },
   "once": true,
   "hook": "你师父那件袍子，我给改小了",
@@ -2703,7 +2706,10 @@
   "req": {
    "gens": 1,
    "gensMax": 1,
-   "year": 1
+   "year": [
+    1,
+    2
+   ]
   },
   "once": true,
   "hook": "来给你师父上炷香，也讨个账",

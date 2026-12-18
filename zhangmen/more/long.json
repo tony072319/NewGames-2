@@ -528,7 +528,10 @@
    ],
    "gens": 1,
    "gensMax": 1,
-   "year": 2
+   "year": [
+    2,
+    4
+   ]
   },
   "once": true,
   "hook": "我来认认新掌门",
@@ -2638,7 +2641,10 @@
    ],
    "gens": 1,
    "gensMax": 1,
-   "year": 2
+   "year": [
+    2,
+    3
+   ]
   },
   "once": true,
   "hook": "这阵，传到你手上了",
@@ -2735,7 +2741,10 @@
    ],
    "gens": 1,
    "gensMax": 1,
-   "year": 2
+   "year": [
+    2,
+    3
+   ]
   },
   "once": true,
   "hook": "我说的那一劫，你们躲过了",

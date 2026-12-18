@@ -295,7 +295,10 @@
     "loan"
    ],
    "gens": 1,
-   "year": 2
+   "year": [
+    2,
+    3
+   ]
   },
   "urgent": true,
   "perReign": true,

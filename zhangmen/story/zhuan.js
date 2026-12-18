@@ -21,7 +21,7 @@ export const ZHUAN = {
   plain: [
     '是岁，{brief}，{name}批：“{label}”。',
     '{brief}。{name}批了“{label}”。',
-    '又有{brief}之事，{name}以“{label}”断之。',
+    '又，{brief}。{name}以“{label}”断之。',
     '{brief}，门人请示，{name}只批了一句：“{label}”。',
     '其后{brief}，{name}批“{label}”，事遂定。',
     '{brief}，{name}思量一夜，批了“{label}”。',

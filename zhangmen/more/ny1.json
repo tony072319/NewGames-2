@@ -1352,7 +1352,11 @@
   "newyear": true,
   "once": true,
   "req": {
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    2
+   ]
   },
   "hook": "前任的忌日在正月",
   "brief": "前任头一个忌日",
@@ -1960,7 +1964,11 @@
   "newyear": true,
   "once": true,
   "req": {
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    2
+   ]
   },
   "hook": "团拜那天，老人们没来",
   "brief": "老长老缺席团拜",

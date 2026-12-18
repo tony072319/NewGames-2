@@ -32769,7 +32769,10 @@ export const EXTRA = [
   "req": {
    "gens": 1,
    "gensMax": 1,
-   "year": 1
+   "year": [
+    1,
+    2
+   ]
   },
   "once": true,
   "hook": "你师父那件袍子，我给改小了",
@@ -35501,7 +35504,10 @@ export const EXTRA = [
   "req": {
    "gens": 1,
    "gensMax": 1,
-   "year": 1
+   "year": [
+    1,
+    2
+   ]
   },
   "once": true,
   "hook": "来给你师父上炷香，也讨个账",
@@ -42831,7 +42837,11 @@ export const EXTRA = [
    "heir": [
     "heng"
    ],
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    3
+   ]
   },
   "perReign": true,
   "hook": "请问贵派掌门何在？",
@@ -42934,7 +42944,11 @@ export const EXTRA = [
    "heir": [
     "lu"
    ],
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    3
+   ]
   },
   "perReign": true,
   "hook": "掌门，您不能亲自去",
@@ -43037,7 +43051,11 @@ export const EXTRA = [
    "heir": [
     "xie"
    ],
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    3
+   ]
   },
   "perReign": true,
   "hook": "魔修之徒，也配当掌门？",
@@ -43139,7 +43157,11 @@ export const EXTRA = [
    "heir": [
     "song"
    ],
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    3
+   ]
   },
   "perReign": true,
   "hook": "掌门，祖师堂的规矩不能改",
@@ -45663,7 +45685,10 @@ export const EXTRA = [
    ],
    "gens": 1,
    "gensMax": 1,
-   "year": 2
+   "year": [
+    2,
+    4
+   ]
   },
   "once": true,
   "hook": "我来认认新掌门",
@@ -47810,7 +47835,10 @@ export const EXTRA = [
    ],
    "gens": 1,
    "gensMax": 1,
-   "year": 2
+   "year": [
+    2,
+    3
+   ]
   },
   "once": true,
   "hook": "这阵，传到你手上了",
@@ -47909,7 +47937,10 @@ export const EXTRA = [
    ],
    "gens": 1,
    "gensMax": 1,
-   "year": 2
+   "year": [
+    2,
+    3
+   ]
   },
   "once": true,
   "hook": "我说的那一劫，你们躲过了",
@@ -61141,7 +61172,11 @@ export const EXTRA = [
   "newyear": true,
   "once": true,
   "req": {
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    2
+   ]
   },
   "hook": "前任的忌日在正月",
   "brief": "前任头一个忌日",
@@ -61756,7 +61791,11 @@ export const EXTRA = [
   "newyear": true,
   "once": true,
   "req": {
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    2
+   ]
   },
   "hook": "团拜那天，老人们没来",
   "brief": "老长老缺席团拜",
@@ -66256,7 +66295,10 @@ export const EXTRA = [
     "loan"
    ],
    "gens": 1,
-   "year": 2
+   "year": [
+    2,
+    3
+   ]
   },
   "urgent": true,
   "perReign": true,
@@ -74981,7 +75023,11 @@ export const EXTRA = [
    "heir": [
     "shen"
    ],
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    2
+   ]
   },
   "who": "葛老 · 丹房",
   "text": "葛老把掌门令和一本账册一起放到你手里：“令牌你拿得稳，这本东西就难说了。”满山弟子在院子里站着，等你开口——他们服你很多年了，从你还是大师兄的时候。可你翻开账册，一行也没看进去。",
@@ -75027,7 +75073,11 @@ export const EXTRA = [
    "heir": [
     "heng"
    ],
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    2
+   ]
   },
   "who": "灶房的刘婶",
   "text": "刘婶在围裙上擦了擦手，把掌门令塞给你，像塞一块刚出锅的糕：“拿稳了，别哭。”满山的人都疼你，可山下来吊唁的客人，没一个叫得出你的名字。有个外派的道人当面问：“青崖派这是没人了？”",
@@ -75073,7 +75123,11 @@ export const EXTRA = [
    "heir": [
     "lu"
    ],
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    2
+   ]
   },
   "who": "知客弟子",
   "text": "你接掌门令那天，山下来贺的人比往年都多——他们是冲你那把剑来的。可门里的弟子站得稀稀拉拉，几个挨过你骂的，干脆托病没来。知客弟子小声提醒：“掌门，膳堂今晚的席，您去不去坐一坐？”",
@@ -75121,7 +75175,11 @@ export const EXTRA = [
    "heir": [
     "man"
    ],
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    2
+   ]
   },
   "who": "天衍宗 · 使者",
   "text": "天衍宗的使者来贺，一进门就盯着你看了好半天：“当年二百灵石，青崖派不肯卖。如今这孩子当了掌门。”他笑着拱手，身后的随从在小声嘀咕。院子里，你的师兄师姐们站成一排，没一个人笑。",
@@ -75167,7 +75225,11 @@ export const EXTRA = [
    "heir": [
     "xie"
    ],
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    2
+   ]
   },
   "who": "正道盟 · 巡察使",
   "text": "巡察使是来“道贺”的，坐了半个时辰，眼睛一直落在你腰间那把刀上。“血衣客的徒弟，做了青崖派的掌门。盟里诸位长老，都很关心。”门里的弟子在廊下挤着，怕你，也等着看你怎么回。",
@@ -75213,7 +75275,11 @@ export const EXTRA = [
    "heir": [
     "song"
    ],
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    2
+   ]
   },
   "who": "青松观旧人 · 老执事",
   "text": "跟你上山的青松观旧人，今天都换上了青崖派的道袍，站在院子左边。青崖派的老弟子站在右边，中间空出一丈宽。老执事替你捧着掌门令，低声说：“左边的都等着沾光，右边的都等着看笑话。”",
@@ -75260,7 +75326,11 @@ export const EXTRA = [
    "heir": [
     "outer"
    ],
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    2
+   ]
   },
   "who": "内门弟子 · 执事",
   "text": "名册上你的名字还写在外门那一页，墨迹都褪了。内门的几个执事站在祖师堂外，谁也不进来道贺。领头的那个终于开口：“掌门，内门的规矩，外门弟子不得上藏经阁三楼。这一条，还作不作数？”",
@@ -75724,7 +75794,10 @@ export const EXTRA = [
    "prev": [
     "jie"
    ],
-   "year": 3
+   "year": [
+    1,
+    2
+   ]
   },
   "urgent": true,
   "perReign": true,
@@ -85296,7 +85369,11 @@ export const EXTRA = [
     ">",
     50
    ],
-   "gens": 1
+   "gens": 1,
+   "year": [
+    1,
+    3
+   ]
   },
   "perReign": true,
   "hook": "门里的事都安排好了",

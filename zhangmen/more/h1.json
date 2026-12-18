@@ -107,7 +107,11 @@
       "heir": [
         "heng"
       ],
-      "gens": 1
+      "gens": 1,
+      "year": [
+        1,
+        3
+      ]
     },
     "perReign": true,
     "hook": "请问贵派掌门何在？",
@@ -208,7 +212,11 @@
       "heir": [
         "lu"
       ],
-      "gens": 1
+      "gens": 1,
+      "year": [
+        1,
+        3
+      ]
     },
     "perReign": true,
     "hook": "掌门，您不能亲自去",
@@ -309,7 +317,11 @@
       "heir": [
         "xie"
       ],
-      "gens": 1
+      "gens": 1,
+      "year": [
+        1,
+        3
+      ]
     },
     "perReign": true,
     "hook": "魔修之徒，也配当掌门？",
@@ -409,7 +421,11 @@
       "heir": [
         "song"
       ],
-      "gens": 1
+      "gens": 1,
+      "year": [
+        1,
+        3
+      ]
     },
     "perReign": true,
     "hook": "掌门，祖师堂的规矩不能改",

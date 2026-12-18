@@ -223,6 +223,8 @@ for (const [name, P] of Object.entries(players)) {
             if (it.k === 'story') { if (it.card.act || it.card.trial !== undefined) continue; R[0]++; if (LS[it.card.id]) R[1]++; LS[it.card.id] = 1; }
             else if (it.k === 'chore') { const key = it.ch.id + '#' + (it.ch.ver || 0), a = absYear(s); R[2]++; if (LC[key]) { R[3]++; if (a - LC[key] < 30) R[4] = (R[4] || 0) + 1; REP_ID[it.ch.id] = (REP_ID[it.ch.id] || 0) + 1; } LC[key] = a + 1e-9; }
           }
+          // TL=n：打印前 n 座门派前三代每季案头（要事 id、讲前任的庶务），看节奏（2026-12-18）
+          if (process.env.TL && i < Number(process.env.TL) && g <= 2) console.log(`#TL 代${g + 1} 年${y} 季${s.season} ` + s.desk.map((it) => (it.k === 'story' ? `[${it.ny ? '开年:' : ''}${it.card.id} ${it.card.brief || ''}]` : it.ch.id.startsWith('g2c_') || /前任|老掌门/.test(`${it.ch.text}${it.ch.scene || ''}`) ? `(前任庶务:${it.ch.id})` : '')).filter(Boolean).join(' '));
           for (const it of s.desk) if (it.k === 'story') {
             const c = it.card;
             if (c.origin && c.origin.kind !== 'echo') T.origin++;
@@ -258,12 +260,18 @@ for (const [name, P] of Object.entries(players)) {
           if (s.season === 3) { const b = Math.min(40, Math.floor(s.turn / 5) * 5); (lAt[b] ||= []).push(s.v.l); for (const e of meta.book || []) if (absYear(s) - e.y > BOOK_LIFE) T.bookOld++; }
           const pb = s.v.p, lb = s.v.l;
           const ov = endSeason(s, CARDS, meta, HEIRS, rng);
+          if (process.env.TL && i < Number(process.env.TL) && g <= 2 && s.log?.warn && pb !== -1) console.log(`#WARN 代${g + 1} ${s.log.why?.p || ''} || ${s.log.warn}`);
           if (process.env.PTRACE && g === 0 && i < 2) console.log(`#P 年${s.turn} 季${s.season} 人${pb}→${s.v.p} 石${lb}→${s.v.l} 名${s.v.m} 心${s.v.d} ${JSON.stringify(s.log?.why || {})} ${(s.log?.notes || []).join('|').slice(0, 120)}`);
           if (s.season === 3) T.laterY = (T.laterY || 0) + (s.log?.later || []).length;
           if (ov) break;
           nextSeason(s, CARDS, meta, HEIRS, rng);
         } else if (s.phase === 'out') {
           // 出关撞上雷厚：常人看得见字，三成会压着修为再等一年（2026-12-17 加的退路）
+          // 全知会算：出关那年不是天净、寿数够等到下一回天净，就一年一年压着等（2026-12-18 补：原先全知不会用这个退路）
+          if (name === '全知' && canWaitSky(s) && s.out.sky !== 'jing') {
+            let k = 1; while (k <= SKY_CYCLE && skyIn(s, k) !== 'jing') k++;
+            if (REALMS[s.realm].life - s.age > k + 3) { T.wait = (T.wait || 0) + 1; waitSky(s, CARDS, meta, HEIRS, rng); continue; }
+          }
           if (name === '常人' && canWaitSky(s) && s.out.sky === 'hou' && REALMS[s.realm].life - s.age > 2 && rng() < 0.3) { T.wait = (T.wait || 0) + 1; waitSky(s, CARDS, meta, HEIRS, rng); continue; }
           T.later += (s.out.later || []).length;
           retreats++; retreatY += s.out.years;
@@ -307,6 +315,7 @@ for (const [name, P] of Object.entries(players)) {
       if (process.env.DUMPEND) (globalThis.ENDS ||= []).push({ g, p: s.v.p, l: s.v.l, m: s.v.m, d: s.v.d, realm: s.realm, over: s.over, turn: s.turn, age: s.age });
       close(s, meta, cands, rng);
       T.zhuanLen.push([...zhuanText(meta.zhuan[meta.zhuan.length - 1])].length);
+      if (process.env.TL && i < Number(process.env.TL) && g <= 1) { console.log('#CHRON ' + (meta.chron || []).filter((e) => e.g === s.gen).slice(0, 4).map((e) => e.t).join(' / ')); console.log('#ZHUAN ' + zhuanText(meta.zhuan[meta.zhuan.length - 1])); }
       { const rc = relicChoices(meta); if (rc.length) leaveRelic(meta, rc[Math.floor(rng() * rc.length)]); }
       if (meta.fallen && g === 0) (T.fall1 ||= []).push(s.turn);
       if (meta.fallen) { falls++; if (g < 2) fall2++; fallGen.push(g + 1); break; }
