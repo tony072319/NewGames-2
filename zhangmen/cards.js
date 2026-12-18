@@ -1,3 +1,6 @@
+import { HEIRS_G2 } from './dis/g2.js';
+import { HEIRS_G3 } from './dis/g3.js';
+import { HEIRS_G4 } from './dis/g4.js';
 // 卡牌：who 说话人，text 正文，left/right 两个批语。一张帖子就是一年。
 // fx 数值变化：l 灵石 r 人心 m 名望 x 修为。aff 对弟子的亲疏（shen 沈砚 heng 阿蘅 lu 陆青 man 小满）。
 // set/unset 记号，req 出现条件，once 只出一次（整个门派历史里只出一次），urgent 条件一满足就出。
@@ -532,12 +535,16 @@ export const CARDS = [
 // 可能接班的弟子。gift 资质（讲道时修为长得快慢），fx 是接任时的开局偏向，need 需要的记号，not 有这个记号就不能接班。
 export const HEIRS = {
   shen: { dao: 'ren', gift: 1, name: '沈砚', title: '大弟子', desc: '老成持重，弟子们服他；就是不会算账。', age: 34, realm: 0, x: 35, fx: { p: 4, l: -10, d: 6 } },
-  heng: { dao: 'ren', gift: 1, name: '阿蘅', title: '小师妹', desc: '心软爱笑，满山的人都疼她；江湖上没人听过她的名字。', age: 22, realm: 0, x: 15, fx: { p: 6, m: -8, d: 10 }, not: ['heng_wed'] },
+  heng: { dao: 'ren', gift: 1, name: '阿蘅', title: '小师妹', desc: '心软爱笑，满山的人都疼她；江湖上没人听过她的名字。', age: 22, realm: 0, x: 15, fx: { p: 6, m: -8, d: 10 }, not: ['heng_wed'], she: true },
   lu: { dao: 'ying', gift: 1.3, name: '陆青', title: '二弟子', desc: '剑快，脾气也快。名声在外，人缘一般。', age: 29, realm: 0, x: 45, fx: { m: 8, p: -4, d: -4 } },
   xie: { dao: 'ying', gift: 1.3, name: '谢孤', title: '魔修之徒', desc: '血衣客留下的孩子，刀比话快。弟子们怕他，也敬他。', age: 24, realm: 0, x: 50, fx: { m: -10, d: -10, l: 10 }, need: 'c_took_xie' },
-  song: { dao: 'jing', gift: 1, name: '松月', title: '青松观之女', desc: '青松观观主的独女，带着半个青松观投了青崖。外人服她，自家弟子未必。', age: 26, realm: 0, x: 40, fx: { m: 10, p: 8 }, need: 'c_songyue' },
+  song: { dao: 'jing', gift: 1, name: '松月', title: '青松观之女', desc: '青松观观主的独女，带着半个青松观投了青崖。外人服她，自家弟子未必。', age: 26, realm: 0, x: 40, fx: { m: 10, p: 8 }, need: 'c_songyue', she: true },
   man: { dao: 'yin', gift: 1.6, name: '小满', title: '天生灵根', desc: '年纪轻轻已经筑基，可师兄师姐们都不太服他。', age: 17, realm: 1, x: 5, fx: { p: -4, m: 5, d: -5 }, need: 'kept_genius' },
 };
+
+// 第二代以后进门的新弟子（2026-12-18）：第一代的弟子炼气寿数六十，熬不过一任掌门，后几代名册会空。
+// 每代头几年来几个拜师的，收下才进名册（need: c_dis_<id>）。写在 dis/g2.js、g3.js、g4.js。
+Object.assign(HEIRS, HEIRS_G2, HEIRS_G3, HEIRS_G4);
 
 // 没有合适的亲传弟子时，从外门弟子里挑
 export const OUTER = {

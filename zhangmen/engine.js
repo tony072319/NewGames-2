@@ -9,6 +9,9 @@
 import { CHORES, FOLK_M, FOLK_F } from './chores.js';
 import { ZHUAN } from './story/zhuan.js';
 import { XIANBI } from './story/xianbi.js';
+import { HEIRS_G2 } from './dis/g2.js';
+import { HEIRS_G3 } from './dis/g3.js';
+import { HEIRS_G4 } from './dis/g4.js';
 
 export const METERS = [
   { key: 'l', name: '灵石' },
@@ -23,7 +26,9 @@ export const REALMS = [
   { name: '元婴', life: 150, rate: 0.16 }, // 原0.195→0.15；2026-12-17 回到0.16（庶务防重复以后进项少了，元婴修满的回数少了，见实施记录五）
 ];
 // 宗门里有名有姓、可能接班的弟子。卡牌的 who 以这些名字开头时，该弟子当了掌门或已故就不再出现。
-export const NPC = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song' };
+// 第二代以后进门的新弟子（dis/g*.js，2026-12-18）也按名字认
+export const NPC = { 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song',
+  ...Object.fromEntries(Object.entries({ ...HEIRS_G2, ...HEIRS_G3, ...HEIRS_G4 }).map(([id, h]) => [h.name, id])) };
 const NPC_IDS = Object.values(NPC);
 // 传给下一代的记号：欠债、结仇、盟约、旧人旧事
 export const CARRY = ['loan', 'refused_ty', 'vassal', 'ty_war', 'ty_won', 'fox', 'zu_alive', 'search_zu', 'lied_xueyi', 'gave_xueyi', 'kept_genius', 'deeds', 'heng_wed', 'shen_gone'];
@@ -2407,7 +2412,7 @@ export function setGoals(s, goals) {
 export function candidates(s, meta, heirs, outer, rng = Math.random) {
   if (s.over === 'san') return Object.assign([], { out: [] });
   const ros = roster(s, meta, heirs);
-  const she = (id) => (['heng', 'song'].includes(id) ? '她' : '他');
+  const she = (id) => (heirs[id]?.she ? '她' : '他');
   const list = ros.filter((d) => d.tie > -3).map((d) => {
     const h = heirs[d.id];
     const drop = s.tieDrop?.[d.id];
@@ -2572,7 +2577,8 @@ export function close(s, meta, cands, rand = Math.random) {
   const life = (s.bio || []).slice().sort((a, b) => b.w - a.w).slice(0, 6).sort((a, b) => a.t - b.t || a.age - b.age);
   meta.history.push({ gen: s.gen, name: s.heir.name, years: s.turn, end: s.over, realm: s.realm, age: s.age, goals, dao: topDao(s), life });
   meta.gens = meta.history.length;
-  if (NPC_IDS.includes(s.heir.id)) meta.served.push(s.heir.id);
+  // 当过掌门的亲传弟子，往后不再进名册（新弟子 id 不在 NPC 表里时也算：除了开山的 you 和外门 o…）
+  if (NPC_IDS.includes(s.heir.id) || (s.heir.id !== 'you' && !String(s.heir.id).startsWith('o'))) meta.served.push(s.heir.id);
   meta.used = { ...s.used };
   meta.flags = Object.fromEntries(Object.keys(s.flags).filter((f) => CARRY.includes(f) || f.startsWith('c_')).map((f) => [f, true]));
   meta.lastEnd = s.over;

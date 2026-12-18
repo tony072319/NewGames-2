@@ -897,7 +897,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
         ];
         if (c.title !== '外门弟子') tags.push(`<span>和你：${tieWord(c.aff)}${c.drop ? `（${esc(c.drop)}）` : ''}</span>`);
         const fc = faceOf(c.name, c.age >= 55 ? 3 : null);
-        return `<button class="heir${fc ? ' has-face' : ''}" data-i="${i}">${fc ? `<img class="dface" src="${fc}" alt="" loading="lazy">` : ''}<span class="nm">${esc(c.name)}</span><span class="tt">${esc(c.title)}</span>${c.why ? `<span class="why">为什么是${['heng', 'song'].includes(c.id) ? '她' : '他'}：${esc(c.why)}</span>` : ''}<span class="ds">${esc(c.desc)}</span><span class="tg">${tags.join('')}</span></button>`;
+        return `<button class="heir${fc ? ' has-face' : ''}" data-i="${i}">${fc ? `<img class="dface" src="${fc}" alt="" loading="lazy">` : ''}<span class="nm">${esc(c.name)}</span><span class="tt">${esc(c.title)}</span>${c.why ? `<span class="why">为什么是${HEIRS[c.id]?.she ? '她' : '他'}：${esc(c.why)}</span>` : ''}<span class="ds">${esc(c.desc)}</span><span class="tg">${tags.join('')}</span></button>`;
       }).join('');
       const out = (p.out || []).length ? `<p class="yb-h">未入遗命</p>${p.out.map((o) => `<p class="out-row"><b>${esc(o.name)}</b>　${esc(o.why)}</p>`).join('')}` : '';
       html = `<img class="heirs-art" src="${art('legacy-2')}" alt=""><h3>遗命 · 传位于</h3><p class="note">名册上的弟子都在这里。点一个人，再确认一次。</p><div class="heirs">${list}</div>${out}`;
