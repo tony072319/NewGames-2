@@ -733,6 +733,26 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
 
   // 顶上的数字：点开看每年进出、眼下的好处坏处
   const UNIT = { l: '灵石', p: '人', m: '', d: '', x: '' };
+  // 弟子：今年到现在实际走了谁、来了谁、为什么（盲玩：“我什么都没干，人就一直掉”）。
+  // 引擎逐笔记在 run.log.pEv（{ label, n, by: 'you' | 'stew' }，批事带来的进出）和 run.log.pw（按原因，月例发不出等）；
+  // 学成下山、人心惶惶这些年底才结，结之前不列
+  const PW_NAME = { short: '发不出月例走了', rec: '山下来拜师', turn: '学成或年老下山', panic: '人少心慌走了', loose: '没人管走了', mis: '出岔子走了' };
+  function soFar() {
+    const L = run.log || {};
+    const cut = (t) => { const s = T(String(t || '')); return s.length > 12 ? s.slice(0, 11) + '…' : s; };
+    const rows = new Map();
+    for (const e of L.pEv || []) {
+      if (!e || !e.n) continue;
+      const name = `${e.by === 'stew' ? esc(stew()) + '批' : '你批'}「${esc(cut(e.label))}」`;
+      rows.set(name, (rows.get(name) || 0) + e.n);
+    }
+    for (const [k, n] of Object.entries(L.pw || {})) if (n && PW_NAME[k]) rows.set(PW_NAME[k], (rows.get(PW_NAME[k]) || 0) + n);
+    const list = [...rows].filter(([, n]) => n).sort((a, b) => a[1] - b[1]);
+    const body = list.length
+      ? list.map(([name, n]) => `<p class="srow"><span>${name}</span><b class="${n > 0 ? 'p' : 'n'}">${signed(n)} 人</b></p>`).join('')
+      : '<p class="srow"><span>今年还没有人因为批事进出</span><b>±0</b></p>';
+    return `<p class="yb-h">今年到现在</p><div class="srows">${body}</div><p class="note">学成下山、没人来拜师这些，年底一并结算。</p>`;
+  }
   function openStat(k) {
     const I = statInfo(run, meta, HEIRS)[k];
     const w = word(k, run.v[k]);
@@ -743,7 +763,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       : `<p class="srow"><span>${esc(I.none || '不会自己涨落')}</span><b>±0</b></p>`;
     const more = k === 'x' ? (founderLocked(run) ? (run.x >= 100 ? '修为到顶了，没有劫可渡。' : '') : run.x >= 100 ? '修为圆满，等你去闭关渡劫。' : I.years ? `照这样，约${cnQ(I.years)}年修满。` : '')
       : k === 'p' || k === 'l' ? '照现在的样子推一年。你批的帖子、偶尔的岔子不算在内。' : '';
-    $('st-body').innerHTML = `<p class="yb-h">每年进出</p><div class="srows">${flow}</div>${more ? `<p class="note">${more}</p>` : ''}
+    $('st-body').innerHTML = `${k === 'p' ? soFar() : ''}<p class="yb-h">${k === 'p' ? '照现在推一年' : '每年进出'}</p><div class="srows">${flow}</div>${more ? `<p class="note">${more}</p>` : ''}
       <p class="yb-h">现在的好处与坏处</p><ul class="sfx">${I.effects.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
       <p class="note"><b>怎么变：</b>${esc(I.how)}</p>`;
     $('stat').hidden = false;
