@@ -137,6 +137,18 @@ const players = {
     },
     chore: (s, ch) => (rng() < 0.6 ? choreBest(s, ch) : Math.floor(rng() * ch.opts.length)),
   },
+  // 只批要事（2026-12-17 盲玩新手的打法）：要事全亲自批、凭字面猜，庶务一件不碰
+  只批要事: {
+    mine: (s, it) => it.k === 'story',
+    pick: (s, meta) => players.常人.pick(s, meta),
+    chore: () => 0,
+  },
+  // 只批要事但听劝：执事提醒过（弟子在掉 / 没人管）以后，庶务每件有一半机会亲手批
+  只批要事听劝: {
+    mine: (s, it) => it.k === 'story' || ((s.warnP || s.neglectGrace) && rng() < 0.5),
+    pick: (s, meta) => players.常人.pick(s, meta),
+    chore: (s, ch) => players.常人.chore(s, ch),
+  },
   // 只修炼：什么都交执事，只批闭关
   只修炼: {
     mine: (s, it) => it.k === 'story' && it.card.id === 'ask',
@@ -244,7 +256,9 @@ for (const [name, P] of Object.entries(players)) {
           stewN += s.desk.filter((it) => !it.done).length;
           seasons++;
           if (s.season === 3) { const b = Math.min(40, Math.floor(s.turn / 5) * 5); (lAt[b] ||= []).push(s.v.l); for (const e of meta.book || []) if (absYear(s) - e.y > BOOK_LIFE) T.bookOld++; }
+          const pb = s.v.p, lb = s.v.l;
           const ov = endSeason(s, CARDS, meta, HEIRS, rng);
+          if (process.env.PTRACE && g === 0 && i < 2) console.log(`#P 年${s.turn} 季${s.season} 人${pb}→${s.v.p} 石${lb}→${s.v.l} 名${s.v.m} 心${s.v.d} ${JSON.stringify(s.log?.why || {})} ${(s.log?.notes || []).join('|').slice(0, 120)}`);
           if (s.season === 3) T.laterY = (T.laterY || 0) + (s.log?.later || []).length;
           if (ov) break;
           nextSeason(s, CARDS, meta, HEIRS, rng);
@@ -294,6 +308,7 @@ for (const [name, P] of Object.entries(players)) {
       close(s, meta, cands, rng);
       T.zhuanLen.push([...zhuanText(meta.zhuan[meta.zhuan.length - 1])].length);
       { const rc = relicChoices(meta); if (rc.length) leaveRelic(meta, rc[Math.floor(rng() * rc.length)]); }
+      if (meta.fallen && g === 0) (T.fall1 ||= []).push(s.turn);
       if (meta.fallen) { falls++; if (g < 2) fall2++; fallGen.push(g + 1); break; }
       if (g === LINE - 1) fallGen.push(LINE + 1);
       const wills = meta.pending.wills || [];
@@ -308,6 +323,7 @@ for (const [name, P] of Object.entries(players)) {
   const pct = (v) => ((v / n) * 100).toFixed(0) + '%';
   console.log(`\n【${name}】${n} 任掌门，平均在位 ${(total / n).toFixed(1)} 年，中位数 ${years[n >> 1]}，最长 ${years[n - 1]}`);
   console.log(`门派：${lines} 座青崖派里，${falls} 座在十代以内散了，其中两代内散 ${fall2} 座；首代飞升 ${upGen1}/${gen1}`);
+  { const f = (T.fall1 || []).sort((a, b) => a - b); console.log(`第一代就散：${f.length}/${gen1}（${(100 * f.length / Math.max(1, gen1)).toFixed(1)}%）${f.length ? `，散在第几年 中位${f[f.length >> 1]} 最早${f[0]}` : ''}`); }
   {
     const fg = fallGen.slice().sort((a, b) => a - b);
     const by = (k) => fallGen.filter((x) => x <= k).length;

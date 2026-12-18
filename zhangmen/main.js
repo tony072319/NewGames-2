@@ -592,9 +592,10 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const L = run.log;
     let tail = '', laterTop = '';
     if (winter && L) {
-      const lines = [`${L.why?.l || ''}${L.why?.p ? '，' + L.why.p : ''}。`, ...L.notes];
+      const lines = [`${L.why?.l || ''}${L.why?.p ? '，' + L.why.p : ''}。`, ...L.notes.filter((t) => t !== L.warn)];
       // 回响（几年前那件事冒出来）放在交代页最上面，一打开就看见
-      laterTop = (L.later || []).length ? `<div class="year-later"><p class="yb-h">几年后</p>${L.later.map((t) => `<div class="later">${rich(t, 'later')}</div>`).join('')}</div>` : '';
+      laterTop = (L.warn ? `<div class="year-later warn"><p class="yb-h">弟子在走</p><div class="later">${rich(L.warn, 'heart')}</div></div>` : '')
+        + ((L.later || []).length ? `<div class="year-later"><p class="yb-h">几年后</p>${L.later.map((t) => `<div class="later">${rich(t, 'later')}</div>`).join('')}</div>` : '');
       tail = `<div class="year-back"><p class="yb-h">在位第${cn(year(run) - 1)}年 · 年终</p>${lines.map((t) => `<p>${rich(t, 'heart')}</p>`).join('')}
         <p class="trio small">${deltaRow(L.before, L.after || run.seasonBefore)}</p></div>`;
     }

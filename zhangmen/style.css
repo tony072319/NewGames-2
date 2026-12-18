@@ -400,6 +400,8 @@ b.nm { font-weight: 700; }
 .year-later { margin: 4px 0 10px; padding: 8px 10px 4px; background: rgba(226, 189, 106, .14); border-radius: 3px; }
 .year-later .yb-h { margin: 0 0 2px; color: #8a5a12; }
 .year-later .later { margin: 4px 0 6px; }
+.year-later.warn { background: rgba(178, 58, 42, .12); border-left: 3px solid #b23a2a; }
+.year-later.warn .yb-h { color: #9a2f22; }
 /* 画面能往下滑时，底边淡出一截，不像被按钮压住；最后一条底下留出空 */
 #play.on-desk .view, #play .view:has(> .ledger) { padding-bottom: 28px; -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
 /* 交接清单：铺一层深底，小字另起一行 */

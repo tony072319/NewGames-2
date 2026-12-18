@@ -157,7 +157,7 @@ export const WORLD_FIRST = [5, 8]; // 第一件江湖大事在第几年（这一
 export const DAO_NAME = { ren: '仁厚', ying: '强硬', jing: '精明', yin: '避世' };
 // 渡劫：三道劫各看一样准备。道心够了心魔那关稳，有丹天雷那关稳，有人护法外魔那关稳。
 export const TRIAL_BASE = 0.82; // 稳路每关的底数
-export const ASCEND_HARD = 0.23; // 飞升劫（元婴渡的那一回）每关再难这么多（作者 2026-12-16：飞升要难）。2026-12-17：0.16→0.15→0.25（元婴修得快了一点，飞升劫跟着难一点，见实施记录五）
+export const ASCEND_HARD = 0.21; // 飞升劫（元婴渡的那一回）每关再难这么多（作者 2026-12-16：飞升要难）。2026-12-17：0.16→0.15→0.25（元婴修得快了一点，飞升劫跟着难一点，见实施记录五）
 export const TRIAL_HARD = 0.06; // 境界越高，劫越难（原0.13；难处改到“修得慢、寿数紧”上）
 export const PREP_BONUS = 0.12;
 export const HEART_OK = 50;
@@ -628,6 +628,10 @@ export const DRY_W = 3;
 export const DRY_MORE = 5; // 满这么多年没大事，这一季多一张要事
 export const DRY_WORLD = 7; // 满这么多年仍没大事，江湖大事提前到今年
 // 大事：伏笔回响、江湖大事、急事、开局、接着记号或选过哪句来的后续、境界卡、后事线
+export const SEEN_W = 0.6; // 这一代出过的普通要事，再出的权重（0.3 时全知飞升掉到约 11%，2026-12-18 调到 0.6）
+export const WHO_COOL = 2; // 同一个人两年内又来
+export const WHO_W = 0.5; // 原 0.25，同上
+const whoKey = (c) => npcOf(c) || (c.who || '').split(' · ')[0] || null;
 export const isBig = (c) => !!c && !c.act && (!!c.echo || c.world !== undefined || !!c.urgent || !!c.first || !!c.req?.has || !!c.req?.chose || !!c.req?.realm || c.req?.life != null);
 const coolOf = (c) => (c.cool != null ? c.cool : COOL);
 // 冷却：没写 once 的普通要事，出过以后 cool 年内不再出（日常帖、劫卡、江湖大事不管）
@@ -678,6 +682,12 @@ export function draw(s, cards, rng = Math.random, meta = {}, exclude = null, opt
     let w = w0(c);
     if (!c.again && oldOf(s, meta, c)) w *= oldNear ? OLD_W * OLD_NEAR : OLD_W; // 写了 again 的卡本来就该每代出
     if (dry && (isBig(c) || !(meta?.picks || {})[c.id])) w *= DRY_W;
+    // 2026-12-17 盲玩说同一人、同一张隔几年又出：这一代出过的普通卡、两年内刚露过面的人，再出的机会压低（只压权重，不会抽空牌堆）
+    if (!isBig(c)) {
+      if (s.usedReign?.[c.id]) w *= SEEN_W;
+      const k = whoKey(c);
+      if (k && s.lastWho?.[k] != null && absYear(s) - s.lastWho[k] < WHO_COOL) w *= WHO_W;
+    }
     return w;
   });
   if (got && !got.again && oldOf(s, meta, got)) s.lastOld = qNow;
@@ -784,6 +794,7 @@ function markUsed(s, c) {
   s.used[c.id] = true;
   (s.lastAt ||= {})[c.id] = absYear(s);
   (s.usedReign ||= {})[c.id] = true;
+  { const k = whoKey(c); if (k && !c.act) (s.lastWho ||= {})[k] = absYear(s); }
   s.recent = [c.id, ...s.recent].slice(0, RECENT);
 }
 const R = (rng, list) => list[Math.floor(rng() * list.length)];
@@ -968,13 +979,28 @@ const BUILD_AFTER = {
   gate: ['山门前立起石门，添了门房。外人上山，总算有人先拦一拦。', '百级石阶修到山腰，牌楼上刻着青崖二字，远远就看得见。', '护山大阵布成那天，山门外起了一层薄雾，生人走进来就转回原处。'],
   field: ['荒坡开出五亩梯田，头一季的灵稻长得稀，可总归是自家的。', '石渠引来了山泉，又开了五亩，秋收时伙房的米缸第一回装满。', '田边埋下聚灵石，一年三熟，钱伯算账时手都在抖。'],
 };
+// 开年议事的头一段：去年怎么样、今年最要紧的是什么（2026-12-17：原来每年一字不差）
+function nyLine(s, meta) {
+  const y = s.yearSum || {};
+  const v = s.v;
+  const last = y.dp < 0 ? `去年门里少了${cnNum(-y.dp)}人，眼下${cnNum(v.p)}人。` : y.dp > 0 ? `去年门里多了${cnNum(y.dp)}人，眼下${cnNum(v.p)}人。` : `去年门里人数没动，还是${cnNum(v.p)}人。`;
+  const need = v.p < PANIC_BELOW ? `今年头一件是留人：人心惶惶，再走下去山就空了。`
+    : y.dp < 0 && (y.neglect || (s.pFall || 0) >= 2) ? `人一年比一年少，他说今年最要紧的是门里的杂事您多过问几件${v.m < RECRUIT ? '，再把名声养一养，山下才有人来拜师' : ''}。`
+    : v.l < 15 ? `库里只剩${v.l * 10}灵石，他说今年先顾着饭碗。`
+    : v.d < 30 ? `他看了你一眼，说门里人都瞧着掌门的脸色，今年您先把心定下来。`
+    : s.x >= 100 && !founderLocked(s) ? `您的修为已经满了，他问今年闭不闭关。`
+    : v.m < RECRUIT ? `名声只有${v.m}，山下拜师的少了，他说今年得出去露露脸。`
+    : `门里还算安稳，他说今年可以动一动土。`;
+  return last + need;
+}
 const BUILD_COST = [20, 50, 120]; // 两百、五百、一千二灵石
 // 境界越高，屋子能修得越高：炼气只能修一层，筑基两层，金丹以上三层
 export const bldCap = (s) => Math.min(3, (s.realm || 0) + 1);
 function newYearCard(s, cards, meta, rng) {
   const ups = Object.keys(BLD).filter((k) => bldLv(meta, k) < bldCap(s) && BUILD_COST[bldLv(meta, k)] <= s.v.l - 6);
   const pool = cards.filter((c) => c.newyear && !c.part && eligible(c, s, meta) && !s.recent.includes(c.id));
-  const useBuild = ups.length && (!pool.length || rng() < 0.45);
+  const useBuild = ups.length && (!pool.length || rng() < (s.nyBuildAt === absYear(s) - 1 ? 0.15 : 0.45));
+  if (useBuild) s.nyBuildAt = absYear(s);
   if (!useBuild) return pool.length ? pick(pool, rng) : null;
   const pickK = ups.slice().sort(() => rng() - 0.5).slice(0, 3);
   const opt = (k, i) => {
@@ -986,7 +1012,7 @@ function newYearCard(s, cards, meta, rng) {
   const lines = pickK.map((k) => `${BLD[k].name}${bldLv(meta, k) ? '眼下是' + ['', '一', '二', '三'][bldLv(meta, k)] + '层' : '还没修'}`).join('，');
   return {
     id: 'ny_build', who: '执事 · 开年议事', newyear: true, hook: '今年动不动土', brief: '开年议修屋子',
-    text: `正月初五，执事把今年的账摊在你案上：${lines}。库里的钱只够动一处，动了哪处，这一年门里就围着哪处转。也可以一处都不动，钱留着过日子。`,
+    text: `正月初五，${stewName(s)}把今年的账摊在你案上。${nyLine(s, meta)}说到屋子：${lines}。库里的钱只够动一处，动了哪处，这一年门里就围着哪处转。也可以一处都不动，钱留着过日子。`,
     heart: '执事心里早有主意，只是这种事，他得听掌门一句话。',
     left: os[0], right: os[1] || { label: '今年不动土', kind: 'money', dao: 'jing', fx: { l: 2 }, after: '钱留在库里。弟子们有些失望，可这一年的饭碗是满的。' },
     more: [...os.slice(2), ...(os[1] ? [{ label: '今年不动土', kind: 'money', dao: 'jing', fx: { l: 2 }, after: '钱留在库里。弟子们有些失望，可这一年的饭碗是满的。' }] : [])],
@@ -1965,6 +1991,35 @@ const RELIC_FX = {
 };
 
 // ---------- 年末 ----------
+export const stewName = (s) => s.steward?.name || '钱伯';
+// 弟子连着两年在掉、一年掉了四个以上、快到人心惶惶线、已经人心惶惶：执事提醒（同一代隔三年以上才再说，快到线、已过线各说一回）
+export const WARN_GAP = 3;
+function peopleWarn(s, log, why, neglect) {
+  const p0 = log.before?.p ?? s.v.p, dp = s.v.p - p0;
+  s.pFall = dp < 0 ? (s.pFall || 0) + 1 : 0;
+  s.yearSum = { dp, p: s.v.p, why: why.p || '', neglect };
+  if (s.v.p <= 0 || dp >= 0) return;
+  const near = s.v.p >= PANIC_BELOW && s.v.p < PANIC_BELOW + 8 && !s.warnNear;
+  const inPanic = s.v.p < PANIC_BELOW && !s.warnPanic;
+  const due = (s.pFall >= 2 || dp <= -4) && absYear(s) - (s.warnAt ?? -99) >= WARN_GAP;
+  if (!near && !inPanic && !due) return;
+  if (near) s.warnNear = true;
+  if (inPanic) s.warnPanic = s.warnNear = true;
+  s.warnAt = absYear(s);
+  const left = Math.max(1, Math.ceil(s.v.p / -dp));
+  const tips = [];
+  if (neglect || (s.yearChores || 0) < CHORE_MIN) tips.push(`案头的庶务，一年至少亲手批${cnNum(CHORE_MIN)}件，底下人才觉得有人管`);
+  if (s.v.m < RECRUIT) tips.push(`名声不到${RECRUIT}，山下没人来拜师，挑些长名声的批语`);
+  if (s.v.d < 30) tips.push('您道心不稳，门里人心跟着散');
+  if (s.v.l < 10) tips.push('库里快见底，月例一断，人走得更快');
+  if (!tips.length) tips.push('批事时多挑留人、收人的那句');
+  const head = inPanic ? `门里只剩${cnNum(s.v.p)}人，已经人心惶惶：没人来拜师，一年要走四分之一。再不收人，这一代就守不住了。`
+    : near ? `门里只剩${cnNum(s.v.p)}人了。再少过${cnNum(PANIC_BELOW)}人就人心惶惶，那时一年走四分之一，拉不回来。`
+    : `这一年门里少了${cnNum(-dp)}人${why.p ? `（${why.p}）` : ''}。照这个走法，再过${cnNum(left)}年左右门里就空了。`;
+  log.warn = `${stewName(s)}年底来交账，脸色不好：“${head}”他想了想又说：“${tips.join('；')}。”`;
+  log.notes.push(log.warn);
+  s.warnP = true;
+}
 export const MISHAPS = [
   { text: '有几个弟子觉得山上没奔头，收拾包袱下山了。', fx: { p: -3 } },
   { text: '库房的锁被撬了，丢了一匣灵石，没查出是谁。', fx: { l: -10 } },
@@ -2000,12 +2055,19 @@ export function endYear(s, meta, heirs, rng = Math.random) {
     }
   }
   // 门里的杂事一年到头一件不沾（闭关的年份不算）：底下人觉得掌门不管门里，走掉一批
-  if (!s.retreating && !s.trialYear && !freeYear(s) && (s.yearChores || 0) < CHORE_MIN) {
+  // 2026-12-17 盲玩新手无声散门：每代头一回没人管，执事先替你压着，只嘀咕一句，不走人（第二回起照扣）
+  const neglect = !s.retreating && !s.trialYear && !freeYear(s) && (s.yearChores || 0) < CHORE_MIN;
+  if (neglect && !s.neglectGrace) {
+    s.neglectGrace = true;
+    log.notes.push(`${stewName(s)}跟你说：“这一年门里的杂事，您亲手批的不到${cnNum(CHORE_MIN)}件。底下人已经在嘀咕掌门不管门里了，今年我替您压住了，明年就压不住了。”`);
+  } else if (neglect) {
     const n = Math.max(1, Math.round(s.v.p * NEGLECT));
     apply(s, { p: -n });
     why.p = (why.p ? why.p + '，' : '') + `门里杂事你没过问几件，走了${n}人`;
     log.notes.push(`门里的杂事你一年没过问几件，底下人说掌门眼里只有自己的修为，${cnNum(n)}个弟子下了山。`);
   }
+  // 弟子在掉：执事年底提醒一句，说清为什么掉、去哪里管（2026-12-17 盲玩新手无声散门）
+  peopleWarn(s, log, why, neglect);
   // 家大业大：库里存过七百，多出的部分每年要花掉一成五（打点、人情、被人惦记）
   if (s.v.l > HOARD) { const lose = hoardLoss(s.v.l); apply(s, { l: -lose }); why.l += `，家大业大花销${lose * 10}`; }
   // 好心的后账到期
