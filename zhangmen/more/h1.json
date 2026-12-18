@@ -372,7 +372,11 @@
       "heir": [
         "xie"
       ],
-      "gens": 1
+      "gens": 1,
+      "year": [
+        1,
+        1
+      ]
     },
     "perReign": true,
     "hook": "掌、掌门……我不是故意的",

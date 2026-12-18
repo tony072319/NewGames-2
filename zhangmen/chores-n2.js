@@ -73,7 +73,7 @@ export const N2_CHORES = [
       { label: '你去坐一会儿', fx: { d: 1, x: -1 }, aff: 1, tx: 2, dao: 'yin', res: '你在{dis}屋里坐了半宿，没说几句话，吃了两根腌萝卜。第二天{dis}照常上了早课。' },
       { label: '误了早课，按规矩记过', fx: { d: -1 }, aff: -1, dao: 'jing', res: '过记上了。{dis}第四天出了屋，眼睛肿着，早课一次也没再落下，话却少了许多。' },
     ] },
-  { id: 'n2_dis_tofu', cat: 'people', who: '伙房', dis: true, text: '{dis}每回下山买豆腐，都要多去半个时辰',
+  { id: 'n2_dis_tofu', cat: 'people', who: '伙房', dis: true, disSex: 'm', text: '{dis}每回下山买豆腐，都要多去半个时辰',
     scene: '刘婶来说闲话：{dis}每回下山买豆腐，都得多去半个时辰，回来豆腐都凉了，篮子里还多一块桂花糕。豆腐坊{name}家有个闺女。',
     heart: '{dis}跟那姑娘统共没说过十句话，每回只是多站一会儿。',
     opts: [

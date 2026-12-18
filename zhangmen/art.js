@@ -27,12 +27,13 @@ const KEYS = [
   [/秘境|洞府|残碑|古阵/, ['secret-34', 'realm-1', 'secret-35']],
   [/梦|幻|心境/, ['dream-43', 'dream-47', 'dream-48']],
   [/大雪|下雪|落雪|雪夜|积雪|冻住|结冰|冰封|寒冬|入冬|冬天/, ['wild-17', 'season-4', 'seasons-4']],
-  [/坟|冢|祭|清明|中元|灵位|头七|上香/, ['hall-11', 'legacy-1', 'hall-4']],
+  [/坟|冢|祭|清明|中元|灵位|牌位|头七|上香/, ['hall-11', 'legacy-1', 'hall-4']],
   [/祖师/, ['legacy-4', 'hall-4']],
   [/炼丹|丹炉|丹房|丹药|丹方|药材|炉/, ['hall-3', 'story-6', 'build-2']],
   [/说书/, ['town-4', 'storyteller']],
   [/藏经|经书|抄书|书册|书房|(?<![说战])书(?![信吏生])/, ['hall-2', 'build-5']],
   [/讲道|早课|晚课|功课|学堂|塾/, ['hall-09', 'story-5', 'hall-1']],
+  [/道侣|结侣|成亲|出嫁|嫁娶/, ['fate-25', 'home-03']],
   [/演武|剑|刀|切磋|练功/, ['hall-08', 'lu_sword']],
   [/长老|议事|联名/, ['hall-10', 'council']],
   [/钟|鼓/, ['hall-07']],
@@ -79,7 +80,7 @@ const GENERIC = ['hall-1', 'hall-07', 'hall-09', 'home-03', 'wild-13', 'hall-10'
 const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 // 画里带季节的，只在那个季节用（0 春 1 夏 2 秋 3 冬）。帖子字里点明了季节的，按字里的季节算。
 export const SEASONAL = {
-  'world-2': [3], 'world-4': [3], 'wild-17': [3], 'road-23': [3], 'end-2': [3], lamp3: [3], shen_return: [3], shen_travel: [3], 'season-4': [3], 'seasons-4': [3], 'world-5': [3],
+  'world-2': [3], 'world-4': [3], 'wild-17': [3], 'road-23': [3], 'end-2': [3], lamp3: [3], shen_return: [3], shen_travel: [3], 'season-4': [3], 'seasons-4': [3], 'world-5': [3], 'home-01': [3], ty_war: [3], 'secret-33': [2],
   'season-1': [0], 'seasons-1': [0], 'wild-14': [0], peach: [0], 'fate-25': [0],
   'season-2': [1], 'seasons-2': [1], 'wild-15': [1],
   'season-3': [2], 'seasons-3': [2], 'wild-16': [2], 'wild-18': [2], harvest: [2], 'town-1': [2], 'town-4': [2],
@@ -91,9 +92,12 @@ export const textSeason = (t) => { for (const [n, re] of SEASON_WORDS) if (re.te
 let SEASON = 0;
 let ES = 0; // 这张帖子实际按哪一季配画
 export const setArtSeason = (n) => { SEASON = n || 0; ES = SEASON; };
-const okIn = (k) => !SEASONAL[k] || SEASONAL[k].includes(ES);
+// 男性人物的画：帖子写的是女子时不配
+const MALE_ART = new Set(['lu_sword', 'storyteller', 'man_ask', 'monk']);
+let FEM = false;
+const okIn = (k) => (!SEASONAL[k] || SEASONAL[k].includes(ES)) && !(FEM && MALE_ART.has(k));
 const pick = (arr, id) => { const a = arr.filter(okIn); return a.length ? a[hash(id) % a.length] : null; };
-const byWords = (t, id) => { for (const [re, ks] of KEYS) if (re.test(t)) { const k = pick(ks, id); if (k) return k; } return null; };
+const byWords = (t, id) => { FEM = /女|她|妇|婆|娘|姑/.test(t); try { for (const [re, ks] of KEYS) if (re.test(t)) { const k = pick(ks, id); if (k) return k; } return null; } finally { FEM = false; } };
 // 说话人的名字不参与配画
 const bare = (who) => { let w = String(who || ''); for (const n of Object.keys(FACE)) w = w.split(n).join(''); return w; };
 const textOf = (who, text) => `${bare(who)} ${text}`;

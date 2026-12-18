@@ -26,7 +26,7 @@ export const CARDS = [
     right: { label: '仇也要记', fx: { m: 5, r: -4 } },
   },
   {
-    id: 'grave', req: { gens: 1 }, who: '守墓弟子',
+    id: 'grave', req: { gens: 1, prev: ['old', 'l-100', 'm-100'] }, who: '守墓弟子',
     text: '前任掌门的坟头长了草。弟子们来问，清明要不要大祭。',
     left: { label: '大祭', fx: { l: -8, r: 8 } },
     right: { label: '简办', fx: { l: 3, r: -6 } },
@@ -230,8 +230,8 @@ export const CARDS = [
   },
   {
     id: 'man_ask', who: '小满', req: { has: ['kept_genius'], year: 4 },
-    text: '“掌门，他们都说我是天衍宗不要的孩子，是您捡了便宜。”小满眼圈红红的，“是真的吗？”',
-    left: { label: '是我不肯卖你', fx: { r: -3 }, aff: { man: 2 } },
+    text: '“掌门，他们都说我是天衍宗不要的孩子，是青崖捡了便宜。”小满眼圈红红的，“是真的吗？”',
+    left: { label: '青崖不卖你，不为价钱', fx: { r: -3 }, aff: { man: 2 } },
     right: { label: '别管别人说什么', fx: { x: 3 }, aff: { man: -1 } },
   },
   {
@@ -347,7 +347,7 @@ export const CARDS = [
     right: { label: '撕了盟约', fx: { m: 6, r: 6 }, unset: 'vassal', set: 'refused_ty' },
   },
   {
-    id: 'ty_peace', who: '天衍宗 · 新宗主', req: { has: ['ty_won'], gens: 1 }, once: true,
+    id: 'ty_peace', who: '天衍宗 · 新宗主', req: { has: ['ty_won'], gens: 1, prev: ['old', 'jie', 'l-100', 'm-100'] }, once: true,
     text: '天衍宗换了宗主，是个年轻人。他亲自上山，在你前任的灵位前上了三炷香：“上一辈的账，到我们这辈，算了吧？”',
     left: { label: '算了', fx: { m: 8, r: -4 }, unset: ['ty_won', 'ty_war', 'refused_ty'] },
     right: { label: '血债不能算', fx: { r: 8, m: -6 } },
@@ -431,7 +431,7 @@ export const CARDS = [
     right: { label: '给三坛', fx: { l: -6, r: 6, m: 4 } },
   },
   {
-    id: 'fox_gen', who: '狐女', req: { has: ['fox'], gens: 1 }, once: true,
+    id: 'fox_gen', who: '狐女', req: { has: ['fox'], gens: 1, prev: ['old', 'l-100', 'm-100'] }, once: true,
     text: '狐女坐在前任掌门的坟头上喝酒，看见你来，也不起身：“他走的时候，还欠我两坛。你认不认？”',
     left: { label: '认，再加两坛', fx: { l: -6, r: 8 } },
     right: { label: '人走账清', fx: { r: -4, m: 4 }, unset: 'fox' },
@@ -605,3 +605,4 @@ export const ENDINGS = {
     text: '最后一道劫云散开时，天上落下来一道光，正好照在你身上。你低头看了一眼青崖派——灵田、灶房、祖师堂、站在院子里仰头看你的弟子们。然后你就走了。青崖派出了一位真仙，这件事，山下的人说了五百年。',
   },
 };
+

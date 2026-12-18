@@ -394,3 +394,40 @@ button.val:first-child { border-left: 0; }
 #st-h .mi.lg, .yb-h .mi.lg, .yb-h .mi { background: #efe6cf; border-radius: 4px; padding: 1px; }
 .relic .nm { display: flex; align-items: center; }
 .relic .nm .mi.lg { flex: none; }
+
+/* ---- r3 美术修（2026-12-18） ---- */
+/* 要事帖：原来的毛笔边框图被拉伸后，黑线正好划过标题。改成纯纸底加细边，字上不再有线。 */
+.tie.big { background: #f4ebd6; border: 1px solid #b9a47d; border-radius: 3px; }
+.tie.big .cause { background: #ecdcc8; }
+/* 小图标：描边是深色，放在深底上看不见，统一垫一个浅色圆 */
+.mi { background: #efe6cf; border-radius: 50%; padding: 1px; box-sizing: content-box; }
+.mi.lg, .will-line .mi, #st-h .mi.lg, .yb-h .mi.lg, .yb-h .mi { border-radius: 4px; }
+/* 境界说明标题：不折行，图标和字不拆开 */
+#st-h { white-space: nowrap; font-size: 18px; letter-spacing: .05em; }
+.sheet-box > .headline:has(#st-h) { padding-left: 40px; padding-right: 40px; }
+.sheet-box > .headline #st-h.h { letter-spacing: .05em; }
+/* 案头第二行入口：窄屏挤成一行，不折 */
+.more { gap: 2px 8px; }
+.more .link, .more > span { white-space: nowrap; }
+.more .link { margin-left: 0; }
+@media (max-width: 440px) { .more { font-size: 11.5px; gap: 2px 6px; } .more .link { font-size: 11.5px; } .more .mi { width: 16px; height: 16px; margin-right: 2px; } }
+/* 案头纸叠有 12px 的错层影，下面的说明要让开 */
+.on-desk .view > .note { margin-top: 24px; }
+/* 险、绝路：做成醒目的小印 */
+.opt .risk { display: inline-block; font: 700 14px/1.5 var(--f-title); color: #fff3d6; background: #b4561c; padding: 0 7px; border-radius: 3px; margin-left: 6px; letter-spacing: .08em; vertical-align: 1px; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+.opt.on .risk { color: #b4561c; background: #fff3d6; }
+.tie.big.k-ny { background: #f6e6d0; border-color: #b9876d; }
+.tie.big.k-world { background: #e8ebe6; border-color: #8f9aa6; }
+/* r3 界面组新加的几处（2026-12-18） */
+.opt .fx.onote { font-size: 12px; opacity: .78; font-style: normal; }
+.done-h { margin: 8px 0 2px; font-size: 12px; color: #8a7a66; text-align: left; letter-spacing: .05em; }
+.tie.done { position: relative; }
+.tie.done .mark { opacity: .85; }
+.heir .hfx, .heir .htie { display: block; font-size: 13px; line-height: 1.5; }
+.heir .hfx-h { color: var(--ink-soft); }
+details.bag-more { margin-top: 4px; }
+details.bag-more summary { font-size: 12px; color: var(--ink-soft); cursor: pointer; }
+.opt .risk.risk-safe { background: #5f7f5a; }
+.opt.on .risk.risk-safe { color: #5f7f5a; background: #eef3e6; }
+.opt .risk.risk-end { background: #7d1f17; }
+.opt.on .risk.risk-end { color: #7d1f17; background: #fff3d6; }

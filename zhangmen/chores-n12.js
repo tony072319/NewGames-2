@@ -17,7 +17,7 @@ export const N12_CHORES = [
       { label: '抽他一半润笔', fx: { l: 2, m: -1 }, dao: 'jing', res: '孟三斤每月交上一半润笔，一年二十块灵石，摊子越摆越大。到了秋天，有人拿着他写的契上山来闹，说地少了半亩。' },
       { label: '摘掉门派的名', fx: { m: -1, d: 1 }, dao: 'yin', res: '孟三斤把“青崖派”三个字涂了，摊子照摆。来写契的少了一半，他回山时嘟囔说名头比字值钱。' },
     ] },
-  { id: 'n12_fj_soninlaw', cat: 'outside', who: '山门', feng: 'jing', dis: true, text: '油坊员外想招{dis}当上门女婿',
+  { id: 'n12_fj_soninlaw', cat: 'outside', who: '山门', feng: 'jing', dis: true, disSex: 'm', text: '油坊员外想招{dis}当上门女婿',
     scene: '镇上开油坊的员外坐着轿子上山，说青崖的人会过日子，一文钱掰两瓣花。他家独女要招个女婿，不要聘礼，只要管得住家里的账，他看中了{dis}，想当面谈谈。',
     heart: '员外的独女心里早有了人，是油坊里一个伙计，员外不知道。',
     opts: [
