@@ -1,6 +1,6 @@
 // 自动玩很多代掌门：平均在位几年、修到什么境界、怎么死的、哪些卡没出现过。
 // 用法：node zhangmen/simulate.mjs 2000
-import { chainNext, zhuanText, handover, roster, isBig, absYear, BOOK_LIFE, COOL, newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, optKeys, optOf, buyPill, KIND_BASE, KIND_PCT, skyAt, skyOf, SKY_CYCLE, retreatBonus, canWaitSky, waitSky } from './engine.js';
+import { chainNext, zhuanText, handover, roster, isBig, absYear, BOOK_LIFE, COOL, newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, leaveNothing, optKeys, optOf, buyPill, KIND_BASE, KIND_PCT, skyAt, skyOf, SKY_CYCLE, retreatBonus, canWaitSky, waitSky } from './engine.js';
 import { CARDS as RAW, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 import { writeFileSync } from 'node:fs';
@@ -302,7 +302,7 @@ for (const [name, P] of Object.entries(players)) {
       T.years += s.turn;
       if (g === 0) { if (firstBig != null) T.firstBig.push(firstBig); T.worldFirst.push(worldY ?? 999); }
       if (g === 1) { T.gen2++; if (worldY != null) T.gen2world++; }
-      for (const gl of s.goals || []) if (gl.will) { T.willN++; if (gl.done) T.willDone++; if (gl.failed) T.willFail++; }
+      for (const gl of s.goals || []) if (gl.will) { T.willN++; if (gl.done) T.willDone++; if (gl.failed) T.willFail++; const W = ((T.willBy ||= {})[gl.id] ||= [0, 0, 0]); W[0]++; if (gl.done) W[1]++; if (gl.failed) W[2]++; }
       const ros = s.over === 'san' ? [] : roster(s, meta, HEIRS);
       const cands = candidates(s, meta, HEIRS, OUTER, rng);
       // 名册上的关系 = 继位页的关系
@@ -316,12 +316,26 @@ for (const [name, P] of Object.entries(players)) {
       close(s, meta, cands, rng);
       T.zhuanLen.push([...zhuanText(meta.zhuan[meta.zhuan.length - 1])].length);
       if (process.env.TL && i < Number(process.env.TL) && g <= 1) { console.log('#CHRON ' + (meta.chron || []).filter((e) => e.g === s.gen).slice(0, 4).map((e) => e.t).join(' / ')); console.log('#ZHUAN ' + zhuanText(meta.zhuan[meta.zhuan.length - 1])); }
-      { const rc = relicChoices(meta); if (rc.length) leaveRelic(meta, rc[Math.floor(rng() * rc.length)]); }
+      // 传家之物（2026-12-18 加代价、“什么也不留”能追回人）：乱点四选一；常人随机，走人多时一半不留；全知按局面
+      { const rc = meta.fallen ? [] : relicChoices(meta);
+        if (rc.length) {
+          const lost = meta.lost || 0, sp = meta.sect?.p || 0, rich = (meta.sect?.l || 0) >= Math.max(1, sp) * 2;
+          let pick;
+          if (name === '乱点') pick = [...rc, 'none'][Math.floor(rng() * (rc.length + 1))];
+          else if (name === '全知') pick = lost >= 12 || sp < 15 ? 'none' : rc.includes('shouzha') ? 'shouzha' : rc.includes('mengui') && rich ? 'mengui' : rc.includes('jian') ? 'jian' : 'none';
+          else pick = lost >= 8 && rng() < 0.5 ? 'none' : rc[Math.floor(rng() * rc.length)];
+          const RS = (T.relic ||= { n: 0, back: 0 });
+          RS.n++; RS[pick] = (RS[pick] || 0) + 1;
+          if (pick === 'none') RS.back += leaveNothing(meta); else leaveRelic(meta, pick);
+        } }
       if (meta.fallen && g === 0) (T.fall1 ||= []).push(s.turn);
       if (meta.fallen) { falls++; if (g < 2) fall2++; fallGen.push(g + 1); break; }
       if (g === LINE - 1) fallGen.push(LINE + 1);
       const wills = meta.pending.wills || [];
-      const heir = handover(meta, 0, wills.length && !process.env.NOWILL ? wills[Math.floor(rng() * wills.length)].id : null);
+      // 全知挑最守得住的遗命（交接页写明了得失）；常人、乱点随手挑
+      const WPREF = ['w_p', 'w_loan', 'w_l', 'w_book', 'w_m', 'w_pupil'];
+      const wPick = name === '全知' ? [...wills].sort((a, b) => WPREF.indexOf(a.id) - WPREF.indexOf(b.id))[0] : wills[Math.floor(rng() * wills.length)];
+      const heir = handover(meta, 0, wills.length && !process.env.NOWILL ? wPick.id : null);
       s = newReign(heir, meta, rng);
     }
     if (lineUpFlag) lineUp++;
@@ -357,6 +371,8 @@ for (const [name, P] of Object.entries(players)) {
     console.log(`传位：候选不到 2 人 ${T.candLow}/${T.candN}；内门没进名单又没写原因 ${T.outMiss}；名册和继位页关系对不上 ${T.tieBad}；遗命 ${T.willN} 条，做到 ${T.willDone}、没守住 ${T.willFail}`);
     console.log(`节奏（第一代）：第一件大事中位第 ${med(T.firstBig)} 年；第一件江湖大事中位第 ${med(T.worldFirst)} 年，10 年前遇上 ${pc(T.worldFirst.filter((y) => y <= 10).length, T.worldFirst.length)}；大事间隔 >6 年 ${pc(T.gaps, T.gapN)}；第二代遇上江湖大事 ${pc(T.gen2world, T.gen2)}${T.sense10.length ? `；第 10 年神识中位 ${med(T.sense10)}` : ''}；第 2 年开春修为中位 ${med(T.x1).toFixed ? med(T.x1).toFixed(1) : med(T.x1)}`);
   }
+  if (T.relic) { const R = T.relic, pc = (k) => `${(((R[k] || 0) / R.n) * 100).toFixed(0)}%`; console.log(`传家之物 ${R.n} 回：佩剑 ${pc('jian')}  手札 ${pc('shouzha')}  门规 ${pc('mengui')}  不留 ${pc('none')}，不留每回追回 ${((R.back) / Math.max(1, R.none || 0)).toFixed(1)} 人`); }
+  if (T.willBy) console.log('遗命 条/做到/没守住：', Object.entries(T.willBy).map(([k, v]) => `${k} ${v.join('/')}`).join('  '));
   if (T.rr) console.log('各境界渡劫 次/过/死：', T.rr.map((r) => r.join('/')).join('  '));
   if (T.tr) { const m = (i) => { const b = T.tr.map((r) => r[i]).sort((x, y) => x - y); return `${b[b.length >> 2]}/${b[b.length >> 1]}/${b[(b.length * 3) >> 2]}`; }; const avg = (i) => (T.tr.reduce((a, r) => a + r[i], 0) / T.tr.length).toFixed(2); console.log(`渡劫时 道心 ${m(0)} 弟子 ${m(1)} 心备 ${avg(2)} 护法 ${avg(3)} 境界 ${avg(4)} 年龄 ${m(5)} 最亲弟子 ${m(6)} 名册人数 ${m(7)}`); }
   for (const [k, v] of Object.entries(seen)) SEEN_ALL[k] = (SEEN_ALL[k] || 0) + v;

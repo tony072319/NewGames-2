@@ -104,7 +104,7 @@ export const fameHome = (s) => Math.round(20 + Math.min(s.v.p, 60) / 5 + s.realm
 export const D_MUL = [0.5, 0.7]; // 道心0时×0.5，100时×1.2（原0.7–1.15；更早0.6–1.3）。2026-12-17：道心高的修得快一点，低的慢一点
 export const dMul = (s) => D_MUL[0] + D_MUL[1] * clamp(s.v.d, 0, 100) / 100;
 export function seasonFlow(s, meta) {
-  return { 香火: s.v.m * INCENSE + s.realm * 0.4, 月例: -s.v.p * SALARY * (1 + s.v.p / 100), 灵田: 1.5 * bldLv(meta, 'field'), 修缮: -0.3 * bldSum(meta) };
+  return { 香火: s.v.m * INCENSE + s.realm * 0.4, 月例: -s.v.p * SALARY * (1 + s.v.p / 100) * (relicCost(s, 'mengui') ? MENGUI_PAY : 1), 灵田: 1.5 * bldLv(meta, 'field'), 修缮: -0.3 * bldSum(meta) };
 }
 function settleSeason(s, meta) {
   const f = seasonFlow(s, meta);
@@ -147,11 +147,21 @@ export const LOOSE = 0.12; // 没人管的一年，弟子下山的机会
 export const DELEGATE_ODDS = 0.12; // 执事办事，比你亲自批更容易砸
 export const DAO = { ren: '仁', ying: '铁', jing: '算', yin: '隐' };
 // 传家之物：剑让打斗更有把握，手札让渡劫稳一点，门规让门里少出岔子
+// 2026-12-18（design/plan-handover.md）：好处不变，各加一样代价（bad），fit 是“什么局面该留”。
+// 代价只对新留下的生效：旧存档里已有的记在 relicOld，老东西老规矩，不带代价。
 export const RELICS = {
-  jian: { name: '佩剑', desc: '打斗、比试更有把握，上门闹事的人少' },
-  shouzha: { name: '修行手札', desc: '修炼快一些，渡劫每一关都稳一点' },
-  mengui: { name: '一条门规', desc: '弟子少走四成，换代时少有人分家，门里少出岔子' },
+  jian: { name: '佩剑', desc: '打斗、比试更有把握，上门闹事的人少', bad: '拿剑的人去说和，人家先怕三分，信不过七分', fit: '外患多、走强硬路、名声不高的门派' },
+  shouzha: { name: '修行手札', desc: '修炼快一些，渡劫每一关都稳一点', bad: '手札只写给掌门一个人看，讲道时弟子长进慢', fit: '冲境界、冲飞升的一脉；想带出筑基弟子的别留' },
+  mengui: { name: '一条门规', desc: '弟子少走四成，换代时少有人分家，门里少出岔子', bad: '门规里写着月例按时足发，月例多发两成五', fit: '库里宽裕、拿钱换人的门派；穷门派别留' },
 };
+export const JIAN_TALK = 0.06; // 佩剑的代价：说和（talk）的批语把握−6%
+export const SHOUZHA_TEACH = 0.7; // 手札的代价：讲道时弟子长进×0.7（试过0.8，全知飞升不回升：12.5%→11.8%，不是这条的事）
+export const MENGUI_PAY = 1.25; // 门规的代价：月例×1.25
+export const NONE_BACK = 0.3; // 什么也不留：把遗物散给要走的老弟子，这次换代走的人追回三成（向上取整）
+export const NONE_BACK_MAX = 6; // 最多追回这么多人
+export const NONE_D = 5; // 什么也不留：下一代道心+5（不背前人的影子）
+// 这件传家之物带不带代价：新留下的带，旧存档里本来就有的（relicOld）不带
+export const relicCost = (s, k) => (s.relics || []).includes(k) && !(s.relicOld || []).includes(k);
 export const WORLD_GAP = [12, 20]; // 江湖大事，隔几年一回
 export const WORLD_FIRST = [5, 8]; // 第一件江湖大事在第几年（这一脉从头算）
 export const DAO_NAME = { ren: '仁厚', ying: '强硬', jing: '精明', yin: '避世' };
@@ -216,7 +226,7 @@ function upgradeReq(q) {
 export function newMeta() {
   return { gens: 0, history: [], used: {}, flags: {}, served: [], pending: null, lastEnd: null, sect: null, fallen: false, dis: {}, clock: 0, seeds: {}, worldNext: null, worldDone: [], relics: [],
     book: [], picks: {}, choreOnce: {}, will: null, why: {}, lastAt: {}, worldGen: {}, outerUsed: [], tips: {}, next: null,
-    later: [], zhuan: [], xbSeen: [], choreVer: {}, choreLast: {}, skyOff: null };
+    later: [], zhuan: [], xbSeen: [], choreVer: {}, choreLast: {}, skyOff: null, relicOld: [], relicV: 1 };
 }
 
 // ---------- 记性：选了哪句、为什么出这张卡 ----------
@@ -248,6 +258,9 @@ export function fixMeta(meta) {
   if (meta.will === undefined) meta.will = null;
   if (meta.next === undefined) meta.next = null;
   if (meta.skyOff === undefined) meta.skyOff = SKY_OFF;
+  // 传家之物加代价以前的存档：已有的几件记成老东西，不带代价（2026-12-18）
+  if (meta.relicV == null) { meta.relicOld = [...(meta.relics || [])]; meta.relicV = 1; }
+  meta.relicOld ||= [];
   return meta;
 }
 export function fixRun(s) {
@@ -262,6 +275,8 @@ export function fixRun(s) {
   // 旧存档：领了遗命、却还没有遗命记号的，补上
   s.flags ||= {};
   for (const g of s.goals) if (g?.will && g.id) s.flags[g.id] = true;
+  // 传家之物加代价以前的存档：这一代身上已有的几件不带代价
+  if (s.relicOld == null) s.relicOld = [...(s.relics || [])];
   return s;
 }
 
@@ -445,6 +460,8 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random
   meta.next = null;
   const will = next.will || null;
   meta.will = will;
+  // 上一代什么也没留：新掌门不背前人的影子
+  if (next.clean) v.d = clamp(v.d + NONE_D, 0, CAP.d);
   const clock0 = meta.clock || 0;
   // 天时的周期每一脉开山时随机定（作者 2026-12-17）；旧存档由 fixMeta 补成原来的 SKY_OFF
   if (meta.skyOff == null) meta.skyOff = Math.floor(rand() * SKY_CYCLE);
@@ -477,6 +494,8 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random
     seeds: { ...(meta.seeds || {}) },
     clock0: meta.clock || 0,
     relics: [...(meta.relics || [])],
+    relicOld: [...(meta.relicOld || [])],
+    clean: !!next.clean,
     world: null,
     bio: [],
     zhuan: [], // 列传：这一代记下的大事（批语上的 zhuan 句，或大事兜底）
@@ -770,7 +789,7 @@ export function odds(s, opt) {
   const k = opt.kind;
   if (s.trial && (s.relics || []).includes('shouzha')) p += SHOUZHA_TRIAL;
   if (k === 'fight') p += 0.07 * s.realm + 0.1 * lean(s.x, 50) - 0.05 + ((s.relics || []).includes('jian') ? 0.1 : 0);
-  else if (k === 'talk') p += 0.2 * lean(s.v.m, 50);
+  else if (k === 'talk') p += 0.2 * lean(s.v.m, 50) - (relicCost(s, 'jian') ? JIAN_TALK : 0);
   else if (k === 'money') p += 0.2 * lean(s.v.l, 50);
   else if (k === 'people') p += 0.2 * lean(s.v.p, 35);
   else if (k === 'mind') p += 0.05 * s.realm + 0.2 * lean(s.v.d, 50);
@@ -1316,16 +1335,25 @@ function backFits(t, e, now) {
   return n >= (t.min ?? 3) && n <= (t.max ?? BOOK_LIFE);
 }
 // 这一笔账还等得回来吗：有对得上的回头帖，那张还没出过（指名的一脉只出一回），也没过它的年份
-function canBack(s, meta, e) {
-  const now = absYear(s);
-  return CHORES.some((t) => {
-    if (!t.back || (choreOnceOf(t) && meta.choreOnce?.[t.id])) return false;
+// backWindow 给出能回来的年份窗口（这一脉的年，lo–hi），等不回来给 null；canBack 和交接清单共用
+function backWindow(meta, e, now) {
+  let lo = Infinity, hi = -Infinity;
+  for (const t of CHORES) {
+    if (!t.back || (choreOnceOf(t) && meta.choreOnce?.[t.id])) continue;
     const b = backSpec(t);
-    if (b.kind && b.kind !== e.kind) return false;
-    if (b.from && !(Array.isArray(b.from) ? b.from : [b.from]).includes(e.id)) return false;
-    return now - e.y <= (t.max ?? BOOK_LIFE);
-  });
+    if (b.kind && b.kind !== e.kind) continue;
+    if (b.from && !(Array.isArray(b.from) ? b.from : [b.from]).includes(e.id)) continue;
+    const mx = e.y + (t.max ?? BOOK_LIFE);
+    if (now > mx) continue;
+    lo = Math.min(lo, e.y + (t.min ?? 3));
+    hi = Math.max(hi, mx);
+  }
+  if (lo === Infinity) return null;
+  // 账自己了结（满 BOOK_LIFE 年）、诺拖成怨（满 NUO_DUE 年）以后，就不按这一笔回来了
+  hi = Math.min(hi, e.y + (e.kind === '诺' ? NUO_DUE : BOOK_LIFE) - 1);
+  return hi >= Math.max(lo, now) ? { lo, hi } : null;
 }
+const canBack = (s, meta, e) => !!backWindow(meta, e, absYear(s));
 function pickBack(s, meta, backs, rng) {
   const book = meta.book || [];
   if (!backs.length || !book.length || rng() >= BACK_ODDS) return null;
@@ -1712,7 +1740,7 @@ function teach(s, meta, heirs, id, gain, notes) {
   const h = heirs[id];
   const d = meta.dis[id];
   if (!h || !d) return;
-  d.x += Math.round(gain * (h.gift || 1) * (d.realm ? 0.6 : 1));
+  d.x += Math.round(gain * (h.gift || 1) * (d.realm ? 0.6 : 1) * (relicCost(s, 'shouzha') ? SHOUZHA_TEACH : 1));
   if (d.x >= 100 && d.realm < 2) { d.realm += 1; d.x = 0; notes.push(`${h.name}突破了，成了${REALMS[d.realm].name}。`); }
   d.x = Math.min(d.x, 100);
   s.neglect[id] = 0;
@@ -1994,7 +2022,7 @@ export function statInfo(s, meta, heirs = null) {
     out.p = {
       now: v.p, perYear: parts.reduce((a, b) => a + b.perYear, 0), parts,
       effects: [
-        `每季月例每人${(SALARY * (1 + v.p / 100) * 10).toFixed(1)}灵石，共${ling(-flow.月例)}；人越多，每人越贵`,
+        `每季月例每人${(SALARY * (1 + v.p / 100) * (relicCost(s, 'mengui') ? MENGUI_PAY : 1) * 10).toFixed(1)}灵石，共${ling(-flow.月例)}；人越多，每人越贵${relicCost(s, 'mengui') ? `（门规：月例×${MENGUI_PAY}）` : ''}`,
         `用人、管人的批语，把握${pct(pe)}（以三十五人为准）`,
         `每年走${(tr * 100).toFixed(1)}%（底数${+(TURNOVER * 100).toFixed(1)}%；道心${v.d < 30 ? `低于30，×${TURN_DLOW}` : v.d > 70 ? `高于70，×${TURN_DHIGH}` : '平常，×1'}${bldLv(meta, 'gate') ? `，山门×${(1 - 0.15 * bldLv(meta, 'gate')).toFixed(2)}` : ''}${hasRelic(s, 'mengui') ? `，门规×${MENGUI_TURN}` : ''}）`,
         `一年亲手批不到六件，有${Math.round(looseRisk(s) * 100)}%的机会再走两个`,
@@ -2089,7 +2117,7 @@ export function bagInfo(s, meta, heirs = null, deck = null) {
       dn ? `丹房${dn}层：每年有${Math.round(DAN_DROP * dn * 100)}%的机会白得一颗，炼丹便宜${Math.round(15 * dn)}%` : '修了丹房，每年有机会白得一颗，炼丹也便宜',
     ],
   };
-  const relics = (s.relics || []).filter((k) => RELICS[k]).map((k) => ({ id: k, name: RELICS[k].name, desc: RELICS[k].desc, effects: RELIC_FX[k] || [] }));
+  const relics = (s.relics || []).filter((k) => RELICS[k]).map((k) => ({ id: k, name: RELICS[k].name, desc: RELICS[k].desc, effects: RELIC_FX[k] || [], bad: relicCost(s, k) ? RELIC_BAD[k] || [] : [], old: !relicCost(s, k) }));
   return { pill, relics };
 }
 // 传家之物的实际数字（和 odds、mishapRisk、turnoverRate、deskGain、stepOdds 里一致）
@@ -2098,6 +2126,14 @@ const RELIC_FX = {
   shouzha: [`修炼×${SHOUZHA_X}`, `渡劫每一关把握+${Math.round(SHOUZHA_TRIAL * 100)}%`],
   mengui: [`弟子流失×${MENGUI_TURN}`, '每年出岔子的机会−6%', '没人管时走人的机会减半', '换代时分家的机会−15%'],
 };
+// 传家之物的代价（和 odds、teach、seasonFlow 里一致）
+const RELIC_BAD = {
+  jian: [`说和的批语把握−${Math.round(JIAN_TALK * 100)}%`],
+  shouzha: [`讲道时弟子长进×${SHOUZHA_TEACH}`],
+  mengui: [`月例×${MENGUI_PAY}`],
+};
+// 换代第 2 步用：每件写好处、代价、适合什么局面
+export const relicInfo = (k) => ({ id: k, name: RELICS[k].name, desc: RELICS[k].desc, good: RELIC_FX[k] || [], bad: RELIC_BAD[k] || [], why: RELICS[k].bad, fit: RELICS[k].fit });
 
 // ---------- 年末 ----------
 export const stewName = (s) => s.steward?.name || '钱伯';
@@ -2260,15 +2296,16 @@ export function endYear(s, meta, heirs, rng = Math.random) {
     if (g.done || g.failed) continue;
     if (goalMet(s, meta, heirs, g)) {
       g.done = true;
-      apply(s, { d: 4, m: 3 });
+      apply(s, g.gain || { d: 4, m: 3 }); // 交接时写死的得（旧遗命没有，照旧）
       log.notes.push(g.will ? `师父的遗命，做到了：${g.name}。门里的老人都服了。` : `做成了一件事：${g.name}。`);
       s.bio?.push({ t: s.turn, age: s.age, who: '', brief: g.will ? `做到了师父的遗命：${g.name}` : g.name, label: '', w: 2, goal: true });
       if (g.will) chron(s, meta, `遗命“${g.name}”做到了`);
     } else if (g.will && willBroken(s, meta, heirs, g)) {
       g.failed = true;
-      const n = Math.max(2, Math.round(s.v.p * 0.06));
-      apply(s, { p: -n, d: -2 });
-      log.notes.push(`师父的遗命没守住：${g.name}。${cnNum(n)}个老弟子不服，下了山。`);
+      // 交接时写死的失（旧遗命没有，照旧按当时人数算）
+      const mv = apply(s, g.lose || { p: -Math.max(2, Math.round(s.v.p * 0.06)), d: -2 });
+      const n = -(mv.p || 0), dm = -(mv.m || 0);
+      log.notes.push(`师父的遗命没守住：${g.name}。${n ? `${cnP(n)}个老弟子不服，下了山。` : ''}${dm ? `山下都说青崖说话不算数，名声掉了${cnNum(dm)}。` : ''}`);
       s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `违了师父的遗命（${g.name}）`, label: '', w: 2 });
       chron(s, meta, `遗命“${g.name}”没守住`);
     }
@@ -2330,7 +2367,26 @@ export function willOptions(s, meta) {
   out.push({ id: 'w_pupil', kind: 'reach', key: 'pupil', target: 1, years: 40, name: '带出一个筑基的弟子', desc: '四十年内' });
   const l = Math.ceil((sect.l + 40) / 10) * 10;
   out.push({ id: 'w_l', kind: 'reach', key: 'l', target: l, years: 20, name: `库里攒到${l * 10}灵石`, desc: `二十年内。眼下${sect.l * 10}` });
-  return out.slice(0, 3).map((w) => ({ ...w, will: true }));
+  // 得失按交接时的家底算好写死（2026-12-18）：难的给得多、罚得重
+  const go = (r, min) => -Math.max(min, Math.round(sect.p * r));
+  const GL = {
+    w_p: [{ d: 3, m: 2 }, { p: go(0.06, 2), d: -2 }],
+    w_m: [{ d: 3, m: 2 }, { m: -5, d: -2 }],
+    w_l: [{ d: 5, m: 4 }, { p: go(0.1, 3), d: -3 }],
+    w_pupil: [{ d: 5, m: 6 }, { p: go(0.1, 3), d: -3 }],
+    w_book: [{ m: 6, d: 3 }, { m: -5, d: -2 }],
+    w_loan: [{ d: 4, m: 4 }, { p: go(0.06, 2), m: -4 }],
+  };
+  return out.slice(0, 3).map((w) => ({ ...w, will: true, gain: GL[w.id][0], lose: GL[w.id][1] }));
+}
+// 遗命的得失，写成一句（交接页按钮、案头小字共用）
+const WILL_NM = { d: '道心', m: '名声', l: '灵石', x: '修为' };
+const sgn = (v) => (v > 0 ? '+' : '−') + Math.abs(v);
+export function willText(w) {
+  if (!w?.gain) return '';
+  const gain = Object.entries(w.gain).map(([k, v]) => WILL_NM[k] + sgn(v)).join('、');
+  const lose = Object.entries(w.lose).map(([k, v]) => (k === 'p' ? `${cnP(-v)}个老弟子下山` : WILL_NM[k] + sgn(v))).join('、');
+  return `做到：${gain}｜没守住：${lose}`;
 }
 export function setGoals(s, goals) {
   s.goals = goals.map((g) => ({ ...g, done: false }));
@@ -2440,9 +2496,25 @@ export function handoverInfo(meta, say = {}, heirId = null) {
   const S = { ...CARRY_SAY0, ...say };
   const rank = { 诺: 0, 怨: 1, 恩: 2 };
   const now = meta.clock || 0;
-  const book = (meta.book || []).slice().sort((a, b) => rank[a.kind] - rank[b.kind] || a.y - b.y).slice(0, 3).map((e) => ({ who: e.who, kind: e.kind, years: now - e.y, label: e.label }));
+  // 同一类里，等得回来的排前面（下一代最要紧的是会冒出来的那几笔）
+  const back = new Map((meta.book || []).map((e) => [e, backWindow(meta, e, now) ? 0 : 1]));
+  const all = (meta.book || []).slice().sort((a, b) => rank[a.kind] - rank[b.kind] || back.get(a) - back.get(b) || a.y - b.y);
+  const book = all.slice(0, 3).map((e) => ({ who: e.who, kind: e.kind, years: now - e.y, label: e.label, ...bookNext(meta, e, now) }));
   const lines = Object.keys(meta.flags || {}).filter((f) => S[f] && CARRY_WHO[f] !== heirId).map((f) => S[f]);
-  return { book, lines, steward: meta.steward?.name || '', sect: meta.sect || null };
+  return { book, more: Math.max(0, all.length - 3), lines, steward: meta.steward?.name || '', sect: meta.sect || null };
+}
+// 交接清单上每笔账下一代会怎样冒出来（2026-12-18）：照 canBack 同一套窗口算，年份按下一代的第几年说
+const BACK_HOW = { 恩: '会上山来还这份情', 怨: '会找上门来', 诺: '会来讨这句话' };
+function bookNext(meta, e, now) {
+  const n = now - e.y;
+  const win = backWindow(meta, e, now);
+  if (!win) return { next: `等不回来了，再过${cnP(Math.max(1, BOOK_LIFE - n))}年自己了结`, will: false };
+  const a = Math.max(1, win.lo - now + 1), b = win.hi - now + 1;
+  const when = a <= 1 ? '随时可能' : b - a >= 15 ? `约第${cnNum(a)}年起` : `约第${cnNum(a)}到第${cnNum(b)}年`;
+  let next = `${e.who}${BACK_HOW[e.kind]}（${when}）`;
+  if (e.kind === '诺') next += `；再拖${cnP(Math.max(1, NUO_DUE - n))}年没兑现，就成了怨`;
+  if (e.kind !== '怨') next += ' · 算在遗命“还清人情”里';
+  return { next, will: e.kind !== '怨' };
 }
 // 交接：选定继承人和遗命。落选的内门候选和新掌门从“有心结”起步
 export function handover(meta, i, willId = null) {
@@ -2454,7 +2526,7 @@ export function handover(meta, i, willId = null) {
   for (const x of P.cands) if (x !== c && !x.outer && !String(x.id).startsWith('o')) aff[x.id] = -1;
   const will = (P.wills || []).find((w) => w.id === willId) || null;
   const passed = P.cands.filter((x) => x !== c && !x.outer && !String(x.id).startsWith('o')).map((x) => x.id);
-  meta.next = { aff, will, passed };
+  meta.next = { aff, will, passed, clean: !!P.clean };
   meta.pending = null;
   const z = (meta.zhuan || [])[meta.zhuan.length - 1];
   if (z && z.g === meta.gens && !z.heir) z.heir = c.name;
@@ -2469,6 +2541,19 @@ export function leaveRelic(meta, id) {
     const h = meta.history[meta.history.length - 1];
     if (h) h.left = id;
   }
+}
+// 什么也不留：把遗物散给要走的老弟子，这次换代走的人追回三成（最多六人）；下一代道心+5
+export const noneBack = (meta) => (meta.fallen ? 0 : Math.min(NONE_BACK_MAX, Math.ceil((meta.lost || 0) * NONE_BACK)));
+export function leaveNothing(meta) {
+  const h = meta.history[meta.history.length - 1];
+  if (!meta.pending || meta.pending.clean || (h && h.left)) return 0;
+  const n = noneBack(meta);
+  if (meta.sect) meta.sect.p += n;
+  meta.lost = Math.max(0, (meta.lost || 0) - n);
+  meta.pending.clean = true;
+  meta.pending.back = n;
+  if (h) h.left = 'none';
+  return n;
 }
 
 // 一代结束：记入族谱，把该传的东西传下去。门散了，这一脉就断了。

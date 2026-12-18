@@ -375,3 +375,15 @@ button.val:first-child { border-left: 0; }
 /* 选了批语：“再点一次落印”断在词上，不拆成“再点一/次落印”；旁边两颗按钮收窄，给提示让地方 */
 .hint.armed { word-break: keep-all; font-size: 17px; }
 .tools:has(.hint.armed) .tool:not(.seal-btn) { padding-left: 8px; padding-right: 8px; }
+
+/* 换代交接（2026-12-18，design/plan-handover.md）：传家之物写好处、代价、适合；遗命写得失；交接清单写人情怎么回来 */
+.relics.rl { grid-template-columns: 1fr; }
+.relics.rl .relic { text-align: left; padding: 10px 12px; gap: 4px; min-height: 0; }
+.relic .rfx { display: grid; gap: 1px; font-size: 13px; line-height: 1.5; }
+.relic .rfx .p { color: #2f6b3c; }
+.relic .rfx .n { color: #a3352a; }
+.relic.none { border-style: dashed; }
+.heir .wgl { display: block; font-size: 13px; line-height: 1.5; color: #8a2f24; margin-bottom: 2px; }
+.will-line .will-gl { display: block; font-size: 11px; line-height: 1.5; color: #cfc2a2; }
+.handover .bnext { display: block; font-size: 12.5px; line-height: 1.5; color: #e7c98a; margin-top: 1px; }
+.sfx .n { color: #a3352a; }
