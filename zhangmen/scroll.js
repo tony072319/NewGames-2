@@ -12,6 +12,8 @@ export const scrolls = [
  ['闻九 · 阵眼','lg_wen2b lg_wen4b lg_wen5 lg_wen6b lg_wen6c lg_wen7','里正来访 断崖之缺 指尖画阵 重见旧檐 山门外 最后一签'],
  ['故人 · 后来','lg_wen8 lg_ji6b lg_ji6c lg_ji7 p11_wl_early p11_wm_teller','小蒿拓图 狼烟再起 随信一钱 同席 玉扳指 铁嘴张'],
  ['药谷 · 两难','p10_w_yw0 p10_w_yw1b p10_w_yw2b p11_wm_gate p11_wpu_two p11_wg_spring','药田分界 紫参劫 百草另立 山门问剑 一副药引 称泥'],
+ ['盟会 · 风波','w1_dabi0 w1_dabi1a w1_dabi1b w1_dabi2a w1_dabi2b w1_zhengmo0','朱红名帖 夜半薄礼 台上哄笑 第四十招 榜尾 北上征令'],
+ ['山海 · 奇遇','w1_mijing0 w1_mijing1a w1_mijing1b w1_mijing2a w1_mijing2b w1_lingmai0','双玉牌 石殿封门 怀简夜奔 闭门密议 雾中来客 鹰嘴涧'],
 ].flatMap(([series,ids,names])=>ids.split(' ').map((id,i)=>({series,id,title:names.split(' ')[i],src:'art/scroll/'+id+'.webp'})));
 const byID = new Map(scrolls.map(x=>[x.id,x]));
 export const special = c => c?.old && c.again?.text ? undefined : byID.get(c?.id);

@@ -1,0 +1,76 @@
+/* 沿用朱批、泥金和纸纹。视觉反馈不延长游戏原有的提交时间。 */
+@media (prefers-reduced-motion: no-preference) {
+  /* 掌门令落定、案头朱签垂下、人物入画 */
+  .qy-fx #title .ling { transform-origin: 50% 0; animation: qy-token .62s ease-out; }
+  .qy-fx .tie.big .tg { transform-origin: 50% 0; animation: qy-tag .28s ease-out; }
+  .qy-fx .card .ill .fc { animation: qy-enter .33s ease-out; }
+  .qy-fx .card .cause { animation: qy-trace .32s ease-out; }
+
+  /* 批语下留一道干笔，神识显现时以浅金扫过 */
+  .qy-fx .opt { position: relative; }
+  .qy-fx .opt.on::after, .qy-fx .heart::after, .qy-fx .stamp.on::after {
+    content: ""; position: absolute; pointer-events: none;
+  }
+  .qy-fx .opt.on::after {
+    inset: auto 14% 12%; height: 3px; transform-origin: left;
+    background: linear-gradient(90deg, transparent, var(--seal) 8% 45%, transparent 100%);
+    clip-path: polygon(0 55%, 5% 0, 94% 27%, 80% 56%, 100% 85%, 16% 100%);
+    animation: qy-brush .31s ease-out both;
+  }
+  .qy-fx .heart { position: relative; overflow: hidden; }
+  .qy-fx .heart::after {
+    inset: 0; background: linear-gradient(100deg, transparent 15%, #e2bd6a66, transparent 80%);
+    animation: qy-sense .54s ease-out both;
+  }
+  .qy-fx .opt .fx:not(:empty) { animation: qy-reveal .23s ease-out; }
+  .qy-fx .hint.armed { animation: qy-reveal .24s ease-out; }
+  .qy-fx .seal-btn.armed:not(:disabled) { animation: qy-ready .28s ease-out; }
+
+  /* 落印先压、后松，朱砂在原印边缘略散 */
+  .qy-fx .stamp.on { transition: none; animation: qy-seal .26s ease-out; }
+  .qy-fx .stamp.on::after {
+    inset: 5px; border: 2px solid var(--seal); border-radius: 5px;
+    animation: qy-edge .22s .14s ease-out both;
+  }
+  .qy-fx .card.result .who[data-verdict]:not([data-verdict=""])::after {
+    animation: qy-verdict .28s ease-out;
+  }
+
+  /* 回看前情、翻页、换代及节气变动 */
+  .qy-fx .flipped .orig { animation: qy-unfold .23s ease-out; }
+  .qy-fx .pgdots i.on { animation: qy-dot .31s ease-out; }
+  .qy-fx .sheet:not([hidden]) .sheet-box { animation: qy-scroll-in .24s ease-out; }
+  .qy-fx #end .end-art { animation: qy-ink .64s ease-out; }
+  .qy-fx .val .vt i.p { animation: qy-gain .41s ease-out; }
+  .qy-fx .val .vt i.n { animation: qy-loss .41s ease-out; }
+
+  @keyframes qy-token {
+    0% { opacity: .4; transform: rotate(-13deg); }
+    45% { transform: rotate(5deg); }
+    75% { transform: rotate(-2deg); }
+  }
+  @keyframes qy-tag { from { transform: scaleY(.62); opacity: .45; } }
+  @keyframes qy-enter { from { transform: translateX(10px); opacity: .28; } }
+  @keyframes qy-trace { from { transform: translateX(-6px); opacity: .62; } }
+  @keyframes qy-brush {
+    0% { transform: scaleX(.03); opacity: .25; }
+    65% { opacity: .85; }
+    100% { transform: scaleX(1); opacity: .36; }
+  }
+  @keyframes qy-sense { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  @keyframes qy-reveal { from { opacity: .55; transform: translateY(3px); } }
+  @keyframes qy-ready { 50% { transform: scale(1.045); } }
+  @keyframes qy-seal {
+    0% { transform: scale(1.62) rotate(-13deg); opacity: .12; }
+    62% { transform: scale(.92) rotate(-8deg); opacity: 1; }
+    100% { transform: scale(1) rotate(-8deg); opacity: .9; }
+  }
+  @keyframes qy-edge { from { transform: scale(.95); opacity: .62; } to { transform: scale(1.34); opacity: 0; } }
+  @keyframes qy-verdict { from { transform: scale(1.26) rotate(8deg); opacity: .26; } }
+  @keyframes qy-unfold { from { opacity: .62; transform: translateY(-5px); } }
+  @keyframes qy-dot { from { transform: scale(1.8); } }
+  @keyframes qy-scroll-in { from { transform: translateY(12px); opacity: .75; } }
+  @keyframes qy-ink { from { opacity: .28; } }
+  @keyframes qy-gain { from { opacity: .4; transform: translateY(6px); } }
+  @keyframes qy-loss { from { opacity: .4; transform: translateY(-6px); } }
+}
