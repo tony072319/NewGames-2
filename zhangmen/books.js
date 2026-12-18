@@ -7,5 +7,5 @@ export const books = [
   {name:'修行手札',desc:'前任掌门亲笔。有两页要对着镜子读，另有些话，只写给自己看。',src:'art/books/6.webp',ids:['g4_relic_notes','r1_sz_letter','r1_sz_method','r1_sz_debt','r1_sz_copy'],relic:'shouzha'},
   {name:'瓦背阵图',desc:'闻九把阵图刻在瓦背。小蒿一片片揭下来，拓在同一张纸上。',src:'art/books/7.webp',ids:['lg_wen8']},
   {name:'秘境玉简',desc:'雾隐岛秘境里的一卷玉简。它的消息比出岛的人传得还快。',src:'art/books/8.webp',ids:['w1_mijing1a','w1_mijing1b','w1_mijing2a']},
-  {name:'一条门规',desc:'前任掌门临终所留，原文刻在祖师堂。连青松观观主也想抄一份。',src:'art/books/9.webp',ids:['g4_rule_mengui','r1_mg_doubt','r1_mg_save','r1_mg_kin','r1_mg_borrow'],relic:'mengui'}
+  {name:'一条门规',desc:'前任掌门所立，原文刻在祖师堂。连青松观观主也想抄一份。',src:'art/books/9.webp',ids:['g4_rule_mengui','r1_mg_doubt','r1_mg_save','r1_mg_kin','r1_mg_borrow'],relic:'mengui'}
 ];

@@ -4,8 +4,11 @@ import {peopleC} from './peopleC.js';
 import {peopleD} from './peopleD.js';
 import {portrait} from './life.js';
 import {scrolls} from './scroll.js';
+import {faceOf} from './art.js';
 
 export const people=[...peopleB,...peopleA,...peopleC,...peopleD];
+// 同一个人只用一张脸：有旧立绘的七人，人物志、案头都用立绘
+for(const p of people){const f=faceOf(p.name);if(f)p.src=f;}
 const key='qingya.people.v1';
 const read=k=>{try{const a=JSON.parse(localStorage.getItem(k));if(Array.isArray(a))return a;}catch{}return [];};
 const seen=new Set(read(key));
