@@ -92,7 +92,12 @@ export const MENGUI_TURN = 0.6; // 门规：流失×这个
 export const PANIC_BELOW = 15;
 export const PANIC_RATE = 0.25;
 export const PANIC_MIN = 2; // 每年至少走两个
-export const panicN = (s) => (s.v.p > 0 && s.v.p < PANIC_BELOW ? Math.min(s.v.p, Math.max(PANIC_MIN, Math.round(s.v.p * PANIC_RATE))) : 0);
+// 观望期（2026-12-18 盲玩：二代接手头一年 14→7，按常识批也掉一半）：新掌门在位头 WATCH_YEARS 年，门里还在看新掌门，
+// 人心惶惶那条不算、名声够照样有人来拜师。交接时分家、不服走的人已经扣进开局人数，头一年再按惶惶扣一回，等于一件事罚两遍，
+// 新手还没摸清门道就垮了。第二年起照常：观望期里要把人收到 PANIC_BELOW 以上。
+export const WATCH_YEARS = 1;
+export const watching = (s) => (s.turn || 0) < WATCH_YEARS;
+export const panicN = (s) => (!watching(s) && s.v.p > 0 && s.v.p < PANIC_BELOW ? Math.min(s.v.p, Math.max(PANIC_MIN, Math.round(s.v.p * PANIC_RATE))) : 0);
 // 每季结账：弟子的月例、名声换来的香火、灵田的收成、屋子的修缮
 export const SALARY = 0.06; // 每个弟子每季的月例（份，一份十灵石）
 export const SHORT_RATE = 0.06; // 发不出月例那一季走掉的比例
@@ -451,6 +456,15 @@ export function roster(s, meta, heirs) {
   return out;
 }
 
+// 接手第一季案头上那句：交接时走的人（分家跟长老走的、不服新掌门的）。盲玩以为还要再走，其实已扣进开局人数，这里说明白（2026-12-18）
+export function takeNote(s) {
+  const a = s?.split || 0, b = s?.take || 0;
+  if (!a && !b) return '';
+  const head = a && b ? `交接那几天已经走了${cnP(a + b)}人：${cnP(a)}个跟着一位不服的长老另立了门户，${cnP(b)}个是不服你接位的老弟子。`
+    : a ? `交接那几天，已经有${cnP(a)}个弟子跟着一位不服的长老下了山，另立了门户。`
+    : `交接那几天，已经有${cnP(b)}个不服你接位的老弟子下了山。`;
+  return `${head}名册上已经没有他们，眼下的人数是扣掉以后的。`;
+}
 // 接任时人心不服又走一批：留下的比例。外门来的（没有和前任的亲疏）留九成，和前任生分（亲疏 ≤ 0）的留八成五
 export const TAKEOVER_OUTER = 0.9;
 export const TAKEOVER_COLD = 0.85;
@@ -458,10 +472,12 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random
   // 门派的家底一代代传下来；道心是掌门自己的
   const v = { ...START, ...(meta.sect ? { l: meta.sect.l, p: meta.sect.p, m: meta.sect.m } : {}), d: START.d };
   // 新掌门不得人心（和前任不亲，或是外头来的），又走一批
-  let split = null;
+  let split = null, take = 0;
   if (meta.sect && heir.id !== 'you') {
     const k = heir.aff == null ? TAKEOVER_OUTER : heir.aff <= 0 ? TAKEOVER_COLD : 1;
+    const p0 = v.p;
     v.p = Math.max(1, Math.round(v.p * k));
+    take = p0 - v.p; // 不服新掌门、接任时走的（takeNote 用）
     // 分家已在老掌门走时（close）算过、扣进了 meta.sect.p；这里只把人数带给案头那句提示
     split = meta.splitN || null;
   }
@@ -481,6 +497,7 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random
   return {
     skyOff: meta.skyOff,
     split,
+    take,
     gen: meta.gens + 1,
     heir: { id: heir.id, name: heir.name, title: heir.title },
     v,
@@ -831,6 +848,15 @@ function apply(s, fx) {
 }
 // 记下这批人是为什么来、为什么走的（n 带正负）
 const pTag = (s, k, n) => { if (n && s.log) (s.log.pw ||= {})[k] = (s.log.pw[k] || 0) + n; };
+// 批要事、批庶务让人数变了，逐笔记下（2026-12-18 盲玩：“我什么都没干，人就一直掉”）。
+// 给界面用的约定，字段名别改：s.log.pEv = [{ label 批语原文（变量已替换）, n 实际进出人数（带正负）, by 'you' 亲手批 | 'stew' 执事代批（含闭关时、执事先批的） }]
+// 旧存档 s.log 没有 pEv：读的地方一律按空数组算
+const pEvAdd = (s, label, n, by, meta = null) => {
+  if (!n || !s.log) return;
+  let t = String(label || '');
+  if (t.includes('{prev') && meta) t = fillPrev(meta, t);
+  (s.log.pEv ||= []).push({ label: t, n, by });
+};
 
 function checkOver(s) {
   if (s.v.p <= 0) return (s.over = 'san');
@@ -1512,6 +1538,7 @@ function runChore(s, ch, o, meta, heirs, mine = false) {
   // 执事经手的进项，到库里总要打个折扣
   if (!mine && rest.l > 0) rest.l = Math.round(rest.l * 0.75);
   const moved = apply(s, mine ? own : rest);
+  pEvAdd(s, o.label, moved.p, mine ? 'you' : 'stew', meta);
   if (ch.dis && o.aff) s.aff[ch.dis] = clamp((s.aff[ch.dis] || 0) + o.aff, -4, 4);
   if (ch.dis && o.tx && meta && heirs) teach(s, meta, heirs, ch.dis, o.tx, s.log?.notes || []);
   if (o.up && meta) buildUp(s, meta, o.up);
@@ -1737,6 +1764,7 @@ function delegate(s, c, rng, meta, heirs, cards = null, depth = 0) {
   for (const d of order) { side = keys.find((k) => optOf(c, k).dao === d); if (side) break; }
   if (!side && c.skip) {
     const moved = apply(s, scaled(s, c.skip.fx));
+    pEvAdd(s, '挡下了', moved.p, 'stew', meta);
     return { label: '挡下了', after: c.skip.after || '', moved };
   }
   side ||= keys.length ? keys[Math.floor(rng() * keys.length)] : 'left';
@@ -1745,6 +1773,7 @@ function delegate(s, c, rng, meta, heirs, cards = null, depth = 0) {
   // 执事办事，修为和道心都长不到你身上
   const { x: _x, d: _d, ...fx } = failed ? failFx(s, opt) : scaled(s, opt.fx);
   const moved = apply(s, fx);
+  pEvAdd(s, opt.label, moved.p, 'stew', meta);
   setFlags(s, opt, 'steward');
   notePick(s, meta, c, side, opt, 'steward');
   aftermath(s, c, opt, meta, heirs);
@@ -1820,6 +1849,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   s.news = null;
   const failed = !!opt.fail && rng() >= odds(s, opt);
   const moved = apply(s, failed ? failFx(s, opt) : scaled(s, opt.fx));
+  pEvAdd(s, opt.label, moved.p, 'you', meta);
   if (!failed && c.trial === undefined) stingy(s, opt, moved, true);
   if (c.trial === undefined && !c.act && c.id !== 'ask' && freeKind(opt)) owe(s);
   for (const [who, n] of Object.entries(opt.aff || {})) s.aff[who] = clamp((s.aff[who] || 0) + n, -4, 4);
@@ -1995,7 +2025,8 @@ export function startTrial(s, prep, bonus = 0) {
 export const DAN_DROP = 0.04; // 原0.12：丹房年年白出丹，渡劫几乎回回带丹 // 丹房每层每年出一颗破境丹的机会
 const hasRelic = (s, k) => (s.relics || []).includes(k);
 // 今年冬天有没有人来拜师：库里得有钱、门里不能冷清（PANIC_BELOW）；名声过 60 每年来，过 30 隔年来
-export const recruitNow = (s) => s.v.l > 0 && s.v.p >= PANIC_BELOW && (s.v.m >= 60 || (s.v.m >= RECRUIT && s.turn % 2 === 0));
+// 观望期（watching）里人少也照样有人来
+export const recruitNow = (s) => s.v.l > 0 && (s.v.p >= PANIC_BELOW || watching(s)) && (s.v.m >= 60 || (s.v.m >= RECRUIT && s.turn % 2 === 0));
 // 每年学成、年老下山的比例：道心低走得多，山门、门规留人
 export const turnDMul = (d) => (d < 30 ? TURN_DLOW : d > 70 ? TURN_DHIGH : 1);
 export const turnoverRate = (s, meta) => TURNOVER * turnDMul(s.v.d) * (1 - 0.15 * bldLv(meta, 'gate')) * (hasRelic(s, 'mengui') ? MENGUI_TURN : 1);
@@ -2049,7 +2080,8 @@ export function statInfo(s, meta, heirs = null) {
   }
   // 弟子
   {
-    const panic = v.p < PANIC_BELOW;
+    const panic = v.p < PANIC_BELOW && !watching(s);
+    const watch = v.p < PANIC_BELOW && watching(s);
     const rec = v.l > 0 && !panic ? (v.m >= 60 ? 1 : v.m >= RECRUIT ? 0.5 : 0) : 0;
     const tr = turnoverRate(s, meta);
     const parts = [];
@@ -2068,7 +2100,9 @@ export function statInfo(s, meta, heirs = null) {
         `一年亲手批不到六件，有${Math.round(looseRisk(s) * 100)}%的机会再走两个`,
         `一年亲手批的庶务不到${CHORE_MIN}件（闭关、头一年不算），再走${Math.round(NEGLECT * 100)}%${(s.yearChores || 0) < CHORE_MIN && !freeYear(s) ? `（今年才批了${s.yearChores || 0}件）` : ''}`,
         `门大名声底子也高：名声会淡回${fameHome(s)}`,
-        panic ? `门里不到${PANIC_BELOW}人，人心惶惶：每年再走${Math.round(PANIC_RATE * 100)}%（至少${PANIC_MIN}人），也没人来拜师。照这样会一路走光，得赶紧收人` : `门里少于${PANIC_BELOW}人就人心惶惶：每年再走${Math.round(PANIC_RATE * 100)}%（至少${PANIC_MIN}人），也没人来拜师`,
+        panic ? `门里不到${PANIC_BELOW}人，人心惶惶：每年再走${Math.round(PANIC_RATE * 100)}%（至少${PANIC_MIN}人），也没人来拜师。照这样会一路走光，得赶紧收人`
+          : watch ? `门里不到${PANIC_BELOW}人。新掌门头一年，大家还在观望，今年不算人心惶惶，名声够照样有人来拜师；明年还不到${PANIC_BELOW}人，就每年再走${Math.round(PANIC_RATE * 100)}%（至少${PANIC_MIN}人），也没人来了`
+          : `门里少于${PANIC_BELOW}人就人心惶惶：每年再走${Math.round(PANIC_RATE * 100)}%（至少${PANIC_MIN}人），也没人来拜师`,
         `换代时，寿终正寝约留下${keep}人（走得不好留得更少）；弟子走光了门就散了`,
         `换代时有长老分家的机会，眼下约${Math.round(splitOdds(s, heirs ? Math.max(-9, ...roster(s, meta, heirs).map((d) => d.tie)) : 0, false, 'old') * 100)}%，分家会带走${cnP(Math.round(SPLIT_CUT[0] * 10))}到${cnP(Math.round(SPLIT_CUT[1] * 10))}成的人（有和你亲近的弟子、执事接班、门规、库里每人摊得到${RICH_PER * 10}灵石，都能压一压）`,
       ],
@@ -2087,7 +2121,7 @@ export function statInfo(s, meta, heirs = null) {
       none: parts.length ? '' : `名声在${fh - 8}到${fh}之间，不会自己涨落`,
       effects: [
         `香火每季${ling(flow.香火)}灵石（每点名声每季${(INCENSE * 10).toFixed(2)}）`,
-        v.p < PANIC_BELOW ? `门里不到${PANIC_BELOW}人，冷冷清清，名声再高也没人来拜师` : v.m >= 60 ? '每年冬天有人来拜师' : v.m >= RECRUIT ? `隔年有人来拜师（到60每年来）` : `没人来拜师（到${RECRUIT}隔年来，到60每年来）`,
+        v.p < PANIC_BELOW && !watching(s) ? `门里不到${PANIC_BELOW}人，冷冷清清，名声再高也没人来拜师` : v.m >= 60 ? '每年冬天有人来拜师' : v.m >= RECRUIT ? `隔年有人来拜师（到60每年来）` : `没人来拜师（到${RECRUIT}隔年来，到60每年来）`,
         `交涉、说情的批语，把握${pct(ta)}`,
         v.m < 20 ? '名声低于20：出岔子的机会+8%' : v.m > 70 ? '名声高于70：招人眼红，出岔子的机会+10%' : '名声在20到70之间，不额外招事',
         `不经营会淡回${fh}（弟子多、境界高，底子就高）`,
@@ -2182,6 +2216,23 @@ export const WARN_GAP = 3;
 // 一年的进出，分开说：走了几人（各为什么）、来了几人，净变多少。数字自洽（2026-12-18 第二代测试：进出混在一句里读不懂）
 const P_OUT = { turn: '学成或年老下山', short: '发不出月例走了', panic: '人少心慌走了', loose: '没人管走了', mis: '出岔子走了', card: '因事下山' };
 const P_IN = { rec: '山下来拜师', card: '批事收进' };
+// 批事走的人，按“谁批的、哪句”合起来，最多的两件点名；名字对不上总数（旧存档年中才开始记）就不点名
+const cutLabel = (t) => { const x = String(t || ''); return x.length > 12 ? x.slice(0, 11) + '…' : x; };
+function cardOut(log, cOut) {
+  const g = new Map();
+  let you = 0, stew = 0;
+  for (const e of log.pEv || []) {
+    if (!e || !(e.n < 0)) continue;
+    const k = `${e.by === 'stew' ? 'stew' : 'you'}|${e.label}`;
+    g.set(k, (g.get(k) || 0) - e.n);
+    if (e.by === 'stew') stew -= e.n; else you -= e.n;
+  }
+  const all = [...g].map(([k, n]) => ({ by: k.split('|')[0], label: cutLabel(k.slice(k.indexOf('|') + 1)), n })).sort((a, b) => b.n - a.n);
+  const firstOf = (by) => all.find((e) => e.by === by) || null;
+  if (!cOut || you + stew > cOut) return { top: [], rest: cOut, you, stew, fYou: null, fStew: null };
+  const top = all.slice(0, 2);
+  return { top, rest: cOut - top.reduce((a, e) => a + e.n, 0), you, stew, fYou: firstOf('you'), fStew: firstOf('stew') };
+}
 function pFlow(s, log) {
   const pw = log.pw || {}, dp = s.v.p - (log.before?.p ?? s.v.p);
   const out = {}, inn = {};
@@ -2194,16 +2245,21 @@ function pFlow(s, log) {
   if (cOut) out.card = cOut;
   if (cIn) inn.card = cIn;
   const nOut = kOut + cOut, nIn = kIn + cIn;
-  const list = (o, L) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${L[k]}${cnP(n)}人`).join('、');
+  // 因事下山的：按逐笔记账点出最多的一两件（谁批的、批了哪句），其余合成“别的事几人”，加起来正好是 cOut
+  const ev = cardOut(log, cOut);
+  const one = (o) => Object.keys(o).length === 1;
+  const item = (k, n, L) => (k === 'card' && L === P_OUT && ev.top.length
+    ? [...ev.top.map((e, i) => `${i && e.by === ev.top[0].by ? '' : e.by === 'stew' ? '执事批' : '你批'}「${e.label}」${one(out) && i === 0 ? '走了' : ''}${cnP(e.n)}人`), ...(ev.rest ? [`别的事${cnP(ev.rest)}人`] : [])].join('、')
+    : `${L[k]}${cnP(n)}人`);
+  const list = (o, L) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => item(k, n, L)).join('、');
   const parts = [];
   // 只有一个原因时不加括号（“走了一人（学成或年老下山一人）”读着重复），直接写“学成或年老下山一人”
-  const one = (o) => Object.keys(o).length === 1;
   if (nOut) parts.push(one(out) ? list(out, P_OUT) : `走了${cnP(nOut)}人（${list(out, P_OUT)}）`);
   if (nIn) parts.push(one(inn) ? list(inn, P_IN) : `来了${cnP(nIn)}人（${list(inn, P_IN)}）`);
   else if (nOut) parts.push('没有人来');
   const net = nIn - nOut;
   const text = parts.length ? parts.join('，') + (nOut && nIn ? `，${net < 0 ? `净少${cnP(-net)}人` : net > 0 ? `净多${cnP(net)}人` : '进出相抵'}` : '') : '';
-  return { out, inn, nOut, nIn, dp: net, text };
+  return { out, inn, nOut, nIn, dp: net, text, ev };
 }
 // 按走人的原因给一两条具体的办法
 function peopleTips(s, f, neglect, meta) {
@@ -2216,7 +2272,12 @@ function peopleTips(s, f, neglect, meta) {
     else if (k === 'panic') tips.push('人太少了大家心慌，先收人：开春有人来拜师就都收下');
     else if (k === 'loose') tips.push(`案头的庶务，一年至少亲手批${cnP(CHORE_MIN)}件，底下人才觉得有人管`);
     else if (k === 'mis') tips.push('出岔子走人的，执事越熟、山门越高，就越少');
-    else if (k === 'card') tips.push('批事时那些会让人寒心、下山的批法，少挑几回');
+    else if (k === 'card') {
+      // 按是谁批的分开说：多半是执事代批的，就提醒执事批的也算账（2026-12-18 盲玩：执事替他扣月例、罚钱，人走了却以为自己什么都没干）
+      const e = f.ev || {};
+      if ((e.stew || 0) > (e.you || 0)) tips.push(`执事代批的也算你的账，${e.fStew ? `「${e.fStew.label}」这类` : ''}让人下山的批法是他照脾气挑的：牵涉人的庶务自己批${s.steward?.dao === 'ren' ? '' : '，嫌他手紧就换个厚道些的执事'}`);
+      else tips.push(`${e.fYou ? `你批的「${e.fYou.label}」这类` : '批事时那些'}会让人寒心、下山的批法，少挑几回`);
+    }
   }
   if (!f.nIn && s.v.m < RECRUIT && !tips.some((t) => t.includes('名声'))) tips.push(`名声不到${RECRUIT}，山下没人来拜师，挑些长名声的批语`);
   if (neglect && !by.includes('loose')) tips.push(`案头的庶务，一年至少亲手批${cnP(CHORE_MIN)}件`);
@@ -2230,7 +2291,17 @@ function peopleWarn(s, log, why, neglect, meta) {
   why.p = f.text;
   s.pFall = dp < 0 ? (s.pFall || 0) + 1 : 0;
   s.yearSum = { dp, p: s.v.p, why: why.p || '', neglect };
-  if (s.v.p <= 0 || dp >= 0) return;
+  if (s.v.p <= 0) return;
+  // 观望期（新掌门头一年）人不到线：今年不算惶惶，先说清明年会怎样、怎么办（不论今年是涨是掉）
+  if (watching(s) && s.v.p < PANIC_BELOW) {
+    s.warnAt = absYear(s);
+    const tips = ['开春来拜师的都收下', ...peopleTips(s, f, neglect, meta).filter((x) => !x.includes('先收人'))].slice(0, 2);
+    log.warn = `${stewName(s)}年底来交账：“${f.text ? `这一年${f.text}。` : ''}门里只剩${cnP(s.v.p)}人。您刚接手，大家还在观望，今年没算人心惶惶。到明年年底还不到${cnP(PANIC_BELOW)}人，就要一年走四分之一，也没人来拜师了。”他想了想又说：“${tips.join('；')}。”`;
+    log.notes.push(log.warn);
+    s.warnP = true;
+    return;
+  }
+  if (dp >= 0) return;
   const near = s.v.p >= PANIC_BELOW && s.v.p < PANIC_BELOW + 8 && !s.warnNear;
   const inPanic = s.v.p < PANIC_BELOW && !s.warnPanic;
   const due = (s.pFall >= 2 || dp <= -4) && absYear(s) - (s.warnAt ?? -99) >= WARN_GAP;
