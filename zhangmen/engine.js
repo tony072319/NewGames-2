@@ -1491,7 +1491,7 @@ function bookAdd(s, meta, e) {
   while (book.length > BOOK_MAX) book.shift();
 }
 // 庶务的随机词库（2026-12-19 防文字重复）：庶务顶层 pool: { 键: [ { 字段: '…', … }, … ] }，
-// 正文里写 {键.字段}。每次出帖每个键挑一条，同一件庶务不连着挑到上一回那条（记在 meta.chorePool[id][键]）。
+// 正文里写 {键.字段}。每次出帖每个键挑一条，一脉里轮着来、用完一遍才重复（记在 meta.chorePool[id][键]）。
 // 换的地方：who、text、scene、heart、of、opts[].label/res/of，急件 esc 里的同样几处。
 // 先换词库，再换 {prev}{dis}{name} 等，所以词库字段里也能写 {prev}。alt 写法用的是顶层的 pool
 export const POOL_RE = /\{([^{}.\s]+)\.([^{}.\s]+)\}/g;
@@ -1502,9 +1502,13 @@ export function poolFill(meta, t, rng) {
   const got = {};
   for (const [k, list] of Object.entries(P)) {
     if (!Array.isArray(list) || !list.length) continue;
-    let i = Math.floor(rng() * list.length);
-    if (list.length > 1 && i === mem[k]) i = (mem[k] + 1 + Math.floor(rng() * (list.length - 1))) % list.length;
-    mem[k] = i;
+    // 抽签袋：这一脉里一条条轮着来，都用过一遍才重新开始，新的一轮不先挑上一回那条
+    // （旧存档 mem[k] 是一个数，即上一回那条）
+    let used = (Array.isArray(mem[k]) ? mem[k] : mem[k] != null ? [mem[k]] : []).filter((x) => x < list.length);
+    let un = list.map((_, j) => j).filter((j) => !used.includes(j));
+    if (!un.length) { const last = used[used.length - 1]; used = []; un = list.map((_, j) => j).filter((j) => list.length < 2 || j !== last); }
+    const i = un[Math.floor(rng() * un.length)];
+    mem[k] = [...used, i];
     got[k] = list[i] || {};
   }
   // 引用了没有的键或字段：换成空（check.mjs 报 ERROR）
