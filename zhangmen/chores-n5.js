@@ -646,7 +646,7 @@ export const N5_CHORES = [
       { label: '收人，药钱不管', fx: { p: 1, d: -1 }, dao: 'jing', res: '青禾留下了。他爹一个人下山，走到半山腰坐下歇了三回。青禾每月把月例全托人捎回去，自己的鞋露着脚趾头。' },
       { label: '今年名额满了', fx: { d: -2 }, dao: 'yin', seed: 'e_qinghe_ty', res: '青禾把那张红纸折好揣进怀里，扶着他爹下了山。第二年有人在天衍宗的山门下见过他，穿着天衍宗的灰衣，扫台阶。' },
     ] },
-  { id: 'w6b_wu_forge', cat: 'people', who: '杂役', of: '吴猎户', back: { kind: '恩', from: 'recruit_n2_a' }, min: 6, max: 12, text: '吴家的哑儿学会了打铁，老耿想把铁炉交给他',
+  { id: 'w6b_wu_forge', cat: 'people', who: '杂役', of: '吴猎户', back: { kind: '恩', from: 'recruit_n2_a', fromV: [0] }, min: 6, max: 12, text: '吴家的哑儿学会了打铁，老耿想把铁炉交给他',
     scene: '老耿把一把新打的锄头放在你案上，刃口磨得发青。他说这是吴家那个哑儿打的，{ago}年前你批了“{label}”，孩子如今比他还会看火候。老耿的手抖得握不住锤了，想把铁炉交出去。',
     heart: '哑儿每打完一件，都在柄上刻一道小杠。他爹说过，一道杠是一只兔子。',
     opts: [
@@ -654,7 +654,7 @@ export const N5_CHORES = [
       { label: '交给他，算弟子本分', fx: { l: 1, m: -1 }, dao: 'jing', mark: '怨', res: '比雇山下铁匠省了十灵石。哑儿照旧天天守着铁炉。吴猎户听说儿子打铁不拿钱，在镇上跟人说，青崖收他儿子是收了个白干活的。' },
       { label: '送他去镇上孙铁匠那学全', fx: { l: -2, p: -1, m: 1 }, dao: 'ying', res: '哑儿在孙铁匠铺里学了两年，学成那年没回山，在镇口自己开了间铁铺。铺子门楣上挂着一把青崖的旧剑，没开刃。' },
     ] },
-  { id: 'w6b_wu_alone', cat: 'people', who: '山门', of: '吴猎户', back: { kind: '怨', from: 'recruit_n2_a' }, min: 6, max: 12, text: '吴家的哑儿一个人又来了，背着他爹的弓',
+  { id: 'w6b_wu_alone', cat: 'people', who: '山门', of: '吴猎户', back: { kind: '怨', from: 'recruit_n2_a', fromV: [0] }, min: 6, max: 12, text: '吴家的哑儿一个人又来了，背着他爹的弓',
     scene: '山门口站着个瘦高的后生，背着一张旧弓，弓背缠着布条。葛老头认了半天，说是{ago}年前来过的吴家哑儿。那年你批了“{label}”。他比划了很久：他爹进山没回来，找到时只剩这张弓。',
     opts: [
       { label: '这回收下', fx: { p: 1, l: -1, d: 1 }, dao: 'ren', res: '哑儿分进外门，巡山时总走在最前头。他把那张弓挂在铺头，弓弦每天擦一遍，一直没换。' },

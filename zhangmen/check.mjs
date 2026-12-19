@@ -15,13 +15,14 @@ const HEIR_IDS = [...Object.keys(HEIRS), 'outer', 'you'];
 // chose：选过哪句（{卡id: ['left','m0']}）；life：寿元剩不到几年
 const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', 'heir', 'notHeir', 'act', 'npc', 'dao', 'dis', 'relic', 'stew', 'stewXp', 'stewPow', 'feng', 'bld', 'ago', 'chose', 'life', 'gensMax', 'before'];
 // cool：冷却年数；again：前任出过、再出时换的正文 {text, hook, brief, heart}
-const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'newyear', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src', 'act', 'hook', 'brief', 'heart', 'cause', 'skip', 'echo', 'world', 'step', 'more', 'cool', 'again', 'pages', 'letter', 'part'];
+// re：这一脉出过、再出时（没换成 again 的）换的说法 {text, hook, brief, heart}（2026-12-19）
+const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'newyear', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src', 'act', 'hook', 'brief', 'heart', 'cause', 'skip', 'echo', 'world', 'step', 'more', 'cool', 'again', 're', 'pages', 'letter', 'part'];
 // pages：选之前的后几页；letter：书信 { from, to? }；part：连场里被接的卡，只能由 next 接出来
 // like：第三四句剧情上算哪一句；mark/of：人情账（要事里也认，但引擎只在庶务里记账）
 const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe', 'dao', 'go', 'tx', 'pill', 'steady', 'trial', 'seed', 'fate', 'dx', 'retreat', 'stewOut', 'stewXp', 'stewPow', 'up', 'like', 'next', 'later', 'zhuan'];
 // next：看完后果接着出哪张（part 卡）；later：几年后的回响 { years: [a, b], text, req? }；zhuan：进列传的一句
 // after 里 _card 能改的
-const CARD_PATCH = ['brief', 'heart', 'hook', 'text', 'req', 'once', 'cause', 'perReign', 'cool', 'again', 'also', 'weight', 'urgent', 'echo', 'who', 'pages', 'letter', 'part'];
+const CARD_PATCH = ['brief', 'heart', 'hook', 'text', 'req', 'once', 'cause', 'perReign', 'cool', 'again', 're', 'also', 'weight', 'urgent', 'echo', 'who', 'pages', 'letter', 'part'];
 const MARKS = ['恩', '怨', '诺'];
 // 地方类的 who：记人情账必须写 of
 const PLACE = /^(山门|外门|内门|伙房|灶房|厨房|账房|库房|知客|门房|后山|灵田|丹房|藏经阁|执事|戒律堂|议事堂|演武场|祖师堂|柴房|山下|镇上|县里|门里|弟子)/;
@@ -210,6 +211,18 @@ function checkNew(c, w) {
   if (c.part && (c.first || c.world !== undefined || c.act || c.newyear || c.trial !== undefined)) err(w, 'part 卡（连场里被接的）不能同时是开局、江湖大事、日常帖、开年帖或劫卡');
   if (c.cool !== undefined && !(typeof c.cool === 'number' && c.cool >= 0)) err(w, 'cool 写年数');
   if (c.again !== undefined) { if (typeof c.again !== 'object' || !c.again.text) err(w, 'again 写成 { text: "…" }'); else if (len(c.again.text) < 30 || len(c.again.text) > 200) err(w, `again.text ${len(c.again.text)} 字，要 30 到 200 字`); }
+  if (c.re !== undefined) {
+    if (!c.re || typeof c.re !== 'object' || Array.isArray(c.re)) err(w, 're 写成 { text: "…", hook: "…" }（text、hook、brief、heart 任写几项）');
+    else {
+      for (const [k, v] of Object.entries(c.re)) {
+        if (!['text', 'hook', 'brief', 'heart'].includes(k)) err(w, `re 里只能写 text、hook、brief、heart，不能写 ${k}`);
+        else if (typeof v !== 'string') err(w, `re.${k} 要写成一句话`);
+        else if (!v.trim()) warn(w, `re.${k} 是空的，等于没写`);
+      }
+      if (!Object.keys(c.re).length) warn(w, 're 是空的，等于没写');
+      if (c.re.text && c.text && c.re.text === c.text) warn(w, 're.text 和原文一模一样');
+    }
+  }
   const all = JSON.stringify(c);
   if (/\{prev(End)?\}/.test(all) && !c.first && !(q.has || q.before || q.chose || q.prev)) warn(w, '用了 {prev}：讲前任做过的事，要用 req.chose 或 req.has 证明前任真做过');
   const ks = [c.left, c.right].some((o) => o?.set || o?.seed || o?.unset);
@@ -340,11 +353,13 @@ if (!only) {
     // 一件事的另几种写法（作者 2026-12-17：庶务防重复）
     if (t.alt !== undefined) {
       if (!Array.isArray(t.alt) || !t.alt.length) err(w, 'alt 要写成数组');
-      const ALT_KEYS = ['who', 'text', 'scene', 'heart', 'opts', 'when', 'of', 'folk'];
+      // once：只这一种写法一脉里最多出一回（2026-12-19）
+      const ALT_KEYS = ['who', 'text', 'scene', 'heart', 'opts', 'when', 'of', 'folk', 'once'];
       (Array.isArray(t.alt) ? t.alt : []).forEach((a, i) => {
         const wa = `${w}.alt${i + 1}`;
         for (const k of Object.keys(a)) if (!ALT_KEYS.includes(k)) err(wa, `alt 里只能写 ${ALT_KEYS.join('/')}，不能写 ${k}`);
         if (!a.scene) err(wa, 'alt 要写 scene');
+        if (a.once !== undefined && a.once !== true) err(wa, 'alt 的 once 只写 true');
         if (!a.text) warn(wa, 'alt 没写 text，案头标题和原文一样');
         if (/\{dis\}/.test(JSON.stringify(a)) && !t.dis) err(wa, '原帖没有 dis，alt 里不能用 {dis}');
         if (/\{who\}|\{ago\}|\{label\}/.test(JSON.stringify(a)) && t.back === undefined) err(wa, '{who}{ago}{label} 只能用在回头帖里');
@@ -365,6 +380,7 @@ if (!only) {
       });
     }
     if (!Array.isArray(t.opts) || t.opts.length < 2 || t.opts.length > 3) err(w, '庶务要两三句批语');
+    checkChorePool(t, w);
     // {name} 的男女：folk 'f' 抽女名，不写或 'm' 抽男名。{name} 后面三十字里出“她”却没标 f，或标了 f 却出“他”，提醒
     const vers = [t, ...(Array.isArray(t.alt) ? t.alt : []).map((a) => ({ ...t, ...a, alt: undefined }))];
     const folkSeen = new Set();
@@ -412,6 +428,51 @@ if (!only) {
       if ((o.aff || o.tx) && !t.dis) err(w, '没有 dis 的庶务不能写 aff、tx');
     }
   }
+}
+// 按写法只出一回（onceVer）、随机词库（pool，正文写 {键.字段}）：2026-12-19 防文字重复
+function checkChorePool(t, w) {
+  if (t.onceVer !== undefined && t.onceVer !== true) err(w, 'onceVer 只写 true');
+  if (t.id === 'recruit' && (t.onceVer || t.once)) err(w, '通用拜师帖 recruit 要一直能出（开春总要有一张拜师帖），不能写 onceVer 或 once');
+  const P = t.pool;
+  if (P !== undefined && (!P || typeof P !== 'object' || Array.isArray(P))) { err(w, 'pool 写成 { 键: [ { 字段: "…" }, … ] }'); return; }
+  const keys = P ? Object.keys(P) : [];
+  for (const k of keys) {
+    const list = P[k];
+    if (!Array.isArray(list) || !list.length) { err(w, `pool.${k} 要写成至少一条的数组`); continue; }
+    if (list.length < 2) warn(w, `pool.${k} 只有一条，换不了词`);
+    list.forEach((e, i) => {
+      if (!e || typeof e !== 'object' || Array.isArray(e)) { err(w, `pool.${k} 第 ${i + 1} 条要写成 { 字段: "…" }`); return; }
+      for (const [f, v] of Object.entries(e)) {
+        if (typeof v !== 'string') err(w, `pool.${k} 第 ${i + 1} 条的 ${f} 要写成一句话`);
+        else if (!v.trim()) warn(w, `pool.${k} 第 ${i + 1} 条的 ${f} 是空的`);
+      }
+    });
+  }
+  if (P && /\{dis\}/.test(JSON.stringify(P)) && !(t.dis || t.disSex || t.disYears)) err(w, '没有 dis 的庶务，pool 里不能用 {dis}');
+  // 占位符：原文、急件、每条 alt 里引擎会换的几处
+  const strs = [];
+  const unit = (u, where) => {
+    if (!u || typeof u !== 'object') return;
+    for (const f of ['who', 'text', 'scene', 'heart', 'of']) if (typeof u[f] === 'string') strs.push([where, u[f]]);
+    for (const o of Array.isArray(u.opts) ? u.opts : []) for (const f of ['label', 'res', 'of']) if (typeof o?.[f] === 'string') strs.push([where, o[f]]);
+  };
+  unit(t, w);
+  unit(t.esc, w + '.esc');
+  (Array.isArray(t.alt) ? t.alt : []).forEach((a, i) => unit(a, `${w}.alt${i + 1}`));
+  const used = new Set();
+  for (const [where, str] of strs) {
+    for (const m of str.matchAll(/\{([^{}.\s]+)\.([^{}.\s]+)\}/g)) {
+      const [ph, k, f] = m;
+      used.add(k);
+      if (!P) { err(where, `${ph}：这件庶务没写 pool`); continue; }
+      if (!Array.isArray(P[k])) { err(where, `${ph}：pool 里没有 ${k}`); continue; }
+      const miss = P[k].map((e, i) => (e && typeof e === 'object' && typeof e[f] === 'string' ? -1 : i + 1)).filter((i) => i > 0);
+      if (miss.length) err(where, `${ph}：pool.${k} 第 ${miss.join('、')} 条没写 ${f}`);
+    }
+  }
+  for (const k of keys) if (!used.has(k)) warn(w, `pool.${k} 写了，正文里没用 {${k}.…}`);
+  // 字段里套 {键.字段} 不换（只换一层）
+  if (P && /\{[^{}.\s]+\.[^{}.\s]+\}/.test(JSON.stringify(P))) err(w, 'pool 的字段里不能再写 {键.字段}（只换一层）');
 }
 console.log(`\n${errors} 个 ERROR，${warns} 个提醒。`);
 process.exit(errors ? 1 : 0);

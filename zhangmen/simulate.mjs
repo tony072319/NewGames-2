@@ -5,11 +5,13 @@ import { CARDS as RAW, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 import { writeFileSync } from 'node:fs';
 const SEEN_ALL = {};
-const REP_B = Array(8), REP_ID = {};
+const REP_B = Array(8), REP_ID = {}, REP_ID100 = {}, REP_SID = {}, REP_SID100 = {};
 
 // SKIP=long.json,g2.json：不算这些文件的新卡（对比改前改后用）
 const SKIP = (process.env.SKIP || '').split(',').filter(Boolean);
 const CARDS = withAfter([...RAW, ...EXTRA.filter((c) => !SKIP.includes(c.src))], AFTER);
+const RAW_BY = Object.fromEntries(CARDS.map((c) => [c.id, c]));
+const REP_WIN = Number(process.env.REP_WIN || 100); // 重复统计：开山多少年内算“前段”
 
 const N = Number(process.argv[2] || 2000);
 const LINE = 10; // 每个门派连着传几代
@@ -201,7 +203,7 @@ for (const [name, P] of Object.entries(players)) {
     lines++;
     const meta = newMeta();
     let s = newReign(undefined, meta);
-    const genSeen = []; const LS = {}, LC = {}; // 重复统计（REP=1）：这一脉见过的要事、庶务（庶务按写法分）
+    const genSeen = []; const LS = {}, LC = {}, LSK = {}; // 重复统计（REP=1）：这一脉见过的要事、庶务（庶务按写法分）
     lineUpFlag = false;
     const lineStart = absYear(s);
     for (let g = 0; g < LINE; g++) {
@@ -220,8 +222,18 @@ for (const [name, P] of Object.entries(players)) {
           for (const ch of s.desk.filter((it) => it.k === 'chore').map((it) => it.ch)) if (ch.backOf) { T.backs++; if (firstBig == null) firstBig = y; if (y - lastBigY > 6) T.gaps++; T.gapN++; lastBigY = y; }
           if (process.env.REP) for (const it of s.desk) {
             const b = Math.min(REP_B.length - 1, Math.floor((absYear(s) - lineStart) / 20)), R = (REP_B[b] ||= [0, 0, 0, 0]);
-            if (it.k === 'story') { if (it.card.act || it.card.trial !== undefined) continue; R[0]++; if (LS[it.card.id]) R[1]++; LS[it.card.id] = 1; }
-            else if (it.k === 'chore') { const key = it.ch.id + '#' + (it.ch.ver || 0), a = absYear(s); R[2]++; if (LC[key]) { R[3]++; if (a - LC[key] < 30) R[4] = (R[4] || 0) + 1; REP_ID[it.ch.id] = (REP_ID[it.ch.id] || 0) + 1; } LC[key] = a + 1e-9; }
+            if (it.k === 'story') {
+              if (it.card.act || it.card.trial !== undefined) continue;
+              R[0]++;
+              // 同一句话又上了案头（写了 again、隔代重提换了说法的不算），一张卡在一个回合里只记一次
+              const sk = it.card.id + '#' + String(it.card.text || '').slice(0, 40), a = absYear(s); // 按读到的那句话算：换成 again / re 的不算重复
+              if (LS[it.card.id]) R[1]++;
+              if (LSK[sk] != null && LSK[sk] < a) { REP_SID[it.card.id] = (REP_SID[it.card.id] || 0) + 1; if (a - lineStart < REP_WIN) REP_SID100[it.card.id] = (REP_SID100[it.card.id] || 0) + 1; }
+              if (LSK[sk] == null || LSK[sk] < a) LSK[sk] = a + 1e-9;
+              LS[it.card.id] = 1;
+            }
+            // 庶务按写法和读到的话算（词库拼出的不同说法分开算）
+            else if (it.k === 'chore') { const key = it.ch.id + '#' + (it.ch.ver || 0) + '#' + String(it.ch.text || '').replace(/[^\u4e00-\u9fff]/g, '').slice(0, 12) + String(it.ch.heart || '').slice(0, 12), a = absYear(s); R[2]++; if (LC[key]) { R[3]++; if (a - LC[key] < 30) R[4] = (R[4] || 0) + 1; REP_ID[it.ch.id] = (REP_ID[it.ch.id] || 0) + 1; if (a - lineStart < REP_WIN) REP_ID100[it.ch.id] = (REP_ID100[it.ch.id] || 0) + 1; } LC[key] = a + 1e-9; }
           }
           // TL=n：打印前 n 座门派前三代每季案头（要事 id、讲前任的庶务），看节奏（2026-12-18）
           if (process.env.TL && i < Number(process.env.TL) && g <= 2) console.log(`#TL 代${g + 1} 年${y} 季${s.season} ` + s.desk.map((it) => (it.k === 'story' ? `[${it.ny ? '开年:' : ''}${it.card.id} ${it.card.brief || ''}]` : it.ch.id.startsWith('g2c_') || /前任|老掌门/.test(`${it.ch.text}${it.ch.scene || ''}`) ? `(前任庶务:${it.ch.id})` : '')).filter(Boolean).join(' '));
@@ -383,7 +395,11 @@ if (process.env.DUMPEND) writeFileSync(process.env.DUMPEND, JSON.stringify(globa
 if (process.env.REP) {
   console.log('\n#REP 同一脉开山后，案头见过的占几成（20 年一段；庶务按写法算）');
   REP_B.forEach((R, b) => R && console.log(`${b * 20}-${b * 20 + 19}${b === REP_B.length - 1 ? '+' : ''}年  要事 ${Math.round((100 * R[1]) / R[0])}%（${R[0]}）  庶务 ${Math.round((100 * R[3]) / R[2])}%（${R[2]}），其中三十年内见过的 ${Math.round((100 * (R[4] || 0)) / R[2])}%`));
-  if (process.env.REP_TOP) writeFileSync(process.env.REP_TOP, Object.entries(REP_ID).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}\t${v}`).join('\n'));
+  // REP_TOP=文件：重复最多的庶务（同一种写法）和要事（同一句话），每行“类 id 总次数 开山 REP_WIN 年内次数”
+  if (process.env.REP_TOP) writeFileSync(process.env.REP_TOP, [
+    ...Object.entries(REP_ID).sort((a, b) => b[1] - a[1]).map(([k, v]) => `chore\t${k}\t${v}\t${REP_ID100[k] || 0}`),
+    ...Object.entries(REP_SID).sort((a, b) => b[1] - a[1]).map(([k, v]) => `story\t${k}\t${v}\t${REP_SID100[k] || 0}`),
+  ].join('\n'));
 }
 if (process.env.DUMP) writeFileSync(process.env.DUMP, JSON.stringify(SEEN_ALL));
 if (bad) { console.log(`\n内容有 ${bad} 处错误`); process.exit(1); }

@@ -81,6 +81,7 @@ export function splitOdds(s, best, stew, end = s.over) {
   return clamp(SPLIT_BASE - (s.gen === 1 ? SPLIT_FOUNDER : 0) + (BAD_END.includes(end) ? SPLIT_BAD : 0) + (best <= 0 ? SPLIT_COLD : 0) - (best >= 2 ? SPLIT_WARM : 0)
     - (stew ? SPLIT_STEW : 0) - ((s.relics || []).includes('mengui') ? SPLIT_RULE : 0) - (rich ? SPLIT_RICH : 0), 0, 0.9);
 }
+export const REC_BIG = 1 / 6; // 开春拜师：一大群孩子那张（recruit）占几成春天（见 pickChores）
 export const CHORE_MIN = 3; // 一年亲手批的庶务少于这个数，门里觉得没人管
 export const NEGLECT = 0.05; // 那一年再走百分之五的弟子
 export const TURNOVER = 0.085; // 人总会走：每年学成、年老下山的比例（原0.07；2026-12-17 人走得更快）
@@ -237,7 +238,7 @@ function upgradeReq(q) {
 export function newMeta() {
   return { gens: 0, history: [], used: {}, flags: {}, served: [], pending: null, lastEnd: null, sect: null, fallen: false, dis: {}, clock: 0, seeds: {}, worldNext: null, worldDone: [], relics: [],
     book: [], picks: {}, choreOnce: {}, will: null, why: {}, lastAt: {}, worldGen: {}, outerUsed: [], tips: {}, next: null,
-    later: [], zhuan: [], xbSeen: [], choreVer: {}, choreLast: {}, skyOff: null, relicOld: [], relicV: 1 };
+    later: [], zhuan: [], xbSeen: [], choreVer: {}, choreLast: {}, chorePool: {}, skyOff: null, relicOld: [], relicV: 1 };
 }
 
 // ---------- 记性：选了哪句、为什么出这张卡 ----------
@@ -267,7 +268,7 @@ export function fillPrev(meta, obj) {
 // 旧存档：补上新字段
 export function fixMeta(meta) {
   const d = newMeta();
-  for (const k of ['book', 'picks', 'why', 'lastAt', 'worldGen', 'outerUsed', 'tips', 'choreOnce', 'later', 'zhuan', 'xbSeen', 'choreVer', 'choreLast']) if (!meta[k] || typeof meta[k] !== 'object') meta[k] = d[k];
+  for (const k of ['book', 'picks', 'why', 'lastAt', 'worldGen', 'outerUsed', 'tips', 'choreOnce', 'later', 'zhuan', 'xbSeen', 'choreVer', 'choreLast', 'chorePool']) if (!meta[k] || typeof meta[k] !== 'object') meta[k] = d[k];
   if (meta.will === undefined) meta.will = null;
   if (meta.next === undefined) meta.next = null;
   if (meta.skyOff === undefined) meta.skyOff = SKY_OFF;
@@ -1153,6 +1154,16 @@ function newYearCard(s, cards, meta, rng) {
     left: a, right: b, more: [c],
   };
 }
+// 动土帖开头：老工匠开春上山（2026-12-19 防文字重复，七句按年份轮；七是质数，隔几年出一回都能轮遍）
+export const NY_BUILD_OPEN = [
+  '开春，山下的老工匠背着尺子上了山，说开了冻正好动土。',
+  '雪刚化，老工匠就带着两个徒弟上山来了，蹲在台阶上敲了敲石头，说土松了，能动工。',
+  '正月还没出，老工匠托人捎话上山，说今年木料便宜，要修屋子趁早。',
+  '开春头一场雨刚停，老工匠扛着墨斗进了山门，在墙根底下看了半天裂缝。',
+  '惊蛰前后，老工匠上山讨杯茶喝，喝完就绕着几处屋子转，一边转一边拿炭条记。',
+  '老工匠今年来得早，鞋上还沾着山下的泥，进门先问去年哪里漏过雨。',
+  '山道上的冰一化，老工匠就赶着一头驮木料的驴上了山，说先把料备下，修不修听掌门的。',
+];
 // 动土帖：由 newYearCard 照原来的比例挑出（写好的开年帖和动土二选一），文字与议事帖分开
 function buildCard(s, meta, rng, ups) {
   const pickK = ups.slice().sort(() => rng() - 0.5).slice(0, 3);
@@ -1164,9 +1175,13 @@ function buildCard(s, meta, rng, ups) {
   const os = pickK.map(opt);
   const lines = pickK.map((k) => `${BLD[k].name}${bldLv(meta, k) ? '眼下是' + ['', '一', '二', '三'][bldLv(meta, k)] + '层' : '还没修'}`).join('，');
   const no = { label: '今年不动土', kind: 'money', dao: 'jing', fx: { l: 2 }, after: '钱留在库里。弟子们有些失望，可这一年的饭碗是满的。' };
+  // 开头一句按年份轮着用，和上回出的那句不同（meta.nyBuildV 记上回那句；旧存档没有，当没出过）
+  let bv = absYear(s) % NY_BUILD_OPEN.length;
+  if (bv === meta.nyBuildV) bv = (bv + 1) % NY_BUILD_OPEN.length;
+  meta.nyBuildV = bv;
   return {
     id: 'ny_build', who: '工匠 · 动土', newyear: true, hook: '今年动不动土', brief: '开春议修屋子',
-    text: `开春，山下的老工匠背着尺子上了山，说开了冻正好动土。${stewName(s)}把屋子的情形报了一遍：${lines}。库里的钱只够动一处，动了哪处，这一年门里就围着哪处转。也可以一处都不动，钱留着过日子。`,
+    text: `${NY_BUILD_OPEN[bv]}${stewName(s)}把屋子的情形报了一遍：${lines}。库里的钱只够动一处，动了哪处，这一年门里就围着哪处转。也可以一处都不动，钱留着过日子。`,
     heart: '工匠想揽这桩活，执事想守住库里的钱，两个人都在等掌门一句话。',
     left: os[0], right: os[1] || no,
     more: [...os.slice(2), ...(os[1] ? [no] : [])],
@@ -1199,7 +1214,7 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
     if (c.id !== 'ask' && prevCard(s, meta, c)) bumpPrev(s);
     items.push({ k: 'story', card: c.id === 'ask' ? c : dress(s, meta, c), done: null });
   };
-  if (s.season === 0 && s.nyCard) { items.push({ k: 'story', card: s.nyCard, done: null, ny: true }); s.nyCard = null; }
+  if (s.season === 0 && s.nyCard) { const c = s.nyCard; items.push({ k: 'story', card: reOn(s, c) ? reFill(meta, c, { ...c }) : c, done: null, ny: true }); s.nyCard = null; }
   while ((s.backlog || []).length && items.length < 3) add(s.backlog.shift());
   if (s.season === 0 && s.x >= 100 && !founderLocked(s)) add(ASK);
   // 新掌门头一季：案头只放开局那张要事和三件庶务
@@ -1236,17 +1251,31 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
 }
 
 // 要事摆上案头前：填 {prev}，标上缘起、旧事重提；前任出过的卡写了 again 就换那段正文
-function dress(s, meta, c) {
+// pre：这张卡已经先记过出过了（执事接着批的连场），传 { was: 之前那次的年份 } 来判断 re
+function dress(s, meta, c, pre = null) {
   let card = fillPrev(meta, c);
   const old = c.world !== undefined ? (s.worldAgain ? { label: '', by: '', g: 0, world: true } : null) : oldOf(s, meta, c);
   const org = originOf(s, meta, c);
-  if (!old && !org) return card;
+  const again = !!(old && c.again && RE_KEYS.some((k) => c.again[k]));
+  const re = !again && reOn(s, c, pre);
+  if (!old && !org && !re) return card;
   card = { ...card };
   if (org) card.origin = org;
   if (old) {
     card.old = old;
-    if (c.again) for (const k of ['text', 'hook', 'brief', 'heart']) if (c.again[k]) card[k] = fillPrev(meta, c.again[k]);
+    if (c.again) for (const k of RE_KEYS) if (c.again[k]) card[k] = fillPrev(meta, c.again[k]);
   }
+  if (re) reFill(meta, c, card);
+  return card;
+}
+// 要事重出换说法（2026-12-19 防文字重复）：卡上写 re: { text, hook, brief, heart }（任写几项）。
+// 这张卡这一脉里出过（s.lastAt 有它：批过或交给执事过，跨代带着，旧存档本来就有），这回又出、
+// 又没换成旧事重提的 again，就用 re 里写了的几项盖掉原文
+const RE_KEYS = ['text', 'hook', 'brief', 'heart'];
+const reOn = (s, c, pre = null) => !!(c && c.re && typeof c.re === 'object' && (pre ? pre.was : s.lastAt?.[c.id]) != null);
+function reFill(meta, c, card) {
+  for (const k of RE_KEYS) if (c.re[k]) card[k] = fillPrev(meta, c.re[k]);
+  card.isRe = true;
   return card;
 }
 
@@ -1285,14 +1314,21 @@ function disPool(s, t, ros) {
 }
 const choreFits = (s, meta, t, ros) => prevOk(t, meta) && (!wantDis(t) || disPool(s, t, ros).length > 0);
 // 换一种写法：alt 里写了的字段盖掉原文，没写的沿用原文（opts 要么整组换，要么沿用）
+// alt 里的 once 只管这一种写法（见 onceK），不能盖到整件庶务的 once 上
 export function choreAlt(t, v) {
-  const { when, ...a } = t.alt[v - 1];
+  const { when, once, ...a } = t.alt[v - 1];
   return { ...t, ...a };
 }
+// 按写法只出一回（2026-12-19 防文字重复）：
+//   庶务顶层 onceVer: true —— 原文和每条 alt 一脉里各最多出一回，都出过了这件就不再出；
+//   alt 里 once: true —— 只这一种写法一脉里最多出一回。
+// 记在 meta.choreVer[id]（出过的写法）里：轮完一圈清零时，这几种写法留着不清（一脉 = meta 传下去，跨代不清零）
+export const onceK = (t, k) => !!(t.onceVer || (k > 0 && t.alt?.[k - 1]?.once));
+const hasOnceK = (t) => !!(t.onceVer || t.alt?.some((a) => a?.once));
 // 讲前任的事（遗物、手札、旧账、坟头）：庶务和要事合起来一年最多 PREV_YEAR 件、一季最多一件庶务（2026-12-18 第二代测试：头几年接连七八件）
 export const PREV_YEAR = 2;
 const PREV_RE = /\{prev\}|前任|老掌门/;
-const prevChore = (t) => t.id.startsWith('g2c_') || PREV_RE.test(`${t.text}${t.scene || ''}`);
+const prevChore = (t) => t.id.startsWith('g2c_') || PREV_RE.test(`${t.text}${t.scene || ''}${t.pool ? JSON.stringify(t.pool) : ''}`);
 const prevCard = (s, meta, c) => !c.act && c.trial === undefined && (!!oldOf(s, meta, c) || PREV_RE.test(`${c.text || ''}${c.brief || ''}`) || (s.gen > 1 && /你师父|师父的|师父留/.test(`${c.text || ''}${c.brief || ''}`)));
 const prevN = (s) => (s.prevYr?.y === absYear(s) ? s.prevYr.n : 0);
 const prevQ = (s) => s.prevYr?.y === absYear(s) && s.prevYr.q === s.season;
@@ -1309,16 +1345,27 @@ export function pickChores(s, meta, heirs, rng, chores, n) {
     && (!t.gen || s.gen >= t.gen) && (!t.gensMax || s.gen <= t.gensMax)
     && (!t.lv || (t.lv <= bldCap(s) && s.v.l > BUILD_COST[t.lv - 1]))
     && (!t.bld || Object.entries(t.bld).every(([k, r]) => cmp(bldLv(meta, k), r) && (!t.lv || bldLv(meta, k) === t.lv - 1))));
-  // 回头帖不进普通的牌堆，账上有对得上的才出；once 的庶务这一脉只出一回
-  const ok = ok0.filter((t) => !t.back && !(t.once && meta.choreOnce?.[t.id]));
-  const wt = (t) => (t.feng ? 4 : t.lv ? 2.5 : t.bld ? 1.5 : t.due ? 0.6 : 1);
   // 像一副牌：没见过的先出（一件事有几种写法 alt，每种写法各算一张）；
   // 全见过了，挑隔得最久没出的那三分之一（作者 2026-12-17：庶务防重复）
   const vers = (meta.choreVer ||= {});
   const last = (meta.choreLast ||= {});
   if (meta.choreSeen?.length) { for (const id of meta.choreSeen) if (!vers[id]) vers[id] = [0]; meta.choreSeen = []; }
   const now0 = absYear(s);
-  const freshV = (t) => (t.alt ? choreVers(s, feng, t, meta, ros).some((k) => !(vers[t.id] || []).includes(k)) : !vers[t.id]?.includes(0));
+  // 眼下能出的写法：去掉一脉只出一回、已经出过的那几种（onceK）。一次挑庶务里每件只算一回
+  const AV = new Map();
+  const avail = (t) => {
+    let a = AV.get(t);
+    if (!a) {
+      a = t.alt ? choreVers(s, feng, t, meta, ros) : [0];
+      if (hasOnceK(t)) { const u = vers[t.id] || []; a = a.filter((k) => !(onceK(t, k) && u.includes(k))); }
+      AV.set(t, a);
+    }
+    return a;
+  };
+  // 回头帖不进普通的牌堆，账上有对得上的才出；once 的庶务这一脉只出一回；按写法只出一回的，能出的写法都出过了也不出
+  const ok = ok0.filter((t) => !t.back && !(t.once && meta.choreOnce?.[t.id]) && (!hasOnceK(t) || avail(t).length));
+  const wt = (t) => (t.feng ? 4 : t.lv ? 2.5 : t.bld ? 1.5 : t.due ? 0.6 : 1);
+  const freshV = (t) => avail(t).some((k) => !(vers[t.id] || []).includes(k));
   const recSet = new Set(recent);
   let fresh = ok.filter((t) => !recSet.has(t.id) && freshV(t));
   if (fresh.length < n) {
@@ -1335,9 +1382,16 @@ export function pickChores(s, meta, heirs, rng, chores, n) {
   const recs = s.season === 0 ? ok.filter(isRec) : [];
   let pin = -1;
   if (recs.length) {
-    const unseen = recs.filter(freshV);
-    const from = unseen.length ? unseen : recs;
-    const r = from[Math.floor(rng() * from.length)];
+    // 一大群孩子的那张（recruit，收得最多）只占约六分之一的春天，同原来几件拜师帖平分时一样；
+    // 其余春天先来没来过的有名有姓的人（onceVer，一脉一回），都来过了由词库拼的单人帖 recruit_one 补位
+    // （2026-12-19：拜师人用完后每春都是大拜师帖，模拟里全知飞升翻了一倍多）
+    const big = recs.find((t) => t.id === 'recruit');
+    const one = recs.find((t) => t.id === 'recruit_one');
+    const named = recs.filter((t) => t !== big && t !== one);
+    const unseen = named.filter(freshV);
+    const pickOf = (a) => a[Math.floor(rng() * a.length)];
+    const r = big && (rng() < REC_BIG || (!named.length && !one)) ? big
+      : unseen.length ? pickOf(unseen) : one || (named.length ? pickOf(named) : big);
     for (let k = pool.length - 1; k >= 0; k--) if (isRec(pool[k])) pool.splice(k, 1);
     pool.unshift(r);
     pin = 0;
@@ -1350,11 +1404,12 @@ export function pickChores(s, meta, heirs, rng, chores, n) {
       for (j = 0; j < pool.length - 1; j++) { x -= wt(pool[j]); if (x < 0) break; }
     }
     const t = pool.splice(j, 1)[0];
-    // 挑一种还没出过的写法；都出过了，从头再轮，但不连着出同一种
-    const vs = choreVers(s, feng, t, meta, ros);
+    // 挑一种还没出过的写法；都出过了，从头再轮，但不连着出同一种（一脉只出一回的那几种留在记录里，不清）
+    const vs = avail(t);
+    if (!vs.length) continue;
     let used = vers[t.id] || [];
     let un = vs.filter((k) => !used.includes(k));
-    if (!un.length) { const prev = used[used.length - 1]; used = []; un = vs.length > 1 ? vs.filter((k) => k !== prev) : vs; }
+    if (!un.length) { const prev = used[used.length - 1]; used = used.filter((k) => onceK(t, k)); un = vs.length > 1 ? vs.filter((k) => k !== prev) : vs; }
     // 前任的事今年够数了：换一种不提前任的写法，没有就先放着（不记作出过，往后还会来）
     const full = prevN(s) >= PREV_YEAR || prevQ(s);
     const isPrev = (k) => prevChore(k ? choreAlt(t, k) : t);
@@ -1394,6 +1449,8 @@ function backFits(t, e, now) {
   const b = backSpec(t);
   if (b.kind && b.kind !== e.kind) return false;
   if (b.from && !(Array.isArray(b.from) ? b.from : [b.from]).includes(e.id)) return false;
+  // fromV：只认那件庶务的某几种写法（一件庶务的几种写法是不同的人，回头帖得是同一个人；旧账没记写法的当原文）
+  if (b.fromV != null && ![].concat(b.fromV).includes(e.v ?? 0)) return false;
   const n = now - e.y;
   return n >= (t.min ?? 3) && n <= (t.max ?? BOOK_LIFE);
 }
@@ -1406,6 +1463,7 @@ function backWindow(meta, e, now) {
     const b = backSpec(t);
     if (b.kind && b.kind !== e.kind) continue;
     if (b.from && !(Array.isArray(b.from) ? b.from : [b.from]).includes(e.id)) continue;
+    if (b.fromV != null && ![].concat(b.fromV).includes(e.v ?? 0)) continue;
     const mx = e.y + (t.max ?? BOOK_LIFE);
     if (now > mx) continue;
     lo = Math.min(lo, e.y + (t.min ?? 3));
@@ -1432,8 +1490,35 @@ function bookAdd(s, meta, e) {
   book.push({ ...e, y: absYear(s), g: s.gen });
   while (book.length > BOOK_MAX) book.shift();
 }
+// 庶务的随机词库（2026-12-19 防文字重复）：庶务顶层 pool: { 键: [ { 字段: '…', … }, … ] }，
+// 正文里写 {键.字段}。每次出帖每个键挑一条，同一件庶务不连着挑到上一回那条（记在 meta.chorePool[id][键]）。
+// 换的地方：who、text、scene、heart、of、opts[].label/res/of，急件 esc 里的同样几处。
+// 先换词库，再换 {prev}{dis}{name} 等，所以词库字段里也能写 {prev}。alt 写法用的是顶层的 pool
+export const POOL_RE = /\{([^{}.\s]+)\.([^{}.\s]+)\}/g;
+export function poolFill(meta, t, rng) {
+  const P = t.pool;
+  if (!P || typeof P !== 'object') return t;
+  const mem = meta ? ((meta.chorePool ||= {})[t.id] ||= {}) : {};
+  const got = {};
+  for (const [k, list] of Object.entries(P)) {
+    if (!Array.isArray(list) || !list.length) continue;
+    let i = Math.floor(rng() * list.length);
+    if (list.length > 1 && i === mem[k]) i = (mem[k] + 1 + Math.floor(rng() * (list.length - 1))) % list.length;
+    mem[k] = i;
+    got[k] = list[i] || {};
+  }
+  // 引用了没有的键或字段：换成空（check.mjs 报 ERROR）
+  const sub = (x) => x.replace(POOL_RE, (m, k, f) => (got[k] && got[k][f] != null ? String(got[k][f]) : ''));
+  const one = (u, keys) => { const o = { ...u }; for (const k of keys) if (typeof o[k] === 'string') o[k] = sub(o[k]); return o; };
+  const unit = (u) => { const o = one(u, ['who', 'text', 'scene', 'heart', 'of']); if (Array.isArray(o.opts)) o.opts = o.opts.map((x) => one(x, ['label', 'res', 'of'])); return o; };
+  const out = unit(t);
+  if (t.esc && typeof t.esc === 'object') out.esc = unit(t.esc);
+  delete out.pool; // 没挑中的那几条别再让后面（{dis}、{name} 是冲着谁的）看见
+  return out;
+}
 // 一件庶务：填好人名，接上人情账
 function makeChore(s, meta, t, ros, rng, backOf = null) {
+  t = poolFill(meta, t, rng);
   const bad = isBadDeed(t);
   // {dis} 只从合条件的人里抽（disSex、disYears）
   const pool = wantDis(t) ? disPool(s, t, ros) : ros;
@@ -1547,7 +1632,7 @@ function runChore(s, ch, o, meta, heirs, mine = false) {
   if (o.seed && s.seeds) s.seeds[o.seed] = { at: absYear(s), label: o.label, gen: s.gen, who: short(ch.who), by: mine ? 'you' : 'steward' };
   if (meta && ch.once) (meta.choreOnce ||= {})[ch.id.replace(/_esc$/, '')] = true;
   // 人情账：写了 mark 的批语，亲批、执事批都记一笔
-  if (meta && o.mark && BOOK_KINDS.includes(o.mark)) bookAdd(s, meta, { who: o.of || ch.markWho || short(ch.who), kind: o.mark, id: ch.id.replace(/_esc$/, ''), label: o.label, by: mine ? 'you' : 'steward' });
+  if (meta && o.mark && BOOK_KINDS.includes(o.mark)) bookAdd(s, meta, { who: o.of || ch.markWho || short(ch.who), kind: o.mark, id: ch.id.replace(/_esc$/, ''), v: ch.ver || 0, label: o.label, by: mine ? 'you' : 'steward' });
   if (meta && ch.backOf) {
     meta.bookDone = (meta.bookDone || 0) + 1;
     if (ch.backOf.kind !== '怨') s.bookDone = (s.bookDone || 0) + 1; // 遗命“还清人情”只算恩和诺
@@ -1647,7 +1732,7 @@ export function endSeason(s, cards, meta, heirs, rng = Math.random, opts = {}) {
       // 要紧的事（urgent、echo、江湖大事、开局），执事办也得办；连场的下一张，执事接着批
       const d = delegate(s, it.card, rng, meta, heirs, cards);
       it.done = { by: 'steward', label: d.label || '挡下了', res: d.after, moved: d.moved, failed: d.failed };
-      for (const e of d.chain || []) { s.desk.push({ k: 'story', card: dress(s, meta, e.card), part: true, done: { by: 'steward', label: e.label || '挡下了', res: e.after, moved: e.moved, failed: e.failed } }); s.steward.xp += 1; }
+      for (const e of d.chain || []) { s.desk.push({ k: 'story', card: dress(s, meta, e.card, { was: e.was }), part: true, done: { by: 'steward', label: e.label || '挡下了', res: e.after, moved: e.moved, failed: e.failed } }); s.steward.xp += 1; }
     }
     s.steward.xp += 1;
   }
@@ -1754,8 +1839,9 @@ const short = (who) => String(who || '').split(' · ')[0];
 // 日常帖（act）交给执事：执事替你推了
 // 连场（批语写了 next）：执事接着替你批下一张，最多接 CHAIN_MAX 张，结果放在 chain 里
 function delegate(s, c, rng, meta, heirs, cards = null, depth = 0) {
+  const was = s.lastAt?.[c.id]; // 这回之前上没上过案头：连场的下一张事后才摆上案头，按这个判断要不要换 re
   markUsed(s, c);
-  if (c.act) return { label: '今年没空', after: '执事替你回了：掌门今年抽不开身。', moved: {} };
+  if (c.act) return { label: '今年没空', after: '执事替你回了：掌门今年抽不开身。', moved: {}, was };
   // 原来两句带记号的（故事链），执事只在这两句里挑，免得链子断掉
   const chain = ['left', 'right'].some((k) => c[k]?.set || c[k]?.unset);
   const keys = (chain ? optKeys(c).filter((k) => k === 'left' || k === 'right' || optOf(c, k)?.like) : optKeys(c)).filter((k) => { const o = optOf(c, k); return o && !o.end && !o.trial && !o.retreat && !o.stewOut; });
@@ -1765,7 +1851,7 @@ function delegate(s, c, rng, meta, heirs, cards = null, depth = 0) {
   if (!side && c.skip) {
     const moved = apply(s, scaled(s, c.skip.fx));
     pEvAdd(s, '挡下了', moved.p, 'stew', meta);
-    return { label: '挡下了', after: c.skip.after || '', moved };
+    return { label: '挡下了', after: c.skip.after || '', moved, was };
   }
   side ||= keys.length ? keys[Math.floor(rng() * keys.length)] : 'left';
   const opt = optOf(c, side);
@@ -1779,11 +1865,11 @@ function delegate(s, c, rng, meta, heirs, cards = null, depth = 0) {
   aftermath(s, c, opt, meta, heirs);
   addFeng(meta, opt.dao, 1);
   addLater(s, meta, c, opt, failed, 'steward');
-  const out = { label: opt.label, after: afterText(failed ? opt.fail.after : opt.after), failed, moved };
+  const out = { label: opt.label, after: afterText(failed ? opt.fail.after : opt.after), failed, moved, was };
   const nx = cards && depth < CHAIN_MAX - 1 && !s.over ? findNext(sideOf(opt, failed, 'next'), s, cards, meta) : null;
   if (nx) {
     const d2 = delegate(s, nx, rng, meta, heirs, cards, depth + 1);
-    out.chain = [{ card: nx, label: d2.label, after: d2.after, failed: d2.failed, moved: d2.moved }, ...(d2.chain || [])];
+    out.chain = [{ card: nx, label: d2.label, after: d2.after, failed: d2.failed, moved: d2.moved, was: d2.was }, ...(d2.chain || [])];
   }
   return out;
 }
