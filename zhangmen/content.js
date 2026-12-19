@@ -2407,6 +2407,7 @@ export const AFTER = {
     }
    },
    "dao": "yin",
+   "set": "council_set",
    "fx": {
     "l": -6,
     "m": 3
@@ -2428,7 +2429,8 @@ export const AFTER = {
      "p": -3,
      "m": -2
     }
-   }
+   },
+   "set": "council_set"
   },
   "m1": {
    "label": "每月初一，我亲自听",
@@ -2446,7 +2448,8 @@ export const AFTER = {
      "x": -3,
      "d": -2
     }
-   }
+   },
+   "like": "left"
   },
   "_card": {
    "brief": "弟子联名请设长老会",
@@ -2464,7 +2467,10 @@ export const AFTER = {
       ">",
       70
      ]
-    }
+    },
+    "not": [
+     "council_set"
+    ]
    }
   }
  },

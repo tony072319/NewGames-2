@@ -1,0 +1,13 @@
+{
+ "council": {
+  "right": {
+   "set": "council_set"
+  },
+  "m0": {
+   "set": "council_set"
+  },
+  "m1": {
+   "like": "left"
+  }
+ }
+}
