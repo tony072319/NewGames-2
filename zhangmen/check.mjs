@@ -212,16 +212,22 @@ function checkNew(c, w) {
   if (c.cool !== undefined && !(typeof c.cool === 'number' && c.cool >= 0)) err(w, 'cool 写年数');
   if (c.again !== undefined) { if (typeof c.again !== 'object' || !c.again.text) err(w, 'again 写成 { text: "…" }'); else if (len(c.again.text) < 30 || len(c.again.text) > 200) err(w, `again.text ${len(c.again.text)} 字，要 30 到 200 字`); }
   if (c.re !== undefined) {
-    if (!c.re || typeof c.re !== 'object' || Array.isArray(c.re)) err(w, 're 写成 { text: "…", hook: "…" }（text、hook、brief、heart 任写几项）');
-    else {
-      for (const [k, v] of Object.entries(c.re)) {
-        if (!['text', 'hook', 'brief', 'heart'].includes(k)) err(w, `re 里只能写 text、hook、brief、heart，不能写 ${k}`);
-        else if (typeof v !== 'string') err(w, `re.${k} 要写成一句话`);
-        else if (!v.trim()) warn(w, `re.${k} 是空的，等于没写`);
+    // re 可写一种 {…}，或几种 [{…}, {…}]：再出时按次轮着用，轮完一遍回到原文（2026-12-19）
+    const res = Array.isArray(c.re) ? c.re : [c.re];
+    if (!res.length) err(w, 're 是空数组，等于没写');
+    res.forEach((r, i) => {
+      const at = Array.isArray(c.re) ? `re[${i}]` : 're';
+      if (!r || typeof r !== 'object' || Array.isArray(r)) { err(w, `${at} 写成 { text: "…", hook: "…" }（text、hook、brief、heart 任写几项）`); return; }
+      for (const [k, v] of Object.entries(r)) {
+        if (!['text', 'hook', 'brief', 'heart'].includes(k)) err(w, `${at} 里只能写 text、hook、brief、heart，不能写 ${k}`);
+        else if (typeof v !== 'string') err(w, `${at}.${k} 要写成一句话`);
+        else if (!v.trim()) warn(w, `${at}.${k} 是空的，等于没写`);
       }
-      if (!Object.keys(c.re).length) warn(w, 're 是空的，等于没写');
-      if (c.re.text && c.text && c.re.text === c.text) warn(w, 're.text 和原文一模一样');
-    }
+      if (!Object.keys(r).length) warn(w, `${at} 是空的，等于没写`);
+      if (r.text && c.text && r.text === c.text) warn(w, `${at}.text 和原文一模一样`);
+      if (r.text && (len(r.text) < 20 || len(r.text) > 220)) warn(w, `${at}.text ${len(r.text)} 字，一般 20 到 220 字`);
+      if (r.text && res.some((o, j) => j < i && o && o.text === r.text)) warn(w, `${at}.text 和前面一种重了`);
+    });
   }
   const all = JSON.stringify(c);
   if (/\{prev(End)?\}/.test(all) && !c.first && !(q.has || q.before || q.chose || q.prev)) warn(w, '用了 {prev}：讲前任做过的事，要用 req.chose 或 req.has 证明前任真做过');

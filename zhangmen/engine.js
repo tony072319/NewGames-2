@@ -7,6 +7,7 @@
 // 修为圆满后有人来问何时渡劫；准备（道心、破境丹、护法）写在帖子上。去渡劫，这一年剩下的就是三道劫。
 // 会要掌门命的：寿尽、渡劫失败、道心崩了入魔、某件冒险的事里遭难。弟子走光，青崖派就散了。
 import { CHORES, FOLK_M, FOLK_F } from './chores.js';
+import { NY_BUILD_OPEN, NY_BUILD_HEART, ASK_RE } from './sys-text.js';
 import { ZHUAN } from './story/zhuan.js';
 import { XIANBI } from './story/xianbi.js';
 import { HEIRS_G2 } from './dis/g2.js';
@@ -238,7 +239,7 @@ function upgradeReq(q) {
 export function newMeta() {
   return { gens: 0, history: [], used: {}, flags: {}, served: [], pending: null, lastEnd: null, sect: null, fallen: false, dis: {}, clock: 0, seeds: {}, worldNext: null, worldDone: [], relics: [],
     book: [], picks: {}, choreOnce: {}, will: null, why: {}, lastAt: {}, worldGen: {}, outerUsed: [], tips: {}, next: null,
-    later: [], zhuan: [], xbSeen: [], choreVer: {}, choreLast: {}, chorePool: {}, skyOff: null, relicOld: [], relicV: 1 };
+    later: [], zhuan: [], xbSeen: [], choreVer: {}, choreLast: {}, chorePool: {}, reN: {}, skyOff: null, relicOld: [], relicV: 1 };
 }
 
 // ---------- 记性：选了哪句、为什么出这张卡 ----------
@@ -268,7 +269,7 @@ export function fillPrev(meta, obj) {
 // 旧存档：补上新字段
 export function fixMeta(meta) {
   const d = newMeta();
-  for (const k of ['book', 'picks', 'why', 'lastAt', 'worldGen', 'outerUsed', 'tips', 'choreOnce', 'later', 'zhuan', 'xbSeen', 'choreVer', 'choreLast', 'chorePool']) if (!meta[k] || typeof meta[k] !== 'object') meta[k] = d[k];
+  for (const k of ['book', 'picks', 'why', 'lastAt', 'worldGen', 'outerUsed', 'tips', 'choreOnce', 'later', 'zhuan', 'xbSeen', 'choreVer', 'choreLast', 'chorePool', 'reN']) if (!meta[k] || typeof meta[k] !== 'object') meta[k] = d[k];
   if (meta.will === undefined) meta.will = null;
   if (meta.next === undefined) meta.next = null;
   if (meta.skyOff === undefined) meta.skyOff = SKY_OFF;
@@ -280,6 +281,7 @@ export function fixMeta(meta) {
 export function fixRun(s) {
   if (!s) return s;
   s.lastAt ||= {};
+  s.reN ||= {};
   s.why ||= {};
   if (s.lastBig == null) s.lastBig = absYear(s);
   s.goals ||= [];
@@ -517,6 +519,7 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random
     neglect: {},
     goals: will ? [{ ...will, done: false, failed: false }] : [],
     lastAt: { ...(meta.lastAt || {}) }, // 每张要事最近一次出现在哪一年（这一脉的年）
+    reN: { ...(meta.reN || {}) }, // 每张要事这一脉里重出过几回（re 换说法轮着用）
     why: { ...(meta.why || {}) }, // 记号是谁、哪年、批了哪句设下的
     lastBig: clock0, // 上一回出大事的年份
     tieDrop: {}, // 弟子哪年为什么跟你生分了
@@ -866,6 +869,7 @@ function checkOver(s) {
 }
 function markUsed(s, c) {
   s.used[c.id] = true;
+  if (c.re && (s.lastAt ||= {})[c.id] != null) (s.reN ||= {})[c.id] = (s.reN[c.id] || 0) + 1; // 重出了一回（换说法轮到第几种）
   (s.lastAt ||= {})[c.id] = absYear(s);
   (s.usedReign ||= {})[c.id] = true;
   { const k = whoKey(c); if (k && !c.act) (s.lastWho ||= {})[k] = absYear(s); }
@@ -970,6 +974,13 @@ const ASK = {
     { label: '门里离不开，今年先不闭', dao: 'ren', fx: {}, after: '你把这个念头压了下去。修为是满了，可寿数不等人。' },
   ],
 };
+// 这一脉头一回问闭关用原文，往后每回轮着用 sys-text.js 的 ASK_RE（计数记在 s.reN.__ask，跨代带着）
+function askCard(s) {
+  const n = (s.reN ||= {}).__ask || 0;
+  s.reN.__ask = n + 1;
+  const r = n && ASK_RE.length ? ASK_RE[(n - 1) % ASK_RE.length] : null;
+  return r ? { ...ASK, ...(r.text ? { text: r.text } : {}), ...(r.heart ? { heart: r.heart } : {}) } : ASK;
+}
 export const retreatBonus = (years) => (years >= 15 ? 0.08 : years >= 7 ? 0.04 : 0);
 // 天时（2026-12-17，见 design/plan-tianshi.md）：飞升那道劫看出关那一年的天。北边的雷云 SKY_CYCLE 年一转：
 // 天净两年（飞升劫每关 +SKY_GOOD）、云聚两年、雷厚四年（每关 −SKY_BAD）、雷稀两年。只管元婴渡的飞升劫，按这一脉的年份（absYear）算，跨代连着。
@@ -1154,16 +1165,7 @@ function newYearCard(s, cards, meta, rng) {
     left: a, right: b, more: [c],
   };
 }
-// 动土帖开头：老工匠开春上山（2026-12-19 防文字重复，七句按年份轮；七是质数，隔几年出一回都能轮遍）
-export const NY_BUILD_OPEN = [
-  '开春，山下的老工匠背着尺子上了山，说开了冻正好动土。',
-  '雪刚化，老工匠就带着两个徒弟上山来了，蹲在台阶上敲了敲石头，说土松了，能动工。',
-  '正月还没出，老工匠托人捎话上山，说今年木料便宜，要修屋子趁早。',
-  '开春头一场雨刚停，老工匠扛着墨斗进了山门，在墙根底下看了半天裂缝。',
-  '惊蛰前后，老工匠上山讨杯茶喝，喝完就绕着几处屋子转，一边转一边拿炭条记。',
-  '老工匠今年来得早，鞋上还沾着山下的泥，进门先问去年哪里漏过雨。',
-  '山道上的冰一化，老工匠就赶着一头驮木料的驴上了山，说先把料备下，修不修听掌门的。',
-];
+export { NY_BUILD_OPEN };
 // 动土帖：由 newYearCard 照原来的比例挑出（写好的开年帖和动土二选一），文字与议事帖分开
 function buildCard(s, meta, rng, ups) {
   const pickK = ups.slice().sort(() => rng() - 0.5).slice(0, 3);
@@ -1182,7 +1184,7 @@ function buildCard(s, meta, rng, ups) {
   return {
     id: 'ny_build', who: '工匠 · 动土', newyear: true, hook: '今年动不动土', brief: '开春议修屋子',
     text: `${NY_BUILD_OPEN[bv]}${stewName(s)}把屋子的情形报了一遍：${lines}。库里的钱只够动一处，动了哪处，这一年门里就围着哪处转。也可以一处都不动，钱留着过日子。`,
-    heart: '工匠想揽这桩活，执事想守住库里的钱，两个人都在等掌门一句话。',
+    heart: NY_BUILD_HEART[absYear(s) % NY_BUILD_HEART.length], // 心声 5 句、开头 17 句各按年份轮，两个数互质，搭配八十多年不重
     left: os[0], right: os[1] || no,
     more: [...os.slice(2), ...(os[1] ? [no] : [])],
   };
@@ -1214,9 +1216,9 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
     if (c.id !== 'ask' && prevCard(s, meta, c)) bumpPrev(s);
     items.push({ k: 'story', card: c.id === 'ask' ? c : dress(s, meta, c), done: null });
   };
-  if (s.season === 0 && s.nyCard) { const c = s.nyCard; items.push({ k: 'story', card: reOn(s, c) ? reFill(meta, c, { ...c }) : c, done: null, ny: true }); s.nyCard = null; }
+  if (s.season === 0 && s.nyCard) { const c = s.nyCard; items.push({ k: 'story', card: reOn(s, c) ? reFill(s, meta, c, { ...c }) : c, done: null, ny: true }); s.nyCard = null; }
   while ((s.backlog || []).length && items.length < 3) add(s.backlog.shift());
-  if (s.season === 0 && s.x >= 100 && !founderLocked(s)) add(ASK);
+  if (s.season === 0 && s.x >= 100 && !founderLocked(s)) add(askCard(s));
   // 新掌门头一季：案头只放开局那张要事和三件庶务
   let cut = false;
   if (s.turn === 0 && s.season === 0 && !s.bio.length) { const c = draw(s, cards, rng, meta); if (c.first) { add(c); cut = s.firstCut !== false; } }
@@ -1265,16 +1267,23 @@ function dress(s, meta, c, pre = null) {
     card.old = old;
     if (c.again) for (const k of RE_KEYS) if (c.again[k]) card[k] = fillPrev(meta, c.again[k]);
   }
-  if (re) reFill(meta, c, card);
+  if (re) reFill(s, meta, c, card, pre);
   return card;
 }
 // 要事重出换说法（2026-12-19 防文字重复）：卡上写 re: { text, hook, brief, heart }（任写几项）。
 // 这张卡这一脉里出过（s.lastAt 有它：批过或交给执事过，跨代带着，旧存档本来就有），这回又出、
-// 又没换成旧事重提的 again，就用 re 里写了的几项盖掉原文
+// 又没换成旧事重提的 again，就用 re 里写了的几项盖掉原文。re 也可写几种 [{…}, {…}]：
+// 第二回出用第一种，第三回第二种……轮完再从第一种来（不回原文：re 都是按“又来了”写的）。
+// 第几回记在 s.reN[卡]（这张卡这一脉里重出过几回，markUsed 记，跨代带着）
 const RE_KEYS = ['text', 'hook', 'brief', 'heart'];
 const reOn = (s, c, pre = null) => !!(c && c.re && typeof c.re === 'object' && (pre ? pre.was : s.lastAt?.[c.id]) != null);
-function reFill(meta, c, card) {
-  for (const k of RE_KEYS) if (c.re[k]) card[k] = fillPrev(meta, c.re[k]);
+const reList = (c) => (Array.isArray(c.re) ? c.re : [c.re]).filter((r) => r && typeof r === 'object');
+function reFill(s, meta, c, card, pre = null) {
+  const list = reList(c);
+  if (!list.length) return card;
+  const n = Math.max(0, (s.reN?.[c.id] || 0) - (pre ? 1 : 0)); // 连场那张已先记过这一回
+  const r = list[n % list.length];
+  for (const k of RE_KEYS) if (r[k]) card[k] = fillPrev(meta, r[k]);
   card.isRe = true;
   return card;
 }
@@ -2844,6 +2853,7 @@ export function close(s, meta, cands, rand = Math.random) {
   meta.history[meta.history.length - 1].relics = [...meta.relics];
   // 去重复、缘起：这一脉带着
   meta.lastAt = { ...(s.lastAt || {}) };
+  meta.reN = { ...(s.reN || {}) };
   meta.why = Object.fromEntries(Object.entries(s.why || {}).filter(([f]) => meta.flags[f]));
   meta.outerUsed = [...new Set([...(meta.outerUsed || []), ...(cands || []).filter((c) => c.outer).map((c) => c.desc)])].slice(-3);
   const wills = meta.fallen ? [] : willOptions(s, meta, cands);
