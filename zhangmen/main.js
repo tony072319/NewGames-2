@@ -177,7 +177,8 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     $('xrate').textContent = run.x >= 100 ? '圆满' : `至多${perYearTxt('x', X.perYear)}${X.years ? ` · 约${cnQ(X.years)}年满` : ''}`;
     $('xbox').title = statTip('x', info.x);
     const left = R.life - run.age;
-    $('fore').textContent = founderLocked(run) && run.x >= 100 ? `修为到顶。这一代不得飞升，寿元还剩${cnQ(left)}年` : run.x >= 100 ? `修为圆满。寿元还剩${cnQ(left)}年` : left <= 10 ? `寿元只剩${cnQ(left)}年了` : '';
+    // 渡劫再败折寿可能折过寿限（作者定再败不死），这一年还活着、年底才走：别写“还剩负几年”
+    $('fore').textContent = left <= 0 ? '寿元已尽，撑不过今年了' : founderLocked(run) && run.x >= 100 ? `修为到顶。这一代不得飞升，寿元还剩${cnQ(left)}年` : run.x >= 100 ? `修为圆满。寿元还剩${cnQ(left)}年` : left <= 10 ? `寿元只剩${cnQ(left)}年了` : '';
     $('fore').classList.toggle('late', left <= 10);
     $('vals').innerHTML = METERS.map(({ key: k, name }) => {
       const v = run.v[k];
@@ -456,6 +457,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   });
 
   // 一张帖子（要事、渡劫）
+  const leftTxt = (n) => (n > 0 ? `寿元还剩${cnQ(n)}年` : '寿元已尽');
   function prepHtml() {
     const p = prepState(run, meta, HEIRS);
     const up = run.realm === REALMS.length - 1, mk = up ? skyMarks(run) : [];
@@ -464,7 +466,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       ${li(p.heart, `道心 ${run.v.d}，心魔那关要${HEART_OK}以上才稳`, 'base-4')}
       ${li(p.pill, p.pill ? `破境丹${cnQ(run.pills)}颗，天雷那关用得上` : `没有破境丹，天雷那关凶险（一炉${pillCost(meta, run) * 10}灵石）`, 'act-8')}
       ${li(p.guard, p.guard ? `${esc(p.guardName)}护法，外魔那关有人挡` : '没有亲近的弟子护法，外魔那关没人挡', 'base-2')}
-      <p class="dim">三关都走稳路：闭三年${PCT(trialChance(run, p, 0, DECK, meta))}，七年${PCT(trialChance(run, p, retreatBonus(7), DECK, meta))}，十五年${PCT(trialChance(run, p, retreatBonus(15), DECK, meta))}${up ? `（这几个数没算天时：${SKY_TXT}）` : ''}。稳路每关要花库里灵石的一成不到（现在约${safeCost(run) * 10}）；走险路把握低一大截。寿元还剩${cnQ(realm(run).life - run.age)}年。</p>
+      <p class="dim">三关都走稳路：闭三年${PCT(trialChance(run, p, 0, DECK, meta))}，七年${PCT(trialChance(run, p, retreatBonus(7), DECK, meta))}，十五年${PCT(trialChance(run, p, retreatBonus(15), DECK, meta))}${up ? `（这几个数没算天时：${SKY_TXT}）` : ''}。稳路每关要花库里灵石的一成不到（现在约${safeCost(run) * 10}）；走险路把握低一大截。${leftTxt(realm(run).life - run.age)}。</p>
       ${up ? `<p class="dim"><img class="mi" src="art/svg/sky-${skyAt(absYear(run), skyOf(run)).id}.svg" alt="">${esc(skyLine(run))}${mk.length ? `石壁上前人刻着：上回天净起头在${cnQ(mk[0])}年前${mk[1] ? `，再上回在${cnQ(mk[1])}年前` : ''}。` : ''}${esc(SKY_HINT_TXT)}</p>` : ''}
     </div>`;
   }
@@ -622,7 +624,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const hurt = last.trial && !run.trial && run.news?.type === 'hurt' && !run.over;
     const again = hurt && run.x <= 10;
     const hurtBox = hurt ? `<div class="prep"><p><b class="no">伤</b>你活下来了，可伤得${again ? '比上回更重' : '不轻'}。</p>
-        <p class="dim">寿元 <b class="no">−${HURT_YEARS[again ? 1 : 0]}年</b>（还剩${cnQ(Math.max(0, realm(run).life - run.age))}年） · 修为跌回 ${run.x} · 道心 −${again ? 15 : 10}</p>
+        <p class="dim">寿元 <b class="no">−${HURT_YEARS[again ? 1 : 0]}年</b>（${realm(run).life - run.age > 0 ? `还剩${cnQ(realm(run).life - run.age)}年` : '折过了寿限，撑不过今年'}） · 修为跌回 ${run.x} · 道心 −${again ? 15 : 10}</p>
         <p class="dim">养好了还能再闭关渡劫；${again ? '再这样败一回，伤还是这么重' : '同一境界再败一回，伤得更重'}，三关全挂就是道消。</p></div>` : '';
     setView(`<p class="sub2">${last.trial ? '渡劫' : SEASONS[run.season]}${hurt ? ` · <b class="hurt">没成，人还活着，折寿${cnQ(HURT_YEARS[again ? 1 : 0])}年</b>` : ''}</p>${backHtml({ ...last, pic: last.pic || picFor(last) }, hurtBox, lpg)}`,
       endPg ? `<button class="go wide${nx ? ' chain' : ''}" id="goon" data-act="goon">${btn}</button>` : `<button class="go wide" id="lpgnext" data-act="lpgnext">往下看 <small>${lpg + 1}/${ap.length}</small></button>`);
@@ -685,7 +687,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       ${p.pill ? `<p class="dim">服丹${PCT(outOdds(true))}，不服${PCT(outOdds(false))}。不服的话丹留着，下回渡劫再用${run.realm < REALMS.length - 1 ? '（越往后劫越难，飞升那一劫最要紧）' : ''}。</p>
       <button class="go small" data-act="outeat">${keep ? '改主意，这回服丹' : '这回不服，丹留着'}</button>` : ''}
       ${run.out.sky ? `<p class="dim"><img class="mi" src="art/svg/sky-${skyAt(absYear(run), skyOf(run)).id}.svg" alt="">出关这一年天象·${skyAt(absYear(run), skyOf(run)).name}：${esc(skyAt(absYear(run), skyOf(run)).say)}${run.out.sky === 'jing' ? `天时帮了你一把，每关多${chengTxt(SKY_GOOD)}把握，上面的数已经算进去了。` : run.out.sky === 'hou' ? `天时不帮你，每关少${chengTxt(SKY_BAD)}把握，上面的数已经算进去了。` : '天时不加不减。'}</p>` : ''}
-      ${canWaitSky(run) ? `<p class="dim">也可以压着修为，在石室里再等一年，明年再看天：耗一年寿数（寿元还剩${cnQ(realm(run).life - run.age)}年），花约${retreatCost(run) * 10}灵石。明年是什么天，自己算。</p>` : ''}
+      ${canWaitSky(run) ? `<p class="dim">也可以压着修为，在石室里再等一年，明年再看天：耗一年寿数（${leftTxt(realm(run).life - run.age)}），花约${retreatCost(run) * 10}灵石。明年是什么天，自己算。</p>` : ''}
       ${can ? `<button class="go small" data-act="outpill">先开一炉破境丹（${pillCost(meta, run) * 10}灵石）</button>` : ''}`;
   }
   // 出关：这几年执事替你办了什么

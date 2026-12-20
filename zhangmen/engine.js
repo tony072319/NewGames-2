@@ -2282,7 +2282,7 @@ export function statInfo(s, meta, heirs = null) {
         `${R.name}修得${R.rate === 1 ? '最快' : `慢，只有炼气的${Math.round(R.rate * 100)}%`}；道心×${dMul(s).toFixed(2)}${bldLv(meta, 'cang') ? `，藏经阁×${(1 + 0.12 * bldLv(meta, 'cang')).toFixed(2)}` : ''}${hasRelic(s, 'shouzha') ? `，手札×${SHOUZHA_X}` : ''}`,
         `亲手批一件庶务少修${CHORE_COST}分工夫，一件要事少修${STORY_COST}分（一季共${SEASON_X}分）`,
         `闭关一年另加${Math.round(RETREAT_X * R.rate * 10) / 10}，花${retreatCost(s) * 10}灵石`,
-        founderLocked(s) ? FOUNDER_NOTE : s.x >= 100 ? '修为圆满，可以闭关渡劫了' : `修满100就能闭关渡劫；寿元还剩${R.life - s.age}年`,
+        founderLocked(s) ? FOUNDER_NOTE : s.x >= 100 ? '修为圆满，可以闭关渡劫了' : (R.life - s.age > 0 ? `修满100就能闭关渡劫；寿元还剩${R.life - s.age}年` : '寿元已尽，撑不过今年了'),
         ...(s.realm >= 2 ? [`${skyLine(s)}（只关飞升那道劫；${SKY_CYCLE}年一转，天净两年、云聚两年、雷厚四年、雷稀两年）`] : []),
       ],
       how: '每季交给执事的事越多，修得越多；有的批语也加修为。',
