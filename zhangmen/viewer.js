@@ -111,7 +111,7 @@ try {
 const book = document.createElement('dialog');
 book.className = 'qy-viewer qy-booklet';
 book.setAttribute('aria-label','青崖画录');
-book.innerHTML = '<header><h2>青崖画录</h2><button type="button" autofocus>合册</button></header><div class="qy-leaves"></div>';
+book.innerHTML = '<header><h2>青崖画录</h2><span class="qv-count"></span><button type="button" autofocus>合册</button></header><div class="qy-leaves"></div>';
 book.querySelector('button').onclick = () => book.close();
 book.addEventListener('keydown', e=>e.stopPropagation());
 const entries = document.querySelectorAll('.qy-book');
@@ -127,6 +127,7 @@ function collect(id) {
 function browse() {
   const pages = book.querySelector('.qy-leaves');
   pages.textContent = '';
+  book.querySelector('.qv-count').textContent = '已见 ' + found.size + ' / 共 ' + scrolls.length;
   const tip = document.createElement('p');
   tip.className = 'qy-tip';
   const who = [...new Set(scrolls.map(x=>String(x.series).split(/\s*[·・]\s*/)[0]))].filter(Boolean);

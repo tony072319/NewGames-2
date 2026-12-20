@@ -183,6 +183,16 @@ const players = {
     chore: (s, ch) => choreBest(s, ch),
   },
 };
+// PERSONA=文件：外加一种玩家（测试员写的玩法）。文件 export default (H) => ({ name, mine, pick, chore, buyPill?, keepPill?, relic?, will? })，H 是下面这些现成的帮手
+// （2026-12-20 作者：多派人模拟不同玩家，画四项数值逐年怎么变）
+if (process.env.PERSONA) {
+  const { pathToFileURL } = await import('node:url');
+  const { resolve } = await import('node:path');
+  const mod = await import(pathToFileURL(resolve(process.env.PERSONA)).href);
+  const H = { rng, coin, steady, safeSide, goSide, waitSide, askSide, plainAsk, smartAsk, choreBest, outcomes, optOf, keysOf, useSense, after, worth, players, REALMS };
+  const def = mod.default(H);
+  players[def.name] = def;
+}
 const choreGain = (s, ch) => { const base = after(s, {}); return Math.max(...ch.opts.map((o) => after(s, o.fx || {}))) - after(s, (ch.opts.find((o) => o.dao === 'jing') || ch.opts[0]).fx || {}) + 0 * base; };
 
 for (const [name, P] of Object.entries(players)) {
@@ -206,13 +216,16 @@ for (const [name, P] of Object.entries(players)) {
     const genSeen = []; const LS = {}, LC = {}, LSK = {}; // 重复统计（REP=1）：这一脉见过的要事、庶务（庶务按写法分）
     lineUpFlag = false;
     const lineStart = absYear(s);
+    const yser = []; // YEARLY：这一脉每年开春的 [第几年, 灵石, 弟子, 名声, 道心, 第几代(0起), 境界]
     for (let g = 0; g < LINE; g++) {
       startYear(s, CARDS, meta, HEIRS, rng);
       const shownAt = {};
       const mineSeen = new Set();
       let lastBigY = 0, firstBig = null, worldY = null;
       const deskSeen = new Set();
+      let yLast = -1;
       while (!s.over && s.turn < 400) {
+        if (process.env.YEARLY && s.turn !== yLast) { yLast = s.turn; yser.push([absYear(s) - lineStart, s.v.l, s.v.p, s.v.m, s.v.d, g, s.realm]); } // 每年头一回看到就记，闭关的年份也记
         if (s.phase === 'desk' && !deskSeen.has(s.desk)) {
           deskSeen.add(s.desk);
           T.deskN++; if (s.xianbi) T.xianbi++;
@@ -288,9 +301,9 @@ for (const [name, P] of Object.entries(players)) {
           T.later += (s.out.later || []).length;
           retreats++; retreatY += s.out.years;
           // 出关要渡劫、身上没丹：全知、只修道心一定先开一炉，常人七成
-          if (!process.env.NOBUY && s.out.trial && !s.pills && (name === '全知' || name === '只修道心' || (name === '常人' && rng() < 0.7))) buyPill(s, meta);
+          if (!process.env.NOBUY && s.out.trial && !s.pills && (P.buyPill ? P.buyPill(s, meta) : (name === '全知' || name === '只修道心' || (name === '常人' && rng() < 0.7)))) buyPill(s, meta);
           // 服不服丹（2026-12-20 出关页可选）：不是飞升劫、不服也有八成把握时，全知留着给后面的劫，常人四成留着
-          if (s.out.trial && s.pills && s.realm < REALMS.length - 1 && (name === '全知' || name === '常人') && eatOdds(s, meta, HEIRS, false, s.out.bonus, CARDS) >= 0.8 && (name === '全知' || rng() < 0.4)) s.out.keepPill = true;
+          if (s.out.trial && s.pills && s.realm < REALMS.length - 1 && (P.keepPill ? P.keepPill(s, meta, eatOdds(s, meta, HEIRS, false, s.out.bonus, CARDS)) : (name === '全知' || name === '常人') && eatOdds(s, meta, HEIRS, false, s.out.bonus, CARDS) >= 0.8 && (name === '全知' || rng() < 0.4))) s.out.keepPill = true;
           leaveRetreat(s, CARDS, meta, HEIRS, rng);
         } else if (s.phase === 'trial') {
           trials++; if (s.trial?.prep?.pill) trialPill++;
@@ -335,7 +348,8 @@ for (const [name, P] of Object.entries(players)) {
         if (rc.length) {
           const lost = meta.lost || 0, sp = meta.sect?.p || 0, rich = (meta.sect?.l || 0) >= Math.max(1, sp) * 2;
           let pick;
-          if (name === '乱点') pick = [...rc, 'none'][Math.floor(rng() * (rc.length + 1))];
+          if (P.relic) pick = P.relic(meta, rc, { lost, sp, rich });
+          else if (name === '乱点') pick = [...rc, 'none'][Math.floor(rng() * (rc.length + 1))];
           else if (name === '全知') pick = lost >= 12 || sp < 15 ? 'none' : rc.includes('shouzha') ? 'shouzha' : rc.includes('mengui') && rich ? 'mengui' : rc.includes('jian') ? 'jian' : 'none';
           else pick = lost >= 8 && rng() < 0.5 ? 'none' : rc[Math.floor(rng() * rc.length)];
           const RS = (T.relic ||= { n: 0, back: 0 });
@@ -348,11 +362,12 @@ for (const [name, P] of Object.entries(players)) {
       const wills = meta.pending.wills || [];
       // 全知挑最守得住的遗命（交接页写明了得失）；常人、乱点随手挑
       const WPREF = ['w_p', 'w_loan', 'w_l', 'w_book', 'w_m', 'w_pupil'];
-      const wPick = name === '全知' ? [...wills].sort((a, b) => WPREF.indexOf(a.id) - WPREF.indexOf(b.id))[0] : wills[Math.floor(rng() * wills.length)];
+      const wPick = P.will && wills.length ? P.will(wills, meta) : name === '全知' ? [...wills].sort((a, b) => WPREF.indexOf(a.id) - WPREF.indexOf(b.id))[0] : wills[Math.floor(rng() * wills.length)];
       const heir = handover(meta, 0, wills.length && !process.env.NOWILL ? wPick.id : null);
       s = newReign(heir, meta, rng);
     }
     if (lineUpFlag) lineUp++;
+    if (process.env.YEARLY) ((globalThis.YR ||= {})[name] ||= []).push({ ser: yser, end: absYear(s) - lineStart, fallen: !!meta.fallen, ups: upGen.reduce((a, b) => a + b, 0) });
   }
   const n = years.length;
   years.sort((a, b) => a - b);
@@ -394,6 +409,7 @@ for (const [name, P] of Object.entries(players)) {
   if (never.length) console.log(`从没出现 ${never.length} 张：`, never.slice(0, 40).join(', '));
 }
 if (process.env.DUMPEND) writeFileSync(process.env.DUMPEND, JSON.stringify(globalThis.ENDS || []));
+if (process.env.YEARLY) writeFileSync(process.env.YEARLY, JSON.stringify(globalThis.YR || {}));
 if (process.env.REP) {
   console.log('\n#REP 同一脉开山后，案头见过的占几成（20 年一段；庶务按写法算）');
   REP_B.forEach((R, b) => R && console.log(`${b * 20}-${b * 20 + 19}${b === REP_B.length - 1 ? '+' : ''}年  要事 ${Math.round((100 * R[1]) / R[0])}%（${R[0]}）  庶务 ${Math.round((100 * R[3]) / R[2])}%（${R[2]}），其中三十年内见过的 ${Math.round((100 * (R[4] || 0)) / R[2])}%`));

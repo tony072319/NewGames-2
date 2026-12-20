@@ -14,3 +14,7 @@
 .qv-grid button{display:grid;justify-items:center;gap:4px;padding:5px;font-size:15px}
 .qv-grid img{width:100%;max-width:138px;display:block}
 @media(max-width:400px){.qy-vaultbook section{padding:4px 6px}.qy-vaultbook article{gap:8px;padding:6px}.qy-vaultbook article p{font-size:14px}.qv-grid button{font-size:14px;padding:3px}}
+/* 没见过的物件：黑影、无名，见过才亮 */
+.qy-vaultbook header .qv-count{font:15px var(--f-say);color:#f3e1be;white-space:nowrap}
+.qy-vaultbook img.qv-dark,.qv-grid .qv-dark img{filter:grayscale(1) brightness(.16) contrast(1.3);opacity:.85}
+.qv-grid button.qv-dark{color:#c7b48f;background:#0f2422;border-style:dashed;letter-spacing:.15em}

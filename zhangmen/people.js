@@ -36,6 +36,8 @@ export function openPeople(sect='',card=null,preview=false){
   const q=s=>d.querySelector(s),list=q('.rw-list'),filter=q('select'),search=q('input'),met=q('nav button');
   const pages=new Set(preview?[]:read('qingya.scrolls.v1'));
   const known=id=>!preview&&(seen.has(id)||pages.has(id));
+  // 没遇到的人：黑影、无名，读到相关的事以后才亮
+  const lit=p=>preview||p.ids.some(known);
   let chosen=actors(card).find(p=>peopleD.includes(p))||actors(card)[0],only=false;
   for(const name of new Set(people.map(p=>p.sect)))filter.add(new Option(name,name));
   filter.value=sect;
@@ -52,12 +54,15 @@ export function openPeople(sect='',card=null,preview=false){
     [...list.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.src===p.src)));
     const ids=p.ids.filter(known);
     const src=card&&peopleD.includes(p)&&p.ids.includes(card.id)&&portrait(card.id)||p.src;
-    const face=q('.rw-face');
-    face.src=src;face.alt=p.name;
-    q('.rw-zoom').onclick=()=>large(face.src,p.name);
-    q('small').textContent=p.sect+(preview?'':' · '+(ids.length?'已遇 '+ids.length+' 则':'人物图鉴'));
-    q('h3').textContent=p.name;q('article b').textContent=p.role;q('article p').textContent=p.bio;
+    const face=q('.rw-face'),on=lit(p);
+    face.src=src;face.alt=on?p.name:'未遇之人';face.classList.toggle('rw-dark',!on);
+    q('.rw-zoom').disabled=!on;
+    q('.rw-zoom').onclick=()=>on&&large(face.src,p.name);
+    q('small').textContent=p.sect+(preview?'':' · '+(ids.length?'已遇 '+ids.length+' 则':'未遇'));
+    q('h3').textContent=on?p.name:'？？？';q('article b').textContent=on?p.role:'';
+    q('article p').textContent=on?p.bio:'还未相遇。读到相关的事以后，这里会亮起来。';
     const links=q('.rw-more');links.textContent='';
+    if(!on){q('article').scrollTop=0;return;}
     const extra=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;links.append(b)};
     const stages=[...new Set((!peopleD.includes(p)?[]:preview?p.ids:ids).map(portrait).filter(s=>s&&s.includes('art/life/')))].sort();
     if(stages.length)for(const path of stages)extra(['','初见','经年','暮年'][Number(path.slice(-6,-5))],()=>{face.src=path});
@@ -66,12 +71,13 @@ export function openPeople(sect='',card=null,preview=false){
   }
   function draw(){
     const term=search.value.trim();
-    const choices=people.filter(p=>(!filter.value||filter.value===p.sect)&&(!only||p.ids.some(known))&&(p.name+p.role+p.sect).includes(term));
-    q('header span').textContent=choices.length+' / '+people.length;
+    const choices=people.filter(p=>(!filter.value||filter.value===p.sect)&&(!only||p.ids.some(known))&&(lit(p)?p.name+p.role+p.sect:p.sect).includes(term));
+    q('header span').textContent=preview?choices.length+' / '+people.length:'已见 '+people.filter(lit).length+' / 共 '+people.length;
     list.textContent='';
     for(const p of choices){
       const b=document.createElement('button'),im=new Image();im.src=p.src;im.alt='';b.dataset.src=p.src;
-      b.append(im,p.name);b.onclick=()=>select(p);list.append(b);
+      if(!lit(p)){b.className='rw-dark';b.setAttribute('aria-label','未遇之人 · '+p.sect);}
+      b.append(im,lit(p)?p.name:'？？？');b.onclick=()=>select(p);list.append(b);
     }
     if(!choices.length)list.textContent=only?'还未相遇。读过相关剧情后，再来翻阅。':'没有找到，试试别的名字或门派。';
     select(choices.includes(chosen)?chosen:choices[0]);list.scrollTop=0;

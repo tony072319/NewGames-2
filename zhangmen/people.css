@@ -20,7 +20,7 @@
 .rw-body small,.rw-body b{color:#834027}
 .rw-body h3{font:28px var(--f-title,serif);margin:4px 0}
 .rw-body p{margin:7px 0;line-height:1.7}
-.rw-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start}
+.rw-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;gap:8px;align-content:start}
 .rw-list button{padding:4px;overflow-wrap:anywhere;font-size:15px}
 .rw-list img{display:block;width:100%;margin-bottom:3px}
 .rw-more button{font-size:14px;margin:2px;padding:3px 7px}
@@ -39,10 +39,15 @@
 .rw-book nav button,.rw-book select,.rw-book input{font-size:14px;padding:4px}
 .rw-book h2{font-size:18px}
 }
-#app .rw-card{display:inline-flex;vertical-align:middle;align-items:center;margin-left:6px;gap:4px;border:1px solid #9b784e;background:#f4e6c8;color:#642e1f;font:14px var(--f-say);padding:2px 6px;cursor:pointer}
+#app .rw-card{display:inline-flex;vertical-align:middle;align-items:center;margin-left:6px;gap:4px;border:1px solid #9b784e;background:#f4e6c8;color:#642e1f;font:14px var(--f-say);padding:2px 6px;cursor:pointer;white-space:nowrap}
 .rw-card img{width:28px;height:28px;border-radius:50%}
 @media(max-height:500px) and (orientation:landscape){
  #app #play{overflow-y:auto}
  #app #play>.view{flex:none;overflow:visible;min-height:100px}
  #app #play>.top,#app #play>.foot{flex-shrink:0}
 }
+/* 没遇到的人：黑影、无名，遇到才亮 */
+.rw-book header span{font-size:15px;color:#f3e1be;white-space:nowrap}
+.rw-face.rw-dark,.rw-list .rw-dark img{filter:grayscale(1) brightness(.16) contrast(1.3);opacity:.85}
+.rw-list button.rw-dark{color:#c7b48f;background:#0f2422;border-style:dashed;letter-spacing:.15em}
+.rw-book .rw-zoom:disabled{cursor:default}

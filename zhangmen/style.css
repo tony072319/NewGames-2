@@ -413,3 +413,17 @@ b.nm { font-weight: 700; }
 .yb-h.zhuan-h small { font: 13px var(--f-body); color: var(--ink-soft); margin-left: 6px; }
 .zhuan-d summary { font-size: 16px; padding: 4px 0; }
 .zhuan-d summary { color: var(--seal); font-family: var(--f-title); }
+/* 标题页“重新开始”：次要按钮，有存档才出现；点了先弹确认 */
+#app .qy-restart { display: block; margin: 6px auto 0; min-height: 44px; padding: 6px 18px; background: transparent; border: 1px dashed #b9a57c; border-radius: 4px; color: #f1e3c2; font: 15px/1.4 var(--f-say); letter-spacing: .1em; text-shadow: 0 1px 3px #000; }
+#app .qy-restart[hidden] { display: none; }
+#app .qy-restart:hover, #app .qy-restart:focus-visible { border-style: solid; outline: 2px solid var(--gold); outline-offset: 2px; }
+.qy-restart-dlg { width: min(360px, 90vw); padding: 18px 18px 16px; border: 1px solid #8a7556; border-radius: 4px; background: #efe4cb; color: #2a221c; font: 16px/1.7 var(--f-body); box-shadow: 0 10px 30px rgba(0, 0, 0, .6); }
+.qy-restart-dlg::backdrop { background: rgba(4, 18, 16, .8); }
+.qy-restart-dlg h2 { margin: 0 0 8px; font: 22px var(--f-title); color: #8c2c1f; letter-spacing: .1em; }
+.qy-restart-dlg p { margin: 0; }
+.qy-restart-dlg .keep { margin-top: 8px; color: #3f5a3a; }
+.qy-restart-dlg .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.qy-restart-dlg button { min-height: 46px; border-radius: 3px; font: 700 16px var(--f-title); letter-spacing: .06em; }
+.qy-restart-dlg .yes { background: #a8352a; color: #fff4e0; border: 0; }
+.qy-restart-dlg .no { background: transparent; color: #2a221c; border: 1px solid #8a7556; }
+.qy-restart-dlg button:focus-visible { outline: 2px solid #8c2c1f; outline-offset: 2px; }

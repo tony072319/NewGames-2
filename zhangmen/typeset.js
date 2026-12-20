@@ -5,7 +5,7 @@
 //   opts.fade：true 时每句带淡入（后果默认开；外层加 .ts-all 立刻全出）
 //   opts.tail：false 时后果不拆末句（分页后果的前几页）
 // 做的事：引号对白另起一行（“钱伯说：”这种说话人一起放那行）；人名、地名、门派、宝物第一次出现加粗；
-// 后果的最后一句单独成段（.ts-tail）。原文不改。
+// 后果的最后一句单独成段（.ts-tail）；要事、后果、庶务的叙述一句一行（.ts-ln）。原文不改。
 // 名单：从 cards.js / content.js / chores.js 的 who、接班人、外门弟子名、山下百姓名里自动收，
 // 再加正文里扫出来的门派、地名，和下面 EXTRA_NAMES；NOT_NAMES 里的永远不加粗。
 import { CARDS, HEIRS, OUTER } from './cards.js';
@@ -192,6 +192,8 @@ export function typeset(text, kind = 'card', opts = {}) {
       else if (many) { last.pop(); if (!last.length) blocks.pop(); blocks.push([{ say: false, tail: true, text: tl.text }]); }
     } else if (tl && many) tl.tail = true;
   }
+  // 作者 2026-12-20：“很多话不用先写一段，一句一句这样写，大家看得清楚一些。”要事、后果、庶务的叙述一句一行；书信、门史照旧成段
+  const byLine = kind === 'card' || kind === 'after' || kind === 'chore';
   let n = 0;
   // 对白、末句整行一起淡入（连左边那道线）；叙述逐句
   const line = () => fade ? ` ts-s" style="--i:${n++}"` : '"';
@@ -208,7 +210,7 @@ export function typeset(text, kind = 'card', opts = {}) {
       } else if (l.tail) {
         flushP();
         out += `<p class="ts-tail${line()}>${mark(l.text, seen)}</p>`;
-      } else buf.push(...sentences(l.text).map((s) => unit(mark(s, seen))));
+      } else buf.push(...sentences(l.text).map((s) => (byLine ? `<span class="ts-ln">${unit(mark(s, seen))}</span>` : unit(mark(s, seen)))));
     }
     flushP();
     return out;

@@ -26,3 +26,7 @@
 .zhuan .zt, .zhuan-d .zt { margin: 6px 0 0; font: 16px/1.9 var(--f-say); white-space: pre-line; text-align: left; }
 .zhuan-d { margin: 6px 0; }
 .zhuan-d summary { cursor: pointer; font: 15px/1.6 var(--f-title); color: var(--gold); }
+
+/* 叙述一句一行（typeset.js 的 .ts-ln，作者 2026-12-20）：句与句之间留一点缝，段与段之间照旧空大一点 */
+.ts .ts-ln { display: block; }
+.ts .ts-ln + .ts-ln { margin-top: .25em; }

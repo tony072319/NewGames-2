@@ -299,7 +299,24 @@ export function fixRun(s) {
   for (const g of s.goals) if (g?.will && g.id) s.flags[g.id] = true;
   // 传家之物加代价以前的存档：这一代身上已有的几件不带代价
   if (s.relicOld == null) s.relicOld = [...(s.relics || [])];
+  // 旧存档：案头还没批的庶务按现在的数据重填数值（2026-12-20：作者截图“收作杂役”显示弟子+2，是 12-15 改数值以前发下的帖子，存档里还是老数）
+  for (const it of s.desk || []) if (it.k === 'chore' && !it.done) refxChore(it.ch);
+  for (const ch of s.dueNext || []) refxChore(ch);
   return s;
+}
+function refxChore(ch) {
+  const t = ch?.id && CHORES.find((c) => c.id === ch.id.replace(/_esc$/, ''));
+  if (!t || (ch.isEsc && t.alt?.length)) return; // 急件没记写法，有换皮的不动
+  let u = ch.ver && t.alt?.[ch.ver - 1] ? choreAlt(t, ch.ver) : t;
+  if (ch.isEsc) u = u.esc;
+  if (!u?.opts || u.opts.length !== ch.opts?.length) return;
+  ch.opts.forEach((o, j) => {
+    const f = u.opts[j].fx;
+    o.fx = { ...(Object.keys(f || {}).length ? f : EMPTY_FX[u.opts[j].dao] || { d: 1 }) };
+    if (ch.aside?.kind === '恩' && o.dao === 'ren') o.fx.m = (o.fx.m || 0) + 1;
+    if (ch.aside?.kind === '怨') o.fx.l = (o.fx.l || 0) - 1;
+  });
+  if (ch.esc) refxChore(ch.esc);
 }
 
 // ---------- 连场、回响、列传、闲笔（剧情丰富这一轮，见 design/plan-rich.md） ----------
@@ -2186,14 +2203,15 @@ export function statInfo(s, meta, heirs = null) {
     out.l = {
       now: v.l, perYear: parts.reduce((a, b) => a + b.perYear, 0), parts,
       effects: [
-        `月例每季${ling(-flow.月例)}，香火每季${ling(flow.香火)}${left != null ? `；照这样，库里还够${left}季` : ''}`,
-        `理财、花钱的批语，把握${pct(mo)}（${v.l < 50 ? '库里越空越没底气' : '库里五百以上，越多越有底气'}）`,
-        v.l > HOARD ? `库里过了${HOARD * 10}：多出的每年花掉${cnRate(HOARD_RATE)}，今年约${ling(hoardLoss(v.l))}` : `库里过${HOARD * 10}，多出的部分每年要花掉${cnRate(HOARD_RATE)}`,
-        (s.owe || []).length ? `好心没付钱的批语记了${(s.owe || []).length}笔：到期一笔花${KIND_BASE * 10}灵石加库存的${Math.round(KIND_PCT * 100)}%${due ? `，今年到期${due}笔` : ''}` : `亲手批的仁厚批语若一样都没付，${KIND_DELAY[0]}到${KIND_DELAY[1]}年后会有人找上门讨人情`,
-        v.l > 150 ? `家底过${1500}，招人惦记：出岔子的机会+10%` : `家底过1500会招人惦记，出岔子的机会+10%`,
-        v.l <= 0 ? '库里空了：没人来拜师，月例发不出就有弟子下山' : `发不出月例时，每季走掉约${shortN(v.p)}个弟子（${Math.round(SHORT_RATE * 100)}%），名声−2、道心−1`,
+        // 作者 2026-12-20：这几行太口语，要正式、简洁。一律“项目：数值”
+        `每季收支：月例−${ling(-flow.月例)}，香火+${ling(flow.香火)}${left != null ? `；库存可支撑${left}季` : ''}`,
+        `理财、花钱类批语：把握${pct(mo)}（${v.l < 50 ? '库存越少越低' : '库存过五百后随库存升高'}）`,
+        `库存超${HOARD * 10}：超出部分每年损耗${cnRate(HOARD_RATE)}${v.l > HOARD ? `，今年约${ling(hoardLoss(v.l))}` : ''}`,
+        (s.owe || []).length ? `未付钱的仁厚批语${(s.owe || []).length}笔：到期每笔付${KIND_BASE * 10}灵石加库存${Math.round(KIND_PCT * 100)}%${due ? `，今年到期${due}笔` : ''}` : `仁厚批语未付灵石：${KIND_DELAY[0]}至${KIND_DELAY[1]}年后有人上门讨还`,
+        `库存超1500：出岔子机会+10%${v.l > 150 ? '（已触发）' : ''}`,
+        v.l <= 0 ? '库存为零：无人拜师；发不出月例，弟子下山' : `发不出月例：每季走${Math.round(SHORT_RATE * 100)}%（约${shortN(v.p)}人），名声−2，道心−1`,
       ],
-      how: '庶务、要事里的批语，修屋子、炼丹都花灵石；灵田能多收。',
+      how: '批语、修建、炼丹花灵石；香火、灵田进灵石。',
     };
   }
   // 弟子
@@ -2212,19 +2230,19 @@ export function statInfo(s, meta, heirs = null) {
     out.p = {
       now: v.p, perYear: parts.reduce((a, b) => a + b.perYear, 0), parts,
       effects: [
-        `每季月例每人${(SALARY * (1 + v.p / 100) * (relicCost(s, 'mengui') ? MENGUI_PAY : 1) * 10).toFixed(1)}灵石，共${ling(-flow.月例)}；人越多，每人越贵${relicCost(s, 'mengui') ? `（门规：月例×${MENGUI_PAY}）` : ''}`,
-        `用人、管人的批语，把握${pct(pe)}（以三十五人为准）`,
-        `每年走${(tr * 100).toFixed(1)}%（底数${+(TURNOVER * 100).toFixed(1)}%；道心${v.d < 30 ? `低于30，×${TURN_DLOW}` : v.d > 70 ? `高于70，×${TURN_DHIGH}` : '平常，×1'}${bldLv(meta, 'gate') ? `，山门×${(1 - 0.15 * bldLv(meta, 'gate')).toFixed(2)}` : ''}${hasRelic(s, 'mengui') ? `，门规×${MENGUI_TURN}` : ''}）`,
-        `一年亲手批不到六件，有${Math.round(looseRisk(s) * 100)}%的机会再走两个`,
-        `一年亲手批的庶务不到${CHORE_MIN}件（闭关、头一年不算），再走${Math.round(NEGLECT * 100)}%${(s.yearChores || 0) < CHORE_MIN && !freeYear(s) ? `（今年才批了${s.yearChores || 0}件）` : ''}`,
-        `门大名声底子也高：名声会淡回${fameHome(s)}`,
-        panic ? `门里不到${PANIC_BELOW}人，人心惶惶：每年再走${Math.round(PANIC_RATE * 100)}%（至少${PANIC_MIN}人），也没人来拜师。照这样会一路走光，得赶紧收人`
-          : watch ? `门里不到${PANIC_BELOW}人。新掌门头一年，大家还在观望，今年不算人心惶惶，名声够照样有人来拜师；明年还不到${PANIC_BELOW}人，就每年再走${Math.round(PANIC_RATE * 100)}%（至少${PANIC_MIN}人），也没人来了`
-          : `门里少于${PANIC_BELOW}人就人心惶惶：每年再走${Math.round(PANIC_RATE * 100)}%（至少${PANIC_MIN}人），也没人来拜师`,
-        `换代时，寿终正寝约留下${keep}人（走得不好留得更少）；弟子走光了门就散了`,
-        `换代时有长老分家的机会，眼下约${Math.round(splitOdds(s, heirs ? Math.max(-9, ...roster(s, meta, heirs).map((d) => d.tie)) : 0, false, 'old') * 100)}%，分家会带走${cnP(Math.round(SPLIT_CUT[0] * 10))}到${cnP(Math.round(SPLIT_CUT[1] * 10))}成的人（有和你亲近的弟子、执事接班、门规、库里每人摊得到${RICH_PER * 10}灵石，都能压一压）`,
+        `月例：每人每季${(SALARY * (1 + v.p / 100) * (relicCost(s, 'mengui') ? MENGUI_PAY : 1) * 10).toFixed(1)}灵石，合计${ling(-flow.月例)}；人越多单价越高${relicCost(s, 'mengui') ? `（门规×${MENGUI_PAY}）` : ''}`,
+        `用人、管人类批语：把握${pct(pe)}（以三十五人为基准）`,
+        `年流失：${(tr * 100).toFixed(1)}%（基数${+(TURNOVER * 100).toFixed(1)}%；道心${v.d < 30 ? `低于30×${TURN_DLOW}` : v.d > 70 ? `高于70×${TURN_DHIGH}` : '×1'}${bldLv(meta, 'gate') ? `，山门×${(1 - 0.15 * bldLv(meta, 'gate')).toFixed(2)}` : ''}${hasRelic(s, 'mengui') ? `，门规×${MENGUI_TURN}` : ''}）`,
+        `一年亲手批不足六件：${Math.round(looseRisk(s) * 100)}%机会再走两人`,
+        `一年亲手批庶务不足${CHORE_MIN}件：再走${Math.round(NEGLECT * 100)}%（闭关、首年除外）${(s.yearChores || 0) < CHORE_MIN && !freeYear(s) ? `；今年已批${s.yearChores || 0}件` : ''}`,
+        `名声基准：${fameHome(s)}（人越多越高）`,
+        panic ? `不足${PANIC_BELOW}人：每年再走${Math.round(PANIC_RATE * 100)}%（至少${PANIC_MIN}人），无人拜师（已触发，需尽快收人）`
+          : watch ? `不足${PANIC_BELOW}人：新掌门首年暂不触发；明年仍不足，每年再走${Math.round(PANIC_RATE * 100)}%（至少${PANIC_MIN}人），无人拜师`
+          : `不足${PANIC_BELOW}人：每年再走${Math.round(PANIC_RATE * 100)}%（至少${PANIC_MIN}人），无人拜师`,
+        `换代：寿终约留${keep}人，非寿终更少；弟子走光即散门`,
+        `换代分家：机会约${Math.round(splitOdds(s, heirs ? Math.max(-9, ...roster(s, meta, heirs).map((d) => d.tie)) : 0, false, 'old') * 100)}%，带走${cnP(Math.round(SPLIT_CUT[0] * 10))}至${cnP(Math.round(SPLIT_CUT[1] * 10))}成（亲近弟子、执事接班、门规、库存每人${RICH_PER * 10}灵石以上可降低）`,
       ],
-      how: '庶务里收人、赶人，要事的批语；名声高了有人来拜师。',
+      how: '庶务收人、遣人，要事批语；名声够高有人拜师。',
     };
   }
   // 名声
@@ -2238,13 +2256,13 @@ export function statInfo(s, meta, heirs = null) {
       now: v.m, perYear: parts.reduce((a, b) => a + b.perYear, 0), parts,
       none: parts.length ? '' : `名声在${fh - 8}到${fh}之间，不会自己涨落`,
       effects: [
-        `香火每季${ling(flow.香火)}灵石（每点名声每季${(INCENSE * 10).toFixed(2)}）`,
-        v.p < PANIC_BELOW && !watching(s) ? `门里不到${PANIC_BELOW}人，冷冷清清，名声再高也没人来拜师` : v.m >= 60 ? '每年冬天有人来拜师' : v.m >= RECRUIT ? `隔年有人来拜师（到60每年来）` : `没人来拜师（到${RECRUIT}隔年来，到60每年来）`,
-        `交涉、说情的批语，把握${pct(ta)}`,
-        v.m < 20 ? '名声低于20：出岔子的机会+8%' : v.m > 70 ? '名声高于70：招人眼红，出岔子的机会+10%' : '名声在20到70之间，不额外招事',
-        `不经营会淡回${fh}（弟子多、境界高，底子就高）`,
+        `香火：每季${ling(flow.香火)}灵石（每点名声${(INCENSE * 10).toFixed(2)}）`,
+        v.p < PANIC_BELOW && !watching(s) ? `拜师：不足${PANIC_BELOW}人，名声再高也无人来` : v.m >= 60 ? '拜师：每年冬一人' : v.m >= RECRUIT ? '拜师：隔年一人（名声60起每年）' : `拜师：无（名声${RECRUIT}起隔年，60起每年）`,
+        `交涉、说情类批语：把握${pct(ta)}`,
+        v.m < 20 ? '名声低于20：出岔子机会+8%' : v.m > 70 ? '名声高于70：出岔子机会+10%' : '名声20至70：无额外风险',
+        `回落：不经营会回到${fh}（弟子越多、境界越高，基准越高）`,
       ],
-      how: '要事、庶务的批语；做成这一代的目标名声+3。',
+      how: '要事、庶务批语；达成本代目标+3。',
     };
   }
   // 道心
@@ -2256,19 +2274,19 @@ export function statInfo(s, meta, heirs = null) {
       const p = prepState(s, meta, heirs);
       const a = stepOdds(s, p, 0);
       const b = stepOdds(s, { ...p, heart: !p.heart }, 0);
-      trial = `渡劫心魔那关：把握${Math.round(a * 100)}%${p.heart ? `（道心不到${HEART_OK}只剩${Math.round(b * 100)}%）` : `（道心到${HEART_OK}能到${Math.round(b * 100)}%）`}`;
+      trial = `渡劫心魔关：把握${Math.round(a * 100)}%${p.heart ? `（道心不足${HEART_OK}降至${Math.round(b * 100)}%）` : `（道心达${HEART_OK}可至${Math.round(b * 100)}%）`}`;
     }
     out.d = {
       now: v.d, perYear: shortQ ? -shortQ : 0, parts: shortQ ? [{ name: '发不出月例，人心散', perYear: -shortQ }] : [],
       none: shortQ ? '' : '道心不会自己涨落，只看你的批法',
       effects: [
-        `修炼速度×${dMul(s).toFixed(2)}（道心100时×${(D_MUL[0] + D_MUL[1]).toFixed(2)}，0时×${D_MUL[0].toFixed(2)}）`,
-        trial || `渡劫心魔那关：道心${HEART_OK}以上才稳`,
-        `心性、定力的批语，把握${pct(mi)}`,
-        `弟子流失×${tr}${v.d < 30 ? '（低于30，人心散）' : v.d > 70 ? '（高于70，人心定）' : '（30到70之间）'}`,
-        v.d <= 25 ? `道心只剩${v.d}，到0就入魔，这一代就完了` : '道心到0就入魔，这一代就完了',
+        `修炼速度：×${dMul(s).toFixed(2)}（道心100为×${(D_MUL[0] + D_MUL[1]).toFixed(2)}，0为×${D_MUL[0].toFixed(2)}）`,
+        trial || `渡劫心魔关：道心${HEART_OK}以上较稳`,
+        `心性、定力类批语：把握${pct(mi)}`,
+        `弟子流失：×${tr}（${v.d < 30 ? '道心低于30' : v.d > 70 ? '道心高于70' : '道心30至70'}）`,
+        `道心降至0：入魔，本代终结${v.d <= 25 ? `（当前${v.d}）` : ''}`,
       ],
-      how: '亲手批的事最养道心，也最伤道心；执事替你办的伤不太到你。精明省钱的批语会凉一点心。做成目标+4，渡劫重伤−10。',
+      how: '亲手批语影响最大，执事代办影响小；精明省钱的批语略减道心。达成目标+4，渡劫重伤−10。',
     };
   }
   // 修为
@@ -2280,13 +2298,13 @@ export function statInfo(s, meta, heirs = null) {
       now: Math.floor(s.x), perYear: g, parts: [{ name: '事都交执事，一年最多', perYear: g }],
       years: s.x >= 100 ? 0 : g > 0 ? Math.ceil(left / g) : null,
       effects: [
-        `${R.name}修得${R.rate === 1 ? '最快' : `慢，只有炼气的${Math.round(R.rate * 100)}%`}；道心×${dMul(s).toFixed(2)}${bldLv(meta, 'cang') ? `，藏经阁×${(1 + 0.12 * bldLv(meta, 'cang')).toFixed(2)}` : ''}${hasRelic(s, 'shouzha') ? `，手札×${SHOUZHA_X}` : ''}`,
-        `亲手批一件庶务少修${CHORE_COST}分工夫，一件要事少修${STORY_COST}分（一季共${SEASON_X}分）`,
-        `闭关一年另加${Math.round(RETREAT_X * R.rate * 10) / 10}，花${retreatCost(s) * 10}灵石`,
-        founderLocked(s) ? FOUNDER_NOTE : s.x >= 100 ? '修为圆满，可以闭关渡劫了' : (R.life - s.age > 0 ? `修满100就能闭关渡劫；寿元还剩${R.life - s.age}年` : '寿元已尽，撑不过今年了'),
+        `修炼速度：${R.name}${R.rate === 1 ? '为基准' : `为炼气的${Math.round(R.rate * 100)}%`}；道心×${dMul(s).toFixed(2)}${bldLv(meta, 'cang') ? `，藏经阁×${(1 + 0.12 * bldLv(meta, 'cang')).toFixed(2)}` : ''}${hasRelic(s, 'shouzha') ? `，手札×${SHOUZHA_X}` : ''}`,
+        `亲手批语耗时：庶务每件−${CHORE_COST}，要事每件−${STORY_COST}（每季共${SEASON_X}）`,
+        `闭关一年：修为+${Math.round(RETREAT_X * R.rate * 10) / 10}，花费${retreatCost(s) * 10}灵石`,
+        founderLocked(s) ? FOUNDER_NOTE : s.x >= 100 ? '修为圆满：可闭关渡劫' : (R.life - s.age > 0 ? `修为满100可闭关渡劫；寿元余${R.life - s.age}年` : '寿元已尽：撑不过今年'),
         ...(s.realm >= 2 ? [`${skyLine(s)}（只关飞升那道劫；${SKY_CYCLE}年一转，天净两年、云聚两年、雷厚四年、雷稀两年）`] : []),
       ],
-      how: '每季交给执事的事越多，修得越多；有的批语也加修为。',
+      how: '交给执事的事越多修得越多；部分批语加修为。',
     };
   }
   return out;

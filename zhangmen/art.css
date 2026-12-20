@@ -2,7 +2,7 @@
    上面一条夜色墨青的顶栏压在当季的山门画上，下面是一叠宣纸；要事是红签，庶务一行一个图标；朱砂按钮。 */
 :root {
   --ink: #2a221c;
-  --ink-soft: #6a5a4a;
+  --ink-soft: #5e4f40; /* 2026-12-20 加深：米色纸上的小字要看得清 */
   --paper: #efe4cb;
   --paper-edge: #cdbb98;
   --seal: #b2392a;
@@ -115,7 +115,7 @@ button.crow:hover, button.crow:focus-visible { background: rgba(178, 57, 42, .07
 
 /* 批语：纸签；选中描朱 */
 .opt { background: url(art/ui-3.webp) center / 100% 100%; border: 0; color: var(--ink); font: 700 17px/1.4 var(--f-title); min-height: 54px; box-shadow: 0 2px 4px rgba(0, 0, 0, .35); }
-.opt .fx { color: var(--ink-soft); }
+.opt .fx { color: #4a3a2b; }
 .opt .fx .p { color: #2f6b3c; }
 .opt .fx .n { color: #a23a2e; }
 .opt.on { background: url(art/ui-4.webp) center / 100% 100%; color: var(--seal); }
@@ -131,7 +131,7 @@ button.crow:hover, button.crow:focus-visible { background: rgba(178, 57, 42, .07
 .tool b { color: var(--seal); }
 .tool:disabled { opacity: .55; }
 .seal-btn:not(:disabled) { background: url(art/ui-5.webp) center / 100% 100%; border: 0; color: #f7ecd4; }
-.hint { color: #d8cfb8; text-shadow: 0 1px 3px #000; }
+.hint { color: #f7ecd4; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, .8); }
 .foot { padding-bottom: 4px; }
 
 /* ---------- 名册、门史、执事：宣纸抽屉 ---------- */
@@ -189,7 +189,7 @@ button.crow:hover, button.crow:focus-visible { background: rgba(178, 57, 42, .07
 /* 批过的庶务：盖个“已批”，点开看结果 */
 .crow.done { opacity: 1; background: rgba(120, 100, 70, .08); }
 .crow.done .ci { filter: grayscale(.85) opacity(.7); }
-.crow.done .cn, .crow.done .ct { color: #8a7a66; }
+.crow.done .cn, .crow.done .ct { color: #6f6052; }
 .crow.done .ct small b { color: var(--seal); font-weight: 700; }
 .crow.done.pre .ct small b { color: #9a6a12; }
 .crow.done::after { content: "已批"; position: absolute; right: 30px; top: 50%; transform: translateY(-50%) rotate(-12deg); font: 700 13px var(--f-title); color: var(--seal);
@@ -232,7 +232,7 @@ button.crow:hover, button.crow:focus-visible { background: rgba(178, 57, 42, .07
 .heirs-art { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 3px; margin: 18px 0 -6px; opacity: .92; }
 .heirs-art:not([src]) { display: none; }
 .prep .mi { margin-right: 6px; }
-.hint { font-size: 12px; line-height: 1.3; }
+.hint { font-size: 13px; line-height: 1.3; }
 
 /* 声音开关：右上角一枚小印 */
 .snd { position: fixed; top: 8px; right: 8px; z-index: 50; width: 30px; height: 30px; border-radius: 50%;
@@ -420,8 +420,8 @@ button.val:first-child { border-left: 0; }
 .tie.big.k-ny { background: #f6e6d0; border-color: #b9876d; }
 .tie.big.k-world { background: #e8ebe6; border-color: #8f9aa6; }
 /* r3 界面组新加的几处（2026-12-18） */
-.opt .fx.onote { font-size: 12px; opacity: .78; font-style: normal; }
-.done-h { margin: 8px 0 2px; font-size: 12px; color: #8a7a66; text-align: left; letter-spacing: .05em; }
+.opt .fx.onote { font-size: 13px; color: #4a3828; font-style: normal; }
+.done-h { margin: 8px 0 2px; font-size: 12px; color: #6f6052; text-align: left; letter-spacing: .05em; }
 .tie.done { position: relative; }
 .tie.done .mark { opacity: .85; }
 .heir .hfx, .heir .htie { display: block; font-size: 13px; line-height: 1.5; }
@@ -432,3 +432,5 @@ details.bag-more summary { font-size: 12px; color: var(--ink-soft); cursor: poin
 .opt.on .risk.risk-safe { color: #5f7f5a; background: #eef3e6; }
 .opt .risk.risk-end { background: #7d1f17; }
 .opt.on .risk.risk-end { color: #7d1f17; background: #fff3d6; }
+/* 窄屏：工具按钮收一点边距，让“选一句批语”放得下一行（2026-12-20） */
+@media (max-width: 440px) { .tools .tool { padding-left: 9px; padding-right: 9px; letter-spacing: .04em; } .tools { gap: 6px; } }

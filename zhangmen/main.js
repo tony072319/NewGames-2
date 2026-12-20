@@ -188,7 +188,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       const low = (k === 'p' && v <= 10) || (k === 'd' && v <= 25) || (k === 'l' && v <= 5);
       const py = info[k].perYear;
       const pc = Math.abs(SHOWF(k, py)) < 0.05 ? 'z' : py > 0 ? 'p' : 'n';
-      return `<button type="button" class="val${low ? ' low' : ''}" data-act="stat" data-stat="${k}" title="${esc(statTip(k, info[k]))}"><img class="vi" src="${VAL_ICON[k]}" alt=""><span class="vt"><b>${SHOW(k, v)}</b>${d ? `<i class="${d > 0 ? 'p' : 'n'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</i>` : ''}</span><span class="vs"><span class="vn">${name}</span>${k === 'd' && pc === 'z' ? `<em class="py z">${word(k, v)}</em>` : `<em class="py ${pc}">${perYearTxt(k, py)}</em>`}</span></button>`;
+      return `<button type="button" class="val${low ? ' low' : ''}" data-act="stat" data-stat="${k}" title="${esc(statTip(k, info[k]))}"><img class="vi" src="${VAL_ICON[k]}" alt=""><span class="vt"><b>${SHOW(k, v)}</b>${d ? `<i class="${d > 0 ? 'p' : 'n'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</i>` : ''}</span><span class="vs"><span class="vn">${name}</span>${k === 'd' && pc === 'z' ? `<em class="py z">${word(k, v).replace(/^道心/, '')}</em>` : `<em class="py ${pc}">${perYearTxt(k, py)}</em>`}</span></button>`;
     }).join('');
     $('more').innerHTML = `${topDao(run) ? `<span><img class="mi" src="${DAO_ICON[topDao(run)]}" alt="">为人${DAO_NAME[topDao(run)]}</span>` : ''}${fengOf(meta) ? `<span><img class="mi" src="${DAO_ICON[fengOf(meta)] || DAO_ICON.ren}" alt="">门风${FENG_NAME[fengOf(meta)]}</span>` : ''}<button class="link bag" data-act="bag"><img class="mi" src="${art('act-8')}" alt="">背包${run.pills ? ` · 丹${cn(run.pills)}` : ''} ›</button><button class="link" data-act="steward">执事${esc(T(run.steward?.name || ''))} · ${stewardWord(run)}${powWord(run) ? ' · ' + powWord(run) : ''} ›</button><button class="link" data-act="chron">门史 ›</button><button class="link" data-act="roster">弟子名册 ›</button>`;
   }
@@ -780,8 +780,8 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const more = k === 'x' ? (founderLocked(run) ? (run.x >= 100 ? '修为到顶了，没有劫可渡。' : '') : run.x >= 100 ? '修为圆满，等你去闭关渡劫。' : I.years ? `照这样，约${cnQ(I.years)}年修满。` : '')
       : k === 'p' || k === 'l' ? '照现在的样子推一年。你批的帖子、偶尔的岔子不算在内。' : '';
     $('st-body').innerHTML = `${k === 'p' ? soFar() : ''}<p class="yb-h">${k === 'p' ? '照现在推一年' : '每年进出'}</p><div class="srows">${flow}</div>${more ? `<p class="note">${more}</p>` : ''}
-      <p class="yb-h">现在的好处与坏处</p><ul class="sfx">${I.effects.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
-      <p class="note"><b>怎么变：</b>${esc(I.how)}</p>`;
+      <p class="yb-h">当前影响</p><ul class="sfx">${I.effects.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
+      <p class="note"><b>增减来源：</b>${esc(I.how)}</p>`;
     $('stat').hidden = false;
     $('st-close').focus({ preventScroll: true });
   }

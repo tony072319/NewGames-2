@@ -26,20 +26,26 @@ export function openVault(meta,run,initial=0){
   const d=document.createElement('dialog');
   d.className='qy-viewer qy-vaultbook';
   d.setAttribute('aria-label','青崖百物志');
-  d.innerHTML='<header><h2>青崖百物志</h2><button autofocus>合册</button></header><nav></nav><section><article><img alt=""><div><small></small><h3></h3><p></p></div></article><div class="qv-grid"></div></section>';
+  d.innerHTML='<header><h2>青崖百物志</h2><span class="qv-count"></span><button autofocus>合册</button></header><nav></nav><section><article><img alt=""><div><small></small><h3></h3><p></p></div></article><div class="qv-grid"></div></section>';
   const get=s=>d.querySelector(s),nav=get('nav'),grid=get('.qv-grid');
   const held=new Set(run?.relics||meta?.relics||[]);
+  // 见过、传承过、背包里有，才算得见；没见过的黑影、无名
+  const lit=o=>(o.relic && held.has(o.relic)) || (o===pill && run?.pills>0) || o.ids?.some(id=>seen.has(id));
   function state(o){
     if(o.relic && held.has(o.relic))return '传家之物 · 已传承';
     if(o===pill && run?.pills>0)return '背包 · '+run.pills+' 颗';
-    return o.ids?.some(id=>seen.has(id)) ? '剧情中见过' : '图鉴赏阅';
+    return lit(o) ? '剧情中见过' : headings[group]+' · 未得';
   }
+  get('.qv-count').textContent='已见 '+all.filter(lit).length+' / 共 '+all.length;
   let group,index;
   function select(i){
     index=i;
     const item=groups[group][i];
-    get('article img').src=item.src;get('article img').alt=item.name;
-    get('h3').textContent=item.name;get('p').textContent=item.desc;
+    const on=lit(item);
+    get('article img').src=item.src;get('article img').alt=on?item.name:'尚未得见';
+    get('article img').classList.toggle('qv-dark',!on);
+    get('h3').textContent=on?item.name:'？？？';
+    get('p').textContent=on?item.desc:'尚未得见。剧情里遇到以后，这里会亮起来。';
     get('small').textContent=state(item);
     [...grid.children].forEach((el,k)=>el.setAttribute('aria-pressed',i===k));
     get('section').scrollTop=0;
@@ -50,7 +56,8 @@ export function openVault(meta,run,initial=0){
     grid.textContent='';
     groups[g].forEach((o,i)=>{
       const b=document.createElement('button'),im=new Image();
-      im.src=o.src;im.alt='';b.append(im,o.name);b.onclick=()=>select(i);grid.append(b);
+      im.src=o.src;im.alt='';b.append(im,lit(o)?o.name:'？？？');b.onclick=()=>select(i);grid.append(b);
+      if(!lit(o)){b.className='qv-dark';b.setAttribute('aria-label','尚未得见');}
     });
     select(0);
   }

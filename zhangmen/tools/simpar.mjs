@@ -2,6 +2,7 @@
 // 用法：node tools/simpar.mjs [每组任数=300] [种子=1-8] [玩家=常人,全知,乱点]
 //   例：node tools/simpar.mjs 300 1-4 常人,全知
 //   环境变量照常传给 simulate.mjs（REP=1 时会把各组的 #REP 表原样打印出来）。
+//   YEARLY_DIR=目录：每组的逐年数值写到 目录/玩家-种子.json，给 tools/yearchart.mjs 画图。
 import { spawn } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,7 +21,7 @@ const cores = Math.max(1, os.cpus().length);
 
 function run({ p, s }) {
   return new Promise((res) => {
-    const ch = spawn(process.execPath, ['simulate.mjs', N], { cwd: dir, env: { ...process.env, SEED: String(s), ONLY: p } });
+    const ch = spawn(process.execPath, ['simulate.mjs', N], { cwd: dir, env: { ...process.env, SEED: String(s), ONLY: p, ...(process.env.YEARLY_DIR ? { YEARLY: path.join(process.env.YEARLY_DIR, `${p}-${s}.json`) } : {}) } });
     let out = '';
     ch.stdout.on('data', (d) => (out += d));
     ch.stderr.on('data', () => {});

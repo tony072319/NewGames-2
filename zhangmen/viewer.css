@@ -79,8 +79,9 @@
 /* 画录：未得的画留空位，已得的按原比例排满，三列在手机上也看得清标题 */
 .qy-leaves img{aspect-ratio:757/332;object-fit:cover}
 .qy-leaves button{background:#1d3639;color:#efe1bf;font-size:14px;gap:2px;align-content:start;cursor:pointer}
-.qy-leaves span.qy-lock{aspect-ratio:757/332;min-height:0;background:repeating-linear-gradient(135deg,#0d2023 0 6px,#112a2d 6px 12px);color:#6f8582;letter-spacing:.2em}
+.qy-leaves span.qy-lock{aspect-ratio:757/332;min-height:0;background:repeating-linear-gradient(135deg,#0d2023 0 6px,#112a2d 6px 12px);color:#a9bbb7;letter-spacing:.2em}
 .qy-leaves>:first-child{margin:0}
 .qy-booklet .qy-leaves{flex:1;min-height:0}
 @media (max-width:420px){.qy-leaves div{gap:5px}.qy-leaves{padding:10px}}
 .qy-tip{margin:0 0 4px;padding:6px 10px;border-left:3px solid #e2bd6a;background:#0e1a1c99;color:#f3e6c4;font-size:14px;line-height:1.6}
+.qy-booklet header .qv-count{font:15px var(--f-say);color:#f3e1be;white-space:nowrap}
