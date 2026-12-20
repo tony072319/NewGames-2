@@ -12,6 +12,8 @@ const KEY = opt('--key', '常人,全知,乱点,只批要事').split(',');
 const GROUPS = (opt('--groups', '') || '').split(';').filter(Boolean).map((g) => { const [t, l] = g.split(':'); return { title: t, keys: l.split(',') }; });
 const TITLE = opt('--title', '四项数值逐年变化');
 const NOTE = opt('--note', '');
+// --intro 文件：一段 HTML（结论要点），单独成一页放在标题页后面
+const INTRO = opt('--intro', '');
 const [out, ...files] = args;
 if (!out || !files.length) { console.error('用法：node tools/yearchart.mjs 输出.pdf 数据.json ...'); process.exit(1); }
 
@@ -102,10 +104,10 @@ ${names.map((n) => `<tr><td>${esc(n)}</td><td>${S[n].n}</td><td>${Math.round(S[n
 
 const overlay = (SS, xmax, xlab, ks = keys) => STATS.map((st, k) => chart({ xmax, ymax: maxOf(ks.map((n) => SS[n]), k, xmax), title: `${st.name}${st.unit ? `（${st.unit}）` : ''}`, xlab, lines: ks.map((n, i) => ({ pts: pts(SS[n], k, xmax), color: C[i], label: n })) })).join('');
 const legendOf = (ks) => `<p class="lg">${ks.map((k, i) => `<span><i style="background:${C[i]}"></i>${esc(k)}</span>`).join('')}</p>`;
-const aliveOf = (ks) => chart({ w: 480, h: 270, xmax: YMAX, ymax: 100, title: '还没散的门派（%）', xlab: '开山后第几年', lines: ks.map((n, i) => ({ pts: S[n].alive.map((v, y) => [y, v * 100]), color: C[i], label: n })) });
+const aliveOf = (ks) => chart({ w: 330, h: 230, xmax: YMAX, ymax: 100, title: '还没散的门派（%）', xlab: '开山后第几年', lines: ks.map((n, i) => ({ pts: S[n].alive.map((v, y) => [y, v * 100]), color: C[i], label: n })) });
 const facets = STATS.map((st, k) => {
   const ymax = maxOf(names.map((n) => S[n]), k, YMAX, true);
-  return `<section class="pg"><h2>${st.name}：每种玩家一格</h2><p class="nt">线是中位数，浅色带是中间一半门派（25%–75%）。纵轴各格相同，可以直接比高低。</p><div class="grid">${names.map((n) => chart({ w: 200, h: 140, xmax: YMAX, ymax, small: true, label: false, title: n, xlab: '年', lines: [{ pts: pts(S[n], k, YMAX), band: band(S[n], k, YMAX), color: C[0], label: n }] })).join('')}</div></section>`;
+  return `<section class="pg"><h2>${st.name}：每种玩家一格</h2><p class="nt">线是中位数，浅色带是中间一半门派（25%–75%）。纵轴各格相同，可以直接比高低。</p><div class="grid">${names.map((n) => chart({ w: 168, h: 128, xmax: YMAX, ymax, small: true, label: false, title: n, xlab: '年', lines: [{ pts: pts(S[n], k, YMAX), band: band(S[n], k, YMAX), color: C[0], label: n }] })).join('')}</div></section>`;
 }).join('');
 
 const html = `<!doctype html><meta charset="utf-8"><style>
@@ -115,7 +117,8 @@ h1 { font-size: 22px; margin: 0 0 6px; } h2 { font-size: 16px; margin: 0 0 4px; 
 .pg { page-break-after: always; } .pg:last-child { page-break-after: auto; }
 .nt { font-size: 11.5px; color: ${INK2}; margin: 0 0 8px; line-height: 1.6; }
 .two { display: grid; grid-template-columns: repeat(2, 480px); gap: 0 24px; }
-.grid { display: grid; grid-template-columns: repeat(5, 200px); gap: 0 8px; }
+.three { display: grid; grid-template-columns: repeat(3, 330px); gap: 0 12px; }
+.grid { display: grid; grid-template-columns: repeat(6, 168px); gap: 0 4px; }
 .lg { font-size: 11.5px; margin: 0 0 6px; } .lg span { margin-right: 16px; } .lg i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
 table { border-collapse: collapse; font-size: 10.5px; margin-top: 8px; } th, td { border-bottom: 1px solid ${GRID}; padding: 3px 6px; text-align: right; } th { color: ${INK2}; font-weight: 400; } td:first-child, th:first-child { text-align: left; }
 ul { font-size: 12px; line-height: 1.7; margin: 6px 0; padding-left: 18px; }
@@ -124,8 +127,9 @@ ul { font-size: 12px; line-height: 1.7; margin: 6px 0; padding-left: 18px; }
 <p class="nt">数据来自模拟：每座门派从开山一路传下去（最多十代），每年开春记一次灵石、弟子、名声、道心。图上的线是还没散的门派的中位数。${esc(NOTE)}</p>
 <ul><li>接下来 ${groups.length} 页：每页一组玩家叠在一起比（${groups.map((g) => esc(g.title)).join('、')}），开山后 ${YMAX} 年。</li><li>然后：还没散的门派占几成；第一代掌门在位那些年。</li><li>最后四页：灵石、弟子、名声、道心各一页，每种玩家一小格，带中间一半门派的范围。</li></ul>
 ${table}</section>
+${INTRO ? `<section class="pg">${readFileSync(INTRO, 'utf8')}</section>` : ''}
 ${groups.map((g) => `<section class="pg"><h2>${esc(g.title)}（开山后逐年，跨代）</h2><p class="nt">线是还没散的门派的中位数（前后五年平均）。换代时人会掉一截，所以有台阶；门派散了就不再计入，线断开表示剩下的太少。</p>${legendOf(g.keys)}<div class="two">${overlay(S, YMAX, '开山后第几年', g.keys)}</div></section>`).join('')}
-<section class="pg"><h2>还没散的门派占几成</h2><div class="two">${groups.map((g) => `<div><p class="lg"><b>${esc(g.title)}</b></p>${aliveOf(g.keys)}</div>`).join('')}</div></section>
+<section class="pg"><h2>还没散的门派占几成</h2><div class="three">${groups.map((g) => `<div><p class="lg"><b>${esc(g.title)}</b></p>${aliveOf(g.keys)}</div>`).join('')}</div></section>
 <section class="pg"><h2>${esc(groups[0].title)}：第一代掌门在位逐年</h2><p class="nt">只算第一代，横轴是在位第几年。</p>${legendOf(groups[0].keys)}<div class="two">${overlay(S1, Y1, '在位第几年', groups[0].keys)}</div></section>
 ${facets}`;
 const htmlPath = out.replace(/\.pdf$/, '') + '.html';

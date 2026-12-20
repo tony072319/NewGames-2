@@ -92,7 +92,7 @@ export const TURNOVER = 0.085; // 人总会走：每年学成、年老下山的�
 export const TURN_DLOW = 1.5; // 道心低于30，流失×这个
 export const TURN_DHIGH = 0.7; // 道心高于70，流失×这个
 export const MENGUI_TURN = 0.6; // 门规：流失×这个
-export const PANIC_BELOW = 15;
+export const PANIC_BELOW = 14; // 原 15：2026-12-20 文字和人数对不上的“弟子+”改掉以后（要事里净少约 56 人），常人四代内散 74%，降一人回到 62%
 export const PANIC_RATE = 0.2; // 原 0.25：2026-12-19 钱收紧、常人少选仁厚以后人掉得多，四代内散到 70% 以上，松一点
 export const PANIC_MIN = 2; // 每年至少走两个
 // 观望期（2026-12-18 盲玩：二代接手头一年 14→7，按常识批也掉一半）：新掌门在位头 WATCH_YEARS 年，门里还在看新掌门，
