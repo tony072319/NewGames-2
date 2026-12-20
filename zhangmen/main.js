@@ -15,7 +15,7 @@ import {
   fameWord, heartWord, tieWord, topDao, echoOf, RELICS, relicChoices, leaveRelic, relicInfo, leaveNothing, noneBack, NONE_D, willText, statInfo, bagInfo,
   fixMeta, fixRun, bookList, handover, handoverInfo, handoverScene, prevName, lifeLeft,
   stepOdds, riskOdds, safeCost, RISK_D, HURT_YEARS, founderLocked, skyAt, skyOf, SKY_OFF, skyMarks, absYear, SKY_HINT, SKY_FX_TEXT, SKY_GOOD, SKY_BAD, skyLine, canWaitSky, waitSky, retreatCost,
-  nextCard, chainNext, pagesOf, flatText, zhuanText,
+  nextCard, chainNext, pagesOf, flatText, zhuanText, isSan, zeroList,
 } from './engine.js';
 import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
 import * as CARDS_MOD from './cards.js';
@@ -120,6 +120,11 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   const stingyD = (o, big) => { const f = o?.fx || {}; return o?.dao === 'jing' && f.l > 0 && !(f.d < 0) && !(f.p < 0) && !(f.m < 0) ? (big && f.l >= 6 ? 2 : 1) : 0; };
   const plusStingy = (fx, o, big) => { const n = stingyD(o, big); return n ? { ...fx, d: (fx.d || 0) - n } : fx; };
   const word = (k, v) => (k === 'm' ? fameWord(v) : k === 'd' ? heartWord(v) : '');
+  // 四项见底门就散（引擎 zeroList / ZERO_KEYS）。快见底：弟子十人、灵石五十、名声十、道心二十五以下，数字标红
+  const lowOf = (k, v) => (k === 'p' && v <= 10) || (k === 'd' && v <= 25) || (k === 'l' && v <= 5) || (k === 'm' && v <= 10);
+  const zeroLine = (z) => `${z.name}见底：${z.left > 0 ? '明年' : '今年'}年底前补回，不然门就散`;
+  // 到期那个年底之前还有几季（连眼下这一季）
+  const zeroSeasons = (z) => Math.max(1, z.left * 4 + (4 - (run.season || 0)));
   const unit = (k) => (k === 'p' ? ' 人' : '');
   const short = (who) => T(who).split(' · ')[0];
 
@@ -180,15 +185,23 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     $('xbox').title = statTip('x', info.x);
     const left = R.life - run.age;
     // 渡劫再败折寿可能折过寿限（作者定再败不死），这一年还活着、年底才走：别写“还剩负几年”
-    $('fore').textContent = left <= 0 ? '寿元已尽，撑不过今年了' : founderLocked(run) && run.x >= 100 ? `修为到顶。这一代不得飞升，寿元还剩${cnQ(left)}年` : run.x >= 100 ? `修为圆满。寿元还剩${cnQ(left)}年` : left <= 10 ? `寿元只剩${cnQ(left)}年了` : '';
+    const lifeTxt = left <= 0 ? '寿元已尽，撑不过今年了' : founderLocked(run) && run.x >= 100 ? `修为到顶。这一代不得飞升，寿元还剩${cnQ(left)}年` : run.x >= 100 ? `修为圆满。寿元还剩${cnQ(left)}年` : left <= 10 ? `寿元只剩${cnQ(left)}年了` : '';
+    // 灵石、名声、道心见了底：顶上那一格标红、写“限今年底”（360 宽一格只放得下四个字），下面再写一行要做什么、不做会怎样（不弹窗，不挡路）
+    const zl = zeroList(run);
+    const zk = Object.fromEntries(zl.map((z) => [z.k, z]));
+    $('fore').innerHTML = [esc(lifeTxt), ...zl.map((z) => `<span class="zf">${esc(zeroLine(z))}</span>`)].filter(Boolean).join('<br>');
     $('fore').classList.toggle('late', left <= 10);
     $('vals').innerHTML = METERS.map(({ key: k, name }) => {
       const v = run.v[k];
       const d = before ? SHOW(k, v) - SHOW(k, before[k]) : 0;
-      const low = (k === 'p' && v <= 10) || (k === 'd' && v <= 25) || (k === 'l' && v <= 5);
+      const z = zk[k];
+      const low = !z && lowOf(k, v);
       const py = info[k].perYear;
       const pc = Math.abs(SHOWF(k, py)) < 0.05 ? 'z' : py > 0 ? 'p' : 'n';
-      return `<button type="button" class="val${low ? ' low' : ''}" data-act="stat" data-stat="${k}" title="${esc(statTip(k, info[k]))}"><img class="vi" src="${VAL_ICON[k]}" alt=""><span class="vt"><b>${SHOW(k, v)}</b>${d ? `<i class="${d > 0 ? 'p' : 'n'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</i>` : ''}</span><span class="vs"><span class="vn">${name}</span>${k === 'd' && pc === 'z' ? `<em class="py z">${word(k, v).replace(/^道心/, '')}</em>` : `<em class="py ${pc}">${perYearTxt(k, py)}</em>`}</span></button>`;
+      const second = z ? `<em class="py zw">${z.left > 0 ? '限明年底' : '限今年底'}</em>`
+        : `<span class="vn">${name}</span>${k === 'd' && pc === 'z' ? `<em class="py z">${word(k, v).replace(/^道心/, '')}</em>` : `<em class="py ${pc}">${perYearTxt(k, py)}</em>`}`;
+      const tip = (z ? zeroLine(z) + '\n' : '') + statTip(k, info[k]);
+      return `<button type="button" class="val${z ? ' zero' : low ? ' low' : ''}" data-act="stat" data-stat="${k}" title="${esc(tip)}"${z ? ` aria-label="${esc(`${name}0，${zeroLine(z)}`)}"` : ''}><img class="vi" src="${VAL_ICON[k]}" alt=""><span class="vt"><b>${SHOW(k, v)}</b>${d ? `<i class="${d > 0 ? 'p' : 'n'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</i>` : ''}</span><span class="vs">${second}</span></button>`;
     }).join('');
     $('more').innerHTML = `${topDao(run) ? `<span><img class="mi" src="${DAO_ICON[topDao(run)]}" alt="">为人${DAO_NAME[topDao(run)]}</span>` : ''}${fengOf(meta) ? `<span><img class="mi" src="${DAO_ICON[fengOf(meta)] || DAO_ICON.ren}" alt="">门风${FENG_NAME[fengOf(meta)]}</span>` : ''}<button class="link bag" data-act="bag"><img class="mi" src="${art('act-8')}" alt="">背包${run.pills ? ` · 丹${cn(run.pills)}` : ''} ›</button><button class="link" data-act="steward">执事${esc(T(run.steward?.name || ''))} · ${stewardWord(run)}${powWord(run) ? ' · ' + powWord(run) : ''} ›</button><button class="link" data-act="chron">门史 ›</button><button class="link" data-act="roster">弟子名册 ›</button>`;
   }
@@ -281,7 +294,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     return true;
   }
   const TIPS = {
-    d40: '道心跌破四十：心不静，修炼慢下来，弟子也走得多。到零会入魔。亲手批的事最养道心，也最伤道心。',
+    d40: '道心跌破四十：心不静，修炼慢下来，弟子也走得多。到零又在年底前补不回来，门就散。亲手批的事最养道心，也最伤道心。',
     life10: '寿元不到十年了。修为不满渡不了劫；临终要从名册里挑人接班，平时多带带你想传的人。',
     x100: '修为满了。开春案头会有执事来问闭关的事：闭关几年，门里全交执事，出关就渡劫。',
     yr2: '执事替你批过的事，季末交代里都有。不想管的庶务尽管交出去，省下的工夫变成修为。',
@@ -779,7 +792,11 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       : `<p class="srow"><span>${esc(I.none || '不会自己涨落')}</span><b>±0</b></p>`;
     const more = k === 'x' ? (founderLocked(run) ? (run.x >= 100 ? '修为到顶了，没有劫可渡。' : '') : run.x >= 100 ? '修为圆满，等你去闭关渡劫。' : I.years ? `照这样，约${cnQ(I.years)}年修满。` : '')
       : k === 'p' || k === 'l' ? '照现在的样子推一年。你批的帖子、偶尔的岔子不算在内。' : '';
-    $('st-body').innerHTML = `${k === 'p' ? soFar() : ''}<p class="yb-h">${k === 'p' ? '照现在推一年' : '每年进出'}</p><div class="srows">${flow}</div>${more ? `<p class="note">${more}</p>` : ''}
+    const z = zeroList(run).find((x) => x.k === k);
+    // 第一行：见底了写期限；快见底写一句轻的
+    const top = z ? `<div class="year-later warn zero-top"><p class="yb-h">${NAME[k]}见底了</p><p class="zt-line">${z.left > 0 ? '明年' : '今年'}年底前补回来，不然门就散了。算上这一季，还有${cnQ(zeroSeasons(z))}季。</p></div>`
+      : k !== 'x' && lowOf(k, run.v[k]) ? `<div class="year-later zero-top"><p class="yb-h">快见底了</p><p class="zt-line">${k === 'p' ? '弟子走光，门当场就散。' : `${NAME[k]}到零以后，那年年底还补不回来，门就散。`}</p></div>` : '';
+    $('st-body').innerHTML = `${top}${k === 'p' ? soFar() : ''}<p class="yb-h">${k === 'p' ? '照现在推一年' : '每年进出'}</p><div class="srows">${flow}</div>${more ? `<p class="note">${more}</p>` : ''}
       <p class="yb-h">当前影响</p><ul class="sfx">${I.effects.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
       <p class="note"><b>增减来源：</b>${esc(I.how)}</p>`;
     $('stat').hidden = false;
@@ -952,6 +969,14 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const LEAD = { old: '你临终只提了一件事', up: '飞升之前，你只交代了一件事', jie: '进石室渡劫之前，你只交代了一件事', mo: '心魔上来之前，你清醒着交代了一件事' };
     return `${LEAD[h.end] || '你走之前，只交代了一件事'}：${cn(e.age)}岁那年，${esc(T(e.brief || (e.who ? e.who + '的事' : '')))}${e.label ? `，你批了“${esc(T(e.label))}”` : ''}。`;
   }
+  // 四项见底各算一种散门：配图借断炊、门散的；“你走后”那句照怎么散的说
+  const END_PIC = { 'san-l': 'l-0', 'san-m': 'san', 'san-d': 'san' };
+  const SAN_LOST = {
+    san: '最后一个弟子也下了山。',
+    'san-l': '库里断了炊，月例发不出。最后一个弟子也下了山。',
+    'san-m': '山下没人再认青崖这块牌子。最后一个弟子也下了山。',
+    'san-d': '弟子们怕你，夜里收拾了东西。最后一个弟子也下了山。',
+  };
   function goStep(n) { P().step = n; save(); showEnd(); }
   const stepBtn = (n, label, cls = 'go wide') => `<button class="${cls}" data-step="${n}">${label}</button>`;
   function showEnd() {
@@ -966,11 +991,11 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const p = P();
     let html = '';
     if (step === 0) {
-      html = `<img class="end-art" src="${endArt(last.end)}" alt="">
+      html = `<img class="end-art" src="${endArt(END_PIC[last.end] || last.end)}" alt="">
         <p class="sub">${esc(who)}</p>
         <h2 class="seal-title${last.end === 'up' ? ' win' : ''}">${esc(e.title)}</h2>
-        <p class="story">${esc(e.text)}</p>
-        <p class="years">在位 ${last.years} 年 · ${REALMS[last.realm].name} · ${['up', 'san', 'r-0', 'r-100', 'm-0'].includes(last.end) ? '时年' : '享年'}${cn(last.age)}</p>
+        <p class="story">${esc(e.text).replace(/\n/g, '<br>')}</p>
+        <p class="years">在位 ${last.years} 年 · ${REALMS[last.realm].name} · ${['up', 'r-0', 'r-100', 'm-0'].includes(last.end) || isSan(last.end) ? '时年' : '享年'}${cn(last.age)}</p>
         ${zhuanHtml(last.gen) || (last.life?.length ? `<div class="done"><span class="tag"><img class="mi" src="${art('base-7')}" alt="">生平</span>${lifeHtml(last)}</div>` : '')}
         ${stepBtn(1, '往后')}`;
     } else if (step === 1) {
@@ -978,7 +1003,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       const S = meta.sect || { l: 0, p: 0, m: 0 };
       // 只列这一代走的（盲玩：二十多年前走的人每次换代都列一遍）。旧存档没记哪一代走的，不列
       const gone = Object.entries(meta.dis || {}).filter(([id, d]) => d.gone && !d.dead && d.goneGen === last.gen && HEIRS[id]).map(([id]) => HEIRS[id].name);
-      const lostTxt = last.end === 'san' ? '最后一个弟子也下了山。' : meta.fallen
+      const lostTxt = isSan(last.end) ? SAN_LOST[last.end] || SAN_LOST.san : meta.fallen
         ? `你走后，又有${cnQ(lost)}个弟子下了山。剩下的人撑不起门户，青崖派就这么散了。`
         : lost ? `你走后，有${cnQ(lost)}个弟子下了山。${S.p < 20 ? `青崖只剩${cnQ(S.p)}人，再走几个，门就散了。` : ''}新掌门若和你不亲，还要再走一些。` : '你走后，门里没有人走。';
       html = `<img class="heirs-art" src="${art(meta.fallen ? 'growth-0' : 'legacy-2')}" alt="">

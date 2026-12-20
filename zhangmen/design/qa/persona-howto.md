@@ -60,3 +60,15 @@ node tools/yearsum.mjs /tmp/claude-0/s/665933178020/scratchpad/yearly/守财奴-
 - 草稿文件（输出 txt、试跑脚本）一律放在 `/tmp/claude-0/s/665933178020/scratchpad/persona/<你的玩法名>/` 子目录里，别直接写 scratchpad 根目录或 yearly/ 下的通用名字，上一批有人互相覆盖。
 - 不要自己补跑常人、全知：总控的对照数据在 `yearly/base/常人-1.json … 常人-10.json`、`全知-*.json`、`乱点-*.json`（300 任，正在陆续写出）。yearly/ 根目录下别人补跑的 全知-1.json 等是 200 任的旧数据，别用。
 - yearsum 里“有人飞升的门派”一栏在旧数据里算错了（已修，新跑的才准），飞升看 simulate.mjs 标准输出里的“有人飞升的门派 X/Y”。
+
+## 6. 内置玩法（2026-12-20 起，不用再写文件）
+simulate.mjs 里已经收了六种：大善人（只挑仁厚）、精明算计（只挑精明）、铁腕（只挑强硬）、避世清修（只挑避世、闭长关）、甩手掌柜（庶务全交执事、要事选第一句）、新手照字面（不看数值、只看字面）。
+只在点名时跑，默认跑法和验收线不变：
+
+```bash
+ONLY=大善人 SEED=1 node simulate.mjs 200            # 单跑一种；ONLY=大善人,铁腕 可点几种
+JOBS=2 node tools/simpar.mjs 300 1-4 大善人,铁腕,常人  # 并行跑，表里有“40年还在”“死法”两列
+node tools/temperament.mjs                          # 四种性子 + 常人对比（默认 300 任 × 种子 1-4，十几分钟）
+node tools/balcheck.mjs [--list]                    # 不跑模拟：全赚/全亏/带险句数、各性子四项平均、把握分档
+```
+想改这几种的打法就改 simulate.mjs 里的 PERSONAS；PERSONA=文件 同名会盖掉内置的。

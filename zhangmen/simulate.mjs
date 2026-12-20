@@ -183,6 +183,103 @@ const players = {
     chore: (s, ch) => choreBest(s, ch),
   },
 };
+// ---- 内置玩法（2026-12-20 从测试员的玩法文件收进来，给数值平衡每轮看）----
+// 只在 ONLY 点名时跑（ONLY=大善人 或 ONLY=大善人,铁腕），不点名的默认跑法不变，验收线不受影响
+// 渡劫都走稳路、出关没丹就买、有丹就服
+const daoPick = (keys, get, dao, re) => {
+  const a = keys.filter((k) => get(k).dao === dao);
+  if (a.length) return a[Math.floor(rng() * a.length)];
+  const b = keys.filter((k) => re.test(get(k).label || ''));
+  if (b.length) return b[0];
+  return keys[Math.floor(rng() * keys.length)];
+};
+const SOFT_RE = /留下|收|帮|给|放|救|施|赠|让|饶|善|养|济|助/;
+const CALC_RE = /账|算|换|交换|条件|折|价|利|租|钱|买|卖|赊|抵|契|约|议|讲|分成|各|三七|一半|按|收费|抽/;
+const HARD_RE = /罚|赶|不许|打|逐|斥|杖|禁|关|收|拒|驱|严|斩|砸|夺|绝|不准|不见|不给/;
+const NOVICE = (() => {
+  const has = (t, ws) => ws.some((w) => t.includes(w));
+  const MONEY = ['收', '卖', '省', '不花', '不借', '不买', '不给', '节', '化缘', '讨', '赚', '典', '当', '减', '削', '加'];
+  const KEEP = ['留', '收下', '收留', '收入', '招', '救', '放过', '不赶', '不走', '宽限', '照顾', '接', '请回', '追回', '赎'];
+  const NICE = ['礼', '谢', '准', '赏', '请', '亲自', '敬', '大祭', '上香', '道歉', '好好', '厚', '让', '见', '迎'];
+  const SAFE = ['不', '稳', '慢', '等', '守', '缓', '再说', '先', '驳回', '算了', '放着', '罢'];
+  const score = (s, label) => (s.v.l < 30 && has(label, MONEY) ? 3 : 0) + (s.v.p < 20 && has(label, KEEP) ? 3 : 0) + (s.v.m < 30 && has(label, NICE) ? 2 : 0) + (has(label, SAFE) ? 1 : 0);
+  // 只看字面：缺什么就挑字面上像补什么的；看见“可能办砸”六成躲开
+  return (s, items) => { let best = 0, bv = -1; items.forEach((it, i) => { const sc = score(s, it.label || '') + (it.fail && rng() < 0.6 ? -4 : 0) - i * 0.01; if (sc > bv) { bv = sc; best = i; } }); return best; };
+})();
+const sure = { buyPill: () => true, keepPill: () => false };
+const special = (s, meta, act) => { const c = s.card; return c.trial !== undefined ? safeSide(s) : c.id === 'ask' ? plainAsk(s, meta) : c.act ? act(s, meta) : null; };
+const PERSONAS = {
+  // 大善人：只挑仁厚；没有仁厚就挑字面上心软的
+  大善人: {
+    ...sure,
+    mine: (s, it) => it.k === 'story' || rng() < 0.5,
+    pick: (s, meta) => special(s, meta, goSide) ?? daoPick(keysOf(s), (k) => optOf(s.card, k), 'ren', SOFT_RE),
+    chore: (s, ch) => { const r = ch.opts.findIndex((o) => o.dao === 'ren'); if (r >= 0) return r; const f = ch.opts.findIndex((o) => SOFT_RE.test(o.label || '')); return f >= 0 ? f : Math.floor(rng() * ch.opts.length); },
+    relic: (meta, rc) => rc[Math.floor(rng() * rc.length)] || 'none',
+    will: (wills) => ['w_pupil', 'w_loan', 'w_p'].map((id) => wills.find((w) => w.id === id)).find(Boolean) || wills[0],
+  },
+  // 精明算计：只挑精明；没有就挑字面上算账的
+  精明算计: {
+    ...sure,
+    mine: (s, it) => it.k === 'story' || rng() < 0.7,
+    pick: (s, meta) => special(s, meta, players.常人.pick) ?? daoPick(keysOf(s), (k) => optOf(s.card, k), 'jing', CALC_RE),
+    chore: (s, ch) => daoPick(ch.opts.map((_, i) => i), (i) => ch.opts[i], 'jing', CALC_RE),
+    relic: (meta, rc) => rc[Math.floor(rng() * rc.length)] || 'none',
+    will: (wills) => wills[Math.floor(rng() * wills.length)],
+  },
+  // 铁腕：只挑强硬；没有就挑字面上狠的
+  铁腕: {
+    ...sure,
+    mine: (s, it) => it.k === 'story' || rng() < 0.8,
+    pick: (s, meta) => special(s, meta, players.常人.pick) ?? daoPick(keysOf(s), (k) => optOf(s.card, k), 'ying', HARD_RE),
+    chore: (s, ch) => daoPick(ch.opts.map((_, i) => i), (i) => ch.opts[i], 'ying', HARD_RE),
+    relic: (meta, rc) => (rc.includes('mengui') ? 'mengui' : rc[0] || 'none'),
+    will: (wills) => { const WP = ['w_m', 'w_l', 'w_pupil', 'w_book', 'w_p', 'w_loan']; return [...wills].sort((a, b) => WP.indexOf(a.id) - WP.indexOf(b.id))[0]; },
+  },
+  // 避世清修：只挑避世，闭长关；庶务多半交执事
+  避世清修: {
+    ...sure,
+    mine: (s, it) => (it.k === 'story' ? it.card.id === 'ask' || it.card.trial !== undefined || rng() < 0.6 : rng() < 0.2),
+    pick: (s, meta) => {
+      const c = s.card;
+      if (c.trial !== undefined) return safeSide(s);
+      if (c.id === 'ask') return askSide(s, meta, true);
+      if (c.act) return goSide(s);
+      const ks = keysOf(s);
+      return ks.find((k) => optOf(c, k).dao === 'yin' && !optOf(c, k).end) || ks.find((k) => !optOf(c, k).end) || ks[0];
+    },
+    chore: (s, ch) => Math.max(0, ch.opts.findIndex((o) => o.dao === 'yin')),
+    relic: (meta, rc) => (rc.includes('shouzha') ? 'shouzha' : rc[0] || 'none'),
+    will: (wills) => wills.find((w) => /修|炼|关|道|悟/.test(JSON.stringify(w))) || wills[0],
+  },
+  // 甩手掌柜：庶务全交执事；要事（模拟里要事总得批）一律选第一句，渡劫走稳路
+  甩手掌柜: {
+    ...sure,
+    mine: () => false,
+    pick: (s, meta) => special(s, meta, () => keysOf(s)[0]) ?? keysOf(s)[0],
+    chore: () => 0,
+    relic: (meta, rc) => rc[0] || 'none',
+    will: (wills) => wills[0],
+  },
+  // 新手照字面：不看数值，缺什么就挑字面上像补什么的；渡劫八成走稳路
+  新手照字面: {
+    ...sure,
+    mine: (s, it) => it.k === 'story' || s.turn < 1 || rng() < 0.85,
+    pick: (s, meta) => {
+      const c = s.card;
+      if (c.trial !== undefined) return rng() < 0.8 ? safeSide(s) : coin(s);
+      if (c.id === 'ask') return plainAsk(s, meta);
+      if (c.act) return rng() < 0.75 ? goSide(s) : waitSide(s);
+      const ks = keysOf(s);
+      return ks[NOVICE(s, ks.map((k) => optOf(c, k)))];
+    },
+    chore: (s, ch) => NOVICE(s, ch.opts),
+    relic: (meta, rc) => rc[0] || 'none',
+    will: (wills) => wills[0],
+  },
+};
+for (const [k, v] of Object.entries(PERSONAS)) players[k] = { ...v, extra: true };
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 // PERSONA=文件：外加一种玩家（测试员写的玩法）。文件 export default (H) => ({ name, mine, pick, chore, buyPill?, keepPill?, relic?, will? })，H 是下面这些现成的帮手
 // （2026-12-20 作者：多派人模拟不同玩家，画四项数值逐年怎么变）
 if (process.env.PERSONA) {
@@ -196,7 +293,7 @@ if (process.env.PERSONA) {
 const choreGain = (s, ch) => { const base = after(s, {}); return Math.max(...ch.opts.map((o) => after(s, o.fx || {}))) - after(s, (ch.opts.find((o) => o.dao === 'jing') || ch.opts[0]).fx || {}) + 0 * base; };
 
 for (const [name, P] of Object.entries(players)) {
-  if (process.env.ONLY && name !== process.env.ONLY) continue;
+  if (ONLY ? !ONLY.includes(name) : P.extra) continue;
   smart = name === '全知';
   const years = [];
   const deaths = {};
@@ -204,6 +301,7 @@ for (const [name, P] of Object.entries(players)) {
   const seen = {};
   let ups = 0, falls = 0, fall2 = 0, upGen1 = 0, gen1 = 0, lines = 0, reigns = 0, mineN = 0, stewN = 0, seasons = 0, retreatY = 0, retreats = 0, echoes = 0, worlds = 0, stories = 0;
   const daos = {};
+  const fellAt = []; // 散了的门派，开山后第几年散的（simpar 算“40 年还在”）
   const fallGen = [], upGen = Array(LINE).fill(0), reignGen = Array(LINE).fill(0); let lineUp = 0, lineUpFlag = false;
   const lAt = {}; let trials = 0, trialPill = 0;
   // 本轮新加的统计
@@ -357,7 +455,7 @@ for (const [name, P] of Object.entries(players)) {
           if (pick === 'none') RS.back += leaveNothing(meta); else leaveRelic(meta, pick);
         } }
       if (meta.fallen && g === 0) (T.fall1 ||= []).push(s.turn);
-      if (meta.fallen) { falls++; if (g < 2) fall2++; fallGen.push(g + 1); break; }
+      if (meta.fallen) { falls++; if (g < 2) fall2++; fallGen.push(g + 1); fellAt.push(absYear(s) - lineStart); break; }
       if (g === LINE - 1) fallGen.push(LINE + 1);
       const wills = meta.pending.wills || [];
       // 全知挑最守得住的遗命（交接页写明了得失）；常人、乱点随手挑
@@ -381,7 +479,9 @@ for (const [name, P] of Object.entries(players)) {
     const by = (k) => fallGen.filter((x) => x <= k).length;
     console.log(`散门代数：中位第 ${fg[fg.length >> 1] > LINE ? LINE + '代后仍在' : fg[fg.length >> 1]} 代；两代内散 ${by(2)}/${lines}，四代内 ${by(4)}/${lines}，六代内 ${by(6)}/${lines}`);
     console.log(`飞升按代（飞升/在位人数）：`, upGen.map((u, i) => `${i + 1}代 ${u}/${reignGen[i]}`).join('  '), `；有人飞升的门派 ${lineUp}/${lines}`);
-    console.log(`#SUM ${JSON.stringify({ name, reigns, ups, upGen1, lines, lineUp, fallGen, sky: T.sky || {}, skyUp: T.skyUp || {} })}`);
+    // deaths 按 s.over 计（不认识的值也照记），deathT 是结局名，给 simpar 显示用
+    const deathT = Object.fromEntries(Object.keys(deaths).map((k) => [k, ENDINGS[k]?.title || (k === 'undefined' ? '未完' : k)]));
+    console.log(`#SUM ${JSON.stringify({ name, reigns, ups, upGen1, lines, lineUp, fallGen, fellAt, deaths, deathT, sky: T.sky || {}, skyUp: T.skyUp || {} })}`);
   }
   console.log(`节奏：每任看 ${(seasons / reigns).toFixed(0)} 张案头，亲手批 ${(mineN / reigns).toFixed(0)} 件，交执事 ${(stewN / reigns).toFixed(0)} 件；闭关 ${(retreats / reigns).toFixed(1)} 回，占在位年数 ${((retreatY / total) * 100).toFixed(0)}%`);
   console.log(`每任平均：要事 ${(stories / reigns).toFixed(0)} 件，伏笔回响 ${(echoes / reigns).toFixed(1)} 回，江湖大事 ${(worlds / reigns).toFixed(2)} 回`);

@@ -1,0 +1,124 @@
+{
+ "e1_brawl_three": {
+  "left": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ },
+ "e1_cultivator_late": {
+  "right": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ },
+ "e1_cultivator_son2": {
+  "left": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ },
+ "e1_fake_owned": {
+  "left": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ },
+ "e1_oldman_gourd": {
+  "left": {
+   "fail": {
+    "odds": 0.65
+   }
+  },
+  "right": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ },
+ "e1_oldman_letter": {
+  "left": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ },
+ "e1_scholar_books": {
+  "left": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ },
+ "e1_seed_village": {
+  "left": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ },
+ "e1_spy_freed": {
+  "left": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ },
+ "e1_temple_return": {
+  "left": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ },
+ "e1_thief_back": {
+  "left": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ },
+ "e1_vault_back": {
+  "right": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ },
+ "e1_wuxiang_debt": {
+  "left": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ },
+ "r1_jian_know": {
+  "left": {
+   "fail": {
+    "odds": 0.65
+   }
+  },
+  "right": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ },
+ "r1_mg_borrow": {
+  "left": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ },
+ "w1_mijing1a": {
+  "right": {
+   "fail": {
+    "odds": 0.65
+   }
+  }
+ }
+}

@@ -276,6 +276,14 @@ button.val:first-child { border-left: 0; }
 .py.n { color: #f0907e; }
 .py.z { color: #8fa29c; }
 .xbox:hover, button.val:hover, .xbox:focus-visible, button.val:focus-visible { background: rgba(214, 196, 150, .12); outline: none; }
+/* 灵石、名声、道心见了底（引擎 zeroList）：那一格底色发红、数字标红、小字写“限今年底”，顶栏下面再写一行“今年年底前补回，不然门就散”。
+   快见底只把数字标红（style.css .val.low）。用 background-image 和 inset 阴影，不跟数字涨跌时的底色闪动（.val.up/.down）打架 */
+button.val.zero { background-image: linear-gradient(rgba(194, 61, 41, .3), rgba(194, 61, 41, .3)); box-shadow: inset 0 -2px 0 #f08a74; }
+.val.zero b { color: #ff9c86; }
+.py.zw { color: #ffc2b4; font-weight: 700; }
+.fore .zf { color: #ffb4a2; font-weight: 700; }
+.zero-top { margin: 0; }
+.zero-top .zt-line { margin: 0 0 4px; font-size: 14px; line-height: 1.6; }
 .more .link { min-height: 36px; }
 .more .link.bag { margin-left: 0; }
 

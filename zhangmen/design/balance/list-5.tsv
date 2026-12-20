@@ -1,0 +1,134 @@
+类型	来源文件	卡id/庶务id	哪一句	label	性子	现在fx	把握/种类	现在失败fx	收益点	怎么改	建议新fx	真险的失败	代价怎么写进文字	现在fx在哪层	新数值写到
+庶务	chores-n3.js	n3_novel	opt2	扉页上的人一起罚	ying	d+1	-	-	1	加代价	d+1 m-1		传出去不好听、外头说闲话（名声）	chores-n3.js	原文件里直接改
+庶务	chores-n3.js	n3_roastchicken	opt2	丹药当面吞下去	ying	m+1	-	-	1	加代价	m+1 d-1		心里过不去、结了疙瘩（道心）	chores-n3.js	原文件里直接改
+庶务	chores-n3.js	n3_scapegoat	opt2	两个人一起罚跪	ying	d+1	-	-	1	加代价	d+1 m-1		传出去不好听、外头说闲话（名声）	chores-n3.js	原文件里直接改
+要事	more/d1.json	d1_cc_brawl	right	出关，当面审	ying	x-4 m+4 d+2	底数/talk	x-4 m-4	6	调性子	x-4 m+2 d+2		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_cc_envoy	right	让他住，不必理会	yin	l-4 d+2	底数/mind	l-4 m-3	2	调性子	l-4 d+4		避世道心给太少：+2（文字跟着收一收或补一句）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_cc_fire	right	等我出关教他	ren	l-6 d+3	底数/mind	l-10 d-1	3	调性子	l-6 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	remap/zz-fx-b.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_cc_market	left	出关，上门去谈	ying	x-4 m+5 l+3	底数/talk	x-4 m-4	6.5	调性子	x-4 m+3 l+3		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_cc_market	right	让他们先占着	yin	l-4 d+2	底数/mind	l-8 m-3	2	调性子	l-4 d+4		避世道心给太少：+2（文字跟着收一收或补一句）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_cc_oldman	left	好好待他，酒给足	ren	l-5 d+3	底数/money	l-5 m-2	3	调性子	l-5 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_close_brink	right	不急，先养着	yin	d+3	底数/mind	d-2	3	加代价	d+3 m-2		传出去不好听、外头说闲话（名声）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_close_inner	right	先批完帖子	ren	m+2	底数/mind	d-3	2	加代价	m+2 l-2		多花了钱、搭进去东西（灵石）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_close_kid	right	你该去练剑	ying	m+1 d+2	底数/people	d-2	3	加代价	m+1 d+2 p-1		有人受不了、走了几个（弟子，文字里写明是谁走）	remap/zz-fx-b.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_close_lamp	right	今年山上走不开	ren	d+2 m+1	底数/people	d-2	3	加代价	d+2 m+1 l-4		多花了钱、搭进去东西（灵石）	remap/zz-fx-b.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_close_qian	right	先把这摞签完	jing	l+3	底数/money	l-2	1.5	加代价	l+3 m-1		传出去不好听、外头说闲话（名声）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_close_realm	right	先认认新弟子	ren	d+3 m+1	底数/people	d-2	4	加代价	d+3 m+1 l-4		多花了钱、搭进去东西（灵石）	remap/zz-fx-b.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_close_restless	right	那先出去走走	yin	d+3	底数/mind	d-2	3	加代价	d+3 m-2		传出去不好听、外头说闲话（名声）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_close_spring	right	让弟子们去泡泡	ren	p+2 d+1	底数/people	m-2	5	加代价	p+2 d+1 l-6		多花了钱、搭进去东西（灵石）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_close_zhishi	right	再添几条，明年再说	jing	d+2	底数/people	m-2	2	加代价	d+2 m-1		传出去不好听、外头说闲话（名声）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_cm_iou	right	烧了吧	ren	m+4 d+3	底数/mind	l-6 m+2	7	加代价	m+4 d+3 l-8		多花了钱、搭进去东西（灵石）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_cm_plaque	right	屋顶还没补完	yin	d+2	底数/mind	l-5 d+1	2	加代价	d+2 m-1		传出去不好听、外头说闲话（名声）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_cm_stele	right	收进祖师堂	jing	x+3 d+1	底数/mind	m-3	2.5	加代价	x+3 d+1 m-1		传出去不好听、外头说闲话（名声）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_cm_stele	left	立在山门口	ren	m+5 d+3 l-3	底数/people	p-3 m+3	8	调性子	m+5 d+2 l-3		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_mg_granary	right	挑出坏的就好	yin	d+2	底数/money	l-5	2	加代价	d+2 m-1		传出去不好听、外头说闲话（名声）	remap/zz-fx-b.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_mg_ledger	right	差三块就差三块	yin	d+2	底数/mind	l-4	2	加代价	d+2 m-1		传出去不好听、外头说闲话（名声）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_mg_newkid	right	送他回家吧	yin	p-1 d+2	底数/mind	d-3	2	调性子	p-1 d+4		避世道心给太少：+2（文字跟着收一收或补一句）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_mg_poor	right	省我的，别省他们的	ren	d+3 l+1	底数/mind	l-2 d-1	3.5	加代价	d+3 l+1 m-2		传出去不好听、外头说闲话（名声）	more/d1.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_mg_rules	right	年轻人，随他们	ren	m+2	底数/people	m-3	2	加代价	m+2 l-2		多花了钱、搭进去东西（灵石）	remap/zz-fx-b.json	remap/zzz-bal-5.json
+要事	more/d1.json	d1_mg_stone	right	让他们比一场	ying	m+2	底数/fight	m-2 d-1	2	加代价	m+2 d-1		心里过不去、结了疙瘩（道心）	remap/zz-fx-b.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_burial	left	准了	ren	d+4 m-2	底数/mind	d+2 p-2	4	调性子	d+2 m-2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_challenge	right	派大弟子应战	jing	m+4 p+2	底数/people	m-6 p-2	8	改成真险	m+4 p+2	odds 0.65；fail.fx m-6 p-2 d-6	办砸了要赔：心里过不去、结了疙瘩（道心）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_defector	left	人收下，剑谱还回去	ren	p+1 m+3 d+2	底数/talk	p+1 m-4	7	加代价	p+1 m+3 d+2 l-8		多花了钱、搭进去东西（灵石）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_defector	right	剑谱留下，人送走	jing	l+4 x+3 d-4	底数/money	m-6 d-4	3.5	调性子	l+4 x+3 d-2 m-1		精明道心扣太狠：减半，改扣一点名声（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_g_avenger	right	翻出当年的案卷给她看	jing	m+3 d+2	底数/talk	m-3 d-3	5	加代价	m+3 d+2 l-6		多花了钱、搭进去东西（灵石）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_g_avenger	left	接她的剑	ying	m+4 d-2	0.7/fight	m-3 p-2 d-2	4	调性子	m+2 d-2		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_g_grandson	left	收他入内门	ren	p+1 d+3	底数/people	p+1 m-3	5	加代价	p+1 d+3 l-6		多花了钱、搭进去东西（灵石）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_g_grandson	right	剑谱留下，人入外门	jing	p+1 l+2	底数/people	p-1 d-2	3	加代价	p+1 l+2 m-2		传出去不好听、外头说闲话（名声）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_g_levee	left	作数，我亲自带人去	ren	m+5 p-1 d+3	底数/people	m+2 p-3	8	调性子	m+5 p-1 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_g_levee	right	作数，补上这些年的	ying	m+4 l-4 p-2	底数/people	l-6 p-2	4	调性子	m+2 l-4 p-2		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_g_merchant	left	收下，留他吃饭	ren	l+6 m+2	底数/talk	l+3 m-3	5	加代价	l+6 m+2 d-3		心里过不去、结了疙瘩（道心）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_g_oldhand	left	留他养老	ren	d+4 l-3	底数/people	d+2 l-3 p-1	4	调性子	d+2 l-3		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_g_portraits	right	挂，旁边写上他的过	jing	m+2 d+2	底数/people	m-2 d-2	4	加代价	m+2 d+2 l-4		多花了钱、搭进去东西（灵石）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_g_portraits	left	挂，挂在原位	ren	d+4 p-1	底数/mind	d+2 p-3	4	调性子	d+2 p-1		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_g_promise	left	信认，人不派	ying	m+3 d+2	底数/talk	m-4 l-4	5	加代价	m+3 d+2 p-1		有人受不了、走了几个（弟子，文字里写明是谁走）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_g_promise	right	派人去，青崖认这个账	ren	p-2 m-3 d+3	底数/people	p-3 d-3	3	调性子	p-2 m-3 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_g_will	left	去山下认这份债	ren	d+5 m-3 l-3	底数/mind	d+3 m-6	5	调性子	d+3 m-3 l-3		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_impostor	left	亲自下山拿人	ying	m+6 l-3	0.72/fight	m-3 l-5	6	调性子	m+4 l-3		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_iou	left	祖师的账，青崖认	ren	l-7 m+5 d+3	底数/money	l-8 m-2	8	调性子	l-7 m+5 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_kin	left	不管真假，先留下	ren	p+1 m-4 d+4	底数/people	p+1 m-7	6	调性子	p+1 m-4 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	remap/zz-fx-c.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_orphan	left	七个孩子都接来	ren	p+5 l-6 d+3	底数/people	p+4 l-8 m-3	13	调性子	p+5 l-6 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_patron	right	只收钱，不插旗	ren	l+4 m+2	底数/talk	l-2 m-2	4	加代价	l+4 m+2 d-2		心里过不去、结了疙瘩（道心）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_r1_alliance	right	结盟，盟主轮着做	jing	m+3 l+2	底数/talk	m-3	4	加代价	m+3 l+2 d-2		心里过不去、结了疙瘩（道心）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_r1_alliance	left	做这个盟主	ying	m+6 l-4	底数/talk	m-3 l-6 p-2	6	调性子	m+4 l-4		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_r1_tutor	right	请他把少爷送上山	ying	l+4 m+2	底数/talk	l-2 m-3	4	加代价	l+4 m+2 d-2		心里过不去、结了疙瘩（道心）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_r2_fruit	right	三颗分给弟子	ren	p+3 d+3	底数/people	p-2 d+2	9	改成真险	p+3 d+3	odds 0.65；fail.fx p-2 d+2 l-14	办砸了要赔：多花了钱、搭进去东西（灵石）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_r2_mediate	right	收两家的礼，去评	jing	l+7 m+2 d-3	底数/money	l+4 m-6	5.5	调性子	l+7 m+1 d-1		精明道心扣太狠：减半，改扣一点名声（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_r2_tianyan	right	原礼奉还	ying	m+6 d+3	底数/talk	m+2 l-6 p-2	9	改成真险	m+6 d+3	odds 0.65；fail.fx m+2 l-6 p-2	办砸了要赔：有人受不了、走了几个（弟子，文字里写明是谁走）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_r3_court	right	受封，不入京	jing	m+6 l+6 d-3	底数/talk	m-3 l+3 d-4	9	调性子	m+5 l+6 d-1		精明道心扣太狠：减半，改扣一点名声（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_r3_remnant	right	替他立碑，道统不要	ren	d+5 m+2	底数/mind	d+2 x-3	7	加代价	d+5 m+2 l-8		多花了钱、搭进去东西（灵石）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_r3_visit	right	论道，有意让他一步	jing	m+2 l+4	底数/talk	m-5 d-3	4	加代价	m+2 l+4 d-2		心里过不去、结了疙瘩（道心）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_return_home	left	剑你带走，常回来	ren	p-1 d+4	底数/mind	p-2 d+2	4	调性子	p-1 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_road	left	去州里说理	ying	m+4 l-5	0.7/talk	m-4 l-6	4	调性子	m+2 l-5		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_road	right	收下灵石，体面地迁	jing	l+6 d-3	底数/money	l+3 d-4 p-2	3	调性子	l+6 d-1 m-1		精明道心扣太狠：减半，改扣一点名声（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_v_crowd_gate	left	考，择优收五个	ying	p+5 m+2	底数/people	p+3 m-3	12	改成真险	p+5 m+2	odds 0.65；fail.fx p+3 m-3 d-8	办砸了要赔：心里过不去、结了疙瘩（道心）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_v_dao_low	left	去看那个孩子	ren	d+6 l-2	底数/mind	d+3 p-2	6	调性子	d+3 l-2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/n3.json	n3_v_fame_low	left	让孩子自己选	ren	p-2 d+3	底数/people	p-5 d+2	3	调性子	p-2 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/n3.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_ally	right	不结盟，酒和礼都退	ying	d+4 m+3	底数/talk	m-5 d-3	7	加代价	d+4 m+3 p-1		有人受不了、走了几个（弟子，文字里写明是谁走）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_ancestor	left	请山下乡亲一起吃席	ren	l-8 m+7 d+3	底数/people	l-10 m+3	10	调性子	l-8 m+7 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_ancestor	right	照百年时的礼，大办	ying	l-10 m+9	底数/talk	l-10 m-4	9	调性子	l-10 m+5		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_bigtest	left	办，点到为止	ren	l-5 p+3 d+3	底数/people	l-6 m-3	9	调性子	l-5 p+3 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_bigtest	right	办，刀剑不留情	ying	m+8 l-4 p-3	底数/fight	m+3 p-5 d-3	8	调性子	m+5 l-4 p-3		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_closemount	left	开山，只接求医求助的	ren	m+6 l-5 d+3	底数/people	m+2 l-8	9	调性子	m+6 l-5 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_closemount	right	开山，谁来都接着	ying	m+8 l+4 p-3	底数/fight	m+3 p-5	10	调性子	m+5 l+4 p-3		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_comet	left	准想家的弟子回去	ren	p-4 d+4 m+3	底数/people	p-7 d+2	7	调性子	p-4 d+2 m+3		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_comet	right	当众讲明，乱说者罚	ying	m+5 d-3	底数/talk	m-4 p-5 d-3	5	调性子	m+3 d-3		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_donor_cang	left	收钱修，留张书案	ren	l+8 d+3	底数/money	l+4 m-4	7	加代价	l+8 d+3 m-4		传出去不好听、外头说闲话（名声）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_donor_cang	right	退钱，不挂外姓匾	ying	d+4 m+3	底数/talk	d+2 m-5 l-4	7	加代价	d+4 m+3 p-1		有人受不了、走了几个（弟子，文字里写明是谁走）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_drought	left	开仓借粮给山下	ren	l-10 m+6 d+3	底数/people	l-10 m+2 p-3	9	调性子	l-10 m+6 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	remap/zz-w5.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_g_bridge	left	前任许的就是我许的	ren	l-10 m+7 d+4	底数/money	l-10 m+2	11	调性子	l-10 m+7 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_g_friend	left	照约抄给他	ren	d+5 m-3	底数/talk	d+2 m-8	5	调性子	d+3 m-3		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_g_gift	left	收剑，留他们吃年饭	ren	l-4 d+4 m+3	底数/people	l-5 d-3	7	调性子	l-4 d+2 m+3		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_g_gift	right	剑收下，跪拜免了	ying	m+4 p-3	底数/mind	m-3 p-5 d-3	4	调性子	m+2 p-3		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_g_jiri	left	大办，请前任的故交	ren	l-8 m+6 d+3	底数/talk	l-9 m-3	9	调性子	l-8 m+6 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_g_letter	left	召回被逐的弟子	ren	p+1 d+5 m-3 l+3	底数/people	d-3 m-4 l-4	8.5	调性子	p+1 d+3 m-3 l+3		仁厚道心给太多：减半（文字跟着收一收或补一句）	remap/zz-fx-c.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_g_pact	left	认输，把溪让出去	ren	d+4 l-6 m-3	底数/talk	l-8 m-5	4	调性子	d+2 l-6 m-3		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_g_tablet	right	照规矩排在最末	ying	m+3 d+4	底数/mind	d+2 m-4 p-3	7	加代价	m+3 d+4 p-1		有人受不了、走了几个（弟子，文字里写明是谁走）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_g_tablet	left	挪到第二排	ren	d+3 m+4 p-3	底数/talk	d-3 m-3 p-4	7	调性子	d+2 m+4 p-3		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_g_tuanbai	left	团拜后亲自登门	ren	d+4 m+4	底数/talk	d-3 m-3	8	改成真险	d+4 m+4	odds 0.65；fail.fx d-3 m-3 l-12	办砸了要赔：多花了钱、搭进去东西（灵石）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_g_tuanbai	right	不来，就撤了座	ying	m+4 p-4 d-3	底数/mind	m-3 p-6 d-4	4	调性子	m+2 p-4 d-3		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_hero	left	挑自愿的弟子去	ren	p-3 m+6 d+3	底数/people	p-6 m+2	9	调性子	p-3 m+6 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_hero	right	亲自带人去	ying	m+9 p-5 x+4	0.65/fight	m+3 p-8	11	调性子	m+5 p-5 x+4		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_magistrate	left	照旧交，再出钱修路	ren	l-10 m+7 d+3	底数/money	l-10 m-3	10	调性子	l-10 m+7 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_market	left	不收供奉，只管公道	ren	m+6 d+4 l-3	底数/talk	m-3 l-5 d-3	10	调性子	m+6 d+2 l-3		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_market	right	接，按青崖的规矩来	ying	m+7 l+5 p-3	底数/fight	m+3 p-5	9.5	调性子	m+4 l+5 p-3		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_names	left	十一个全入内门	ren	d+5 m+4 l-5	底数/people	d+3 m-4 p-3	9	调性子	d+3 m+4 l-5		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_names	right	名分凭本事，不凭年头	ying	m+4 p-4 d-4	底数/mind	m-3 p-6 d-5	4	调性子	m+2 p-4 d-4		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_r_bai	right	设擂考校，过关才收	ying	p+6 m+5 l-3	底数/fight	p+3 m-4	17	调性子	p+6 m+3 l-3		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_r_challenge	left	请他进来喝茶	ren	m+4 d+4	底数/talk	m-4 d-3	8	改成真险	m+4 d+4	odds 0.65；fail.fx m-4 d-3 l-12	办砸了要赔：多花了钱、搭进去东西（灵石）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_r_kaitan	right	只讲给青崖弟子	ying	p+3 x+3 m+4	底数/mind	m-5 d-3	11.5	改成真险	p+3 x+3 m+4	odds 0.65；fail.fx m-5 d-8	办砸了要赔：心里过不去、结了疙瘩（道心）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_r_lunda	left	去讲道，只讲道	ren	m+8 d+3	底数/talk	m+3 d-3	11	改成真险	m+8 d+3	odds 0.65；fail.fx m+3 d-3 l-16	办砸了要赔：多花了钱、搭进去东西（灵石）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_r_lunda	right	当众说天衍宗不配	ying	m+10 d+3 l-5	0.6/talk	m-5 l-8	13	调性子	m+6 d+3 l-5		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_r_mengzuo	left	坐，替小门派说话	ren	m+9 d+3 l-5	底数/talk	m+3 l-8 d-3	12	调性子	m+9 d+2 l-5		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_r_wangfu	left	去，只治病不讲长生	ren	l+6 d+3 m+3	底数/mind	l+3 m-4	9	改成真险	l+6 d+3 m+3	odds 0.65；fail.fx l-14 m-4	办砸了要赔：多花了钱、搭进去东西（灵石）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_recruit	left	四十多个都收下	ren	p+8 l-9 d+3	底数/people	p+5 l-10 m-3	19	调性子	p+8 l-9 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_rules	left	改，那两个也放了	ren	d+5 p+3 m-3	底数/people	d+2 p-3 m-4	11	调性子	d+3 p+3 m-3		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_rules	right	不改，照规矩办	ying	m+5 d-6 p-3	底数/mind	m-3 d-8 p-5	5	调性子	m+3 d-6 p-3		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_threat	left	收下断剑，查是谁的	ren	d+5 m-3	底数/talk	d+2 m-7	5	调性子	d+3 m-3		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_threat	right	当场比过，送客	ying	m+8 p-3	0.7/fight	m-6 p-5	8	调性子	m+5 p-3		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/ny1.json	ny_wander	right	十二个都放下去	ying	m+8 p-4	底数/fight	m+3 p-7 d-3	8	调性子	m+5 p-4		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/ny1.json	remap/zzz-bal-5.json
+要事	more/p2.json	p2_heng_teach	right	先扎三年马步	ying	x+2	无判定	-	1	加代价	x+2 d-1		心里过不去、结了疙瘩（道心）	more/p2.json	remap/zzz-bal-5.json
+要事	more/p2.json	p2_lu_passed	right	遗命是遗命	ying	m+1 d+1	底数/talk	p-2 m-1	2	加代价	m+1 d+1 p-1		有人受不了、走了几个（弟子，文字里写明是谁走）	more/p2.json	remap/zzz-bal-5.json
+要事	more/p2.json	p2_man_asked	left	还是让他自己选	yin	d+2 m+1	底数/talk	d-2 m-1	3	加代价	d+2 m+1 l-4		多花了钱、搭进去东西（灵石）	more/p2.json	remap/zzz-bal-5.json
+要事	more/p2.json	p2_man_guard	left	我也去关外坐着	ren	x-6 d+3	0.75/mind	x-8 d-2	3	调性子	x-6 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/p2.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_end_10	left	刻这些年的事	ren	d+3 x-2	底数/mind	d-2 x-2	3	调性子	d+2 x-2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_end_10	right	只刻名字	yin	d+2 m-2	底数/mind	d-2 m-2	2	调性子	d+4 m-2		避世道心给太少：+2（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_end_3	left	一个个叫进来	ren	d+4 x-3	底数/people	d-2 x-3	4	调性子	d+2 x-3		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_end_8	left	在我手里了	ren	l-8 d+4	底数/money	l-10 d-2	4	调性子	l-8 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_end_8	right	抄一份留给下一任	jing	l+2 d-3	底数/money	l+2 d-4 m-2	1	调性子	l+2 d-1 m-1		精明道心扣太狠：减半，改扣一点名声（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_first_heng_loan	left	腊月我去坐	ren	l-2 d+3	底数/talk	l-4 d-2	3	调性子	l-2 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_first_lu_vassal	left	按手印	jing	l-8 d-3	底数/money	l-12 d-4	0	调性子	l-8 d-1 m-1		精明道心扣太狠：减半，改扣一点名声（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_first_lu_vassal	right	守孝三月，再说	yin	m-2 d+2	底数/talk	l-5 m-3	2	调性子	m-2 d+4		避世道心给太少：+2（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_first_man_kept	right	抄一份送去天衍宗	ying	m+5 d-2	底数/talk	m-3 d-3	5	调性子	m+3 d-2		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_first_shen_ty	left	拆帖，照前任的话回	ying	m+4 l-6	底数/talk	m-3 l-6	4	调性子	m+2 l-6		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_first_shen_ty	right	盏收进库房，帖子客气回	jing	l+4 d-3	底数/talk	l+2 d-5 m-2	2	调性子	l+4 d-1 m-1		精明道心扣太狠：减半，改扣一点名声（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_first_xie_took	right	贴在灵位旁边	ren	m-4 d+4	底数/people	m-6 d-2	4	调性子	m-4 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_fox_grape	left	留她过冬	ren	l-3 d+3 m-2	底数/people	l-3 m-4	3	调性子	l-3 d+2 m-2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_fox_leaf	left	派人去城里赎	ren	l-6 m-2 d+3	底数/money	l-8 m-3	3	调性子	l-6 m-2 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_old_gelao	left	交给最肯学的那个	ren	x-2 d+3	底数/people	x-2 l-4	3	调性子	x-2 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_old_geng	left	让他上，你扶梯子	ren	x-3 d+3	底数/people	x-3 d-2 l-3	3	调性子	x-3 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_old_liu	left	让她歇着，月例照发	ren	l-4 d+3	底数/money	l-4 d-2	3	调性子	l-4 d+2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_old_liu	right	照旧让她掌勺	yin	d+2 p-1	底数/people	d-2 p-2	2	调性子	d+4 p-1		避世道心给太少：+2（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_old_sun	left	名帖供进祖师堂	ren	d+3 l-2	底数/mind	d-2 l-2	3	调性子	d+2 l-2		仁厚道心给太多：减半（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_yy_seat	left	坐	ying	m+8 x-4	底数/talk	m+2 x-6 d-3	8	调性子	m+5 x-4		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
+要事	more/p8.json	p8_yy_zhen	left	去北山会会它	ying	x-4 m+6 l+6	底数/fight	x-6 m-3 p-1	9	调性子	x-4 m+4 l+6		强硬名声给太多：打六折（文字跟着收一收或补一句）	more/p8.json	remap/zzz-bal-5.json
