@@ -1843,7 +1843,7 @@ export function leaveRetreat(s, cards, meta, heirs, rng = Math.random, chores = 
   const R = s.out;
   s.out = null;
   if (R?.trial) {
-    startTrial(s, prepState(s, meta, heirs), R.bonus);
+    startTrial(s, prepFor(s, meta, heirs, !R.keepPill).p, R.bonus);
     s.phase = 'trial';
     s.card = draw(s, cards, rng, meta);
     s.revealed = false;
@@ -2074,6 +2074,17 @@ export function prepState(s, meta, heirs) {
     guardName: guards[0]?.name || '',
   };
 }
+// 出关渡劫前选服不服破境丹（2026-12-20 作者：做成自己选）。
+// 服：天雷那关有丹，可丹毒先扣道心，心魔那关按扣过的道心算；不服：丹留着，下回渡劫（比如飞升劫）再用
+export function prepFor(s, meta, heirs, eat = true) {
+  const p = prepState(s, meta, heirs);
+  if (!p.pill) return { p, t: s };
+  if (!eat) return { p: { ...p, pill: false, kept: true }, t: s };
+  const t = { ...s, v: { ...s.v, d: Math.max(0, s.v.d - PILL_TOX) } };
+  return { p: { ...p, heart: t.v.d >= HEART_OK }, t };
+}
+// 服或不服，三关过两关的把握（出关页、模拟用）
+export const eatOdds = (s, meta, heirs, eat, bonus = 0, deck = null) => { const { p, t } = prepFor(s, meta, heirs, eat); return trialChance(t, p, bonus, deck, meta); };
 // 现在去渡劫，三关过两关的把握（按稳妥的批语、一般的底数估）
 // 每一关选了稳妥的批语，过关的把握
 export function stepOdds(s, prep, i, bonus = 0) {
@@ -2121,7 +2132,7 @@ export function buyPill(s, meta) {
 export function startTrial(s, prep, bonus = 0) {
   if (prep.pill) { s.pills -= 1; apply(s, { d: -PILL_TOX }); }
   s.lastBig = absYear(s);
-  s.trial = { step: 0, safe: 0, bonus, prep: { heart: prep.heart, pill: prep.pill, guard: prep.guard } };
+  s.trial = { step: 0, safe: 0, bonus, prep: { heart: prep.heart, pill: prep.pill, guard: prep.guard, kept: !!prep.kept } };
   s.trialYear = true;
 }
 
@@ -2292,7 +2303,7 @@ export function bagInfo(s, meta, heirs = null, deck = null) {
     effects: [
       `渡劫时天雷那关服下：这一关把握${Math.round(withP * 100)}%，没有丹${Math.round(noP * 100)}%`,
       `照现在算，三关过两关：有丹约${Math.round(tWith * 100)}%，没丹约${Math.round(tNo * 100)}%`,
-      `丹毒：服一颗，道心−${PILL_TOX}`,
+      `丹毒：服一颗，道心−${PILL_TOX}（先扣，心魔那关按扣过的算）。出关渡劫前可以选不服，丹留着下回用`,
       `一次渡劫只吃一颗；身上最多揣${PILL_MAX}颗，传给下一代最多${PILL_PASS}颗；境界越高丹越贵（每高一境贵${Math.round(PILL_REALM * 100)}%）`,
       `境界越高，劫越难（每升一境各关−${Math.round(TRIAL_HARD * 100)}%）；稳路每关另花库存的${Math.round(SAFE_COST * 100)}%，险路把握少${Math.round(RISK_GAP * 100)}%`,
       dn ? `丹房${dn}层：每年有${Math.round(DAN_DROP * dn * 100)}%的机会白得一颗，炼丹便宜${Math.round(15 * dn)}%` : '修了丹房，每年有机会白得一颗，炼丹也便宜',

@@ -9,7 +9,7 @@ import { special, byPicture, setScrollSeason, setScrollMeta } from './scroll.js'
 import {
   METERS, REALMS, FIRST_HEIR, HEART_OK, PILL_COST, DAO, DAO_NAME, SEASONS, SEASON_X,
   newMeta, newReign, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore,
-  retreat, leaveRetreat, nextTrial, retreatBonus, optKeys, optOf, stewardWord,
+  retreat, leaveRetreat, nextTrial, eatOdds, PILL_TOX, retreatBonus, optKeys, optOf, stewardWord,
   openChore, closeChore, stewardList, setSteward, STEWARD_DAO, scaled, deskGain, fengOf, FENG_NAME, BLD, bldLv, powWord,
   prepState, trialChance, buyPill, pillCost, seasonFlow, dMul, roster, useSense, outcomes, isRisky, candidates, takeNote, close, year, realm, withAfter,
   fameWord, heartWord, tieWord, topDao, echoOf, RELICS, relicChoices, leaveRelic, relicInfo, leaveNothing, noneBack, NONE_D, willText, statInfo, bagInfo,
@@ -509,7 +509,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const lastPg = pg >= pages.length - 1;
     const body = `<div class="text">${rich(pages[pg], c.letter ? 'body' : 'text', seenUpTo(pages, pg, c.letter ? 'body' : 'text'))}</div>`;
     const top = trial
-      ? `<p class="sub2">渡劫 · 第${cn(c.trial + 1)}道劫 · ${trialHead(c.trial, run.trial.safe)}${['', run.trial.prep?.pill ? ' · 你服下了破境丹' : ' · 身上没有破境丹', run.trial.prep?.guard ? ' · 有弟子护法' : ''][c.trial] || ''}</p>`
+      ? `<p class="sub2">渡劫 · 第${cn(c.trial + 1)}道劫 · ${trialHead(c.trial, run.trial.safe)}${['', run.trial.prep?.pill ? ' · 你服下了破境丹' : run.trial.prep?.kept ? ' · 破境丹留着没服' : ' · 身上没有破境丹', run.trial.prep?.guard ? ' · 有弟子护法' : ''][c.trial] || ''}</p>`
       : `<p class="sub2">${SEASONS[run.season]} · ${c.world ? '江湖大事' : '要事'}</p>`;
     // 渡劫：每句批语都明说是稳路还是险路、几成把握、花多少
     // 把握 = 这句批语本身办不办得成 × 这一关扛不扛得住
@@ -674,11 +674,16 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   // 出关清单只留要紧的：有名有姓的人、突破、出丹；寻常岔子已经算在数里
   // 执事年底交账、“门里只剩几人”是当年的数，出关时已经过时（盲玩：写“只剩十人”，数值栏是七人），不列；人数另起一句按出关时的算
   const keyNotes = (notes) => [...new Set(notes)].filter((t) => /突破|破境丹|下山去了。$|走了|过世|坐化|寿尽/.test(t) && !/有两个弟子|几个弟子|饿得|门里只剩|年底来交账/.test(t)).slice(-3);
+  const outOdds = (eat) => eatOdds(run, meta, HEIRS, eat, run.out.bonus, DECK);
   function outPrep() {
-    const p = prepState(run, meta, HEIRS);
+    const p = prepState(run, meta, HEIRS), keep = !!run.out.keepPill;
     const can = !p.pill && run.v.l >= pillCost(meta, run);
+    // 服丹先扣丹毒，心魔那关按扣过的道心算
+    const heartOk = p.pill && !keep ? run.v.d - PILL_TOX >= HEART_OK : p.heart;
     return `<p class="yb-h"><img class="mi lg" src="art/svg/realm-${run.realm}.svg" alt="">修为圆满，出关便渡劫</p>
-      <p class="dim">道心${p.heart ? '够了' : '不够'} · ${p.pill ? `带着破境丹（天雷那关服下）` : '没有破境丹'} · ${p.guard ? `${esc(T(p.guardName))}护法` : '没人护法'} · 三关都走稳路${PCT(trialChance(run, p, run.out.bonus, DECK, meta))}，每关约花${safeCost(run) * 10}灵石</p>
+      <p class="dim">道心${heartOk ? '够了' : p.heart ? `刚够，服丹扣掉${PILL_TOX}点就不够了` : '不够'} ·${p.pill ? (keep ? `破境丹留着不服（天雷那关没丹）` : `服破境丹（天雷那关用，丹毒道心−${PILL_TOX}）`) : '没有破境丹'} · ${p.guard ? `${esc(T(p.guardName))}护法` : '没人护法'} · 三关都走稳路${PCT(outOdds(!keep))}，每关约花${safeCost(run) * 10}灵石</p>
+      ${p.pill ? `<p class="dim">服丹${PCT(outOdds(true))}，不服${PCT(outOdds(false))}。不服的话丹留着，下回渡劫再用${run.realm < REALMS.length - 1 ? '（越往后劫越难，飞升那一劫最要紧）' : ''}。</p>
+      <button class="go small" data-act="outeat">${keep ? '改主意，这回服丹' : '这回不服，丹留着'}</button>` : ''}
       ${run.out.sky ? `<p class="dim"><img class="mi" src="art/svg/sky-${skyAt(absYear(run), skyOf(run)).id}.svg" alt="">出关这一年天象·${skyAt(absYear(run), skyOf(run)).name}：${esc(skyAt(absYear(run), skyOf(run)).say)}${run.out.sky === 'jing' ? `天时帮了你一把，每关多${chengTxt(SKY_GOOD)}把握，上面的数已经算进去了。` : run.out.sky === 'hou' ? `天时不帮你，每关少${chengTxt(SKY_BAD)}把握，上面的数已经算进去了。` : '天时不加不减。'}</p>` : ''}
       ${canWaitSky(run) ? `<p class="dim">也可以压着修为，在石室里再等一年，明年再看天：耗一年寿数（寿元还剩${cnQ(realm(run).life - run.age)}年），花约${retreatCost(run) * 10}灵石。明年是什么天，自己算。</p>` : ''}
       ${can ? `<button class="go small" data-act="outpill">先开一炉破境丹（${pillCost(meta, run) * 10}灵石）</button>` : ''}`;
@@ -701,7 +706,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
         ${R.kept.length ? li(`压着${cnQ(R.kept.length)}件要事，等你出关再批。`) : ''}
         ${R.trial ? outPrep() : ''}
       </article>`,
-    `${!run.over && canWaitSky(run) ? '<button class="go" data-act="waitsky">再等一年</button>' : ''}<button class="go wide" data-act="leaveout">${run.over ? '……' : R.trial ? `渡劫（${PCT(trialChance(run, prepState(run, meta, HEIRS), R.bonus, DECK, meta))}）` : '回到案头'}</button>`);
+    `${!run.over && canWaitSky(run) ? '<button class="go" data-act="waitsky">再等一年</button>' : ''}<button class="go wide" data-act="leaveout">${run.over ? '……' : R.trial ? `渡劫（${PCT(outOdds(!R.keepPill))}）` : '回到案头'}</button>`);
     enter();
   }
 
@@ -780,7 +785,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const pp = prepState(run, meta, HEIRS);
     const tW = trialChance(run, { ...pp, pill: true }, 0, DECK, meta), tN = trialChance(run, { ...pp, pill: false }, 0, DECK, meta);
     $('st-body').innerHTML = `<div class="item"><p class="it">${objectPic('pill') || `<img class="mi" src="${art('act-8')}" alt="">`}<b>破境丹</b><span class="cnt">${cnQ(B.pill.n)}颗</span></p>
-      <ul class="sfx"><li>渡劫时服一颗，天雷那一关更稳。</li><li>照眼下去渡劫：有丹${PCT(tW)}，没丹${PCT(tN)}。</li></ul>
+      <ul class="sfx"><li>渡劫时服一颗，天雷那一关更稳；丹毒伤道心，出关时可以选留着不服。</li><li>照眼下去渡劫：有丹${PCT(tW)}，没丹${PCT(tN)}。</li></ul>
       <details class="bag-more"><summary>细则</summary><ul class="sfx">${B.pill.effects.slice(2).map((e) => `<li>${esc(e)}</li>`).join('')}</ul></details>
       <p class="ds">炼一炉${B.pill.cost * 10}灵石（库里现有${run.v.l * 10}）。炼丹的帖子、出关渡劫前都能开炉。</p></div>
       <p class="yb-h">传家之物</p>${relics}<button class="qy-vault qv-link" data-group="2">翻阅百物志</button>`;
@@ -848,6 +853,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       save();
       return render();
     }
+    if (a === 'outeat') { if (run.out) { run.out.keepPill = !run.out.keepPill; save(); return viewOut(); } return; }
     if (a === 'outpill') { if (buyPill(run, meta)) { save(); drawTop(); return viewOut(); } return; }
     if (a === 'waitsky') { waitSky(run, DECK, meta, HEIRS, rng); save(); drawTop(); return render(); }
     if (a === 'leaveout') {

@@ -1,6 +1,6 @@
 // 自动玩很多代掌门：平均在位几年、修到什么境界、怎么死的、哪些卡没出现过。
 // 用法：node zhangmen/simulate.mjs 2000
-import { chainNext, zhuanText, handover, roster, isBig, absYear, BOOK_LIFE, COOL, newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, leaveNothing, optKeys, optOf, buyPill, KIND_BASE, KIND_PCT, skyAt, skyOf, SKY_CYCLE, retreatBonus, canWaitSky, waitSky } from './engine.js';
+import { chainNext, zhuanText, handover, roster, isBig, absYear, BOOK_LIFE, COOL, newReign, newMeta, choose, startYear, nextSeason, endSeason, openStory, backToDesk, sealChore, retreat, leaveRetreat, nextTrial, prepState, eatOdds, useSense, outcomes, candidates, close, REALMS, withAfter, topDao, DAO_NAME, relicChoices, leaveRelic, leaveNothing, optKeys, optOf, buyPill, KIND_BASE, KIND_PCT, skyAt, skyOf, SKY_CYCLE, retreatBonus, canWaitSky, waitSky } from './engine.js';
 import { CARDS as RAW, ENDINGS, HEIRS, OUTER } from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 import { writeFileSync } from 'node:fs';
@@ -289,6 +289,8 @@ for (const [name, P] of Object.entries(players)) {
           retreats++; retreatY += s.out.years;
           // 出关要渡劫、身上没丹：全知、只修道心一定先开一炉，常人七成
           if (!process.env.NOBUY && s.out.trial && !s.pills && (name === '全知' || name === '只修道心' || (name === '常人' && rng() < 0.7))) buyPill(s, meta);
+          // 服不服丹（2026-12-20 出关页可选）：不是飞升劫、不服也有八成把握时，全知留着给后面的劫，常人四成留着
+          if (s.out.trial && s.pills && s.realm < REALMS.length - 1 && (name === '全知' || name === '常人') && eatOdds(s, meta, HEIRS, false, s.out.bonus, CARDS) >= 0.8 && (name === '全知' || rng() < 0.4)) s.out.keepPill = true;
           leaveRetreat(s, CARDS, meta, HEIRS, rng);
         } else if (s.phase === 'trial') {
           trials++; if (s.trial?.prep?.pill) trialPill++;
