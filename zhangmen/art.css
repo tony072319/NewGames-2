@@ -326,6 +326,7 @@ button.val:first-child { border-left: 0; }
 .smk.mk-恩 { background: #5f8a5a; }
 .smk.mk-怨 { background: #a5483c; }
 .smk.mk-诺 { background: #5a6f9a; }
+.smk.wide { width: auto; padding: 0 5px; font-size: 12px; }
 .mark-note { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); border-top: 1px dashed var(--paper-edge); padding-top: 6px; }
 .mark-note b { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 3px; color: #fff8e8; background: #8a7a5a; font-weight: 400; }
 .mark-note.mk-恩 b { background: #5f8a5a; } .mark-note.mk-怨 b { background: #a5483c; } .mark-note.mk-诺 b { background: #5a6f9a; }

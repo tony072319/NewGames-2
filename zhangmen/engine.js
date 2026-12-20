@@ -217,7 +217,8 @@ export const npcOf = (card) => {
 };
 
 // 数值的说法
-export const fameWord = (m) => (m < 20 ? '无人知晓' : m < 45 ? '小有名气' : m < 70 ? '一方名门' : m < 90 ? '名动一州' : '天下皆知');
+// 2026-12-20：低档从“20以下 无人知晓”改成“25以下 名声不好”。二十多张帖子按名声25以下写“名声坏了”，名册上却还显示小有名气（盲玩）
+export const fameWord = (m) => (m < 25 ? '名声不好' : m < 45 ? '小有名气' : m < 70 ? '一方名门' : m < 90 ? '名动一州' : '天下皆知');
 export const heartWord = (d) => (d < 20 ? '心魔缠身' : d < 40 ? '心浮气躁' : d < 70 ? '平稳' : d < 90 ? '清明' : '道心通明');
 export const tieWord = (a) => (a <= -2 ? '心寒' : a === -1 ? '有心结' : a === 0 ? '生分' : a === 1 ? '敬重' : a === 2 ? '亲近' : '最信你');
 
@@ -1932,7 +1933,7 @@ function aftermath(s, c, opt, meta, heirs) {
     if (!d) continue;
     const name = heirs?.[id]?.name || '';
     if (f === 'dead') { d.dead = true; d.gone = true; s.flags['c_' + id + '_dead'] = true; s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `${name}死了`, label: '', w: 2.5 }); }
-    else if (f === 'gone') { d.gone = true; s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `${name}离开了青崖派`, label: '', w: 1.5 }); }
+    else if (f === 'gone') { d.gone = true; d.goneGen = s.gen; s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `${name}离开了青崖派`, label: '', w: 1.5 }); }
     else if (f === 'back' && !d.dead) { d.gone = false; s.aff[id] = Math.max(s.aff[id] || 0, 0); s.neglect[id] = 0; }
   }
 }
@@ -2513,7 +2514,7 @@ export function endYear(s, meta, heirs, rng = Math.random) {
       s.neglect[d.id] = 0;
       s.aff[d.id] = (s.aff[d.id] || 0) - 1;
       (s.tieDrop ||= {})[d.id] = { t: s.turn, n: 6 };
-      if (s.aff[d.id] <= -3) { meta.dis[d.id].gone = true; log.notes.push(`${d.name}心寒了，留了封信，下山去了。`); }
+      if (s.aff[d.id] <= -3) { meta.dis[d.id].gone = true; meta.dis[d.id].goneGen = s.gen; log.notes.push(`${d.name}心寒了，留了封信，下山去了。`); }
       else log.notes.push(`你好些年没管${d.name}了，${d.name}跟你生分了些。`);
     }
   }
@@ -2588,7 +2589,7 @@ function willBroken(s, meta, heirs, g) {
   return s.turn >= g.years;
 }
 // 遗命的目标线：守人数取接任时的七成、守名声取六成，都往下取整到五、至少比接任时少三（五）留余量；人数至少五，名声至少十。
-// 库里那条比接任时多攒 WILL_L_ADD（取整到十）
+// 库里那条比接任时正好多攒 WILL_L_ADD
 export const WILL_KEEP = { p: 0.7, m: 0.5 }; // 名声另有 WILL_M_GAP 封顶（2026-12-19）。人数试过0.85：常人做到率到五成多，但全知没守住翻倍、散门翻倍，退回
 export const WILL_L_ADD = 30; // 原 40：钱收紧以后二十年多攒四百只有三成多做到
 export const WILL_M_GAP = 7; // 4 时常人做到三成多，7 到四成 // 守名声的线不高过开局名声底子（fameHome）减这么多：名声每年往底子淡，线划在底子以上守不住
@@ -2596,7 +2597,7 @@ const fameHomeOf = (v, realmN = 0) => fameHome({ v, realm: realmN });
 function willTarget(k, r, v0, fh = Infinity) {
   if (k === 'p') return Math.max(5, Math.min(v0 - 3, Math.floor(v0 * r / 5) * 5));
   if (k === 'm') return Math.max(10, Math.min(v0 - 5, fh - WILL_M_GAP, Math.floor(v0 * r / 5) * 5));
-  return Math.ceil((v0 + r) / 10) * 10;
+  return v0 + r; // 原来往上取整到一百，写着“多攒三百”实际要多攒三百多（盲玩 2026-12-20）
 }
 // 新掌门开局：带比例（rel）的遗命按真实开局家底定目标，重写名字和小字。旧存档里没有 rel 的照旧
 export function willAtStart(w, v, realmN = 0) {
@@ -2696,13 +2697,21 @@ export function candidates(s, meta, heirs, outer, rng = Math.random) {
   let traits = outer.traits.filter((t) => !usedDesc.has(t.desc));
   if (!traits.length) traits = outer.traits.slice();
   const names = new Set(list.map((c) => c.name));
+  // 名字别跟本代、前几代掌门撞（盲玩：刚走的叶知微，候选里来个苏知微）；同一份名单里姓也别重
+  const given = (n) => String(n || '').slice(1);
+  const takenGiven = new Set([s.heir?.name, ...(meta.history || []).map((h) => h.name), ...list.map((c) => c.name)].map(given).filter(Boolean));
+  const takenSur = new Set();
   const inner = list.length;
   const nOuter = inner >= 2 ? 1 : 3 - inner;
+  const picked = new Set();
   for (let k = 0; k < nOuter; k++) {
-    if (!traits.length) traits = outer.traits.slice();
+    // 同一份名单里两人不用同一句简介（盲玩：顾守拙、顾青梧都是“剑痴”）
+    if (!traits.length) traits = outer.traits.filter((x) => !picked.has(x.desc));
     const t = traits.splice(r(traits.length), 1)[0];
+    picked.add(t.desc);
     let name = '';
-    for (let tries = 0; tries < 20 && (!name || names.has(name)); tries++) name = outer.surnames[r(outer.surnames.length)] + outer.given[r(outer.given.length)];
+    for (let tries = 0; tries < 40 && (!name || names.has(name) || takenGiven.has(given(name)) || takenSur.has(name[0])); tries++) name = outer.surnames[r(outer.surnames.length)] + outer.given[r(outer.given.length)];
+    takenGiven.add(given(name)); takenSur.add(name[0]);
     names.add(name);
     list.push({ id: 'o' + (meta.gens + 1) + (k ? '_' + k : ''), name, title: '外门弟子', desc: t.desc, age: 22 + r(16), realm: 0, x: t.x || 20, fx: t.fx, aff: 0, why: k === 0 && !inner ? OUTER_WHY[0] : t.x ? OUTER_WHY[3] : OUTER_WHY[1 + (k % 2)], outer: true });
   }
@@ -2876,7 +2885,7 @@ export function close(s, meta, cands, rand = Math.random) {
   meta.lastAt = { ...(s.lastAt || {}) };
   meta.reN = { ...(s.reN || {}) };
   meta.why = Object.fromEntries(Object.entries(s.why || {}).filter(([f]) => meta.flags[f]));
-  meta.outerUsed = [...new Set([...(meta.outerUsed || []), ...(cands || []).filter((c) => c.outer).map((c) => c.desc)])].slice(-3);
+  meta.outerUsed = [...new Set([...(meta.outerUsed || []), ...(cands || []).filter((c) => c.outer).map((c) => c.desc)])].slice(-9); // 记最近九句：简介扩到十六句，三代内不重复
   const wills = meta.fallen ? [] : willOptions(s, meta, cands);
   meta.pending = { end: s.over, cands, out: cands?.out || [], wills, step: 0, pick: null, will: null };
   // 列传：这一代拼成一篇，传位时再填上传给了谁

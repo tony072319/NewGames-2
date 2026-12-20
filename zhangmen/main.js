@@ -19,6 +19,8 @@ import {
 } from './engine.js';
 import { CARDS, ENDINGS, HEIRS, OUTER } from './cards.js';
 import * as CARDS_MOD from './cards.js';
+// 选项上的人情账小章：只写一个“恩”字，盲玩以为是人名，改两个字（2026-12-20）
+const MARK_WORD = { 恩: '记恩', 怨: '结怨', 诺: '许诺' };
 import { AFTER, EXTRA } from './content.js';
 import { audio } from './audio.js';
 import { typeset } from './typeset.js';
@@ -248,6 +250,13 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     return `<p class="flow"><span class="fh">${head}</span>${items.map(([k, v]) => `<span class="${v > 0 ? 'p' : 'n'}">${k}${v > 0 ? '+' : '−'}${Math.abs(v)}</span>`).join('')}<span class="net ${net >= 0 ? 'p' : 'n'}">合计${net >= 0 ? '+' : '−'}${Math.abs(net)}${left != null && left < 6 ? `，库里只够${cnQ(Math.max(0, left))}季` : ''}</span></p>`;
   };
   const gainTxt = (g) => (g >= 1 ? '+' + Math.round(g) : g > 0 ? '+' + g.toFixed(1) : '+0');
+  // 道心对修炼的影响，用道心那栏同一个词说（原来写“道心不稳”，那栏却显示“平稳”，盲玩 2026-12-20）
+  const dMulNote = (s) => {
+    const k = dMul(s), w = heartWord(s.v.d).replace(/^道心/, ''), z = '零一二三四五六七八九十';
+    if (k < 0.95) return `<small class="warn">（道心${w}，修炼慢${z[Math.round((1 - k) * 10)]}成）</small>`;
+    if (k > 1.05) return `<small>（道心${w}，修炼快${z[Math.round((k - 1) * 10)]}成）</small>`;
+    return '';
+  };
 
   // 缘起：伏笔帖写几年前批了什么；接着日常事来的写 cause
   const agoTxt = (y) => (y >= 1 ? `${cnQ(y)}年前` : '今年早些时候');
@@ -273,7 +282,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   }
   const TIPS = {
     d40: '道心跌破四十：心不静，修炼慢下来，弟子也走得多。到零会入魔。亲手批的事最养道心，也最伤道心。',
-    life10: '寿元只剩十年。修为不满渡不了劫；临终要从名册里挑人接班，平时多带带你想传的人。',
+    life10: '寿元不到十年了。修为不满渡不了劫；临终要从名册里挑人接班，平时多带带你想传的人。',
     x100: '修为满了。开春案头会有执事来问闭关的事：闭关几年，门里全交执事，出关就渡劫。',
     yr2: '执事替你批过的事，季末交代里都有。不想管的庶务尽管交出去，省下的工夫变成修为。',
   };
@@ -336,7 +345,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     setView(`${mountain(run,meta)}${xb}${willHtml()}${tipsHtml()}<div class="stack"><p class="stack-h"><span class="ln"></span><img class="flower" src="${SEASON_ICON[run.season]}" alt=""><b>案头</b><span class="ln"></span><span class="cnt">${done}/${items.length}</span></p>${run.turn === 0 && run.season === 0 && takeNote(run) ? `<p class="split-note">${esc(takeNote(run))}</p>` : ''}
       <div class="desk">${ordered.filter(([it]) => it.k === 'story').map(([it, i]) => storyHtml(it, i)).join('')}</div>
       <div class="desk chores">${ordered.filter(([it]) => it.k === 'chore').map(([it, i], n, arr) => (it.done && (n === 0 || !arr[n - 1][0].done) && n > 0 ? '<p class="done-h">已批的 · 点开能回看结果</p>' : '') + choreHtml(it, i)).join('')}</div>
-      <p class="stack-f"><span>执事 · ${esc(stew())}</span><span>本季修为 <b>${gainTxt(g)}</b>${dMul(run) < 0.9 ? '<small class="warn">（道心不稳，修得慢）</small>' : dMul(run) > 1.1 ? '<small>（心定，修得快）</small>' : ''}</span></p>${flowHtml(seasonFlow(run, meta), '本季开销')}</div>
+      <p class="stack-f"><span>执事 · ${esc(stew())}</span><span>本季修为 <b>${gainTxt(g)}</b>${dMulNote(run)}</span></p>${flowHtml(seasonFlow(run, meta), '本季开销')}</div>
       ${items.some((it) => it.done?.pre) ? `<p class="note warn">执事${esc(stew())}${powWord(run)}，有${cnQ(items.filter((it) => it.done?.pre).length)}件庶务没等你过目，就先批了。亲手批的越多，他的威望越低。</p>` : ''}
       <p class="note">亲手批一件，就少修炼一分。交给执事的，省下的工夫都变成修为；执事也越办越熟，你闭关时门里更稳。可他照自己的脾气办。眼下的执事是${esc(T(st.name || ''))}，${esc(STEWARD_DAO[st.dao] || '')}。<button class="link" data-act="steward">换执事 ›</button></p>`,
     (() => {
@@ -363,7 +372,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
         <p class="pi" id="pi"></p>
         <span class="stamp" id="stamp" aria-hidden="true"><b>青崖</b><b>掌门</b></span>
       </article>`,
-    `<nav class="opts${ch.opts.length > 2 ? ' many' : ''}">${ch.opts.map((o, k) => `<button id="opt-${k}" class="opt" data-act="copt" data-side="${k}"><span class="lab">${esc(T(o.label))}${o.mark ? `<span class="smk mk-${o.mark}" title="记进人情账">${o.mark}</span>` : ''}</span>${run.revealed ? `<span class="fx">${fxHtml(choreFx(o)) || '没什么变化'}</span>` : ''}${optNote(o, true)}</button>`).join('')}</nav>
+    `<nav class="opts${ch.opts.length > 2 ? ' many' : ''}">${ch.opts.map((o, k) => `<button id="opt-${k}" class="opt" data-act="copt" data-side="${k}"><span class="lab">${esc(T(o.label))}${o.mark ? `<span class="smk wide mk-${o.mark}" title="记进人情账">${MARK_WORD[o.mark] || o.mark}</span>` : ''}</span>${run.revealed ? `<span class="fx">${fxHtml(choreFx(o)) || '没什么变化'}</span>` : ''}${optNote(o, true)}</button>`).join('')}</nav>
      <div class="tools"><button class="tool" data-act="cback"><img class="ti" src="${art('dao-14')}" alt="">放回</button><button id="sense" class="tool" data-act="csense" ${run.sense <= 0 || run.revealed || !ch.heart ? 'disabled' : ''} ><img class="ti" src="${art('act-7')}" alt="">神识 <b>${run.sense}</b></button><span class="hint" id="hint">选一句批语</span><button id="seal" class="tool seal-btn" data-act="cseal" disabled>落印</button></div>${senseTip()}`);
     armed = null;
     enter();
@@ -967,7 +976,8 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     } else if (step === 1) {
       const lost = meta.lost || 0;
       const S = meta.sect || { l: 0, p: 0, m: 0 };
-      const gone = Object.entries(meta.dis || {}).filter(([id, d]) => d.gone && !d.dead && HEIRS[id]).map(([id]) => HEIRS[id].name);
+      // 只列这一代走的（盲玩：二十多年前走的人每次换代都列一遍）。旧存档没记哪一代走的，不列
+      const gone = Object.entries(meta.dis || {}).filter(([id, d]) => d.gone && !d.dead && d.goneGen === last.gen && HEIRS[id]).map(([id]) => HEIRS[id].name);
       const lostTxt = last.end === 'san' ? '最后一个弟子也下了山。' : meta.fallen
         ? `你走后，又有${cnQ(lost)}个弟子下了山。剩下的人撑不起门户，青崖派就这么散了。`
         : lost ? `你走后，有${cnQ(lost)}个弟子下了山。${S.p < 20 ? `青崖只剩${cnQ(S.p)}人，再走几个，门就散了。` : ''}新掌门若和你不亲，还要再走一些。` : '你走后，门里没有人走。';
@@ -975,7 +985,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
         <h3>你走后</h3>
         <p class="story">${esc(lostTxt)}</p>
         ${meta.fallen ? '' : `<div class="trio after-sum"><span>库里 <b>${S.l * 10}</b> 灵石</span><span>弟子 <b>${S.p}</b> 人</span><span>名声 <b>${S.m}</b> · ${fameWord(S.m)}</span></div>`}
-        ${gone.length ? `<p class="note">早先下了山的：${esc(gone.join('、'))}。</p>` : ''}
+        ${gone.length ? `<p class="note">这些年下了山的：${esc(gone.join('、'))}。</p>` : ''}
         ${meta.fallen ? `<button class="heir" data-new="1"><span class="nm">重立山门</span><span class="ds">另起一座青崖派，从头再来。前面这些掌门，只留在这张名录里。</span></button>` : stepBtn(needRelic ? 2 : 3, needRelic ? '留一样东西' : '立遗命')}`;
     } else if (step === 2) {
       // 每件写好处（绿）、代价（红）、适合什么局面（灰）；什么也不留也是一个选项（2026-12-18）

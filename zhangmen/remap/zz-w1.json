@@ -122,6 +122,7 @@
    "req": {
     "gens": 2,
     "not": [
+     "c_qian_dead",
      "c_qian_home",
      "c_qian_retired"
     ]
