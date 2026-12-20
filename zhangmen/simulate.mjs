@@ -367,7 +367,7 @@ for (const [name, P] of Object.entries(players)) {
       s = newReign(heir, meta, rng);
     }
     if (lineUpFlag) lineUp++;
-    if (process.env.YEARLY) ((globalThis.YR ||= {})[name] ||= []).push({ ser: yser, end: absYear(s) - lineStart, fallen: !!meta.fallen, ups: upGen.reduce((a, b) => a + b, 0) });
+    if (process.env.YEARLY) ((globalThis.YR ||= {})[name] ||= []).push({ ser: yser, end: absYear(s) - lineStart, fallen: !!meta.fallen, ups: lineUpFlag ? 1 : 0 });
   }
   const n = years.length;
   years.sort((a, b) => a - b);

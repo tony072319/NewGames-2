@@ -8,6 +8,8 @@ import { createRequire } from 'node:module';
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
 const KEY = opt('--key', '常人,全知,乱点,只批要事').split(',');
+// --groups "标题:甲,乙,丙,丁;标题2:..."：每组一页叠图（每组最多四种，四种颜色）。不给就只用 --key 那一组
+const GROUPS = (opt('--groups', '') || '').split(';').filter(Boolean).map((g) => { const [t, l] = g.split(':'); return { title: t, keys: l.split(',') }; });
 const TITLE = opt('--title', '四项数值逐年变化');
 const NOTE = opt('--note', '');
 const [out, ...files] = args;
@@ -18,6 +20,7 @@ const all = {};
 for (const f of files) for (const [k, ls] of Object.entries(JSON.parse(readFileSync(f, 'utf8')))) (all[k] ||= []).push(...ls);
 const names = Object.keys(all).sort((a, b) => (KEY.indexOf(a) + 1 || 99) - (KEY.indexOf(b) + 1 || 99) || a.localeCompare(b, 'zh'));
 const keys = KEY.filter((k) => all[k]).slice(0, 4);
+const groups = (GROUPS.length ? GROUPS : [{ title: '主要玩家对比', keys: KEY }]).map((g) => ({ ...g, keys: g.keys.filter((k) => all[k]).slice(0, 4) })).filter((g) => g.keys.length);
 
 const STATS = [
   { i: 1, name: '灵石', mul: 10, unit: '' },
@@ -36,8 +39,11 @@ function series(name, first = false) {
     for (const r of g0) if (r[0] <= ymax) STATS.forEach((st, k) => by[r[0]][k].push(r[st.i] * st.mul));
   }
   const alive = Array.from({ length: ymax + 1 }, (_, y) => ls.filter((L) => !L.fallen || L.end >= y).length / ls.length);
-  const nMin = Math.max(5, Math.round(ls.length * 0.05)); // 这一年在世的门派太少就不画，免得线乱跳
-  return { by: by.map((ks) => ks.map((a) => (a.length >= nMin ? { n: a.length, med: q(a, 0.5), lo: q(a, 0.25), hi: q(a, 0.75) } : null))), alive, n: ls.length };
+  const nMin = Math.max(10, Math.round(ls.length * 0.1)); // 这一年在世的门派太少就不画，免得线乱跳
+  const raw = by.map((ks) => ks.map((a) => (a.length >= nMin ? { n: a.length, med: q(a, 0.5), lo: q(a, 0.25), hi: q(a, 0.75) } : null)));
+  // 前后各两年取平均（五年滑动），只平滑有数的年份，断开处照旧断开
+  const sm = raw.map((ks, y) => ks.map((r, k) => { if (!r) return null; const w = [-2, -1, 0, 1, 2].map((d) => raw[y + d]?.[k]).filter(Boolean); const av = (f) => w.reduce((a, b) => a + b[f], 0) / w.length; return { n: r.n, med: av('med'), lo: av('lo'), hi: av('hi') }; }));
+  return { by: sm, alive, n: ls.length, reign1: q(ls.map((L) => L.ser.filter((r) => r[5] === 0).length), 0.5) };
 }
 const S = Object.fromEntries(names.map((n) => [n, series(n)]));
 const S1 = Object.fromEntries(names.map((n) => [n, series(n, true)]));
@@ -49,7 +55,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const nice = (v) => { const p = 10 ** Math.floor(Math.log10(v || 1)); const m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
 
 // 一张折线图：lines = [{ pts: [[x,y]...], color, label, band?: [[x,lo,hi]...] }]
-function chart({ w = 340, h = 190, xmax, ymax, lines, title, xlab = '年', ylab = '', label = true, small = false }) {
+function chart({ w = 480, h = 270, xmax, ymax, lines, title, xlab = '年', ylab = '', label = true, small = false }) {
   const m = { l: 40, r: label ? 62 : 12, t: small ? 22 : 26, b: 26 };
   const W = w - m.l - m.r, H = h - m.t - m.b;
   const step = nice(ymax / 4), top = Math.max(step, Math.ceil(ymax / step) * step);
@@ -84,22 +90,22 @@ function chart({ w = 340, h = 190, xmax, ymax, lines, title, xlab = '年', ylab 
 const pts = (ser, k, xmax) => ser.by.slice(0, xmax + 1).map((r, y) => (r[k] ? [y, r[k].med] : null));
 const band = (ser, k, xmax) => ser.by.slice(0, xmax + 1).map((r, y) => (r[k] ? [y, r[k].lo, r[k].hi] : null)).filter(Boolean);
 const maxOf = (sets, k, xmax, useHi) => Math.max(1, ...sets.flatMap((ser) => ser.by.slice(0, xmax + 1).map((r) => (r[k] ? (useHi ? r[k].hi : r[k].med) : 0))));
-const legend = `<p class="lg">${keys.map((k, i) => `<span><i style="background:${C[i]}"></i>${esc(k)}</span>`).join('')}</p>`;
 
 // 表：每种玩家几个关键年份的中位数
 const at = (ser, y, k) => { for (let d = 0; d <= 3; d++) { const r = ser.by[y + d]?.[k] || ser.by[y - d]?.[k]; if (r) return Math.round(r.med); } return '—'; };
 const fall4 = (n) => { const ls = all[n]; const f = ls.filter((L) => L.fallen && L.end <= 200).length; return Math.round((100 * f) / ls.length); };
 const upLine = (n) => { const ls = all[n]; return Math.round((100 * ls.filter((L) => L.ups > 0).length) / ls.length); };
-const table = `<table><thead><tr><th rowspan="2">玩家</th><th rowspan="2">门派数</th><th colspan="4">开山第10年（中位数）</th><th colspan="4">开山第40年</th><th colspan="4">开山第80年</th><th rowspan="2">80年时还在</th></tr>
+const table = `<table><thead><tr><th rowspan="2">玩家</th><th rowspan="2">门派数</th><th rowspan="2">第一代在位（中位年）</th><th colspan="4">开山第10年（中位数）</th><th colspan="4">开山第40年</th><th colspan="4">开山第80年</th><th rowspan="2">40年时还在</th><th rowspan="2">80年时还在</th></tr>
 <tr>${[0, 1, 2].map(() => STATS.map((st) => `<th>${st.name}</th>`).join('')).join('')}</tr></thead><tbody>
-${names.map((n) => `<tr><td>${esc(n)}</td><td>${S[n].n}</td>${[10, 40, 80].map((y) => STATS.map((_, k) => `<td>${at(S[n], y, k)}</td>`).join('')).join('')}<td>${Math.round(S[n].alive[80] * 100)}%</td></tr>`).join('')}
+${names.map((n) => `<tr><td>${esc(n)}</td><td>${S[n].n}</td><td>${Math.round(S[n].reign1)}</td>${[10, 40, 80].map((y) => STATS.map((_, k) => `<td>${at(S[n], y, k)}</td>`).join('')).join('')}<td>${Math.round(S[n].alive[40] * 100)}%</td><td>${Math.round(S[n].alive[80] * 100)}%</td></tr>`).join('')}
 </tbody></table>`;
 
-const overlay = (SS, xmax, xlab) => STATS.map((st, k) => chart({ xmax, ymax: maxOf(keys.map((n) => SS[n]), k, xmax), title: `${st.name}${st.unit ? `（${st.unit}）` : ''}`, xlab, lines: keys.map((n, i) => ({ pts: pts(SS[n], k, xmax), color: C[i], label: n })) })).join('');
-const aliveChart = chart({ w: 700, h: 220, xmax: YMAX, ymax: 100, title: '还没散的门派（%）', xlab: '开山后第几年', lines: keys.map((n, i) => ({ pts: S[n].alive.map((v, y) => [y, v * 100]), color: C[i], label: n })) });
+const overlay = (SS, xmax, xlab, ks = keys) => STATS.map((st, k) => chart({ xmax, ymax: maxOf(ks.map((n) => SS[n]), k, xmax), title: `${st.name}${st.unit ? `（${st.unit}）` : ''}`, xlab, lines: ks.map((n, i) => ({ pts: pts(SS[n], k, xmax), color: C[i], label: n })) })).join('');
+const legendOf = (ks) => `<p class="lg">${ks.map((k, i) => `<span><i style="background:${C[i]}"></i>${esc(k)}</span>`).join('')}</p>`;
+const aliveOf = (ks) => chart({ w: 480, h: 270, xmax: YMAX, ymax: 100, title: '还没散的门派（%）', xlab: '开山后第几年', lines: ks.map((n, i) => ({ pts: S[n].alive.map((v, y) => [y, v * 100]), color: C[i], label: n })) });
 const facets = STATS.map((st, k) => {
   const ymax = maxOf(names.map((n) => S[n]), k, YMAX, true);
-  return `<section class="pg"><h2>${st.name}：每种玩家一格</h2><p class="nt">线是中位数，浅色带是中间一半门派（25%–75%）。纵轴各格相同，可以直接比高低。</p><div class="grid">${names.map((n) => chart({ w: 230, h: 150, xmax: YMAX, ymax, small: true, label: false, title: n, xlab: '年', lines: [{ pts: pts(S[n], k, YMAX), band: band(S[n], k, YMAX), color: C[0], label: n }] })).join('')}</div></section>`;
+  return `<section class="pg"><h2>${st.name}：每种玩家一格</h2><p class="nt">线是中位数，浅色带是中间一半门派（25%–75%）。纵轴各格相同，可以直接比高低。</p><div class="grid">${names.map((n) => chart({ w: 200, h: 140, xmax: YMAX, ymax, small: true, label: false, title: n, xlab: '年', lines: [{ pts: pts(S[n], k, YMAX), band: band(S[n], k, YMAX), color: C[0], label: n }] })).join('')}</div></section>`;
 }).join('');
 
 const html = `<!doctype html><meta charset="utf-8"><style>
@@ -108,19 +114,19 @@ body { font-family: 'WenQuanYi Zen Hei', sans-serif; color: ${INK}; background: 
 h1 { font-size: 22px; margin: 0 0 6px; } h2 { font-size: 16px; margin: 0 0 4px; }
 .pg { page-break-after: always; } .pg:last-child { page-break-after: auto; }
 .nt { font-size: 11.5px; color: ${INK2}; margin: 0 0 8px; line-height: 1.6; }
-.two { display: grid; grid-template-columns: repeat(2, 340px); gap: 4px 28px; }
-.grid { display: grid; grid-template-columns: repeat(4, 230px); gap: 2px 14px; }
+.two { display: grid; grid-template-columns: repeat(2, 480px); gap: 0 24px; }
+.grid { display: grid; grid-template-columns: repeat(5, 200px); gap: 0 8px; }
 .lg { font-size: 11.5px; margin: 0 0 6px; } .lg span { margin-right: 16px; } .lg i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
 table { border-collapse: collapse; font-size: 10.5px; margin-top: 8px; } th, td { border-bottom: 1px solid ${GRID}; padding: 3px 6px; text-align: right; } th { color: ${INK2}; font-weight: 400; } td:first-child, th:first-child { text-align: left; }
 ul { font-size: 12px; line-height: 1.7; margin: 6px 0; padding-left: 18px; }
 </style>
 <section class="pg"><h1>${esc(TITLE)}</h1>
 <p class="nt">数据来自模拟：每座门派从开山一路传下去（最多十代），每年开春记一次灵石、弟子、名声、道心。图上的线是还没散的门派的中位数。${esc(NOTE)}</p>
-<ul><li>第 2 页：几种主要玩家放在一起比，开山后 ${YMAX} 年。</li><li>第 3 页：还没散的门派占几成。</li><li>第 4 页：只看第一代掌门在位那些年。</li><li>后面：每种玩家一小格，带中间一半门派的范围。</li></ul>
+<ul><li>接下来 ${groups.length} 页：每页一组玩家叠在一起比（${groups.map((g) => esc(g.title)).join('、')}），开山后 ${YMAX} 年。</li><li>然后：还没散的门派占几成；第一代掌门在位那些年。</li><li>最后四页：灵石、弟子、名声、道心各一页，每种玩家一小格，带中间一半门派的范围。</li></ul>
 ${table}</section>
-<section class="pg"><h2>主要玩家对比（开山后逐年，跨代）</h2><p class="nt">换代时人会掉一截，所以曲线上有台阶。散了的门派不再计入。</p>${legend}<div class="two">${overlay(S, YMAX, '开山后第几年')}</div></section>
-<section class="pg"><h2>还没散的门派</h2>${legend}${aliveChart}</section>
-<section class="pg"><h2>第一代掌门在位逐年</h2><p class="nt">只算第一代，横轴是在位第几年。</p>${legend}<div class="two">${overlay(S1, Y1, '在位第几年')}</div></section>
+${groups.map((g) => `<section class="pg"><h2>${esc(g.title)}（开山后逐年，跨代）</h2><p class="nt">线是还没散的门派的中位数（前后五年平均）。换代时人会掉一截，所以有台阶；门派散了就不再计入，线断开表示剩下的太少。</p>${legendOf(g.keys)}<div class="two">${overlay(S, YMAX, '开山后第几年', g.keys)}</div></section>`).join('')}
+<section class="pg"><h2>还没散的门派占几成</h2><div class="two">${groups.map((g) => `<div><p class="lg"><b>${esc(g.title)}</b></p>${aliveOf(g.keys)}</div>`).join('')}</div></section>
+<section class="pg"><h2>${esc(groups[0].title)}：第一代掌门在位逐年</h2><p class="nt">只算第一代，横轴是在位第几年。</p>${legendOf(groups[0].keys)}<div class="two">${overlay(S1, Y1, '在位第几年', groups[0].keys)}</div></section>
 ${facets}`;
 const htmlPath = out.replace(/\.pdf$/, '') + '.html';
 writeFileSync(htmlPath, html);

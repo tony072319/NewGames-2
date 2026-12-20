@@ -55,3 +55,8 @@ node tools/yearsum.mjs /tmp/claude-0/s/665933178020/scratchpad/yearly/守财奴-
 - 建议（可选）。
 
 不要改仓库里的任何文件；文件都写在 scratchpad 下。限时 30 分钟。
+
+## 5. 注意（第二批起）
+- 草稿文件（输出 txt、试跑脚本）一律放在 `/tmp/claude-0/s/665933178020/scratchpad/persona/<你的玩法名>/` 子目录里，别直接写 scratchpad 根目录或 yearly/ 下的通用名字，上一批有人互相覆盖。
+- 不要自己补跑常人、全知：总控的对照数据在 `yearly/base/常人-1.json … 常人-10.json`、`全知-*.json`、`乱点-*.json`（300 任，正在陆续写出）。yearly/ 根目录下别人补跑的 全知-1.json 等是 200 任的旧数据，别用。
+- yearsum 里“有人飞升的门派”一栏在旧数据里算错了（已修，新跑的才准），飞升看 simulate.mjs 标准输出里的“有人飞升的门派 X/Y”。
