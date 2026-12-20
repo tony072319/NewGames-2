@@ -22,9 +22,10 @@ export const METERS = [
 ];
 export const REALMS = [
   { name: '炼气', life: 60, rate: 1 },
-  { name: '筑基', life: 90, rate: 0.55 },
-  { name: '金丹', life: 120, rate: 0.23 }, // 原0.3；金丹、元婴修得更慢，寿数开始卡人（见 design/plan-numbers.md 实施记录）
-  { name: '元婴', life: 150, rate: 0.16 }, // 原0.195→0.15；2026-12-17 回到0.16（庶务防重复以后进项少了，元婴修满的回数少了，见实施记录五）
+  // 2026-12-19 缩短在位（作者同意）：寿元 90/120/150 → 75/95/110，修炼速度约乘 1.5 补回飞升率
+  { name: '筑基', life: 75, rate: 0.84 }, // 原 90、0.55；同日灵石收紧后再加约 5%（0.8→0.84。加一成全知飞升 18%，不加 7%）
+  { name: '金丹', life: 95, rate: 0.365 }, // 0.35→0.365 同上； // 原 120、0.23（更早0.3）；金丹、元婴修得更慢，寿数开始卡人（见 design/plan-numbers.md 实施记录）
+  { name: '元婴', life: 110, rate: 0.256 }, // 0.245→0.256 同上； // 原 150、0.16（更早0.195→0.15→0.16，见实施记录五）
 ];
 // 宗门里有名有姓、可能接班的弟子。卡牌的 who 以这些名字开头时，该弟子当了掌门或已故就不再出现。
 // 第二代以后进门的新弟子（dis/g*.js，2026-12-18）也按名字认
@@ -50,7 +51,7 @@ export const RISE_NOTE = ['', '\n\n往后门里的屋子能修到二层；山下
 // 好心的后账：亲手批了仁厚的批语、却一样都没付（只加不扣），记一笔；过几年有人找上门
 export const KIND_DELAY = [3, 6]; // 几年后到期
 export const KIND_BASE = 2; // 每笔先扣这么多（二十灵石）
-export const KIND_PCT = 0.03; // 再扣库存的百分之三
+export const KIND_PCT = 0.05; // 再扣库存的百分之五（原百分之三：越有钱，白拿的好心后账越重）
 const freeKind = (o) => o?.dao === 'ren' && !Object.values(o.fx || {}).some((v) => v < 0);
 function owe(s) {
   const n = (s.kindN = (s.kindN || 0) + 1);
@@ -58,7 +59,7 @@ function owe(s) {
 }
 export const oweDue = (s, turn = s.turn) => (s.owe || []).filter((t) => t <= turn).length;
 export const oweCost = (s, n) => (n ? n * KIND_BASE + Math.ceil(Math.max(0, s.v.l) * KIND_PCT * n) : 0);
-export const HOARD = 70; // 库里过七百，多出的每年花掉一成五（原一千：钱堆着没处花，见 design/plan-numbers.md 实施记录）
+export const HOARD = 50; // 库里过五百，多出的每年花掉一成五（原一千→七百。2026-12-19：钱多得好心批语等于白送，降线；同时藏经阁三层降价、修炼加快一成补回全知飞升，见实施记录七）
 // 换代时留下的弟子：寿终正寝最稳（原0.88，2026-12-17 改0.8），入魔、众叛、逼宫最伤；剩不到 FALL_BELOW 人，门就散了
 export const KEEP = { up: 1.15, old: 0.8, jie: 0.75, mo: 0.6, 'r-0': 0.5, 'r-100': 0.6 };
 export const FALL_BELOW = 1; // 作者 2026-12-17：弟子走光（0 人）门才散。原 25（更早 20、15）
@@ -92,7 +93,7 @@ export const TURN_DLOW = 1.5; // 道心低于30，流失×这个
 export const TURN_DHIGH = 0.7; // 道心高于70，流失×这个
 export const MENGUI_TURN = 0.6; // 门规：流失×这个
 export const PANIC_BELOW = 15;
-export const PANIC_RATE = 0.25;
+export const PANIC_RATE = 0.2; // 原 0.25：2026-12-19 钱收紧、常人少选仁厚以后人掉得多，四代内散到 70% 以上，松一点
 export const PANIC_MIN = 2; // 每年至少走两个
 // 观望期（2026-12-18 盲玩：二代接手头一年 14→7，按常识批也掉一半）：新掌门在位头 WATCH_YEARS 年，门里还在看新掌门，
 // 人心惶惶那条不算、名声够照样有人来拜师。交接时分家、不服走的人已经扣进开局人数，头一年再按惶惶扣一回，等于一件事罚两遍，
@@ -105,10 +106,14 @@ export const SALARY = 0.06; // 每个弟子每季的月例（份，一份十灵�
 export const SHORT_RATE = 0.06; // 发不出月例那一季走掉的比例
 export const shortN = (p) => Math.max(1, Math.round(p * SHORT_RATE));
 export const INCENSE = 0.035; // 每点名声每季的香火
+export const FIELD_IN = 1.5; // 灵田每层每季收成
+export const REPAIR = 0.3; // 每层屋子每季的修缮
+export const INCENSE_REALM = 0.4; // 掌门境界每高一层，每季多收的香火
 export const bldSum = (meta) => Object.values(meta?.bld || {}).reduce((a, b) => a + b, 0);
 export const pillCost = (meta, s = null) => Math.round(PILL_COST * (1 + PILL_REALM * (s?.realm ?? meta?.realmNow ?? 0)) * (1 - 0.15 * bldLv(meta, 'dan')));
 export const PILL_REALM = 0.5; // 境界每高一层，破境丹贵五成（炼气350、筑基525、金丹700、元婴875）
 export const PILL_PASS = 1;
+export const PILL_TOX = 2; // 丹毒：服一颗破境丹渡劫，道心−2（2026-12-19：渡劫回回带丹等于不用选，给用丹一点代价）
 export const PILL_MAX = 2; // 身上最多揣两颗；传给下一代最多一颗
 // 名声不经营，淡回到这里：门大、境界高，底子就高
 export const fameHome = (s) => Math.round(20 + Math.min(s.v.p, 60) / 5 + s.realm * 8);
@@ -116,7 +121,7 @@ export const fameHome = (s) => Math.round(20 + Math.min(s.v.p, 60) / 5 + s.realm
 export const D_MUL = [0.5, 0.7]; // 道心0时×0.5，100时×1.2（原0.7–1.15；更早0.6–1.3）。2026-12-17：道心高的修得快一点，低的慢一点
 export const dMul = (s) => D_MUL[0] + D_MUL[1] * clamp(s.v.d, 0, 100) / 100;
 export function seasonFlow(s, meta) {
-  return { 香火: s.v.m * INCENSE + s.realm * 0.4, 月例: -s.v.p * SALARY * (1 + s.v.p / 100) * (relicCost(s, 'mengui') ? MENGUI_PAY : 1), 灵田: 1.5 * bldLv(meta, 'field'), 修缮: -0.3 * bldSum(meta) };
+  return { 香火: s.v.m * INCENSE + s.realm * INCENSE_REALM, 月例: -s.v.p * SALARY * (1 + s.v.p / 100) * (relicCost(s, 'mengui') ? MENGUI_PAY : 1), 灵田: FIELD_IN * bldLv(meta, 'field'), 修缮: -REPAIR * bldSum(meta) };
 }
 function settleSeason(s, meta) {
   const f = seasonFlow(s, meta);
@@ -139,7 +144,7 @@ function settleSeason(s, meta) {
   }
 }
 export const INCOME = (m) => 3 + Math.floor(m / 25);
-export const RECRUIT = 30; // 名声过这个数，隔年有人来拜师；过 60 每年来
+export const RECRUIT = 27; // 名声过这个数，隔年有人来拜师；过 60 每年来（原 30，2026-12-19 同上）
 export const FAME_HOME = 30; // 名声不经营，一年年淡回这里
 export const START = { l: 60, p: 37, m: 40, d: 60 };
 const CAP = { l: 999, p: 300, m: 100, d: 100 };
@@ -492,7 +497,7 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random
   // 上一代什么也没留：新掌门不背前人的影子
   if (next.clean) v.d = clamp(v.d + NONE_D, 0, CAP.d);
   // 遗命的目标按开局真实的家底算（交接时只记了比例）
-  const will = willAtStart(next.will || null, v);
+  const will = willAtStart(next.will || null, v, heir?.realm || 0);
   meta.will = will;
   const clock0 = meta.clock || 0;
   // 天时的周期每一脉开山时随机定（作者 2026-12-17）；旧存档由 fixMeta 补成原来的 SKY_OFF
@@ -905,7 +910,7 @@ export const BLD = {
   dan: { name: '丹房', desc: '每层每年有几分几率出一颗破境丹，炼丹便宜一成半' },
   cang: { name: '藏经阁', desc: '每层修炼快一成二' },
   gate: { name: '山门', desc: '每层少出岔子，弟子少走一成半' },
-  field: { name: '灵田', desc: '每层每季收十五灵石' },
+  field: { name: '灵田', desc: `每层每季收${cnNum(FIELD_IN * 10)}灵石` },
 };
 export const bldLv = (meta, k) => (meta?.bld || {})[k] || 0;
 // 门风：你和执事一年年的批法积出来的
@@ -1075,7 +1080,7 @@ function nyLine(s) {
   const v = s.v;
   return y.dp < 0 ? `去年门里少了${cnP(-y.dp)}人，眼下${cnP(v.p)}人。` : y.dp > 0 ? `去年门里多了${cnP(y.dp)}人，眼下${cnP(v.p)}人。` : `去年门里人数没动，还是${cnP(v.p)}人。`;
 }
-const BUILD_COST = [20, 50, 120]; // 两百、五百、一千二灵石
+const BUILD_COST = [20, 50, 90]; // 两百、五百、九百灵石（第三层原一千二：家大业大线降到五百以后攒不到）
 // 境界越高，屋子能修得越高：炼气只能修一层，筑基两层，金丹以上三层
 export const bldCap = (s) => Math.min(3, (s.realm || 0) + 1);
 // 开年议事：每年换一个话题（人、钱、道心、名声、外头的事），按局面挑最要紧的，去年说过的今年不说。
@@ -2114,7 +2119,7 @@ export function buyPill(s, meta) {
   return true;
 }
 export function startTrial(s, prep, bonus = 0) {
-  if (prep.pill) s.pills -= 1;
+  if (prep.pill) { s.pills -= 1; apply(s, { d: -PILL_TOX }); }
   s.lastBig = absYear(s);
   s.trial = { step: 0, safe: 0, bonus, prep: { heart: prep.heart, pill: prep.pill, guard: prep.guard } };
   s.trialYear = true;
@@ -2133,8 +2138,8 @@ export const turnoverRate = (s, meta) => TURNOVER * turnDMul(s.v.d) * (1 - 0.15 
 export const mishapRisk = (s, meta) => (0.12 - (hasRelic(s, 'jian') ? 0.04 : 0) + (s.v.m < 20 ? 0.08 : 0) + (s.v.m > 70 ? 0.1 : 0) + (s.v.l > 150 ? 0.1 : 0) + (s.retreating ? 0.06 : 0)) * (1 - 0.5 * stewardSkill(s)) * (1 - 0.12 * bldLv(meta, 'gate')) - (hasRelic(s, 'mengui') ? 0.06 : 0);
 // 一年亲手批不到六件，没人管的弟子走两个的机会
 export const looseRisk = (s) => LOOSE * (1 - 0.6 * stewardSkill(s)) * (hasRelic(s, 'mengui') ? 0.5 : 1);
-// 家大业大：库里过七百，多出的每年花掉一成五
-export const HOARD_RATE = 0.15;
+// 家大业大：库里过 HOARD（显示乘十），多出的每年花掉 HOARD_RATE
+export const HOARD_RATE = 0.15; // 试过 0.2：常人四代内散 75%
 export const hoardLoss = (l) => (l > HOARD ? Math.ceil((l - HOARD) * HOARD_RATE) : 0);
 // 名声一年淡一点，往 fameHome 回
 export const FAME_BACK = 0.25; // 名声跌到底子8点以下：每年回差距的这一成（至少1）
@@ -2145,6 +2150,8 @@ export const kindLean = (s, k) => (k === 'talk' ? 0.2 * lean(s.v.m, 50) : k === 
 // ---------- 顶上的数字：每年怎么变、眼下有什么好处坏处 ----------
 // 只是照现在的样子往前推一年，不算你批帖子、随机的岔子。灵石用内部单位（一份十块），显示时再乘十。
 const pct = (v) => `${v >= 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`;
+// 0.15 → 一成五，0.2 → 两成
+const cnRate = (r) => { const t = Math.round(r * 100); const a = Math.floor(t / 10), b = Math.round((t % 10) / 5) * 5 === 5 ? '五' : ''; return `${a === 2 ? '两' : cnNum(a)}成${b}`; };
 const ling = (v) => Math.round(v * 10);
 export function statInfo(s, meta, heirs = null) {
   const v = s.v;
@@ -2169,7 +2176,7 @@ export function statInfo(s, meta, heirs = null) {
       effects: [
         `月例每季${ling(-flow.月例)}，香火每季${ling(flow.香火)}${left != null ? `；照这样，库里还够${left}季` : ''}`,
         `理财、花钱的批语，把握${pct(mo)}（${v.l < 50 ? '库里越空越没底气' : '库里五百以上，越多越有底气'}）`,
-        v.l > HOARD ? `库里过了${HOARD * 10}：多出的每年花掉一成五，今年约${ling(hoardLoss(v.l))}` : `库里过${HOARD * 10}，多出的部分每年要花掉一成五`,
+        v.l > HOARD ? `库里过了${HOARD * 10}：多出的每年花掉${cnRate(HOARD_RATE)}，今年约${ling(hoardLoss(v.l))}` : `库里过${HOARD * 10}，多出的部分每年要花掉${cnRate(HOARD_RATE)}`,
         (s.owe || []).length ? `好心没付钱的批语记了${(s.owe || []).length}笔：到期一笔花${KIND_BASE * 10}灵石加库存的${Math.round(KIND_PCT * 100)}%${due ? `，今年到期${due}笔` : ''}` : `亲手批的仁厚批语若一样都没付，${KIND_DELAY[0]}到${KIND_DELAY[1]}年后会有人找上门讨人情`,
         v.l > 150 ? `家底过${1500}，招人惦记：出岔子的机会+10%` : `家底过1500会招人惦记，出岔子的机会+10%`,
         v.l <= 0 ? '库里空了：没人来拜师，月例发不出就有弟子下山' : `发不出月例时，每季走掉约${shortN(v.p)}个弟子（${Math.round(SHORT_RATE * 100)}%），名声−2、道心−1`,
@@ -2285,6 +2292,7 @@ export function bagInfo(s, meta, heirs = null, deck = null) {
     effects: [
       `渡劫时天雷那关服下：这一关把握${Math.round(withP * 100)}%，没有丹${Math.round(noP * 100)}%`,
       `照现在算，三关过两关：有丹约${Math.round(tWith * 100)}%，没丹约${Math.round(tNo * 100)}%`,
+      `丹毒：服一颗，道心−${PILL_TOX}`,
       `一次渡劫只吃一颗；身上最多揣${PILL_MAX}颗，传给下一代最多${PILL_PASS}颗；境界越高丹越贵（每高一境贵${Math.round(PILL_REALM * 100)}%）`,
       `境界越高，劫越难（每升一境各关−${Math.round(TRIAL_HARD * 100)}%）；稳路每关另花库存的${Math.round(SAFE_COST * 100)}%，险路把握少${Math.round(RISK_GAP * 100)}%`,
       dn ? `丹房${dn}层：每年有${Math.round(DAN_DROP * dn * 100)}%的机会白得一颗，炼丹便宜${Math.round(15 * dn)}%` : '修了丹房，每年有机会白得一颗，炼丹也便宜',
@@ -2395,7 +2403,7 @@ function peopleWarn(s, log, why, neglect, meta) {
   if (watching(s) && s.v.p < PANIC_BELOW) {
     s.warnAt = absYear(s);
     const tips = ['开春来拜师的都收下', ...peopleTips(s, f, neglect, meta).filter((x) => !x.includes('先收人'))].slice(0, 2);
-    log.warn = `${stewName(s)}年底来交账：“${f.text ? `这一年${f.text}。` : ''}门里只剩${cnP(s.v.p)}人。您刚接手，大家还在观望，今年没算人心惶惶。到明年年底还不到${cnP(PANIC_BELOW)}人，就要一年走四分之一，也没人来拜师了。”他想了想又说：“${tips.join('；')}。”`;
+    log.warn = `${stewName(s)}年底来交账：“${f.text ? `这一年${f.text}。` : ''}门里只剩${cnP(s.v.p)}人。您刚接手，大家还在观望，今年没算人心惶惶。到明年年底还不到${cnP(PANIC_BELOW)}人，就要一年走${cnRate(PANIC_RATE)}，也没人来拜师了。”他想了想又说：“${tips.join('；')}。”`;
     log.notes.push(log.warn);
     s.warnP = true;
     return;
@@ -2411,8 +2419,8 @@ function peopleWarn(s, log, why, neglect, meta) {
   const left = Math.max(1, Math.ceil(s.v.p / -dp));
   const tips = peopleTips(s, f, neglect, meta);
   const yr = `这一年${f.text}。`;
-  const head = inPanic ? `${yr}门里只剩${cnP(s.v.p)}人，已经人心惶惶：没人来拜师，一年要走四分之一。再不收人，这一代就守不住了。`
-    : near ? `${yr}门里只剩${cnP(s.v.p)}人了。再少过${cnP(PANIC_BELOW)}人就人心惶惶，那时一年走四分之一，拉不回来。`
+  const head = inPanic ? `${yr}门里只剩${cnP(s.v.p)}人，已经人心惶惶：没人来拜师，一年要走${cnRate(PANIC_RATE)}。再不收人，这一代就守不住了。`
+    : near ? `${yr}门里只剩${cnP(s.v.p)}人了。再少过${cnP(PANIC_BELOW)}人就人心惶惶，那时一年走${cnRate(PANIC_RATE)}，拉不回来。`
     : `${yr}照这个走法，再过${cnP(left)}年左右门里就空了。`;
   log.warn = `${stewName(s)}年底来交账，脸色不好：“${head}”他想了想又说：“${tips.join('；')}。”`;
   log.notes.push(log.warn);
@@ -2465,7 +2473,7 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   }
   // 弟子在掉：执事年底提醒一句，说清为什么掉、去哪里管（2026-12-17 盲玩新手无声散门）
   peopleWarn(s, log, why, neglect, meta);
-  // 家大业大：库里存过七百，多出的部分每年要花掉一成五（打点、人情、被人惦记）
+  // 家大业大：库里存过 HOARD，多出的部分每年要花掉 HOARD_RATE（打点、人情、被人惦记）
   if (s.v.l > HOARD) { const lose = hoardLoss(s.v.l); apply(s, { l: -lose }); why.l += `，家大业大花销${lose * 10}`; }
   // 好心的后账到期
   { const n = oweDue(s); if (n) { const c = oweCost(s, n); s.owe = s.owe.filter((t) => t > s.turn); const e = apply(s, { l: -c }); if (e.l) { why.l += `，旧人情${-e.l * 10}`; log.notes.push(n > 1 ? `当年开的口子，又有${cnP(n)}拨人找上门，花了${-e.l * 10}灵石。` : `当年开的口子，又有人找上门，花了${-e.l * 10}灵石。`); } } }
@@ -2570,17 +2578,19 @@ function willBroken(s, meta, heirs, g) {
 }
 // 遗命的目标线：守人数取接任时的七成、守名声取六成，都往下取整到五、至少比接任时少三（五）留余量；人数至少五，名声至少十。
 // 库里那条比接任时多攒 WILL_L_ADD（取整到十）
-export const WILL_KEEP = { p: 0.7, m: 0.5 }; // 名声每年自然往底子回落，六成十五年里守不住（r3 模拟做到 4/19）
-export const WILL_L_ADD = 40;
-function willTarget(k, r, v0) {
+export const WILL_KEEP = { p: 0.7, m: 0.5 }; // 名声另有 WILL_M_GAP 封顶（2026-12-19）。人数试过0.85：常人做到率到五成多，但全知没守住翻倍、散门翻倍，退回
+export const WILL_L_ADD = 30; // 原 40：钱收紧以后二十年多攒四百只有三成多做到
+export const WILL_M_GAP = 7; // 4 时常人做到三成多，7 到四成 // 守名声的线不高过开局名声底子（fameHome）减这么多：名声每年往底子淡，线划在底子以上守不住
+const fameHomeOf = (v, realmN = 0) => fameHome({ v, realm: realmN });
+function willTarget(k, r, v0, fh = Infinity) {
   if (k === 'p') return Math.max(5, Math.min(v0 - 3, Math.floor(v0 * r / 5) * 5));
-  if (k === 'm') return Math.max(10, Math.min(v0 - 5, Math.floor(v0 * r / 5) * 5));
+  if (k === 'm') return Math.max(10, Math.min(v0 - 5, fh - WILL_M_GAP, Math.floor(v0 * r / 5) * 5));
   return Math.ceil((v0 + r) / 10) * 10;
 }
 // 新掌门开局：带比例（rel）的遗命按真实开局家底定目标，重写名字和小字。旧存档里没有 rel 的照旧
-export function willAtStart(w, v) {
+export function willAtStart(w, v, realmN = 0) {
   if (!w || w.rel == null || !(w.key in v)) return w;
-  const v0 = v[w.key], target = willTarget(w.key, w.rel, v0);
+  const v0 = v[w.key], target = willTarget(w.key, w.rel, v0, fameHomeOf(v, realmN));
   const { rel, ...rest } = w;
   if (w.key === 'p') return { ...rest, target, v0, name: `门里人数别掉到${cnNum(target)}以下`, desc: `十五年里守住。接任时${cnNum(v0)}人` };
   if (w.key === 'm') return { ...rest, target, v0, name: `名声别跌到${cnNum(target)}以下`, desc: `十五年里守住。接任时${cnNum(v0)}` };
