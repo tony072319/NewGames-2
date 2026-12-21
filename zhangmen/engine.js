@@ -137,12 +137,17 @@ export const PILL_PASS = 1;
 export const PILL_TOX = 2; // 丹毒：服一颗破境丹渡劫，道心−2（2026-12-19：渡劫回回带丹等于不用选，给用丹一点代价）
 export const PILL_MAX = 2; // 身上最多揣两颗；传给下一代最多一颗
 // 名声不经营，淡回到这里：门大、境界高，底子就高
-export const fameHome = (s) => Math.round(20 + Math.min(s.v.p, 60) / 5 + s.realm * 8);
+// 前任余荫（2026-12-21 数值）：新掌门接任头几年，山下还认前任的名头——香火里的境界加成、名声的底子按前任境界算，每年淡 LEGACY_FADE 层，
+// 淡到新掌门自己的境界为止。前任修得越高（会玩的一脉），新掌门接得越稳；不然元婴传给炼气，香火一下少一截、名声往下掉，二三代头几年断炊、没人拜师。
+export const SECT_L = 1; // 换代时库里留下的比例（2026-12-21 数值第四轮 0.8→1：家底整份传下去，二三代头几年少断炊）
+export const LEGACY_FADE = 0.1;
+export const legacyRealm = (s) => Math.max(s.realm || 0, (s.legacyR || 0) - (s.turn || 0) * LEGACY_FADE);
+export const fameHome = (s) => Math.round(20 + Math.min(s.v.p, 60) / 5 + legacyRealm(s) * 8);
 // 道心定修为：心不静，修不动
 export const D_MUL = [0.5, 0.7]; // 道心0时×0.5，100时×1.2（原0.7–1.15；更早0.6–1.3）。2026-12-17：道心高的修得快一点，低的慢一点
 export const dMul = (s) => D_MUL[0] + D_MUL[1] * clamp(s.v.d, 0, 100) / 100;
 export function seasonFlow(s, meta) {
-  return { 香火: (s.v.m * INCENSE + s.realm * INCENSE_REALM) * (s.v.m < FAME_LOW ? 0.5 : 1), 月例: -s.v.p * SALARY * (1 + s.v.p / 100) * (relicCost(s, 'mengui') ? MENGUI_PAY : 1), 灵田: FIELD_IN * bldLv(meta, 'field'), 修缮: -REPAIR * bldSum(meta) };
+  return { 香火: (s.v.m * INCENSE + legacyRealm(s) * INCENSE_REALM) * (s.v.m < FAME_LOW ? 0.5 : 1), 月例: -s.v.p * SALARY * (1 + s.v.p / 100) * (relicCost(s, 'mengui') ? MENGUI_PAY : 1), 灵田: FIELD_IN * bldLv(meta, 'field'), 修缮: -REPAIR * bldSum(meta) };
 }
 function settleSeason(s, meta) {
   const f = seasonFlow(s, meta);
@@ -189,7 +194,7 @@ export const TEACH_X = 7; // 太平年照旧讲道，弟子长的修为（再乘
 export const PILL_COST = 35; // 三百五十灵石一炉
 export const BUSY = 0.35; // 一年里事多（春夏秋三张）的机会；有急事必定事多
 export const QUIET = 0.5; // 事少的年份里，干脆一晃而过的机会
-export const XMULT = 1.45; // 帖子上的修为（闭关）再乘这个
+export const XMULT = 1.7; // 帖子上的修为（闭关）再乘这个（原 1.45；2026-12-21 数值第四轮：修得快些，常人也有机会摸到飞升）
 export const QUIET_CLOSE = 12; // 太平年照旧闭关的修为
 export const DELEGATE_ODDS = 0.12; // 执事办事，比你亲自批更容易砸
 export const DAO = { ren: '仁', ying: '铁', jing: '算', yin: '隐' };
@@ -216,19 +221,21 @@ export const DAO_NAME = { ren: '仁厚', ying: '强硬', jing: '精明', yin: '�
 // 渡劫：三道劫各看一样准备。道心够了心魔那关稳，有丹天雷那关稳，有人护法外魔那关稳。
 export const TRIAL_BASE = 0.82; // 稳路每关的底数
 export const ASCEND_HARD = 0.32; // 飞升劫每关再难这么多（作者 2026-12-16：飞升要难）。2026-12-18：0.21→0.32，同时天净 +0.32、雷厚 −0.3、飞升劫底线 0.12：会挑天时的人照旧，乱撞的难
-export const TRIAL_HARD = 0.06; // 境界越高，劫越难（原0.13；难处改到“修得慢、寿数紧”上）
-export const PREP_BONUS = 0.16; // 2026-12-21 数值第三轮 0.12→0.16：渡劫前备齐的（会玩的）多得把握，见 design/balance/rules.md 第七节
+export const TRIAL_HARD = -0.03; // 境界每高一层，劫的把握变化（原0.13→0.06→2026-12-21 第四轮 −0.03：飞升那关反而略好过，配合 TRIAL_CAP 封顶）
+// 2026-12-21 数值第四轮：渡劫每关把握最多八成（原九成七），三关全过最多约五成——飞升要“玩出来”，备得再齐也有风险
+export const TRIAL_CAP = 0.8;
+export const PREP_BONUS = 0.08; // 2026-12-21 数值第四轮 0.16→0.08（原 0.12）：有上限 TRIAL_CAP 后，备齐的加成收小，免得全知飞升过高，见 design/balance/rules.md 第八节
 export const HEART_OK = 50;
 export const RISK_GAP = 0.4; // 渡劫的险路：把握比稳路低这么多；过了另加道心 RISK_D
 export const RISK_D = 2;
 export const SAFE_COST = 0.08; // 渡劫的稳路：每关另花库存的这一成（布阵、请人、打点）
-export const HEART_LEAN = 0.15; // 心魔那关看道心（原0.15→0.10，2026-12-21 数值第三轮回到 0.15：道心养得高的多得把握）
+export const HEART_LEAN = 0.08; // 心魔那关看道心（原0.15→0.10→第三轮0.15→2026-12-21 第四轮 0.08）
 export const HEART_MID = 50; // 心魔那关：道心以这个数为准
 export const GUARD_LEAN = 0.12; // 外魔那关看弟子多少，以四十人为准（原看修为0.08）
 export const SHOUZHA_TRIAL = 0.03; // 手札：渡劫每关（原0.05）
 export const SHOUZHA_X = 1.06; // 手札：修炼（原1.1）
 // 开山一代不得飞升（作者 2026-12-16 定，硬规则）：第一代掌门最多修到元婴，修为满了也没有飞升劫可渡
-export const FOUNDER_NO_ASCEND = true;
+export const FOUNDER_NO_ASCEND = false; // 作者 2026-12-21 取消：会玩的人能玩出第一代飞升，给这个自由度（第一代飞升应当很难）
 export const founderLocked = (s) => FOUNDER_NO_ASCEND && s?.gen === 1 && s.realm === REALMS.length - 1;
 export const FOUNDER_NOTE = '青崖还是个小门派，山门的地脉还浅，祖师堂里只供着两三块牌位。根基未稳，接不住天上那道劫——你这一代，元婴便是头了，飞升要留给后人。';
 export const HURT_YEARS = [10, 20]; // 渡劫重伤折寿：同一境界第一次、第二次（作者 2026-12-16：再败不死，伤得更重）
@@ -561,6 +568,7 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random
     split,
     take,
     gen: meta.gens + 1,
+    legacyR: meta.sect?.realm || 0, // 前任境界（前任余荫）
     heir: { id: heir.id, name: heir.name, title: heir.title },
     v,
     x: heir.x || 0,
@@ -896,7 +904,7 @@ function oddsTrial(s, opt) {
   else if (k === 'money') p += 0.2 * lean(s.v.l, 50);
   else if (k === 'people') p += 0.2 * lean(s.v.p, 35);
   else if (k === 'mind') p += 0.05 * s.realm + 0.2 * lean(s.v.d, 50);
-  return Math.round(clamp(p, 0.3, 0.97) * 100) / 100;
+  return Math.round(clamp(p, 0.3, TRIAL_CAP) * 100) / 100;
 }
 // 这句批语的底数：写手写了 fail.odds 的减 OWN_SHIFT；没写的 BASE_ODDS，收益点过 GAIN_FREE 再往下扣
 export const baseOdds = (opt) => (opt.fail.odds !== undefined ? opt.fail.odds - OWN_SHIFT : BASE_ODDS - Math.min(GAIN_ODDS_MAX, GAIN_ODDS * Math.max(0, gainPts(opt.fx) - GAIN_FREE)));
@@ -3004,7 +3012,7 @@ export function close(s, meta, cands, rand = Math.random) {
     meta.splitOdds = odds;
     if (rand() < odds) { const n = Math.round(p2 * (SPLIT_CUT[0] + rand() * (SPLIT_CUT[1] - SPLIT_CUT[0]))); p2 = Math.max(0, p2 - n); meta.splitN = n; }
   }
-  meta.sect = { l: Math.round(s.v.l * 0.8), p: Math.max(1, p2), m: s.v.m, pills: Math.min(PILL_PASS, s.pills || 0) };
+  meta.sect = { l: Math.round(s.v.l * SECT_L), p: Math.max(1, p2), m: s.v.m, pills: Math.min(PILL_PASS, s.pills || 0), realm: s.realm };
   meta.lost = Math.max(0, s.v.p - p2); // 含分家走的（meta.splitN）
   meta.fallen = isSan(s.over) || p2 < FALL_BELOW; // 分家只带走人，不再直接散门（作者 2026-12-17）
   meta.clock = (meta.clock || 0) + s.turn;
