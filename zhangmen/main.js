@@ -765,7 +765,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   // 弟子：今年到现在实际走了谁、来了谁、为什么（盲玩：“我什么都没干，人就一直掉”）。
   // 引擎逐笔记在 run.log.pEv（{ label, n, by: 'you' | 'stew' }，批事带来的进出）和 run.log.pw（按原因，月例发不出等）；
   // 学成下山、人心惶惶这些年底才结，结之前不列
-  const PW_NAME = { short: '发不出月例走了', rec: '山下来拜师', turn: '学成或年老下山', panic: '人少心慌走了', loose: '没人管走了', mis: '出岔子走了' };
+  const PW_NAME = { short: '欠发月例', rec: '拜师', turn: '学成、年老下山', panic: '人少心慌', loose: '无人管束', mis: '出岔子' };
   function soFar() {
     const L = run.log || {};
     const cut = (t) => { const s = T(String(t || '')); return s.length > 12 ? s.slice(0, 11) + '…' : s; };
@@ -779,8 +779,9 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const list = [...rows].filter(([, n]) => n).sort((a, b) => a[1] - b[1]);
     const body = list.length
       ? list.map(([name, n]) => `<p class="srow"><span>${name}</span><b class="${n > 0 ? 'p' : 'n'}">${signed(n)} 人</b></p>`).join('')
-      : '<p class="srow"><span>今年还没有人因为批事进出</span><b>±0</b></p>';
-    return `<p class="yb-h">今年到现在</p><div class="srows">${body}</div><p class="note">学成下山、没人来拜师这些，年底一并结算。</p>`;
+      : '<p class="srow"><span>暂无</span><b>±0</b></p>';
+    // 拜师、学成下山年底才结，下面“年底预计”就是这一笔，这里不再另写说明（作者 2026-12-21：要简洁直接）
+    return `<p class="yb-h">今年已变动</p><div class="srows">${body}</div>`;
   }
   function openStat(k) {
     const I = statInfo(run, meta, HEIRS)[k];
@@ -788,17 +789,17 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     $('st-h').innerHTML = k === 'x' ? `<img class="mi lg" src="art/svg/realm-${run.realm}.svg" alt="">${realm(run).name} ${I.now}/100` : `${NAME[k]} ${SHOW(k, I.now)}${w ? ' · ' + w : ''}`;
     const row = (name, v, cls = '') => { const n = SHOWF(k, v); return `<p class="srow${cls}"><span>${esc(name)}</span><b class="${n > 0 ? 'p' : n < 0 ? 'n' : ''}">${signed(n)}${UNIT[k] ? ' ' + UNIT[k] : ''}</b></p>`; };
     const flow = I.parts.length
-      ? I.parts.map((r) => row(r.name, r.perYear)).join('') + (I.parts.length > 1 ? row('一年合计', I.perYear, ' tot') : '')
-      : `<p class="srow"><span>${esc(I.none || '不会自己涨落')}</span><b>±0</b></p>`;
-    const more = k === 'x' ? (founderLocked(run) ? (run.x >= 100 ? '修为到顶了，没有劫可渡。' : '') : run.x >= 100 ? '修为圆满，等你去闭关渡劫。' : I.years ? `照这样，约${cnQ(I.years)}年修满。` : '')
-      : k === 'p' || k === 'l' ? '照现在的样子推一年。你批的帖子、偶尔的岔子不算在内。' : '';
+      ? I.parts.map((r) => row(r.name, r.perYear)).join('') + (I.parts.length > 1 ? row('合计', I.perYear, ' tot') : '')
+      : `<p class="srow"><span>${esc(I.none || '不自行涨落')}</span><b>±0</b></p>`;
+    const more = k === 'x' ? (founderLocked(run) ? (run.x >= 100 ? '修为已满，本代无劫可渡。' : '') : run.x >= 100 ? '修为圆满，可闭关渡劫。' : I.years ? `约${cnQ(I.years)}年修满。` : '')
+      : k === 'p' || k === 'l' ? '按现状估算，批语、意外另计。' : '';
     const z = zeroList(run).find((x) => x.k === k);
     // 第一行：见底了写期限；快见底写一句轻的
-    const top = z ? `<div class="year-later warn zero-top"><p class="yb-h">${NAME[k]}见底了</p><p class="zt-line">${z.left > 0 ? '明年' : '今年'}年底前补回来，不然门就散了。算上这一季，还有${cnQ(zeroSeasons(z))}季。</p></div>`
-      : k !== 'x' && lowOf(k, run.v[k]) ? `<div class="year-later zero-top"><p class="yb-h">快见底了</p><p class="zt-line">${k === 'p' ? '弟子走光，门当场就散。' : `${NAME[k]}到零以后，那年年底还补不回来，门就散。`}</p></div>` : '';
-    $('st-body').innerHTML = `${top}${k === 'p' ? soFar() : ''}<p class="yb-h">${k === 'p' ? '照现在推一年' : '每年进出'}</p><div class="srows">${flow}</div>${more ? `<p class="note">${more}</p>` : ''}
+    const top = z ? `<div class="year-later warn zero-top"><p class="yb-h">${NAME[k]}见底</p><p class="zt-line">期限：${z.left > 0 ? '明年' : '今年'}年底，剩${cnQ(zeroSeasons(z))}季（含本季）。逾期门派散。</p></div>`
+      : k !== 'x' && lowOf(k, run.v[k]) ? `<div class="year-later zero-top"><p class="yb-h">将要见底</p><p class="zt-line">${k === 'p' ? '降至0：门派当场散' : '降至0且年底未补回：门派散'}</p></div>` : '';
+    $('st-body').innerHTML = `${top}${k === 'p' ? soFar() : ''}<p class="yb-h">${k === 'p' ? '年底预计' : k === 'l' ? '每年收支' : '每年变化'}</p><div class="srows">${flow}</div>${more ? `<p class="note">${more}</p>` : ''}
       <p class="yb-h">当前影响</p><ul class="sfx">${I.effects.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
-      <p class="note"><b>增减来源：</b>${esc(I.how)}</p>`;
+      <p class="note"><b>来源：</b>${esc(I.how)}</p>`;
     $('stat').hidden = false;
     $('st-close').focus({ preventScroll: true });
   }
