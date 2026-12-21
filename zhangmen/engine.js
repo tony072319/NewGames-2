@@ -42,7 +42,18 @@ export const SENSE_START = 3;
 export const SENSE_PER_REALM = 2;
 // 成败：普通批语也有小概率办砸；冒险的批语底数低。实际把握看掌门自身：
 // fight 打斗看境界和修为，talk 交涉看名声，money 钱事看灵石，people 用人看弟子多少，mind 心性看境界和道心。
-export const BASE_ODDS = 0.88;
+// 2026-12-20 数值：作者“几成把握不能多半都判成功，要结合数值”。底数 0.88→0.8，收益越大越难；
+// 相关那一项高于中间加得多（到顶 +ODDS_UP），低于中间扣得少（到底 −ODDS_DOWN），普通批语不低于 ODDS_FLOOR——
+// 不然“数值一低、把握跟着低、办砸更多、数值更低”成死循环。渡劫另算（oddsTrial），不动。详见 design/balance/rules.md
+export const BASE_ODDS = 0.8;
+export const OLD_BASE = 0.88; // 写手按 0.88 定的 fail.odds：换算到新底数时减 OWN_SHIFT
+export const OWN_SHIFT = 0.065;
+export const ODDS_UP = 0.3;
+export const ODDS_DOWN = 0.15;
+export const ODDS_FLOOR = 0.5;
+export const GAIN_FREE = 4; // 收益点（灵石/2 + 弟子×2 + 名声 + 道心 + 修为/2，只算加的）超过这个
+export const GAIN_ODDS = 0.015; // 每多一点，把握少这么多
+export const GAIN_ODDS_MAX = 0.2;
 export const RISKY_BELOW = 0.8;
 export const FAIL_SCALE = 0.8;
 // 门派开销：弟子要吃饭（每 UPKEEP 个弟子一年一份灵石），山下香火看名声。灵石一份显示成十块。
@@ -155,7 +166,16 @@ function settleSeason(s, meta) {
   if (s.v.p > 0) zeroWatch(s);
 }
 export const INCOME = (m) => 3 + Math.floor(m / 25);
-export const RECRUIT = 27; // 名声过这个数，隔年有人来拜师；过 60 每年来（原 30，2026-12-19 同上）
+export const RECRUIT = 27; // 名声低于这个，来拜师的人少（只用在提示文字里；实际人数见 recruitRate）
+// 2026-12-20 数值：原来名声过 27 隔年一人、过 60 每年一人、不到 27 一个不来——名声一掉弟子就先崩。
+// 改成逐步变：每年来 (名声−REC_M0)/REC_SPAN 人（最多 REC_MAX），再乘“养得起”：库里够 REC_PAY_YEARS 年月例算 1，
+// 少了按比例减（最少 REC_GOLD_MIN），多了最多 REC_GOLD_MAX。库空、人心惶惶照旧没人来。
+export const REC_M0 = 0;
+export const REC_SPAN = 30;
+export const REC_MAX = 1.8;
+export const REC_PAY_YEARS = 2;
+export const REC_GOLD_MIN = 0.3;
+export const REC_GOLD_MAX = 1.25;
 export const FAME_HOME = 30; // 名声不经营，一年年淡回这里
 export const START = { l: 60, p: 37, m: 40, d: 60 };
 const CAP = { l: 999, p: 300, m: 100, d: 100 };
@@ -837,12 +857,18 @@ export function withAfter(cards, after) {
 }
 
 const LIKE_KEYS = ['set', 'unset', 'seed', 'fate'];
+// 2026-12-20 数值：名声低于 FAME_PAD，批语里扣的名声按 名声/FAME_PAD 打折（最少 FAME_PAD_MIN）——名声坏到一定地步，再坏也坏不到哪去。
+// 不然模拟里名声一路卖到 0、门散成了头号死法（常人七成五、全知全部）。批语上显示的数就是打过折的。
+export const FAME_PAD = 25;
+export const FAME_PAD_MIN = 0.3;
+export const D_PAD = 25; // 道心同理（0 = 不打折）
+export const lowPad = (s, k) => { const L = k === 'm' ? FAME_PAD : D_PAD; return L ? clamp((s.v?.[k] ?? L) / L, FAME_PAD_MIN, 1) : 1; };
 export function scaled(s, fx) {
   const out = {};
   const k0 = mult(s);
   for (const [k, dv] of Object.entries(fx || {})) {
     if (!dv) continue;
-    out[k] = k === 'x' ? dv * realm(s).rate * XMULT : k === 'p' ? dv : Math.round(dv * k0);
+    out[k] = k === 'x' ? dv * realm(s).rate * XMULT : k === 'p' ? dv : Math.round(dv * k0 * (dv < 0 && (k === 'm' || k === 'd') ? lowPad(s, k) : 1));
   }
   return out;
 }
@@ -856,20 +882,33 @@ function prepBonus(s) {
   const p = s.trial.prep || {};
   return ([p.heart, p.pill, p.guard][s.trial.step] ? PREP_BONUS : 0) + (s.trial.bonus || 0);
 }
-export function odds(s, opt) {
-  if (!opt.fail) return 1;
-  let p = (opt.fail.odds ?? BASE_ODDS) + (s.trial ? prepBonus(s) - TRIAL_HARD * s.realm : 0);
+// 收益点：这句批语成了能得多少（只算加的）
+export const gainPts = (fx) => Object.entries(fx || {}).reduce((g, [k, v]) => g + (v > 0 ? (k === 'p' ? 2 * v : k === 'l' || k === 'x' ? v / 2 : k === 'm' || k === 'd' ? v : 0) : 0), 0);
+// 相关那一项偏离中间多少 → 把握加减：高于中间按 ODDS_UP，低于中间按 ODDS_DOWN
+const tilt = (v, mid, span = mid) => { const t = lean(v, mid, span); return t > 0 ? ODDS_UP * t : ODDS_DOWN * t; };
+// 渡劫：老公式（底数 0.88、±0.2），不动
+function oddsTrial(s, opt) {
   const k = opt.kind;
-  if (s.trial && (s.relics || []).includes('shouzha')) p += SHOUZHA_TRIAL;
+  let p = (opt.fail.odds ?? OLD_BASE) + prepBonus(s) - TRIAL_HARD * s.realm;
+  if ((s.relics || []).includes('shouzha')) p += SHOUZHA_TRIAL;
   if (k === 'fight') p += 0.07 * s.realm + 0.1 * lean(s.x, 50) - 0.05 + ((s.relics || []).includes('jian') ? 0.1 : 0);
   else if (k === 'talk') p += 0.2 * lean(s.v.m, 50) - (relicCost(s, 'jian') ? JIAN_TALK : 0);
   else if (k === 'money') p += 0.2 * lean(s.v.l, 50);
   else if (k === 'people') p += 0.2 * lean(s.v.p, 35);
   else if (k === 'mind') p += 0.05 * s.realm + 0.2 * lean(s.v.d, 50);
-  if (!s.trial && s.v.d < D_LOW) p -= D_LOW_ODDS; // 道心太低，心神不定，哪件都没那么有把握
   return Math.round(clamp(p, 0.3, 0.97) * 100) / 100;
 }
-export const isRisky = (opt) => !!opt.fail && (opt.fail.odds ?? BASE_ODDS) < RISKY_BELOW;
+// 这句批语的底数：写手写了 fail.odds 的减 OWN_SHIFT；没写的 BASE_ODDS，收益点过 GAIN_FREE 再往下扣
+export const baseOdds = (opt) => (opt.fail.odds !== undefined ? opt.fail.odds - OWN_SHIFT : BASE_ODDS - Math.min(GAIN_ODDS_MAX, GAIN_ODDS * Math.max(0, gainPts(opt.fx) - GAIN_FREE)));
+export function odds(s, opt) {
+  if (!opt.fail) return 1;
+  if (s.trial) return oddsTrial(s, opt);
+  const b = baseOdds(opt);
+  const p = b + kindLean(s, opt.kind) - (opt.kind === 'talk' && relicCost(s, 'jian') ? JIAN_TALK : 0) + (opt.kind === 'fight' && hasRelic(s, 'jian') ? 0.1 : 0) - (s.v.d < D_LOW ? D_LOW_ODDS : 0);
+  return Math.round(clamp(p, Math.min(ODDS_FLOOR, b), 0.95) * 100) / 100; // 下限：不低于五成（底数本来就低于五成的，不低于底数）
+}
+// 标“险”：写手写了低把握的（原底数 0.88 下低于 RISKY_BELOW）；默认底数的批语不算险
+export const isRisky = (opt) => !!opt.fail && opt.fail.odds !== undefined && opt.fail.odds < RISKY_BELOW;
 const failFx = (s, opt) => Object.fromEntries(Object.entries(scaled(s, opt.fail.fx)).map(([k, v]) => [k, Math.round(v * FAIL_SCALE)]));
 export function outcomes(s, side) {
   const opt = optOf(s.card, side);
@@ -1157,7 +1196,7 @@ export const bldCap = (s) => Math.min(3, (s.realm || 0) + 1);
 const NY_TALK = {
   people: {
     name: '人', hook: '今年怎么留人', brief: '开年议留人',
-    say: (s) => [`说到人，他把名册翻到最后几页，划掉的名字比去年多。${s.v.m < RECRUIT ? `名声只有${s.v.m}，山下没人来拜师。` : ''}他问您今年拿什么留人。`,
+    say: (s) => [`说到人，他把名册翻到最后几页，划掉的名字比去年多。${s.v.m < RECRUIT ? `名声只有${s.v.m}，山下很少有人来拜师。` : ''}他问您今年拿什么留人。`,
       `他说伙房里已经有人在打听山下的活计了，再不想法子，开了春还得走几个。`],
     opts: [
       { label: '月例添一成，先稳住人', kind: 'money', dao: 'ren', fx: { l: -8, p: 2 }, after: '月例袋子沉了一点，伙房也多了一个菜。年底点名，走的人比往年少。' },
@@ -1187,7 +1226,7 @@ const NY_TALK = {
   },
   fame: {
     name: '名声', hook: '山下怎么说青崖', brief: '开年议名声',
-    say: (s) => [`说到名声，他说山下提起青崖，十个人里有八个要想一想才记得${s.v.m < RECRUIT ? '，所以没人来拜师' : ''}。他问今年要不要出去露露脸。`,
+    say: (s) => [`说到名声，他说山下提起青崖，十个人里有八个要想一想才记得${s.v.m < RECRUIT ? '，所以很少有人来拜师' : ''}。他问今年要不要出去露露脸。`,
       `他说县里新开了两家武馆，抢的都是原本要上青崖的孩子。名声这东西，不去养就淡了。`],
     opts: [
       { label: '办一场开山讲道，请四邻来听', kind: 'talk', dao: 'ying', fx: { m: 5, l: -8 }, after: '讲道那天山门口停满了车马。你讲得不算好，可来的人回去都说青崖派气派。' },
@@ -2232,7 +2271,13 @@ export const DAN_DROP = 0.04; // 原0.12：丹房年年白出丹，渡劫几乎�
 const hasRelic = (s, k) => (s.relics || []).includes(k);
 // 今年冬天有没有人来拜师：库里得有钱、门里不能冷清（PANIC_BELOW）；名声过 60 每年来，过 30 隔年来
 // 观望期（watching）里人少也照样有人来
-export const recruitNow = (s) => s.v.l > 0 && (s.v.p >= PANIC_BELOW || watching(s)) && (s.v.m >= 60 || (s.v.m >= RECRUIT && s.turn % 2 === 0));
+export function recruitRate(s) {
+  if (s.v.l <= 0 || (s.v.p < PANIC_BELOW && !watching(s))) return 0;
+  const fm = clamp((s.v.m - REC_M0) / REC_SPAN, 0, REC_MAX);
+  const pay = Math.max(1, s.v.p * SALARY * 4 * (1 + s.v.p / 100)); // 一年月例
+  return fm * clamp(s.v.l / (REC_PAY_YEARS * pay), REC_GOLD_MIN, REC_GOLD_MAX);
+}
+export const recruitNow = (s) => recruitRate(s) > 0;
 // 每年学成、年老下山的比例：道心低走得多，山门、门规留人
 export const turnDMul = (d) => (d < 30 ? TURN_DLOW : d > 70 ? TURN_DHIGH : 1);
 export const turnoverRate = (s, meta) => TURNOVER * turnDMul(s.v.d) * (s.v.m < FAME_LOW ? FAME_LOW_TURN : 1) * (1 - 0.15 * bldLv(meta, 'gate')) * (hasRelic(s, 'mengui') ? MENGUI_TURN : 1);
@@ -2242,10 +2287,11 @@ export const mishapRisk = (s, meta) => (0.12 - (hasRelic(s, 'jian') ? 0.04 : 0) 
 export const HOARD_RATE = 0.15; // 试过 0.2：常人四代内散 75%
 export const hoardLoss = (l) => (l > HOARD ? Math.ceil((l - HOARD) * HOARD_RATE) : 0);
 // 名声一年淡一点，往 fameHome 回
-export const FAME_BACK = 0.25; // 名声跌到底子8点以下：每年回差距的这一成（至少1）
-export const fameDrift = (s) => { const fh = fameHome(s); return s.v.m > fh ? -1 : s.v.m < fh - 8 ? Math.max(1, Math.floor((fh - s.v.m) * FAME_BACK)) : 0; };
+export const FAME_BACK = 0.4; // 名声跌到底子 FAME_GAP 点以下：每年回差距的这一成（至少1）
+export const FAME_GAP = 4;
+export const fameDrift = (s) => { const fh = fameHome(s); return s.v.m > fh ? -1 : s.v.m < fh - FAME_GAP ? Math.max(1, Math.floor((fh - s.v.m) * FAME_BACK)) : 0; };
 // 某一类批语，眼下比平常多几成把握（和 odds 里的算法一样）
-export const kindLean = (s, k) => (k === 'talk' ? 0.2 * lean(s.v.m, 50) : k === 'money' ? 0.2 * lean(s.v.l, 50) : k === 'people' ? 0.2 * lean(s.v.p, 35) : k === 'mind' ? 0.05 * s.realm + 0.2 * lean(s.v.d, 50) : 0);
+export const kindLean = (s, k) => (k === 'talk' ? tilt(s.v.m, 50) : k === 'money' ? tilt(s.v.l, 50) : k === 'people' ? tilt(s.v.p, 30) : k === 'mind' ? 0.04 * s.realm + tilt(s.v.d, 50) : k === 'fight' ? 0.08 * s.realm + 0.5 * tilt(s.x, 50) - 0.08 : 0);
 
 // ---------- 顶上的数字：每年怎么变、眼下有什么好处坏处 ----------
 // 只是照现在的样子往前推一年，不算你批帖子、随机的岔子。灵石用内部单位（一份十块），显示时再乘十。
@@ -2296,10 +2342,10 @@ export function statInfo(s, meta, heirs = null) {
   {
     const panic = v.p < PANIC_BELOW && !watching(s);
     const watch = v.p < PANIC_BELOW && watching(s);
-    const rec = v.l > 0 && !panic ? (v.m >= 60 ? 1 : v.m >= RECRUIT ? 0.5 : 0) : 0;
+    const rec = recruitRate(s);
     const tr = turnoverRate(s, meta);
     const parts = [];
-    if (rec) parts.push({ name: rec === 1 ? '拜师（每年一人）' : '拜师（隔年一人）', perYear: rec });
+    if (rec) parts.push({ name: '拜师', perYear: rec });
     parts.push({ name: '学成、年老下山', perYear: -v.p * tr });
     if (panic && panicN(s)) parts.push({ name: `人少心慌（不到${PANIC_BELOW}人）`, perYear: -panicN(s) });
     if (shortP) parts.push({ name: `库空，${shortQ}季发不出月例`, perYear: -shortP });
@@ -2326,15 +2372,15 @@ export function statInfo(s, meta, heirs = null) {
   {
     const fh = fameHome(s);
     const dm = fameDrift(s);
-    const parts = dm ? [{ name: dm < 0 ? `淡回${fh}` : `回升到${fh - 8}以上`, perYear: dm }] : [];
+    const parts = dm ? [{ name: dm < 0 ? `淡回${fh}` : `回升到${fh - FAME_GAP}以上`, perYear: dm }] : [];
     if (shortQ) parts.push({ name: '发不出月例，山下传开', perYear: -2 * shortQ });
     const ta = kindLean(s, 'talk');
     out.m = {
       now: v.m, perYear: parts.reduce((a, b) => a + b.perYear, 0), parts,
-      none: parts.length ? '' : `名声在${fh - 8}到${fh}之间，不会自己涨落`,
+      none: parts.length ? '' : `名声在${fh - FAME_GAP}到${fh}之间，不会自己涨落`,
       effects: [
         `香火：每季${ling(flow.香火)}灵石（每点名声${(INCENSE * 10).toFixed(2)}${v.m < FAME_LOW ? `；名声低于${FAME_LOW}，减半` : ''}）`,
-        v.p < PANIC_BELOW && !watching(s) ? `拜师：不足${PANIC_BELOW}人，名声再高也无人来` : v.m >= 60 ? '拜师：每年冬一人' : v.m >= RECRUIT ? '拜师：隔年一人（名声60起每年）' : `拜师：无（名声${RECRUIT}起隔年，60起每年）`,
+        v.p < PANIC_BELOW && !watching(s) ? `拜师：不足${PANIC_BELOW}人，名声再高也无人来` : v.l <= 0 ? '拜师：库空，无人来' : `拜师：每年约${recruitRate(s).toFixed(1)}人（名声越高越多，名声${REC_M0 + REC_SPAN}约一人；库存不足两年月例时减少）`,
         `交涉、说情类批语：把握${pct(ta)}`,
         v.m < 20 ? '名声低于20：出岔子机会+8%' : v.m > 70 ? '名声高于70：出岔子机会+10%' : '名声20至70：无额外风险',
         `名声低于${FAME_LOW}：弟子流失×${FAME_LOW_TURN}，香火减半${v.m < FAME_LOW ? '（已触发）' : ''}`,
@@ -2484,7 +2530,7 @@ function peopleTips(s, f, neglect, meta) {
   const by = Object.entries(f.out).sort((a, b) => b[1] - a[1]).map(([k]) => k);
   for (const k of by) {
     if (tips.length >= 2) break;
-    if (k === 'turn') tips.push(bldLv(meta, 'gate') < 3 ? `学成、年老下山的拦不住，只能多收：名声过${RECRUIT}，山下才有人来拜师；山门修高一层，也少走些` : '学成、年老下山的拦不住，只能多收新人');
+    if (k === 'turn') tips.push(bldLv(meta, 'gate') < 3 ? '学成、年老下山的拦不住，只能多收：名声越高、库里越宽裕，山下来拜师的越多；山门修高一层，也少走些' : '学成、年老下山的拦不住，只能多收新人');
     else if (k === 'short') tips.push('库里发不出月例，人就走：先挑进钱的批语，屋子缓一缓再修');
     else if (k === 'panic') tips.push('人太少了大家心慌，先收人：开春有人来拜师就都收下');
     else if (k === 'loose') tips.push('门里的人要有人管：弟子的事亲手批几件，或换个熟手当执事'); // 只剩旧存档当年的账里还有这一项
@@ -2496,7 +2542,7 @@ function peopleTips(s, f, neglect, meta) {
       else tips.push(`${e.fYou ? `你批的「${e.fYou.label}」这类` : '批事时那些'}会让人寒心、下山的批法，少挑几回`);
     }
   }
-  if (!f.nIn && s.v.m < RECRUIT && !tips.some((t) => t.includes('名声'))) tips.push(`名声不到${RECRUIT}，山下没人来拜师，挑些长名声的批语`);
+  if (!f.nIn && s.v.m < RECRUIT && !tips.some((t) => t.includes('名声'))) tips.push(`名声不到${RECRUIT}，山下很少有人来拜师，挑些长名声的批语`);
   if (s.v.l < 10 && !by.includes('short')) tips.push('库里快见底，月例一断，人走得更快');
   if (s.v.d < 30) tips.push('您道心不稳，门里人心跟着散');
   return tips.slice(0, 2);
@@ -2549,7 +2595,7 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   const F = log.flow || {};
   why.l = Object.entries(F).filter(([, v]) => Math.abs(v) >= 0.05).map(([k, v]) => `${k}${v > 0 ? '进' : '出'}${Math.round(Math.abs(v) * 10)}`).join('，');
   // 拜师的人
-  if (recruitNow(s)) pTag(s, 'rec', apply(s, { p: 1 }).p);
+  { const r = recruitRate(s); const n = Math.floor(r) + (rng() < r % 1 ? 1 : 0); if (n) pTag(s, 'rec', apply(s, { p: n }).p); }
   // 人总会走：学成下山的、老了回乡的
   { const e = s.v.p * turnoverRate(s, meta); const n = Math.floor(e) + (rng() < e % 1 ? 1 : 0); if (n) pTag(s, 'turn', apply(s, { p: -n }).p); }
   // 人太少，人心惶惶：再走一批
