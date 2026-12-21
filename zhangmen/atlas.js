@@ -5,6 +5,7 @@ import { locales } from './locales.js';
 const positions=[[49,32],[77,35],[9,14],[22,51],[51,11],[86,18],[12,31],[28,18],[63,92],[40,23],[89,80],[66,47],[11,83],[46,76],[32,60]];
 const paths=Array.from({length:15},(_,i)=>'art/atlas/'+(i<9?'s'+(i+1):'l'+(i-8))+'.webp');
 const badge=i=>'art/atlas/b'+(i+1)+'.webp';
+const views=Array.from({length:6},(_,i)=>'art/scenery/l'+(i+1)+'.webp');
 const places=[...factions,...locales];
 export function openAtlas(meta,run,example=false){
  if(document.querySelector('.qy-atlasbook[open]'))return;
@@ -14,13 +15,14 @@ export function openAtlas(meta,run,example=false){
  d.innerHTML=`<header><h2>江湖山河志</h2><button class="ja-rel">势力关系</button><button class="ja-close" autofocus>收卷</button></header>
  <div class="ja-layout">
  <div class="ja-west">
+ <div class="ja-weather"><button>晴昼</button><button>秋暮</button><button>雪夜</button><button class="ja-panorama">赏全图</button></div>
  <div class="ja-port"><div class="ja-chart"></div></div>
  <div class="ja-ties" hidden></div>
  <div class="ja-tools"><button class="ja-minus" aria-label="缩小地图">−</button><button class="ja-plus" aria-label="放大地图">＋</button><button class="ja-home">青崖</button><select aria-label="直达地点"></select></div>
  </div>
  <article><header><img class="ja-badge" alt=""><div><small></small><h3></h3></div></header>
  <button class="ja-art" aria-label="放大此景"><img class="ja-scene" alt=""><span>展画</span></button>
- <p></p><div class="ja-log"></div></article></div>
+ <button class="ja-other" hidden>看旧景</button><p></p><div class="ja-log"></div></article></div>
  <footer>山川方位为示意　·　${example?'交往为示例，未读取游戏存档':'交往取自本脉门史'}</footer>`;
  const q=s=>d.querySelector(s),port=q('.ja-port'),chart=q('.ja-chart'),ties=q('.ja-ties'),menu=q('select');
  const flags=run?.flags || meta?.flags || {};
@@ -30,7 +32,22 @@ export function openAtlas(meta,run,example=false){
    const ids=JSON.parse(localStorage.getItem('qingya.scrolls.v1')||'[]');
    if(Array.isArray(ids))collected=scrolls.filter(s=>ids.includes(s.id));
  }catch{}
- let current=0,scale=1;
+ let current=0,scale=1,modern=true;
+ const maps=['art/atlas/map.webp','art/scenery/autumn.webp','art/scenery/winter.webp'];
+ const choices=Array.from(q('.ja-weather').children).slice(0,3);
+ function paint(n){
+   chart.style.backgroundImage='url("'+maps[n]+'")';
+   choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+   q('.ja-panorama').onclick=()=>enlarge(maps[n],'江湖山河志 · '+choices[n].textContent);
+ }
+ choices.forEach((b,i)=>b.onclick=()=>paint(i));
+ paint(run?.season===3?2:1);
+ function scene(){
+   q('.ja-other').hidden=current<9;
+   q('.ja-other').textContent=modern?'看旧景':'看新景';
+   q('.ja-scene').src=modern&&current>=9?views[current-9]:paths[current];
+ }
+ q('.ja-other').onclick=()=>{modern=!modern;scene()};
  function center(){
    const [x,y]=positions[current];
    port.scrollLeft=chart.offsetWidth*x/100-port.clientWidth/2;
@@ -44,7 +61,7 @@ export function openAtlas(meta,run,example=false){
    q('small').textContent=isSect?'门派驻地':'山河风物';
    q('.ja-badge').hidden=!isSect;
    if(isSect)q('.ja-badge').src=badge(i);
-   q('.ja-scene').src=paths[i];q('.ja-scene').alt=place.name;
+   scene();q('.ja-scene').alt=place.name;
    q('article p').textContent=place.desc;
    const log=q('.ja-log');log.textContent='';
    if(isSect){
@@ -88,7 +105,7 @@ export function openAtlas(meta,run,example=false){
    q('.ja-minus').disabled=scale<=1;q('.ja-plus').disabled=scale>=2;
  }
  function mode(rel){
-   port.hidden=rel;ties.hidden=!rel;q('.ja-tools').hidden=rel;
+   q('.ja-weather').hidden=rel;port.hidden=rel;ties.hidden=!rel;q('.ja-tools').hidden=rel;
    q('.ja-rel').textContent=rel?'返回地图':'势力关系';
    if(!rel)resize();
    pick(rel&&current>=9?0:current);
@@ -100,7 +117,7 @@ export function openAtlas(meta,run,example=false){
  q('.ja-home').onclick=()=>{scale=1;resize();pick(0)};
  menu.onchange=()=>pick(Number(menu.value));
  q('.ja-close').onclick=()=>d.close();
- q('.ja-art').onclick=()=>enlarge(paths[current],places[current].name);
+ q('.ja-art').onclick=()=>enlarge(q('.ja-scene').src,places[current].name);
  function enlarge(src,name){
    const full=document.createElement('dialog');full.className='ja-full';
    const im=new Image(),b=document.createElement('button');im.src=src;im.alt=name;b.textContent='收画';

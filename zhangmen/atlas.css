@@ -58,3 +58,7 @@
 .qy-atlasbook article p{font-size:15px;line-height:1.5}
 }
 .ja-log b{display:block}.ja-log button{margin:4px 4px 0 0;font-size:14px}
+
+.ja-weather{display:flex;justify-content:center;gap:5px;padding:4px}
+.ja-weather button[aria-pressed=true]{background:#f2d69a;color:#223934}
+.qy-atlasbook .ja-weather button{padding:3px 8px;font-size:14px}
