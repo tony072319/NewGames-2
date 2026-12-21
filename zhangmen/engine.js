@@ -1016,6 +1016,7 @@ export const SEASONS = ['春', '夏', '秋', '冬'];
 export const SEASON_X = 3; // 一季全交给执事，能修的修为（再乘境界的系数）
 export const CHORE_COST = 0.5; // 亲手批一件庶务，少修的
 export const STORY_COST = 1; // 亲手批一件要事，少修的
+export const HAND_X = 0.25; // 交给执事的庶务，每件至少保住的修为（2026-12-21 作者：交执事不能是 +0）。0.5 时全知飞升 58%、0.35 时 49%、0.25 时 39%（常人都在 6–7%，0.5 时 15%），取 0.25
 export const RETREAT_X = 8; // 闭关一年的修为
 export const RETREAT_L = 2; // 闭关一年的花销（石室聚灵、护关弟子），再乘 1+境界×0.5
 export const retreatCost = (s) => Math.round(RETREAT_L * (1 + 0.5 * s.realm));
@@ -1052,7 +1053,11 @@ function chron(s, meta, text, back = 0) {
 // 这一季全交出去能修多少（藏经阁加成）
 // 第一年亲手批不扣修为（新掌门先熟悉门里的事）
 export const freeYear = (s) => s.turn === 0;
-export const deskGain = (s, meta) => Math.max(0, SEASON_X - (freeYear(s) ? 0 : s.cost || 0)) * realm(s).rate * (1 + 0.12 * bldLv(meta, 'cang')) * dMul(s) * ((s.relics || []).includes('shouzha') ? SHOUZHA_X : 1);
+// 这一季交给执事的庶务（没批的 + 执事先批了的；亲手批的不算）。按钮上的数和季末结算都从案头算，两处一致
+export const handedChores = (s) => (s.desk || []).filter((it) => it.k === 'chore' && it.done?.by !== 'you').length;
+// 基数 = max(全交的修为 − 亲批耗时, 每件交执事的庶务 0.5)，后一项不超过全交的修为
+export const deskBase = (s) => Math.max(0, SEASON_X - (freeYear(s) ? 0 : s.cost || 0), Math.min(SEASON_X, HAND_X * handedChores(s)));
+export const deskGain = (s, meta) => deskBase(s) * realm(s).rate * (1 + 0.12 * bldLv(meta, 'cang')) * dMul(s) * ((s.relics || []).includes('shouzha') ? SHOUZHA_X : 1);
 const baseSteward = (meta) => (meta?.qianGone ? { ...ZHOU, xp: meta.stewardXp?.zhou || 0 } : { ...STEWARD0, xp: meta?.stewardXp?.qian || 0 });
 // 执事卸任：钱伯是告老，弟子是换回原来的
 export function stewardOut(s, meta) {
@@ -1788,7 +1793,7 @@ function buildUp(s, meta, k) {
 export const STEW_SPEND = 5; // 五十灵石
 export const STEW_SPEND_PCT = 0.1;
 export const STEW_MILD = 0.35; // 得失每大一点，排后多少（性子差一档是 1）
-export const STEW_HOW = '执事代批：照他的性子挑一句中规中矩的，不挑险的，不替你花过五十灵石（且过库存一成）的钱，得失大的不挑；进项打七五折，道心、修为长不到你身上。';
+export const STEW_HOW = `执事代批：只挑稳妥的一句；不花超过五十灵石且超过库存一成的钱；进项七五折，道心不计；交执事的庶务每件至少修为+${HAND_X}。`;
 const stewMag = (s, o) => { const f = scaled(s, o.fx || {}); return Math.abs(f.l || 0) / 3 + Math.abs(f.p || 0) + Math.abs(f.m || 0) / 2 + Math.abs(f.d || 0) / 2; };
 const stewOk = (s, o) => { if (o.end || o.trial || o.retreat || isRisky(o)) return false; const l = scaled(s, o.fx || {}).l || 0; return !(l < 0 && -l > Math.max(STEW_SPEND, s.v.l * STEW_SPEND_PCT)); };
 // 从几句里挑一句；都不合规矩时 strict 返回 null，否则退回花得最少的那句
@@ -2311,7 +2316,7 @@ const ling = (v) => Math.round(v * 10);
 const zeroLine = (s, k) => {
   const z = s.zero?.[k];
   if (z && s.v[k] <= 0) return `降至0：门派散（已到0，${z.due > s.turn ? '明年' : '今年'}年底前须补回）`;
-  return '降至0：年底仍为0，门派散（春夏秋降至0，限当年年底；冬季或闭关中降至0，限次年年底）';
+  return '降至0：年底前未补回，门派散（冬季或闭关中降至0，限次年年底）';
 };
 export function statInfo(s, meta, heirs = null) {
   const v = s.v;
@@ -2356,7 +2361,7 @@ export function statInfo(s, meta, heirs = null) {
     if (rec) parts.push({ name: '拜师', perYear: rec });
     parts.push({ name: '学成、年老下山', perYear: -v.p * tr });
     if (panic && panicN(s)) parts.push({ name: `人少心慌（不到${PANIC_BELOW}人）`, perYear: -panicN(s) });
-    if (shortP) parts.push({ name: `库空，${shortQ}季发不出月例`, perYear: -shortP });
+    if (shortP) parts.push({ name: `欠发月例${shortQ}季`, perYear: -shortP });
     const pe = kindLean(s, 'people');
     const keep = Math.round(v.p * KEEP.old);
     out.p = {
@@ -2380,12 +2385,12 @@ export function statInfo(s, meta, heirs = null) {
   {
     const fh = fameHome(s);
     const dm = fameDrift(s);
-    const parts = dm ? [{ name: dm < 0 ? `淡回${fh}` : `回升到${fh - FAME_GAP}以上`, perYear: dm }] : [];
-    if (shortQ) parts.push({ name: '发不出月例，山下传开', perYear: -2 * shortQ });
+    const parts = dm ? [{ name: dm < 0 ? `回落至${fh}` : `回升到${fh - FAME_GAP}以上`, perYear: dm }] : [];
+    if (shortQ) parts.push({ name: '欠发月例', perYear: -2 * shortQ });
     const ta = kindLean(s, 'talk');
     out.m = {
       now: v.m, perYear: parts.reduce((a, b) => a + b.perYear, 0), parts,
-      none: parts.length ? '' : `名声在${fh - FAME_GAP}到${fh}之间，不会自己涨落`,
+      none: parts.length ? '' : `名声${fh - FAME_GAP}至${fh}：不自行涨落`,
       effects: [
         `香火：每季${ling(flow.香火)}灵石（每点名声${(INCENSE * 10).toFixed(2)}${v.m < FAME_LOW ? `；名声低于${FAME_LOW}，减半` : ''}）`,
         v.p < PANIC_BELOW && !watching(s) ? `拜师：不足${PANIC_BELOW}人，名声再高也无人来` : v.l <= 0 ? '拜师：库空，无人来' : `拜师：每年约${recruitRate(s).toFixed(1)}人（名声越高越多，名声${REC_M0 + REC_SPAN}约一人；库存不足两年月例时减少）`,
@@ -2410,8 +2415,8 @@ export function statInfo(s, meta, heirs = null) {
       trial = `渡劫心魔关：把握${Math.round(a * 100)}%${p.heart ? `（道心不足${HEART_OK}降至${Math.round(b * 100)}%）` : `（道心达${HEART_OK}可至${Math.round(b * 100)}%）`}`;
     }
     out.d = {
-      now: v.d, perYear: shortQ ? -shortQ : 0, parts: shortQ ? [{ name: '发不出月例，人心散', perYear: -shortQ }] : [],
-      none: shortQ ? '' : '道心不会自己涨落，只看你的批法',
+      now: v.d, perYear: shortQ ? -shortQ : 0, parts: shortQ ? [{ name: '欠发月例', perYear: -shortQ }] : [],
+      none: shortQ ? '' : '不自行涨落，只随批语变化',
       effects: [
         `修炼速度：×${dMul(s).toFixed(2)}（道心100为×${(D_MUL[0] + D_MUL[1]).toFixed(2)}，0为×${D_MUL[0].toFixed(2)}）`,
         trial || `渡劫心魔关：道心${HEART_OK}以上较稳`,
@@ -2429,11 +2434,11 @@ export function statInfo(s, meta, heirs = null) {
     const R = realm(s);
     const left = Math.max(0, 100 - s.x);
     out.x = {
-      now: Math.floor(s.x), perYear: g, parts: [{ name: '事都交执事，一年最多', perYear: g }],
+      now: Math.floor(s.x), perYear: g, parts: [{ name: '全交执事（上限）', perYear: g }],
       years: s.x >= 100 ? 0 : g > 0 ? Math.ceil(left / g) : null,
       effects: [
         `修炼速度：${R.name}${R.rate === 1 ? '为基准' : `为炼气的${Math.round(R.rate * 100)}%`}；道心×${dMul(s).toFixed(2)}${bldLv(meta, 'cang') ? `，藏经阁×${(1 + 0.12 * bldLv(meta, 'cang')).toFixed(2)}` : ''}${hasRelic(s, 'shouzha') ? `，手札×${SHOUZHA_X}` : ''}`,
-        `亲手批语耗时：庶务每件−${CHORE_COST}，要事每件−${STORY_COST}（每季共${SEASON_X}）`,
+        `每季全交执事修${SEASON_X}；亲批庶务每件−${CHORE_COST}、要事每件−${STORY_COST}；交执事的庶务每件至少+${HAND_X}`,
         `闭关一年：修为+${Math.round(RETREAT_X * R.rate * 10) / 10}，花费${retreatCost(s) * 10}灵石`,
         founderLocked(s) ? FOUNDER_NOTE : s.x >= 100 ? '修为圆满：可闭关渡劫' : (R.life - s.age > 0 ? `修为满100可闭关渡劫；寿元余${R.life - s.age}年` : '寿元已尽：撑不过今年'),
         ...(s.realm >= 2 ? [`${skyLine(s)}（只关飞升那道劫；${SKY_CYCLE}年一转，天净两年、云聚两年、雷厚四年、雷稀两年）`] : []),
