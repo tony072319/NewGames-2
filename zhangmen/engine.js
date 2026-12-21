@@ -1016,7 +1016,7 @@ export const SEASONS = ['春', '夏', '秋', '冬'];
 export const SEASON_X = 3; // 一季全交给执事，能修的修为（再乘境界的系数）
 export const CHORE_COST = 0.5; // 亲手批一件庶务，少修的
 export const STORY_COST = 1; // 亲手批一件要事，少修的
-export const HAND_X = 0.25; // 交给执事的庶务，每件至少保住的修为（2026-12-21 作者：交执事不能是 +0）。0.5 时全知飞升 58%、0.35 时 49%、0.25 时 39%（常人都在 6–7%，0.5 时 15%），取 0.25
+export const HAND_X = 0.5; // 交给执事的庶务，每件至少保住的修为（2026-12-21 作者：交执事不能是 +0）。0.5 时全知飞升 58%、0.35 时 49%、0.25 时 39%（常人都在 6–7%，0.5 时 15%），先取 0.25，作者 2026-12-21 定为 0.5
 export const RETREAT_X = 8; // 闭关一年的修为
 export const RETREAT_L = 2; // 闭关一年的花销（石室聚灵、护关弟子），再乘 1+境界×0.5
 export const retreatCost = (s) => Math.round(RETREAT_L * (1 + 0.5 * s.realm));
