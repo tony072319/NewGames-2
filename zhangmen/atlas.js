@@ -2,7 +2,8 @@ import { people, openPeople } from './people.js';
 import { scrolls } from './scroll.js';
 import { factions } from './factions.js';
 import { locales } from './locales.js';
-const positions=[[49,32],[77,35],[9,14],[22,51],[51,11],[86,18],[12,31],[28,18],[63,92],[40,23],[89,80],[66,47],[11,83],[46,76],[32,60]];
+const gazetteer=[[53,41],[83,43],[16,21],[12,69],[65,21],[89,20],[29,47],[10,43],[61,95],[42,20],[89,95],[83,70],[12,94],[34,95],[37,69]];
+const landscape=[[49,32],[77,35],[9,14],[22,51],[51,11],[86,18],[12,31],[28,18],[63,92],[40,23],[89,80],[66,47],[11,83],[46,76],[32,60]];
 const paths=Array.from({length:15},(_,i)=>'art/atlas/'+(i<9?'s'+(i+1):'l'+(i-8))+'.webp');
 const badge=i=>'art/atlas/b'+(i+1)+'.webp';
 const views=Array.from({length:6},(_,i)=>'art/scenery/l'+(i+1)+'.webp');
@@ -15,7 +16,7 @@ export function openAtlas(meta,run,example=false){
  d.innerHTML=`<header><h2>江湖山河志</h2><button class="ja-rel">势力关系</button><button class="ja-close" autofocus>收卷</button></header>
  <div class="ja-layout">
  <div class="ja-west">
- <div class="ja-weather"><button>晴昼</button><button>秋暮</button><button>雪夜</button><button class="ja-panorama">赏全图</button></div>
+ <div class="ja-weather"><button>舆图</button><button>晴昼</button><button>秋暮</button><button>雪夜</button><button class="ja-panorama">赏全图</button></div>
  <div class="ja-port"><div class="ja-chart"></div></div>
  <div class="ja-ties" hidden></div>
  <div class="ja-tools"><button class="ja-minus" aria-label="缩小地图">−</button><button class="ja-plus" aria-label="放大地图">＋</button><button class="ja-home">青崖</button><select aria-label="直达地点"></select></div>
@@ -33,21 +34,33 @@ export function openAtlas(meta,run,example=false){
    if(Array.isArray(ids))collected=scrolls.filter(s=>ids.includes(s.id));
  }catch{}
  let current=0,scale=1,modern=true;
- const maps=['art/atlas/map.webp','art/scenery/autumn.webp','art/scenery/winter.webp'];
- const choices=Array.from(q('.ja-weather').children).slice(0,3);
+ let positions=gazetteer;
+ const maps=['art/scenery/woodcut.webp','art/atlas/map.webp','art/scenery/autumn.webp','art/scenery/winter.webp'];
+ const choices=Array.from(q('.ja-weather').children).slice(0,4);
  function paint(n){
+   const next=n===0?gazetteer:landscape;
+   chart.classList.toggle('ja-print',n===0);
+   if(next!==positions){
+     positions=next;
+     Array.from(chart.children).forEach((pin,i)=>locate(pin,i));
+     center();
+   }
    chart.style.backgroundImage='url("'+maps[n]+'")';
    choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
    q('.ja-panorama').onclick=()=>enlarge(maps[n],'江湖山河志 · '+choices[n].textContent);
  }
  choices.forEach((b,i)=>b.onclick=()=>paint(i));
- paint(run?.season===3?2:1);
+ paint(0);
  function scene(){
    q('.ja-other').hidden=current<9;
    q('.ja-other').textContent=modern?'看旧景':'看新景';
    q('.ja-scene').src=modern&&current>=9?views[current-9]:paths[current];
  }
  q('.ja-other').onclick=()=>{modern=!modern;scene()};
+ function locate(pin,i){
+   pin.style.left=positions[i][0]+'%';
+   pin.style.top=positions[i][1]+'%';
+ }
  function center(){
    const [x,y]=positions[current];
    port.scrollLeft=chart.offsetWidth*x/100-port.clientWidth/2;
@@ -89,7 +102,7 @@ export function openAtlas(meta,run,example=false){
  places.forEach((p,i)=>{
    const pin=document.createElement('button');
    pin.className='ja-pin'+(i>=9?' ja-local':'');
-   pin.style.left=positions[i][0]+'%';pin.style.top=positions[i][1]+'%';
+   locate(pin,i);
    if(i<9){const im=new Image();im.src=badge(i);im.alt='';pin.append(im);}
    pin.append(p.name);pin.onclick=()=>pick(i);chart.append(pin);
    menu.add(new Option(p.name,String(i)));
