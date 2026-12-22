@@ -17,8 +17,8 @@ const TICS = [
   ['低着头', /低着头|低下头/g],
 ];
 const BAN = /仿佛|不禁|心中一凛|嘴角上扬|嘴角微扬|不由得|心头一震|意味深长|五味杂陈|微微一笑/;
-const LOUD = /[！？]|喊|骂|哭|笑|吼|叫|摔|砸|跪|扑|抱|扇|追|踹|撞|滚|掀|拍|跳|冲|抢|打|吐|撕|磕/;
-let errs = 0, warns = 0;
+const FARCE = /扑通|哐当|咣|嗷|连滚带爬|一屁股|杀猪|猪肝|满脸都是|哇哇|直蹦|撞翻|轰的一/; // 闹剧腔
+let errs = 0, warns = 0, shout = 0;
 
 function checker(file) {
   const E = (w, m) => { errs++; console.log(`  错 ${w}：${m}`); };
@@ -34,9 +34,16 @@ function checker(file) {
     if ((s.match(/“/g) || []).length !== (s.match(/”/g) || []).length) E(w, `${what}引号不成对`);
     for (const [, k] of s.matchAll(/\{([^}]*)\}/g)) if (!PH.test(k)) E(w, `${what}里不认得占位符 {${k}}`);
     if (/镜/.test(s) && !/there/.test(what)) W(w, `${what}提到了镜子`);
+    if (/^(text|after|heart|fall|gone|san|take|pass)$/.test(what)) {
+      const x = (s.match(/！/g) || []).length, q = (s.match(/“/g) || []).length; shout += x;
+      if (x > 1) W(w, `${what}喊了 ${x} 声“！”，一段最多一声，最好没有`);
+      if (q > (what === 'text' ? 4 : 3)) W(w, `${what}里有 ${q} 处引号，太碎`);
+      if (FARCE.test(s)) W(w, `${what}像闹剧：“${s.match(FARCE)[0]}”`);
+      const ss = s.split(/[。！？]/).filter((t) => len(t) > 1); if (ss.length > 3 && n / ss.length < 13) W(w, `${what}句子太碎，平均 ${(n / ss.length).toFixed(0)} 字一句`);
+    }
     all.push(s);
   };
-  const long = (w, s) => { for (const x of String(s).replace(/“[^”]*”/g, '').split(/[。！？]/)) if (len(x) > 34) W(w, `这句太长（${len(x)} 字）：${x.slice(0, 20)}…`); };
+  const long = (w, s) => { for (const x of String(s).replace(/“[^”]*”/g, '').split(/[。！？]/)) for (const y of x.split(/[：；]/)) if (len(y) > 48) W(w, `这句太长（${len(y)} 字）：${y.slice(0, 20)}…`); };
   const fx = (w, f, big) => {
     if (!f || typeof f !== 'object') return E(w, '缺 fx');
     for (const [k, v] of Object.entries(f)) { if (!KEYS.includes(k)) E(w, `fx 里不认得 ${k}`); if (!Number.isInteger(v)) E(w, `fx.${k} 要整数`); if (Math.abs(v) > (big ? 18 : 12)) W(w, `fx.${k}=${v} 太大`); }
@@ -54,7 +61,7 @@ function checker(file) {
     if (!c.art) E(w, '缺 art'); else { if (!fs.existsSync(path.join(ART, c.art + '.webp'))) E(w, `没有这张图：${c.art}`); arts[c.art] = (arts[c.art] || 0) + 1; }
     if (c.face && !fs.existsSync(path.join(ART, c.face + '.webp'))) E(w, `没有这张脸：${c.face}`);
     if (c.face) { const k = c.who.replace(/^老/, ''); faces[c.face] ??= k; if (faces[c.face] !== k) W(w, `${c.face} 这张脸给了 ${faces[c.face]} 又给 ${k}`); }
-    text(w, c.brief, 3, 12, 'brief'); text(w, c.text, 50, o.big ? 165 : 125, 'text'); long(w, c.text);
+    text(w, c.brief, 3, 12, 'brief'); text(w, c.text, 70, o.big ? 190 : 150, 'text'); long(w, c.text);
     if (!o.noheart) text(w, c.heart, 8, 45, 'heart');
     const op = c.opts || [];
     if (op.length < 2 || op.length > 4) E(w, `批语 ${op.length} 句，要 2–4`);
@@ -62,9 +69,8 @@ function checker(file) {
     let ask = 0;
     op.forEach((q, i) => {
       const z = `${w} 第${i + 1}句`; stats.opts++;
-      text(z, q.label, 2, 11, 'label'); text(z, q.mem, 4, 22, 'mem'); text(z, q.after, 35, o.big ? 135 : 95, 'after'); long(z, q.after); fx(z, q.fx, o.big); numbers(z, q.after, q.fx);
+      text(z, q.label, 2, 11, 'label'); text(z, q.mem, 4, 22, 'mem'); text(z, q.after, 60, o.big ? 165 : 145, 'after'); long(z, q.after); fx(z, q.fx, o.big); numbers(z, q.after, q.fx);
       if (/^(你|我)/.test(q.mem || '')) E(z, 'mem 不写主语，从动词起'); if (/[。！？]$/.test(q.mem || '')) E(z, 'mem 不带句号');
-      if (!LOUD.test(q.after || '')) W(z, 'after 不够响');
       if (q.ask) { ask++; stats.ask++; text(z, q.ask, 4, 28, 'ask'); }
       const v = Object.values(q.fx || {}); const pos = v.some((n) => n > 0) || q.t > 0 || q.win || q.prep, neg = v.some((n) => n < 0) || q.t < 0 || q.odds;
       if (!pos) W(z, '没有好处'); if (!neg) W(z, '没有代价');
@@ -73,9 +79,8 @@ function checker(file) {
         if (q.odds < .3 || q.odds > .9) E(z, `odds ${q.odds} 要 0.35–0.85`);
         if (!KEYS.includes(q.by)) E(z, 'by 要写 l p m d x 之一');
         if (!q.fail) E(z, '有 odds 没 fail'); else {
-          text(z + '·砸', q.fail.after, 35, o.big ? 135 : 95, 'after'); long(z + '·砸', q.fail.after); fx(z + '·砸', q.fail.fx, o.big); numbers(z + '·砸', q.fail.after, q.fail.fx);
+          text(z + '·砸', q.fail.after, 60, o.big ? 165 : 145, 'after'); long(z + '·砸', q.fail.after); fx(z + '·砸', q.fail.fx, o.big); numbers(z + '·砸', q.fail.after, q.fail.fx);
           text(z + '·砸', q.fail.mem, 4, 22, 'mem'); if (/[你我]/.test(q.fail.mem || '')) E(z + '·砸', 'fail.mem 不写你我'); if (/[。！？]$/.test(q.fail.mem || '')) E(z + '·砸', 'mem 不带句号');
-          if (!LOUD.test(q.fail.after || '')) W(z + '·砸', 'after 不够响');
           if (!Object.values(q.fail.fx || {}).some((n) => n < 0) && !q.fail.die && !q.fail.gone && !q.fail.fall) W(z + '·砸', '办砸了不疼');
           if (q.fail.die) { stats.die++; if (!['a', 'b', 'h', 'self'].includes(q.fail.die)) E(z, `die 不认得 ${q.fail.die}`); if (['a', 'b'].includes(q.fail.die) && !new RegExp(`\\{${q.fail.die}\\}`).test(q.fail.after + c.text)) E(z, `死的是 {${q.fail.die}}，正文里没写到`); }
         }
@@ -97,11 +102,11 @@ function checker(file) {
     if (!Array.isArray(j.people) || j.people.length !== 3) E(base, '要三个人');
     for (const p of j.people || []) {
       const n = p.name || p.key;
-      text(n, p.want, 4, 16, 'want'); text(n, p.there, 6, 24, 'there'); text(n, p.go, 3, 16, 'go'); text(n, p.back, 3, 16, 'back'); text(n, p.fall, 40, 95, 'fall'); text(n, p.gone, 35, 90, 'gone'); text(n, p.san, 35, 90, 'san');
-      for (const k of ['near', 'far']) { text(n + ' take.' + k, p.take?.[k], 70, 160, 'take'); text(n + ' pass.' + k, p.pass?.[k], 18, 55, 'pass'); }
+      text(n, p.want, 4, 16, 'want'); text(n, p.there, 6, 24, 'there'); text(n, p.go, 3, 16, 'go'); text(n, p.back, 3, 16, 'back'); text(n, p.fall, 50, 120, 'fall'); text(n, p.gone, 50, 120, 'gone'); text(n, p.san, 50, 120, 'san');
+      for (const k of ['near', 'far']) { text(n + ' take.' + k, p.take?.[k], 80, 200, 'take'); text(n + ' pass.' + k, p.pass?.[k], 25, 75, 'pass'); }
       if (typeof p.she !== 'boolean') E(n, 'she 要写 true 或 false');
       const cs = p.cards || {};
-      for (const k of ['b1', 'b2', 'b3', 'endA', 'endB', 'leave', 'grave', 'foe']) card(`${n} ${k}`, cs[k], { big: k !== 'b1' && k !== 'b2', sure: /end|leave|grave|foe/.test(k), noask: /end|leave|grave|foe/.test(k), opt: (z, q) => { if (/^end/.test(k)) { if (!q.end) E(z, '结局要写 end'); else if (len(q.end) > 10) E(z, `end ${len(q.end)} 字，要 ≤10`); } } });
+      for (const k of ['b1', 'b2', 'b3', 'endA', 'endB', 'leave', 'grave', 'foe']) card(`${n} ${k}`, cs[k], { big: k !== 'b1' && k !== 'b2', sure: /end|leave|grave|foe/.test(k), noask: /end|leave|grave|foe/.test(k), opt: (z, q) => { if (/^end/.test(k)) { if (!q.end) E(z, '结局要写 end'); else if (len(q.end) > 10) E(z, `end ${len(q.end)} 字，要 ≤10`); if (!/trio4/.test(file) && !q.now) E(z, '结局要写 now：下一代照镜子，镜子里的人问起他，拿这句答'); else if (q.now && (len(q.now) > 36 || /[。！？”]$/.test(q.now))) E(z, 'now 要 ≤36 字，末尾不带句号'); } } });
       const L = cs.leave?.opts || []; if (!L.some((q) => q.t >= 2)) E(n + ' leave', '要有一句留住他（t: 3）'); if (!L.some((q) => q.gone && !q.foe)) E(n + ' leave', '要有一句放他走（gone）'); if (!L.some((q) => q.foe)) E(n + ' leave', '要有一句翻脸（gone + foe）');
       if (!(cs.foe?.opts || []).some((q) => q.back)) E(n + ' foe', '要有一句认回来（back）');
       if (!(cs.b3?.opts || []).some((q) => q.fail && (q.fail.die === 'self' || q.fail.gone))) E(n + ' b3', '要有一句险的，办砸了他死（die: self）或者走（gone）');
@@ -131,6 +136,7 @@ function checker(file) {
   for (const [k, n] of Object.entries(arts)) if (n > 2) W('配图', `${k} 用了 ${n} 次`);
   const T = all.join('\n');
   for (const [n, re] of TICS) { const c = (T.match(re) || []).length; if (c > 2) W('滥用', `“${n}”这类写法 ${c} 处，要 ≤2`); }
+  if (shout > 8) W('喊', `整份 ${shout} 声“！”，要 ≤8`); shout = 0;
   const ends = {}; for (const s of all) { const e = s.replace(/[”。！？…]+$/, '').slice(-3); ends[e] = (ends[e] || 0) + 1; }
   console.log(`  共 ${stats.cards} 张，${stats.opts} 句批语，会办砸的 ${stats.risk}，会死人的 ${stats.die}，有 ask 的 ${stats.ask}，${[...T].length} 字`);
 }

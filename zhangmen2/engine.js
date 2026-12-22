@@ -15,7 +15,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // ── 平衡用的旋钮，只在这里改 ──
 export const K = {
   start: { l: 30, p: 28, m: 32, d: 46, x: 20 },
-  far: 5, sense: 3, own: 2, tear: 4, xYear: [2.5, 4.5, 4.5, 3.5], xStep: 4, upYear: .1, up: 5, evYear: 10, riskX: 2, much: 10, oddsMid: 40, oddsDiv: 250, senseUp: .1, realmUp: .03, prepUp: .07, evHard: [.15, .18, .21, .24], bite: [1.4, 1.5, 1.6, 1.7], biteFail: 1.17, pay: [1, 1.5, 2], gain: { m: .6, d: .7 }, faceGap: 1, cast: 4,
+  far: 5, sense: 3, own: 2, tear: 4, xYear: [2.5, 4.5, 4.5, 3.5], xStep: 4, upYear: .1, up: 5, evYear: 10, riskX: 2, much: 10, oddsMid: 40, oddsDiv: 250, senseUp: .1, realmUp: .03, prepUp: .07, evHard: [.15, .19, .22, .25], bite: [1.4, 1.65, 1.72, 1.88], biteFail: 1.17, pay: [1, 1.5, 2], gain: { m: .6, d: .7 }, faceGap: 1, cast: 4,
   hold: { 2: .2, 1: .35 }, lowMax: 1, base: 30, reign: 16, stay: 3,
 };
 
@@ -26,8 +26,8 @@ const shuffle = (S, a) => { const b = a.slice(); for (let i = b.length - 1; i > 
 
 // ── 开局、换代 ──
 const PLAN = [[1, 'mir1'], [1, 'wall'], [1, 'dis'], [2, 'start'], [2, 'dis'], [2, 'A'], [3, 'dis'], [3, 'A'], [4, 'mir2'], [4, 'dis'], [5, 'p1'], [5, 'dis'], [5, 'B'],
-  [6, 'quote'], [6, 'dis'], [6, 'A'], [7, 'dis'], [7, 'B'], [8, 'p2'], [8, 'dis'], [9, 'dis'], [9, 'mir3'], [10, 'r1'], [10, 'r2'], [10, 'r3'], [10, 'res'],
-  [11, 'end'], [11, 'B'], [12, 'end'], [13, 'mir4'], [14, 'end'], [14, 'B'], [15, 'back'], [16, 'last']];
+  [6, 'quote'], [6, 'dis'], [7, 'dis'], [7, 'B'], [8, 'p2'], [8, 'dis'], [9, 'dis'], [9, 'mir3'], [10, 'r1'], [10, 'r2'], [10, 'r3'], [10, 'res'],
+  [11, 'end'], [11, 'B'], [12, 'end'], [13, 'mir4'], [14, 'end'], [15, 'back'], [16, 'last']];
 
 export function create(seed, opt = {}) {
   const S = { v: 1, r: seed >>> 0, seed: seed >>> 0, saga: opt.saga || 1, abs: 0, wall: T.WALL.map((w) => ({ ...w })), reigns: [], debts: [], debtUsed: (opt.debtUsed || []).slice(), foes: [], evUsed: (opt.evUsed || []).slice(), flags: {}, R: null, q: [], cur: null, step: '', res: null, pre: null };
@@ -107,7 +107,8 @@ const nameOf = (w) => String(w || '').split(/[ ·]/)[0].replace(/^镜子里的/,
 const facesOf = (cards) => cards.filter((c) => c?.face && !/^(prev|ask)/.test(c.face)).map((c) => [c.face, nameOf(c.who)]);
 const evFaces = (id) => facesOf(Object.values(C.events[id]?.cards || {})), ST = { 4: [['cast/pangshouyi', '祖师']] };
 const clash = (S, mine, also = []) => mine.some(([f, w]) => (S.faces?.[f] && S.faces[f][0] !== w) || also.some(([g, u]) => g === f && u !== w));
-function newDebt(S) { let pool = C.debts.filter((d) => !S.debtUsed.includes(d.id)); if (!pool.length) { S.debtUsed = S.debts.map((d) => d.id); pool = C.debts.filter((d) => !S.debtUsed.includes(d.id)); } if (!pool.length) return null; const also = [...(S.R.ev ? evFaces(S.R.ev.id) : []), ...(ST[S.R.g] || [])], ok = pool.filter((d) => !clash(S, facesOf([d.a, ...(d.b || []), ...(d.c || [])]), also)), d = pickOf(S, ok.length ? ok : pool); S.debtUsed.push(d.id); return { k: 'debt', id: d.id, c: 'a' }; }
+function newDebt(S) { // no：这几位当掌门的时候不出（家书里有老母亲，孤儿接了位就对不上）
+  const can = (d) => !S.debtUsed.includes(d.id) && !(d.no || []).includes(S.R.heirKey); let pool = C.debts.filter(can); if (!pool.length) { S.debtUsed = S.debts.map((d) => d.id); pool = C.debts.filter(can); } if (!pool.length) return null; const also = [...(S.R.ev ? evFaces(S.R.ev.id) : []), ...(ST[S.R.g] || [])], ok = pool.filter((d) => !clash(S, facesOf([d.a, ...(d.b || []), ...(d.c || [])]), also)), d = pickOf(S, ok.length ? ok : pool); S.debtUsed.push(d.id); return { k: 'debt', id: d.id, c: 'a' }; }
 function foeRef(S) { const f = S.foes.find((x) => S.abs - x.abs >= 3); if (!f) return null; S.foes = S.foes.filter((x) => x !== f); return { k: 'hero', key: f.key, set: f.set, c: 'foe' }; }
 function debtRef(S) {
   const f = foeRef(S); if (f) return f;
@@ -234,7 +235,7 @@ function apply(S, card, o, out, ok) {
   if (H && out.gone) { H.st = out.foe ? 'foe' : 'gone'; if (ref.c !== 'leave') r.more.push(fill(heroData(S, self).gone, m)); else H.left = !out.foe; if (out.foe) S.foes.push({ key: self, set: R.trio, abs: S.abs }); }
   if (H && ref.c === 'leave' && out.t >= 2) H.t = Math.max(H.t, 1);
   if (out.back && self) { r.back = true; if (H) { H.st = 'in'; H.t = 1; } else S.flags['back.' + self] = R.g; }
-  if (H && out.end) H.end = out.end;
+  if (H && out.end) { H.end = out.end; H.now = out.now; } // now：下一代照镜子，镜子里的人问起这个弟子，拿它答
   if (out.prep && R.ev) for (const [k, n] of Object.entries(out.prep)) R.ev.prep[+k] += n;
   if (ref.k === 'ev' && /^r/.test(ref.c)) { const i = +ref.c[1] - 1, won = !!(ok && o.win); R.ev.played[i] = won; if (won) R.ev.won++; if (isSure(S, o)) R.ev.sure = (R.ev.sure || 0) + 1; r.round = won ? '守住了' : '丢了'; }
   if (ref.k === 'debt') { const D = C.debts.find((x) => x.id === ref.id), nx = ref.c === 'a' ? 'b' : ref.c === 'b' ? 'c' : null; if (nx && (D[nx] || []).some((b) => (b.when || []).includes(r.i))) S.debts.push({ id: ref.id, c: nx, pick: r.i, a: c.a || '', abs: S.abs, g: R.g, label: fill(o.label, m), brief: fill(card.brief, m) }); }
@@ -246,7 +247,7 @@ function apply(S, card, o, out, ok) {
 const E_API = { add, rnd: (S) => rnd(S), pickOf, ctx, fill };
 function record(S, card, o, ok) {
   const R = S.R, m = ctx(S), ref = S.cur.ref, r = S.res;
-  R.log.push({ id: refId(ref), k: ref.k, yr: R.yr, who: fill(card.who, m), brief: fill(card.brief, m), label: fill(o.label, m), mem: fill(o.mem, m), fmem: ok ? '' : fill(o.fail?.mem, m), ok, ask: ok ? fill(o.ask, m) : '', sw: !!r.swapped, d: o.fx?.d || 0 });
+  R.log.push({ id: refId(ref), k: ref.k, yr: R.yr, who: fill(card.who, m), brief: fill(card.brief, m), label: fill(o.label, m), mem: fill(o.mem, m), fmem: ok ? '' : fill(o.fail?.mem, m), ok, ask: ok ? fill(o.ask, m) : '', sw: !!r.swapped, d: o.fx?.d || 0, m: r.moved?.m || 0 });
 }
 // 换别的走一步，换人命走两步（底下的人、老掌门、雷底下的自己，都算）
 export const swapCost = (S) => { const r = S.res, o = r && cardOf(S).opts[r.i]; return r?.dead?.length || /jieDie|masterDead/.test(o?.fail?.do || '') ? 2 : 1; };

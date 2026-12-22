@@ -1,5 +1,5 @@
 // 冒烟：真开浏览器，乱点着玩几整局，看有没有报错、漏字、撑破屏幕。
-// node zhangmen2/tools/smoke.mjs [局数=4]
+// node zhangmen2/tools/smoke.mjs [局数=4]   几局同时走，一分钟上下
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), N = +(process.argv[2] || 4);
@@ -7,7 +7,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
 const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; if (!f.startsWith(ROOT) || !fs.existsSync(f)) { miss.add(q.url); r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 const miss = new Set(), bad = [], errs = []; await new Promise((ok) => srv.listen(0, ok));
 const b = await chromium.launch(), sizes = [[390, 844], [360, 640], [1200, 820], [740, 900]]; let screens = 0; const ends = {}, kinds = new Set();
-for (let g = 0; g < N; g++) {
+const game = async (g) => {
   const [w, h] = sizes[g % sizes.length], cx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }), p = await cx.newPage(); p.setDefaultTimeout(8000);
   p.on('pageerror', (e) => errs.push(`${w}×${h} ${e.message}`)); await p.route(/fonts\.g|jsdelivr/, (r) => r.abort());
   await p.goto(`http://localhost:${srv.address().port}/zhangmen2/?debug`); await p.click('#start');
@@ -41,7 +41,8 @@ for (let g = 0; g < N; g++) {
   }
   if (!over) bad.push(`${w}×${h} 第 ${g + 1} 局没走到收场`);
   await cx.close();
-}
+};
+let next = 0; await Promise.all(Array.from({ length: Math.min(4, N) }, async () => { while (next < N) await game(next++); }));   // 四局一起走，省一半多的工夫
 await b.close(); srv.close();
 const uniq = [...new Set(bad)]; console.log(`走了 ${N} 局，${screens} 屏，${kinds.size} 种场面，收场 ${JSON.stringify(ends)}`);
 if (miss.size) console.log('缺文件', [...miss].slice(0, 12)); if (errs.length) console.log('报错', [...new Set(errs)].slice(0, 8)); if (uniq.length) console.log(`问题 ${uniq.length}：\n` + uniq.slice(0, 25).join('\n'));
