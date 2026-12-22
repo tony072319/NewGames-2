@@ -9,8 +9,9 @@
 // 人情账：mark 恩/怨/诺，of 欠账的人（who 是地方时必写）；回头帖写 back。
 // folk: 'f' 从女名里抽（文字里写“她”、寡妇、媒婆之类的），不写或 'm' 从男名里抽。名字本身不带老汉、寡妇这类身份，要老要少在文字里写；
 // 女名只有名没有姓，别写“{name}嫂子”“{name}婆婆”，写“寡妇{name}”“老婆婆{name}”。
-export const FOLK_M = ['张三', '李二', '何四', '韩二', '陶七斤', '牛小乙', '郑大有', '宋满仓', '冯六', '罗根生'];
-export const FOLK_F = ['秀英', '桂兰', '春杏', '银凤', '翠莲', '巧云', '玉梅', '月娥'];
+export const FOLK_M = ['张三', '李二', '何四', '韩二', '陶七斤', '牛小乙', '郑大有', '宋满仓', '冯六', '罗根生',
+  '赵四喜', '孙有粮', '吴老三', '王老六', '马三宝', '杨树根', '田大壮', '石长贵', '方老五', '邓来顺', '曹大顺', '彭阿水', '董二狗', '魏长庚', '姜老四', '谭铁柱', '廖阿宝', '常有福', '夏来旺'];
+export const FOLK_F = ['秀英', '桂兰', '春杏', '银凤', '翠莲', '巧云', '玉梅', '月娥', '秋霞', '金枝', '素芬', '彩凤', '兰香', '玉珍', '菊香', '桂枝', '秀兰', '翠萍'];
 export const FOLK = [...FOLK_M, ...FOLK_F];
 
 import { MORE_CHORES } from './chores-more.js';
@@ -35,6 +36,7 @@ import { ALT2 } from './alt/a2.js';
 import { ALT3 } from './alt/a3.js';
 import { ALT4 } from './alt/a4.js';
 import { GEN_CHORES } from './alt/new.js';
+import { ARC_CHORES } from './chores-arc.js';
 
 const BASE_CHORES = [
   // ---- 钱粮 ----
@@ -458,7 +460,7 @@ const BASE_CHORES = [
       { label: '睡个好觉', fx: { d: 1, x: -1 }, dao: 'yin', res: '你一觉睡到晨钟响，起来精神了许多。那天的帖子，批得比往常快了一半。' },
     ] },
 ];
-export const CHORES = [...BASE_CHORES, ...MORE_CHORES, ...BUILD_CHORES, ...DUE_CHORES, ...FENG_CHORES, ...N1_CHORES, ...N2_CHORES, ...N3_CHORES, ...N4_CHORES, ...N5_CHORES, ...N6_CHORES, ...N7_CHORES, ...N8_CHORES, ...N9_CHORES, ...N10_CHORES, ...N11_CHORES, ...N12_CHORES, ...N13_CHORES, ...N14_CHORES, ...GEN_CHORES];
+export const CHORES = [...ARC_CHORES, ...BASE_CHORES, ...MORE_CHORES, ...BUILD_CHORES, ...DUE_CHORES, ...FENG_CHORES, ...N1_CHORES, ...N2_CHORES, ...N3_CHORES, ...N4_CHORES, ...N5_CHORES, ...N6_CHORES, ...N7_CHORES, ...N8_CHORES, ...N9_CHORES, ...N10_CHORES, ...N11_CHORES, ...N12_CHORES, ...N13_CHORES, ...N14_CHORES, ...GEN_CHORES];
 // 另几种写法挂到原庶务上（作者 2026-12-17：庶务防重复）。对不上 id 的记在 ALT_MISS，check.mjs 报错
 export const ALT_MISS = [];
 for (const A of [ALT1, ALT2, ALT3, ALT4]) for (const [id, alts] of Object.entries(A)) {

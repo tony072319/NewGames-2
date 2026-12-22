@@ -1,0 +1,5 @@
+{
+  "poor": { "_card": { "once": true } },
+  "xc_d_broke": { "_card": { "once": true } },
+  "d1_mg_poor": { "_card": { "req": { "v": { "l": ["<", 12] } } } }
+}

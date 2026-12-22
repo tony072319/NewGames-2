@@ -8,6 +8,10 @@ import { ARC1 } from '../dis/arc1.js';
 import { ARC2 } from '../dis/arc2.js';
 import { ARC3 } from '../dis/arc3.js';
 import { ARC4 } from '../dis/arc4.js';
+import { H1_CHORES } from '../chores-h1.js';
+import { H2_CHORES } from '../chores-h2.js';
+import { H3_CHORES } from '../chores-h3.js';
+import { H4_CHORES } from '../chores-h4.js';
 
 const only = process.argv[2];
 const D = Object.fromEntries(withAfter([...CARDS, ...EXTRA], AFTER).map((c) => [c.id, c]));
@@ -70,6 +74,45 @@ for (const [file, A] of Object.entries({ arc1: ARC1, arc2: ARC2, arc3: ARC3, arc
     const foe = D[a.foe];
     if (foe && !(foe.req?.has || []).includes(`c_${id}_foe`)) err(w, `${foe.id}（反目）req.has 要写 c_${id}_foe`);
     if (foe && !all(foe).some(([, o]) => o.fate?.[id] === 'back')) err(w, `${foe.id}（反目）要有一句能把人认回来：fate: {"${id}": "back"}, unset`);
+  }
+}
+// 主角的庶务（chores-hN.js）和圆满以后的讲道帖（more/arc-tN.json）
+const seenId = new Set();
+for (const [file, A, H] of [['arc1', ARC1, H1_CHORES], ['arc2', ARC2, H2_CHORES], ['arc3', ARC3, H3_CHORES], ['arc4', ARC4, H4_CHORES]]) {
+  if (only && only !== file) continue;
+  for (const t of H) {
+    const w = `庶务 ${t.id}`;
+    if (seenId.has(t.id)) err(w, 'id 重了'); seenId.add(t.id);
+    const a = A[t.arc?.id];
+    if (!a) { err(w, `arc.id 要是 ${WHO[file].join('、')} 里的一个`); continue; }
+    if (!t.once) err(w, '要写 once: true');
+    if ('min' in t.arc && !(t.arc.min >= 1 && t.arc.min <= a.beats.length)) err(w, `arc.min 要在 1–${a.beats.length}`);
+    if (t.arc.side && !['a', 'b'].includes(t.arc.side)) err(w, "arc.side 写 'a' 或 'b'");
+    if (t.arc.is) { const names = ['a', 'b'].flatMap((k) => all(D[a.ends[k]]).map(([, o]) => o.arcEnd)); for (const x of t.arc.is) if (!names.includes(x)) err(w, `arc.is 里的“${x}”不是他的结局名（${names.join('、')}）`); }
+    if (!t.arc.is && !t.arc.side && !t.arc.min) err(w, 'arc 里要写 min、side、is 其中一样');
+    const name = HEIRS[t.arc.id].name;
+    if (!`${t.text}${t.scene}`.includes(name)) err(w, `正文里没提${name}`);
+    if (len(t.text) < 6 || len(t.text) > 24) err(w, `text ${len(t.text)} 字，要 6–24`);
+    if (len(t.scene) < 40 || len(t.scene) > 130) err(w, `scene ${len(t.scene)} 字，要 40–130`);
+    if (!t.heart || len(t.heart) > 45) err(w, `heart 要 1–45 字（现在 ${len(t.heart)}）`);
+    if ((t.opts || []).length !== 3) err(w, '要三句批语');
+    for (const [i, o] of (t.opts || []).entries()) {
+      if (len(o.label) > 14) err(w, `第${i + 1}句 label ${len(o.label)} 字，最多 14`);
+      if (len(o.res) < 25 || len(o.res) > 100) err(w, `第${i + 1}句 res ${len(o.res)} 字，要 25–100`);
+      if (!['ren', 'ying', 'jing', 'yin'].includes(o.dao)) err(w, `第${i + 1}句缺 dao`);
+      const vs = [...Object.values(o.fx || {}), o.aff || 0];
+      if (!vs.some((v) => v < 0)) err(w, `第${i + 1}句没有代价`);
+      if (!vs.some((v) => v > 0)) err(w, `第${i + 1}句没有好处`);
+    }
+    if (new Set((t.opts || []).map((o) => o.dao)).size < 3) err(w, '三句的 dao 要各不相同');
+  }
+  if (H.length) for (const id of WHO[file]) {
+    const n = (f) => H.filter((t) => t.arc?.id === id && f(t.arc)).length;
+    const isIn = (k) => (x) => x.side === k || (x.is || []).some((v) => all(D[A[id].ends[k]]).some(([, o]) => o.arcEnd === v));
+    if (n((x) => x.min) < 2 || n(isIn('a')) < 2 || n(isIn('b')) < 2) err(HEIRS[id].name, `庶务：没走完的 ${n((x) => x.min)} 件、如愿 ${n(isIn('a'))} 件、没如愿 ${n(isIn('b'))} 件，各要两件`);
+    const T = Object.values(D).filter((c) => c.act === 'teach' && c.npc === id && c.arcEnd);
+    if (T.length !== 1) err(HEIRS[id].name, `圆满以后的讲道帖要正好一张（现在 ${T.length}）`);
+    else if ([].concat(T[0].re || []).length < 2) err(HEIRS[id].name, `${T[0].id} 的 re 至少两种写法`);
   }
 }
 for (const [id, q] of Object.entries(QUESTS)) {

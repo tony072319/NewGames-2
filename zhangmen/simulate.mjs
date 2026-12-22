@@ -107,7 +107,10 @@ const smartAsk = (s, meta) => {
   if (s.realm !== UP_REALM) return askSide(s, meta, false);
   const left = REALMS[s.realm].life - s.age;
   let best = null, bv = -1e9;
-  for (let w = 0; w < SKY_CYCLE; w++) for (const [k, n] of askYears(s)) {
+  // 大事到期那年会被叫出关（闭关帖上写着），按实闭的年数算（2026-12-22 补：原先全知不看这句，常被叫出来撞上坏天时）
+  const Q = meta.quest?.told ? meta.quest.due : null;
+  for (let w = 0; w < SKY_CYCLE; w++) for (const [k, n0] of askYears(s)) {
+    const n = Q != null && Q > absYear(s) + w ? Math.min(n0, Q - absYear(s) - w) : n0;
     if (w + n >= left) continue;
     const v = skyAt(absYear(s) + w + n, skyOf(s)).fx + retreatBonus(n) - 0.004 * (w + n);
     if (v > bv) { bv = v; best = w ? askWait(s) : k; }
@@ -415,11 +418,11 @@ for (const [name, P] of Object.entries(players)) {
         } else if (s.phase === 'out') {
           // 出关撞上雷厚：常人看得见字，三成会压着修为再等一年（2026-12-17 加的退路）
           // 全知会算：出关那年不是天净、寿数够等到下一回天净，就一年一年压着等（2026-12-18 补：原先全知不会用这个退路）
-          if (name === '全知' && canWaitSky(s) && s.out.sky !== 'jing') {
+          if (name === '全知' && canWaitSky(s, meta) && s.out.sky !== 'jing') {
             let k = 1; while (k <= SKY_CYCLE && skyIn(s, k) !== 'jing') k++;
             if (REALMS[s.realm].life - s.age > k + 3) { T.wait = (T.wait || 0) + 1; waitSky(s, CARDS, meta, HEIRS, rng); continue; }
           }
-          if (name === '常人' && canWaitSky(s) && s.out.sky === 'hou' && REALMS[s.realm].life - s.age > 2 && rng() < 0.3) { T.wait = (T.wait || 0) + 1; waitSky(s, CARDS, meta, HEIRS, rng); continue; }
+          if (name === '常人' && canWaitSky(s, meta) && s.out.sky === 'hou' && REALMS[s.realm].life - s.age > 2 && rng() < 0.3) { T.wait = (T.wait || 0) + 1; waitSky(s, CARDS, meta, HEIRS, rng); continue; }
           T.later += (s.out.later || []).length;
           retreats++; retreatY += s.out.years;
           // 出关要渡劫、身上没丹：全知、只修道心一定先开一炉，常人七成

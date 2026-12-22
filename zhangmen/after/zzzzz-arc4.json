@@ -4,7 +4,10 @@
    "hook": "掌门，站不住的就该走"
   },
   "left": {
-   "wish": 1
+   "wish": 1,
+   "fail": {
+    "wish": -1
+   }
   },
   "right": {
    "wish": -1
@@ -71,7 +74,10 @@
    "hook": "掌门，那一剑是弟子没接住"
   },
   "left": {
-   "wish": 1
+   "wish": 1,
+   "fail": {
+    "wish": -1
+   }
   },
   "right": {
    "wish": -1

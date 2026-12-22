@@ -17,7 +17,7 @@ const HEIR_IDS = [...Object.keys(HEIRS), 'outer', 'you'];
 const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', 'heir', 'notHeir', 'act', 'npc', 'dao', 'dis', 'relic', 'stew', 'stewXp', 'stewPow', 'feng', 'bld', 'ago', 'chose', 'life', 'gensMax', 'before'];
 // cool：冷却年数；again：前任出过、再出时换的正文 {text, hook, brief, heart}
 // re：这一脉出过、再出时（没换成 again 的）换的说法 {text, hook, brief, heart}（2026-12-19）
-const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'newyear', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src', 'act', 'hook', 'brief', 'heart', 'cause', 'skip', 'echo', 'world', 'step', 'more', 'cool', 'again', 're', 'pages', 'letter', 'part'];
+const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'newyear', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src', 'act', 'hook', 'brief', 'heart', 'cause', 'skip', 'echo', 'world', 'step', 'more', 'cool', 'again', 're', 'pages', 'letter', 'part', 'arcEnd'];
 // pages：选之前的后几页；letter：书信 { from, to? }；part：连场里被接的卡，只能由 next 接出来
 // like：第三四句剧情上算哪一句；mark/of：人情账（要事里也认，但引擎只在庶务里记账）
 const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe', 'dao', 'go', 'tx', 'pill', 'steady', 'trial', 'seed', 'fate', 'dx', 'retreat', 'stewOut', 'stewXp', 'stewPow', 'up', 'like', 'next', 'later', 'zhuan',
@@ -415,7 +415,7 @@ if (!only) {
             if (!DAOS.includes(o.dao)) err(wa, `批语“${o.label}”缺 dao`);
             if (o.mark !== undefined && !MARKS.includes(o.mark)) err(wa, `mark 只能是 ${MARKS.join(' ')}`);
             checkFx(wa, o.fx, !!o.up);
-            if ((o.aff || o.tx) && !t.dis) err(wa, '没有 dis 的庶务不能写 aff、tx');
+            if ((o.aff || o.tx) && !t.dis && !t.arc) err(wa, '没有 dis 的庶务不能写 aff、tx');
             if (o.up && !(t.opts || []).some((b) => b.up === o.up)) err(wa, 'alt 不能新加建筑升级');
           }
         }
@@ -467,7 +467,7 @@ if (!only) {
       if (!o.label || !o.res) err(w, '批语缺 label 或 res');
       if (!DAOS.includes(o.dao)) err(w, `批语“${o.label}”缺 dao`);
       checkFx(w, o.fx, !!o.up);
-      if ((o.aff || o.tx) && !t.dis) err(w, '没有 dis 的庶务不能写 aff、tx');
+      if ((o.aff || o.tx) && !t.dis && !t.arc) err(w, '没有 dis 的庶务不能写 aff、tx');
     }
   }
 }

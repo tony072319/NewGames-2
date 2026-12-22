@@ -19,6 +19,7 @@ export const QUEST_MIN = 5; // 大目标最少给几年
 export const QUEST_MAX = 10;
 export const QUEST_LIFE = 0.55; // 给几年：不超过剩下寿元的这一成数
 export const QUEST_PER_REIGN = 2; // 一代最多来几件新的
+export const QUEST_REST = 2; // 两件大事之间至少歇几年（再加零到两年）
 export const PREP_PT = 0.06; // 一个准备点加多少把握
 export const BOLD_ODDS = 0.2; // 险招少多少把握
 export const QUEST_LO = 0.1;
@@ -166,16 +167,22 @@ export function arcInfo(s, meta, id, cards = null, n = 3) {
   for (const x of [...a.beats.flat(), a.ends?.a, a.ends?.b, a.bye, a.foe]) {
     const p = x && meta.picks?.[x];
     const c = p && C?.get(x);
-    if (p && c && c.id !== [].concat(a.beats[0])[0]) log.push({ y: p.y, when: p.g === s.gen ? `第${cnNum(p.y - (s.clock0 || 0) + 1)}年` : `${cnP(Math.max(1, absYear(s) - p.y))}年前`, brief: c.brief || '', label: p.label, by: byWord(p.g, s.gen, p.by) });
+    if (p && c && c.id !== [].concat(a.beats[0])[0]) log.push({ y: p.y, when: absYear(s) > p.y ? `${cnP(absYear(s) - p.y)}年前` : '今年早些时候', brief: c.brief || '', label: p.label, by: byWord(p.g, s.gen, p.by) });
   }
   log.sort((x, y) => x.y - y.y);
-  return { want: seen >= (a.wantAt || 2) || st.end ? a.want : null, hint: a.hint, seen, total: a.beats.length + 1, end: st.end || null, wish: st.w, own: cohortOf(id) === cohortNow(s.gen), log: log.slice(-n) };
+  return { want: !st.end && seen >= (a.wantAt || 2) ? a.want : null, hint: st.end ? null : a.hint, seen, total: a.beats.length + 1, end: st.end || null, wish: st.w, own: cohortOf(id) === cohortNow(s.gen), log: log.slice(-n) };
+}
+// 庶务、讲道帖用：这条线走到哪了。side 是圆满成哪一种（a 如愿、b 没如愿）
+export function arcStage(s, meta, id) {
+  const a = ARCS[id], st = meta?.arc?.[id];
+  return { seen: a ? arcSeen(s, id) : 0, end: st?.end || null, side: !st?.end ? null : s.used?.[a.ends.a] ? 'a' : s.used?.[a.ends.b] ? 'b' : null }; // 翻脸后又认回来的，两头都不算
 }
 const near = (aff) => (aff || 0) >= 2;
 export const takeText = (id, aff) => ARCS[id]?.take?.[near(aff) ? 'near' : 'far'] || '';
 export const passText = (id, aff) => ARCS[id]?.pass?.[near(aff) ? 'near' : 'far'] || '';
 export const dieText = (id) => ARCS[id]?.die || '';
 export const goneText = (id) => ARCS[id]?.gone || '';
+export const sanText = (id) => ARCS[id]?.san || '';
 // 亲疏掉到 −3：还有一张辞行帖没出过，就先不走，等你见他一面
 export const waitsBye = (s, meta, id, aff) => !!ARCS[id]?.bye && !s.used?.[ARCS[id].bye] && !meta?.arc?.[id]?.end && aff <= -3;
 
@@ -186,6 +193,7 @@ export function worldBlocked(s, meta, w) {
     const live = meta.quest?.id === id;
     const d = (meta.questDone || []).filter((x) => x.id === id);
     if ((q.avoid || []).includes(w) && (live || d.length)) return true;
+    if ((q.wait || []).includes(w) && (live || d[d.length - 1]?.r === 'lose')) return true;
     if ((q.apart || []).includes(w) && (live || d.some((x) => x.g === s.gen))) return true;
   }
   return false;
@@ -200,9 +208,10 @@ function pickQuest(s, meta, rng, cards) {
   const C = byId(cards);
   const now = absYear(s);
   const done = meta.questDone;
+  // after：这件江湖大事先来过了，头一回的就不再开（帖子按头一回写的）；avoid：来过就再也不开
   const okW = (q) => !(q.avoid || []).some((w) => (meta.worldDone || []).includes(w)) && !(q.apart || []).some((w) => (meta.worldGen || {})[w] === s.gen);
   const all = Object.entries(QUESTS).filter(([, q]) => (meta.gens || 0) >= q.gens && okW(q) && C.has(q.start) && q.rounds.every(([c]) => C.has(c)));
-  let list = done.filter((d) => d.g === s.gen).length < QUEST_PER_REIGN ? all.filter(([id]) => !done.some((d) => d.id === id)) : [];
+  let list = done.filter((d) => d.g === s.gen).length < QUEST_PER_REIGN ? all.filter(([id, q]) => !done.some((d) => d.id === id) && !(q.after || []).some((w) => (meta.worldDone || []).includes(w))) : [];
   if (!list.length) list = all.filter(([id, q]) => q.repeat && done.some((d) => d.id === id) && !done.some((d) => d.id === id && now - d.at < 10));
   if (!list.length) return null;
   let x = rng() * list.reduce((a, [, q]) => a + (q.w || 1), 0);
@@ -214,9 +223,9 @@ export function questSnap(s, meta, heirs) {
   const ros = roster(s, meta, heirs);
   const pow = ros.map((d) => ({ d, n: d.realm * 100 + Math.min(100, d.x) })).sort((a, b) => b.n - a.n);
   const top = pow[0]?.d;
-  const wai = Math.min(60, s.v.p); // 内门没人就从外门里挑：人越多，越挑得出能打的
+  const wai = Math.min(60, s.v.p), top2 = (i) => pow[i]?.n ?? wai; // 内门缺人的位子从外门里挑：人越多，越挑得出能打的
   s.qs = {
-    dis: (Math.max(wai, pow[0]?.n || 0) + Math.max(wai, pow[1]?.n || 0)) / 2,
+    dis: (top2(0) + top2(1)) / 2,
     tie: ros.reduce((a, d) => a + d.tie, 0),
     gate: bldLv(meta, 'gate'),
     T: (s.turn || 0) + Math.max(0, (meta.quest?.due ?? 0) - absYear(s)), // 到期那年是在位第几年
@@ -226,8 +235,10 @@ export function questSnap(s, meta, heirs) {
   };
   return s.qs;
 }
+// 掌门这一样：破一个境界另加 28 点（把握 +10%）。原来炼气满一百和筑基零是同一个数，破了境把握一点不动
+const ME_STEP = 128;
 export function pillarNow(s, k) {
-  if (k === 'me') return s.realm * 100 + Math.min(100, s.x);
+  if (k === 'me') return s.realm * ME_STEP + Math.min(100, s.x);
   return k in s.v ? s.v[k] : s.qs?.[k] || 0;
 }
 // 正好五成把握要多少
@@ -244,15 +255,20 @@ export function questOdds(s, k, bold = false) {
   return Math.round(Math.max(0.05, p) * 100) / 100;
 }
 const lvText = (n) => `${n === 2 ? '两' : cnNum(n)}层`;
-// 还差多少，写给玩家看：不到五成写五成要多少，过了五成写八成要多少（先前的准备算进去）
+// 还差多少，写给玩家看：不到五成写五成要多少，过了五成写八成要多少（先前的准备算进去）；差得太远就只写再多一成要多少
 function needText(s, k) {
-  const P = PILLARS[k], p = questOdds(s, k), goal = p < 0.5 ? 0.5 : 0.8;
-  if (k === 'tie' || p >= 0.8) return '';
-  const n = Math.max(1, Math.ceil(pillarMid(s, k) + (goal - 0.5 - PREP_PT * (s.qs?.pts?.[k] || 0)) * P.span - 1e-9));
+  const P = PILLARS[k], shown = Math.round(questOdds(s, k) * 10); // 界面上四舍五入写成几成
+  if (k === 'tie' || shown >= 8) return '';
+  const need = (g) => Math.max(1, Math.ceil(pillarMid(s, k) + (g / 10 - 0.55 - PREP_PT * (s.qs?.pts?.[k] || 0)) * P.span - 1e-9));
+  let goal = shown < 5 ? 5 : 8;
+  if (need(goal) - pillarNow(s, k) > P.span * 0.3) goal = shown + 1;
+  const n = need(goal);
   if (n > (P.max ?? Infinity)) return '';
-  const r = Math.min(REALMS.length - 1, Math.floor(n / 100)), x = Math.min(100, n - r * 100);
+  const step = k === 'me' ? ME_STEP : 100;
+  let r = Math.min(REALMS.length - 1, Math.floor(n / step)), x = n - r * step;
+  if (x > 100) { r = Math.min(REALMS.length - 1, r + 1); x = 0; }
   const t = k === 'l' ? `${n * 10}灵石` : k === 'p' ? `${n}人` : k === 'gate' || k === 'bld' ? lvText(n) : k === 'me' || k === 'dis' ? `${k === 'dis' ? '两人平均' : ''}${REALMS[r].name}${x || ''}` : n;
-  return `。${goal === 0.5 ? '五' : '八'}成把握要${t}`;
+  return `。${cnP(goal)}成把握要${t}`;
 }
 // 眼下是多少，写给玩家看
 function nowText(s, meta, heirs, k) {
@@ -289,6 +305,13 @@ export function questCut(s, meta, years) {
 }
 export const questDue = (s, meta) => !!meta?.quest?.told && absYear(s) >= meta.quest.due;
 export function questName(meta) { return QUESTS[meta?.quest?.id]?.name || ''; }
+// 眼下的大事要看哪几处屋子（开年动土帖用）
+export function questWants(meta) {
+  const q = meta?.quest?.told && QUESTS[meta.quest.id];
+  if (!q) return [];
+  const ks = q.rounds.map(([, k]) => k);
+  return ks.includes('bld') ? Object.keys(BLD) : ks.includes('gate') ? ['gate'] : [];
+}
 
 // 这一季有没有大目标的帖子：开头帖（夏）、两张准备帖、到期那年开春三场
 export function nextQuest(s, meta, heirs, cards, rng) {
@@ -330,7 +353,7 @@ export function dressQuest(s, meta, c) {
     for (const k of ['aff', 'dx', 'fate']) if (o[k] && 'd1' in o[k]) {
       const { d1: v, ...rest } = o[k];
       if (d1) rest[d1.id] = v;
-      else if (k === 'fate') o.fx = { ...(o.fx || {}), p: (o.fx?.p || 0) - 1 };
+      else if (k === 'fate' && !((o.fx?.p || 0) < 0)) o.fx = { ...(o.fx || {}), p: (o.fx?.p || 0) - 1 };
       if (Object.keys(rest).length) o[k] = rest; else delete o[k];
     }
   };
@@ -384,14 +407,16 @@ export function heartAfter(s, meta, heirs, c, opt, failed, by) {
       if (s.seeds) s.seeds[`@c_q_${Q.id}_${r}`] = { at: now };
       (s.why ||= {})[`c_q_${Q.id}_${r}`] = { at: now, label: opt.label, gen: s.gen, by };
       meta.questDone.push({ id: Q.id, r, at: now, g: s.gen, wins: M.wins });
-      meta.questNext = now + 5 + (num(Q.id + now) % 4);
+      meta.questNext = now + QUEST_REST + (num(Q.id + now) % 3);
       meta.quest = null;
     }
   }
   if (opt.legacy) {
     const L = opt.legacy;
+    // 同一样好处不叠加：说清楚是换成新的、还是只把年头续长
+    const cur = legacyNow(s, meta).find((e) => e.k === L.k && e.v >= L.v), more = cur ? Math.max(0, now + L.years - cur.till) : 0;
     meta.legacy.push({ name: L.name, k: L.k, v: L.v, till: now + L.years, line: fillPrev(meta, L.line), who: id ? heirs?.[id]?.name || '' : '', g: s.gen });
-    out = { ...(out || {}), legacy: { name: L.name, line: fillPrev(meta, L.line) } };
+    out = { ...(out || {}), legacy: { name: L.name, line: fillPrev(meta, L.line), ...(cur ? { same: cur.name, more } : {}) } };
   }
   return out;
 }
