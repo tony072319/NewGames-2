@@ -221,7 +221,7 @@ function render(fx = 'in') {
 const VT = { l: ['灵石', '一点是十块。到了零，山上断炊。'], p: ['弟子', '山上有多少人。到了零，早课没人应。'], m: ['名声', '山下怎么说青崖。到了零，有人来拆山门。'], d: ['道心', '你夜里睡不睡得着。到了零，一张帖子也批不下去。'], x: ['修为', '过了四十冲筑基，过了七十冲金丹。最后一夜，七十以上可以渡劫。'] };
 function sheet(k) {
   const R = S?.R, el = $('sheet'); let t = '', b = '';
-  if (k.startsWith('v-')) { const q = k[2], [n, d] = VT[q]; t = `${n} ${Math.round(R.val[q])}`; b = `<p>${d}</p><p>批语旁边写着“凭${n}”的，${n}越高，把握越大。</p>`; }
+  if (k.startsWith('v-')) { const q = k[2], [n, d] = VT[q]; t = `${n} ${Math.round(R.val[q])}`; b = `<p>${d}</p><p>批语旁边写着“凭${n}”的，${n}越高，把握越大。</p>${q === 'x' ? '' : `<p>四样里哪样见了底，都得割别处的肉来救。一代只救得了一回，${R.lows ? '这一代已经救过了。再见底，青崖就散。' : '再见底，青崖就散。'}</p>`}`; }
   if (k === 'mir') {
     const who = R.g === 1 ? '老掌门' : E.prevOf(S).name; t = '镜子';
     b = `<p>${esc(who)}在里头。办砸了的事，能替你换成办成的，那边替你砸。</p><p>换一回，往前走一步。换的是人命，走两步。走到镜子跟前，${esc(who)}出来，你进去。</p><h3>这一代换掉的</h3>${R.ledger.length ? `<ul>${R.ledger.map((e) => `<li>${esc(e.brief)} <small>第${cn(e.yr)}年</small><br><em>那边：${esc(e.fmem)}。</em></li>`).join('')}</ul>` : '<p class="dead">一件也没有。</p>'}<p style="margin-top:10px">办砸了没换，自己认下的：${R.own ? lg(R.own) + '件' : '还没有'}。</p>`;
