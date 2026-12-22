@@ -7,7 +7,7 @@ const ART = '../zhangmen/art/';
 const SAVE = 'zm2.save', META = 'zm2.meta';
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const cn = E.cn;
+const cn = E.cn, lg = E.lg;
 const pic = (n) => `${ART}${n}.webp`;
 const ls = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 存不了就算了 */ } }, del: (k) => { try { localStorage.removeItem(k); } catch { /* 同上 */ } } };
 
@@ -98,9 +98,9 @@ function hudHTML(h) {
   const v = h.val, dv = prevVals || v;
   const vals = early ? '' : `<div class="vals">${E.VK.map((k) => `<button type="button" class="val${k !== 'x' && v[k] <= 10 ? ' low' : ''}${v[k] > dv[k] ? ' u' : v[k] < dv[k] ? ' n' : ''}" data-sheet="v-${k}"><img src="${pic(k === 'x' ? 'dao-' + Math.min(4, R.realm + 1) : VI[k])}" alt=""><b>${Math.round(v[k])}</b><small>${E.VN[k]}</small></button>`).join('')}</div>`;
   prevVals = { ...v };
-  const ev = h.ev && h.ev.started ? `<button type="button" class="ev" data-sheet="ev"><span><b>${esc(h.ev.due)}</b>${h.ev.left > 0 ? '还有' + cn(h.ev.left) + '年' : '就是今年'}</span>${h.ev.p.map((x, i) => { const pl = h.ev.played[i]; return `<i class="${pl === true ? 'ok' : pl === false ? 'no' : ''}">${esc(x.name)} <em>${pl === true ? '守住' : pl === false ? '丢了' : x.free ? '必赢' : E.odds(x.p)}</em></i>`; }).join('')}</button>` : '';
+  const ev = h.ev && h.ev.started ? `<button type="button" class="ev" data-sheet="ev"><span><b>${esc(h.ev.due)}</b>${h.ev.left > 0 ? '还有' + lg(h.ev.left) + '年' : '就是今年'}</span>${h.ev.p.map((x, i) => { const pl = h.ev.played[i]; return `<i class="${pl === true ? 'ok' : pl === false ? 'no' : ''}">${esc(x.name)} <em>${pl === true ? '守住' : pl === false ? '丢了' : x.free ? '必赢' : E.odds(x.p)}</em></i>`; }).join('')}</button>` : '';
   return `<button type="button" class="mir${near ? ' near' : ''}" data-sheet="mir" aria-label="看镜子">${mirror(h.far, h.cover)}</button>
-    <div class="hl"><b>${h.n}${h.name ? ' ' + esc(h.name) : ''}</b><span>第${cn(Math.max(1, h.yr))}年</span><p class="fr${near ? ' near' : ''}">${h.cover ? '镜子蒙着布' : h.far <= 0 ? `${esc(who)}站在镜子跟前` : `${esc(who)}离镜面${cn(h.far)}步`}</p></div>
+    <div class="hl"><b>${h.n}${h.name ? ' ' + esc(h.name) : ''}</b><p class="fr${near ? ' near' : ''}"><span>第${cn(Math.max(1, h.yr))}年</span>${h.cover ? '镜子蒙着布' : h.far <= 0 ? `${esc(who)}站在镜子跟前` : `${esc(who)}离镜面${lg(h.far)}步`}</p></div>
     <div class="tools">${early ? '' : '<button type="button" data-sheet="ppl" aria-label="名册">册</button>'}<button type="button" data-sheet="menu" aria-label="声音和封面"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>${vals}${ev}`;
 }
 
@@ -110,32 +110,31 @@ const chips = (mv, o = {}) => { const a = Object.entries(mv || {}).filter(([, n]
 function optHTML(o, v) {
   const hi = o.p >= .65 ? ' hi' : o.p >= .5 ? ' md' : '';
   const od = o.p == null ? '' : `<span class="od${hi}">${o.free ? '必成' : E.odds(o.p) + '把握'}<small>${o.free ? '他替你打' : o.by ? '凭' + E.VN[o.by] : '天意'}</small></span>`;
-  const tc = Object.entries(o.touch).map(([k, s]) => `<span class="${s > 0 ? 'u' : 'n'}">${E.VN[k]}${s > 0 ? '↑' : '↓'}</span>`).join('');
-  const wr = o.kill.length ? `<span class="wr">${o.kill.join('、')}会见底</span>` : '';
+  const tc = Object.entries(o.touch).map(([k, s]) => `<span class="${s > 0 ? 'u' : 'n'}">${E.VN[k]}${(s > 0 ? '↑' : '↓').repeat(Math.abs(s))}</span>`).join('');
   const note = o.no ? `<span class="n">${esc(o.no)}</span>` : o.note ? `<span>${esc(o.note)}</span>` : '';
   const off = o.no || (v.held >= 0 && v.held !== o.i);
-  return `<button type="button" class="opt${armed === o.i ? ' on' : ''}${off ? ' off' : ''}" data-opt="${o.i}"${off ? ' disabled' : ''}><span class="lb">${esc(o.label)}</span>${od}<span class="ft">${tc}${note}${wr}</span></button>`;
+  return `<button type="button" class="opt${armed === o.i ? ' on' : ''}${off ? ' off' : ''}" data-opt="${o.i}"${off ? ' disabled' : ''}><span class="lb">${esc(o.label)}</span>${od}<span class="ft">${tc}${note}</span></button>`;
 }
+const ylHTML = (y) => `<p class="yl"><b>第${cn(y.y)}年</b>${esc(y.line)}${Object.entries(y.moved || {}).filter(([k, n]) => n && k !== 'x').map(([k, n]) => ` <span class="${n > 0 ? 'u' : 'n'}">${E.VN[k]} ${sgn(n)}</span>`).join('')}</p>`;
 function cardHTML(v, fx) {
   const r = v.res, seen = new Set();
   const heroK = v.k === 'hero' ? v.id.split('.')[0] : '';
   const mood = r ? (r.ok ? (r.dead?.length || (r.t || 0) < 0 ? 2 : 0) : v.step === 'fail' || !r.ok ? 2 : 1) : /b3|leave|endB|grave/.test(v.c) ? 2 : /endA/.test(v.c) ? 0 : 1;
-  let h = `<article class="card ${fx || ''}${v.big ? ' big' : ''}${r ? ' done' : ''}">${picHTML(v)}<span class="tag k-${v.k}">${v.tag}</span>`;
-  if (v.yl && !r) h += `<p class="yl"><b>第${cn(v.yl.y)}年</b>${esc(v.yl.line)}${Object.entries(v.yl.moved || {}).filter(([k, n]) => n && k !== 'x').map(([k, n]) => ` <span class="${n > 0 ? 'u' : 'n'}">${E.VN[k]} ${sgn(n)}</span>`).join('')}</p>`;
+  let h = `<article class="card ${fx || ''}${v.big ? ' big' : ''}${r ? ' done' : ''}"><div class="pw">${picHTML(v)}${v.yl && !r ? ylHTML(v.yl) : ''}</div><span class="tag k-${v.k}">${v.tag}</span>`;
   h += `<div class="by">${face(v.who, v.face, mood)}<div><h2>${esc(v.brief)}</h2><p>${esc(v.who)}${v.role ? ' · ' + esc(v.role) : ''}</p></div></div>`;
   if (!r) {
     if (v.past) h += `<p class="past">${esc(v.past)}</p>`;
     h += `<div class="tx">${set(v.text, seen)}</div>`;
     if (v.heart) h += `<p class="hrt">${esc(v.heart)}</p>`;
-    else if (v.canSense) h += `<button type="button" class="pry" data-act="sense"><span>看他心里瞒着什么</span><small>还剩${cn(v.hud.sense)}回${v.opts.some((o) => o.p != null && o.by) ? '，把握加一成' : ''}</small></button>`;
+    else if (v.canSense) h += `<button type="button" class="pry" data-act="sense"><span>看他心里瞒着什么</span><small>还剩${lg(v.hud.sense)}回${v.opts.some((o) => o.p != null && o.by) ? '，把握加一成' : ''}</small></button>`;
     return h + '</article>' + (v.held >= 0 ? '<p class="held">你拿起笔，发现这张已经批过了。是你的字，不是你写的。</p>' : '') + `<div class="opts">${v.opts.map((o) => optHTML(o, v)).join('')}</div>`;
   }
   const p = r.p, vd = p == null ? '' : r.swapped ? '<small>换过来了</small>' : `<small>${E.odds(p)}把握，<span class="${r.ok ? 'ok' : 'no'}">${r.ok ? '成了' : '砸了'}</span></small>`;
   const x = []; if (r.t) x.push(`<span class="chip ${r.t > 0 ? 'u' : 'n'}">${esc(v.hero)}跟你${r.t > 0 ? '近了' : '远了'}</span>`);
   if (r.round) x.push(`<span class="chip ${r.round === '守住了' ? 'u' : 'n'}">这一场，${r.round}</span>`);
   if (r.realm) x.push(`<span class="chip u">${r.realm === 1 ? '筑基' : '金丹'}成了</span>`);
-  if (r.sense) x.push(`<span class="chip m">能多看人${cn(r.sense)}回</span>`);
-  if (r.far) x.push(`<span class="chip m">镜子里的人${r.far < 0 ? '走近' : '退后'}${cn(Math.abs(r.far))}步</span>`);
+  if (r.sense) x.push(`<span class="chip m">能多看人${lg(r.sense)}回</span>`);
+  if (r.far) x.push(`<span class="chip m">镜子里的人${r.far < 0 ? '走近' : '退后'}${lg(Math.abs(r.far))}步</span>`);
   if (r.owned) x.push(`<span class="chip u">认了，道心 +${r.owned}</span>`);
   h += `<div class="res"><p class="lab">“${esc(r.label.replace(/[“”]/g, ''))}”${vd}</p><div class="tx">${set(r.after, seen)}${(r.more || []).map((t) => set(t, seen)).join('')}</div>`;
   for (const d of r.dead || []) h += `<div class="plate"><b>${esc(d.n)}</b><span>${esc(d.sub || '')}</span><p>${esc(d.line || '')}</p></div>`;
@@ -153,8 +152,8 @@ const lineHTML = (v) => `<article class="card in page"><h2>给祖师堂留一句
 const wallRow = (w) => w.map((x, i) => { const s = (x.s || '').replace(/。$/, ''), half = [...s].length > 8 ? Math.ceil([...s].length / 2) : 99, a = [...s].slice(0, half).join(''), b = [...s].slice(half).join(''); return `<div class="plank${i === w.length - 1 && w.length > 8 ? ' new' : ''}">${s ? `<span>${esc(a)}</span>${b ? `<span>${esc(b)}</span>` : ''}` : '<span></span>'}<i>${esc(x.n)}</i></div>`; }).join('');
 const wallHTML = (v) => `<article class="card in page"><h2>祖师堂的墙</h2><div class="wall">${wallRow(v.wall)}</div><div class="tx">${set(v.say)}</div></article>`;
 function epiHTML(v) {
-  const st = v.stats, fate = (h) => { const d = E.heroData(S, h.key), t = h.heir ? '接了掌门令' : h.st === 'dead' ? '埋在后山' : h.st === 'foe' ? '翻了脸，走了' : h.st === 'gone' ? '下了山，没回来' : h.end || '还在山上'; return `<li>${imgFace(heroFace(h.key, h.st === 'in' ? 0 : 2))}<span><b>${esc(d.name)}</b>${esc(t)}</span></li>`; };
-  return `<article class="card in page"><h2>${S.R.n ? '第' + cn(S.R.n) + '任 ' + esc(S.R.name) : ''}，坐了${cn(st.yrs)}年</h2><div class="sum"><div><b>${st.n}</b>张帖子</div><div><b>${st.fails}</b>件办砸</div><div><b>${st.swaps}</b>回换掉</div><div><b>${st.own}</b>回认了</div></div><ul class="fates">${v.heroes.map(fate).join('')}</ul>${st.dead.length ? `<p class="tx" style="padding-top:8px">这一代没了的：${st.dead.map(esc).join('、')}。</p>` : ''}</article>`;
+  const st = v.stats, fate = (h) => { const d = E.heroData(S, h.key), t = h.heir ? '接了掌门令' : h.st === 'dead' ? '埋在后山' : h.st === 'foe' ? '翻了脸，走了' : h.st === 'gone' ? '下了山，没回来' : h.end || '还在山上'; return `<li>${imgFace(heroFace(h.key, h.st === 'in' ? 0 : 2))}<span><b>${esc(d.name)}</b>${esc(t)}${h.after ? `<em>${esc(h.after)}</em>` : ''}</span></li>`; };
+  return `<article class="card in page"><h2>${S.R.n ? '第' + cn(S.R.n) + '任 ' + esc(S.R.name) : ''}，坐了${lg(st.yrs)}年</h2><div class="sum"><div><b>${st.n}</b>张帖子</div><div><b>${st.fails}</b>件办砸</div><div><b>${st.swaps}</b>回换掉</div><div><b>${st.own}</b>回认了</div></div><ul class="fates">${v.heroes.map(fate).join('')}</ul>${st.dead.length ? `<p class="tx" style="padding-top:8px">这一代没了的：${st.dead.map(esc).join('、')}。</p>` : ''}</article>`;
 }
 function finHTML(v) {
   const rs = S.reigns, sum = (f) => rs.reduce((a, r) => a + f(r), 0), wall = S.wall.map((w) => ({ ...w })); if (v.kind === 'smash') { wall[0] = { n: '祖师', s: '错在这边。' }; }
@@ -204,7 +203,7 @@ function render(fx = 'in') {
   if (v.t === 'card') {
     $('view').innerHTML = cardHTML(v, v.step === 'pick' ? fx : fx === 'in' ? '' : fx);
     if (v.step === 'pick') foot(v.held >= 0 ? `<div class="two"><button type="button" class="b-swap" data-opt="${v.held}" data-now="1">就按这句<small>${esc(v.opts[v.held].label)}</small></button><button type="button" class="b-own" data-act="tear">撕了重批<small>修为 −${E.K.tear}</small></button></div>` : '');
-    else if (v.step === 'fail') foot(`<div class="offer"><span class="mir">${mirror(v.hud.far)}</span><p>${esc(v.strip.line)}</p></div><div class="two"><button type="button" class="b-swap" data-act="swap">换过来<small>${v.strip.left <= 0 ? '他出来，你进去' : `他走近一步，还剩${cn(v.strip.left)}步`}</small></button><button type="button" class="b-own" data-act="own">认了<small>${v.strip.die ? '命就交代在这儿了' : '道心 +' + v.strip.own}</small></button></div>`);
+    else if (v.step === 'fail') foot(`<div class="offer"><span class="mir">${mirror(v.hud.far)}</span><p>${esc(v.strip.line)}</p></div><div class="two"><button type="button" class="b-swap" data-act="swap">换过来<small>${v.strip.left <= 0 ? '他出来，你进去' : `他走近${lg(v.strip.cost)}步，还剩${lg(v.strip.left)}步`}</small></button><button type="button" class="b-own" data-act="own">认了<small>${v.strip.die ? '命就交代在这儿了' : v.strip.fall ? '青崖今夜就散' : '道心 +' + v.strip.own}</small></button></div>`);
     else foot('<button type="button" class="go" data-act="next">接着</button>');
   } else if (v.t === 'name') {
     $('view').innerHTML = `<article class="card in"><img class="pic" src="${pic('hall-4')}" alt=""><div class="page"><h2>掌门谱上，写你的名字</h2><div class="tx"><p>钱伯把掌门谱摊开，蘸好了笔。</p><p>第九任那一行，空着。</p></div><div class="board"><input id="name" maxlength="4" autocomplete="off" placeholder="四个字以内" aria-label="你的名字"></div><div class="sug">${v.sug.map((s) => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div></div></article>`;
@@ -225,12 +224,12 @@ function sheet(k) {
   if (k.startsWith('v-')) { const q = k[2], [n, d] = VT[q]; t = `${n} ${Math.round(R.val[q])}`; b = `<p>${d}</p><p>批语旁边写着“凭${n}”的，${n}越高，把握越大。</p>`; }
   if (k === 'mir') {
     const who = R.g === 1 ? '老掌门' : E.prevOf(S).name; t = '镜子';
-    b = `<p>${esc(who)}在里头。办砸了的事，能替你换成办成的，那边替你砸。</p><p>换一回，往前走一步。走到镜子跟前，${esc(who)}出来，你进去。</p><h3>这一代换掉的</h3>${R.ledger.length ? `<ul>${R.ledger.map((e) => `<li>${esc(e.brief)} <small>第${cn(e.yr)}年</small><br><em>那边：${esc(e.fmem)}。</em></li>`).join('')}</ul>` : '<p class="dead">一件也没有。</p>'}<p style="margin-top:10px">办砸了没换，自己认下的：${cn(R.own)}件。</p>`;
+    b = `<p>${esc(who)}在里头。办砸了的事，能替你换成办成的，那边替你砸。</p><p>换一回，往前走一步。换的是人命，走两步。走到镜子跟前，${esc(who)}出来，你进去。</p><h3>这一代换掉的</h3>${R.ledger.length ? `<ul>${R.ledger.map((e) => `<li>${esc(e.brief)} <small>第${cn(e.yr)}年</small><br><em>那边：${esc(e.fmem)}。</em></li>`).join('')}</ul>` : '<p class="dead">一件也没有。</p>'}<p style="margin-top:10px">办砸了没换，自己认下的：${lg(R.own)}件。</p>`;
   }
-  if (k === 'ev') { const e = E.hud(S).ev, D = C.events[R.ev.id]; t = e.due; b = `<p>${e.left > 0 ? `还有${cn(e.left)}年。` : ''}一共三场，赢两场算赢，赢一场算险胜。</p><ul>${e.p.map((x) => `<li>${esc(x.name)}：${x.free ? '头一场卖给了镜子里的人，必赢' : E.odds(x.p) + '把握'}<br><small>凭${E.VN[x.by]}，如今${Math.round(R.val[x.by])}。备战时使过劲，也会涨。</small></li>`).join('')}</ul>`; void D; }
+  if (k === 'ev') { const e = E.hud(S).ev, D = C.events[R.ev.id]; t = e.due; b = `<p>${e.left > 0 ? `还有${lg(e.left)}年。` : ''}一共三场，赢两场算赢，赢一场算险胜。</p><ul>${e.p.map((x) => `<li>${esc(x.name)}：${x.free ? '头一场卖给了镜子里的人，必赢' : E.odds(x.p) + '把握'}<br><small>凭${E.VN[x.by]}，如今${Math.round(R.val[x.by])}。备战时使过劲，也会涨。</small></li>`).join('')}</ul>`; void D; }
   if (k === 'ppl') {
     t = '名册'; const word = (h) => (h.t >= 2 ? '跟你一条心' : h.t >= 1 ? '亲近' : h.t <= -2 ? '心凉了' : h.t < 0 ? '有疙瘩' : '不远不近');
-    b = `<ul>${R.order.map((key) => { const h = R.heroes[key], d = E.heroData(S, key), met = h.at > 0; return met ? `<li class="row">${imgFace(heroFace(key, h.st === 'in' ? (h.t >= 1 ? 0 : 1) : 2))}<span>${esc(d.name)} <small>${esc(d.title)}，${h.st === 'in' ? word(h) : h.st === 'dead' ? '没了' : '走了'}</small><br><small>想要：${esc(d.want)}</small></span></li>` : ''; }).join('')}</ul><h3>底下的人</h3><p>${R.minors.filter((m) => m.alive && m.seen).map((m) => esc(m.n)).join('、') || '还没认全。'}</p>${R.dead.length ? `<h3>没了的</h3><ul>${R.dead.map((d) => `<li class="dead">${esc(d.n)} <small>第${cn(d.yr)}年，${esc(d.how)}</small></li>`).join('')}</ul>` : ''}`;
+    b = `<ul>${R.order.map((key) => { const h = R.heroes[key], d = E.heroData(S, key), met = h.at > 0; return met ? `<li class="row">${imgFace(heroFace(key, h.st === 'in' ? (h.t >= 1 ? 0 : 1) : 2))}<span>${esc(d.name)} <small>${esc(d.title)}，${h.st === 'in' ? word(h) : h.st === 'dead' ? '没了' : '走了'}</small><br><small>想要：${esc(d.want)}</small>${R.yr >= 4 && d.there ? `<br><small class="th">镜子里：“${esc(d.there)}。”</small>` : ''}</span></li>` : ''; }).join('')}</ul><h3>底下的人</h3><p>${R.minors.filter((m) => m.alive && m.seen).map((m) => esc(m.n)).join('、') || '还没认全。'}</p>${R.dead.length ? `<h3>没了的</h3><ul>${R.dead.map((d) => `<li class="dead">${esc(d.n)} <small>第${cn(d.yr)}年，${esc(d.how)}</small></li>`).join('')}</ul>` : ''}`;
   }
   if (k === 'menu') { t = '声音和封面'; const m = audio.mode; b = `<button type="button" class="go" data-act="sound">声音：${{ all: '音乐和音效', sfx: '只有音效', off: '关了' }[m] || '开着'}</button><button type="button" class="go" data-act="home">回到封面</button><p style="margin-top:12px" class="dead">随时能关，下回接着玩。</p>`; }
   el.innerHTML = `<div class="box" role="dialog" aria-label="${esc(t)}"><header><h2>${esc(t)}</h2><button type="button" class="x" data-act="shut" aria-label="关上">✕</button></header>${b}</div>`; el.hidden = false; el.querySelector('.x').focus({ preventScroll: true });
@@ -281,5 +280,9 @@ function titleShow() {
   $('start').onclick = () => { audio.unlock?.(); audio.sfx('seal'); if (ok) { S = old; prevVals = null; armed = -1; epiTurn = finWall = false; blackKey = ''; render(); } else fresh(); };
   $('again').onclick = (e) => { if (e.target.dataset.sure) return fresh(); e.target.dataset.sure = '1'; e.target.textContent = '再点一下，这一局就没了'; };
 }
-titleShow();
+// 试玩页换新版的时候，浏览器会自己刷新：正在玩的接着玩，写到一半的字也还在
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ on: !$('play').hidden || !$('black').hidden, name: $('name')?.value || '', line: $('line')?.value || '' }));
+const boot = (d) => { titleShow(); const old = ls.get(SAVE); if (d?.on && old?.v === 1 && old.R) { S = old; render(); for (const k of ['name', 'line']) if (d[k] && $(k)) $(k).value = d[k]; } };
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
 if (/[?&]debug/.test(location.search)) window.__zm = { E, get S() { return S; }, set S(v) { S = v; save(); render(); }, render };

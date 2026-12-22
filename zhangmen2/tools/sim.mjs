@@ -3,11 +3,15 @@ import * as E from '../engine.js';
 import * as T from '../story.js';
 
 const N = +(process.argv[2] || 500), ONLY = process.argv[3];
+if (process.env.K) Object.assign(E.K, JSON.parse(process.env.K)); // 试旋钮：K='{"wearK":.3}' node tools/sim.mjs 100
 const W = { l: 1, p: 1.1, m: .8, d: .9, x: 1.5 };
 const util = (k, v) => (k === 'x' ? W.x * v : W[k] * (v <= 0 ? -45 : v < 15 ? 2.2 * v - 18 : v < 60 ? v : 60 + (v - 60) * .35));
 const gain = (S, fx) => Object.entries(fx || {}).reduce((a, [k, n]) => a + util(k, Math.min(100, S.R.val[k] + n)) - util(k, S.R.val[k]), 0);
 const extra = (o) => (o?.t || 0) * 3 + (o?.win ? 16 : 0) + Object.values(o?.prep || {}).reduce((a, b) => a + b, 0) * 3 + (o?.sense || 0) * 5 + (o?.far || 0) * 7 + (o?.die ? (o.die === 'h' || o.die === 'self' ? -22 : -6) : 0) + (o?.gone ? -14 : 0) + (o?.fall ? -120 : 0) + (o?.back ? 5 : 0) + (o?.do === 'realm' ? 22 : 0) + (o?.do === 'jieDie' ? -60 : 0) + (o?.do === 'rise' ? 60 : 0);
-const score = (S, o, p) => { const g = gain(S, o.fx) + extra(o); return p == null ? g : p * g + (1 - p) * (gain(S, o.fail.fx) + extra(o.fail)); };
+// 玩家看得见的只有：箭头朝上朝下、几成把握、旁边那行小字。多少、办砸了怎样，都看不见，这里也不许偷看
+const seen = (v, o) => Object.fromEntries(Object.entries(v?.opts?.[o.i]?.touch || {}).map(([k, n]) => [k, Math.sign(n) * (Math.abs(n) > 1 ? 13 : k === 'x' ? 4 : 6)]));
+const hint = (o) => (o.prep ? 5 : 0) + (o.win ? 14 : 0) + (o.far || 0) * 7 + (o.sense ? 4 : 0) + (o.do === 'realm' ? 22 : 0) + (o.do === 'rise' ? 40 : 0);
+const score = (S, o, p, v) => { const g = gain(S, seen(v, o)) + hint(o); return (p == null ? g : p * g + (1 - p) * (gain(S, { [o.by || 'd']: v?.big ? -9 : -6 }) - 5)) - (Object.entries(seen(v, o)).some(([k, n]) => k !== 'x' && n < 0 && S.R.val[k] <= (n < -10 ? 15 : 9)) ? 25 : 0); };
 const R01 = Math.random;
 
 export function play(kind, seed, hook) {
@@ -25,22 +29,24 @@ export function play(kind, seed, hook) {
     const c = E.cardOf(S);
     if (v.step === 'pick') {
       cards++; chars += [...v.text].length;
-      if (v.held >= 0) { if (kind === 'random' ? R01() < .5 : score(S, c.opts[v.held], v.opts[v.held].p) > -4) { E.pick(S, v.held); continue; } E.tear(S); }
+      if (v.held >= 0) { if (kind === 'random' ? R01() < .5 : score(S, { ...c.opts[v.held], i: v.held }, v.opts[v.held].p, v) > -4) { E.pick(S, v.held); continue; } E.tear(S); }
       const ok = c.opts.map((o, i) => i).filter((i) => !v.opts[i].no);
       let i;
       if (kind === 'random') i = ok[Math.floor(R01() * ok.length)];
       else {
-        if (kind === 'good' && v.canSense && c.opts.some((o) => o.fail?.die || o.fail?.fall || o.win)) E.sense(S);
-        const vv = E.view(S), noise = kind === 'good' ? 1 : 9;
-        const sc = ok.map((i) => { const o = c.opts[i]; let s = score(S, o, vv.opts[i].p); if (o.far < 0 && S.R.far + o.far <= 0) s -= 80; if (o.do === 'toJie') s = S.R.val.x >= (kind === 'good' ? 78 : 82) ? 60 : -60; if (o.do === 'stay') s = -5; if (o.do === 'toPass') s = 0; if (o.do === 'smash') s = 30; return [s + (R01() - .5) * 2 * noise, i]; });
+        if (v.canSense && c.opts.some((o) => o.odds) && (kind === 'good' ? v.big || v.id.startsWith('heart') || /b3/.test(v.id) : R01() < .15)) E.sense(S);
+        const vv = E.view(S), noise = kind === 'good' ? 2 : 10, whim = kind === 'normal' && R01() < .4; // 常人有时候就是想看看这句会怎样
+        const sc = ok.map((i) => { const o = { ...c.opts[i], i }; let s = whim ? 0 : score(S, o, vv.opts[i].p, vv); if (o.far < 0 && S.R.far + o.far <= 0) s -= 80; if (o.do === 'toJie') s = S.R.val.x >= (kind === 'good' ? 78 : 82) ? 60 : -60; if (o.do === 'stay') s = -5; if (o.do === 'toPass') s = 0; if (o.do === 'smash') s = 30; return [s + (R01() - .5) * 2 * noise, i]; });
         sc.sort((a, b) => b[0] - a[0]); i = sc[0][1];
       }
       E.pick(S, i);
     } else if (v.step === 'fail') {
       const o = c.opts[v.res.i], big = o.fail?.die === 'h' || o.fail?.die === 'self' || o.fail?.fall || o.fail?.do === 'jieDie';
       const low = Object.values(v.hud.val).slice(0, 4).some((n) => n <= 4);
-      let sw; const f = S.R.far;
-      if (kind === 'random') sw = R01() < .5; else if (kind === 'normal') sw = f >= 3 ? (big || low || R01() < .35) : f === 2 ? big || low : false; else sw = f >= 2 && (big || low || (S.R.yr >= 9 && f >= 4) || (f >= 4 && gain(S, o.fx) - gain(S, o.fail.fx) > 16));
+      let sw; const f = S.R.far, left = v.strip.left; // 看得见：换完还剩几步
+      if (kind === 'random') sw = R01() < .5;
+      else if (kind === 'normal') sw = left <= 0 ? big && R01() < .15 : big ? R01() < .85 : low ? R01() < .8 : R01() < (f >= 4 ? .4 : f === 3 ? .3 : .1);
+      else sw = left > 0 && (big || low || (S.R.yr >= 9 && f >= 4) || (f >= 4 && gain(S, o.fx) - gain(S, o.fail.fx) > 16));
       sw ? E.swap(S) : E.own(S);
     } else { chars += [...(v.res.after + (v.res.more || []).join(''))].length; E.next(S); }
   }

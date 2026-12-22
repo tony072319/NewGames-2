@@ -8,14 +8,15 @@ export const VN = { l: '灵石', p: '弟子', m: '名声', d: '道心', x: '修�
 export const REALM = ['炼气', '筑基', '金丹', '金丹圆满'];
 const N1 = '零一二三四五六七八九十';
 export const cn = (n) => (n <= 10 ? N1[n] : n < 20 ? '十' + N1[n - 10] : n < 100 ? N1[Math.floor(n / 10)] + '十' + (n % 10 ? N1[n % 10] : '') : String(n));
+export const lg = (n) => (n === 2 ? '两' : cn(n)); // 量东西说“两步”“两年”
 export const odds = (p) => { const n = Math.round(p * 20); const a = Math.floor(n / 2), h = n % 2; return a ? N1[a] + '成' + (h ? '半' : '') : '半成'; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ── 平衡用的旋钮，只在这里改 ──
 export const K = {
   start: { l: 30, p: 28, m: 32, d: 46, x: 20 },
-  far: 5, sense: 3, own: 2, tear: 4, xYear: 2.5, oddsMid: 40, oddsDiv: 250, senseUp: .1, realmUp: .03, prepUp: .06,
-  hold: { 2: .2, 1: .35 }, lowMax: 3, reign: 16, stay: 3, riseMin: 80,
+  far: 5, sense: 3, own: 2, tear: 4, xYear: 2.5, upYear: .25, up: 5, wear: 3, wearAt: 12, wearK: .25, wearMax: 8, riskX: 2, much: 10, oddsMid: 40, oddsDiv: 250, senseUp: .1, realmUp: .03, prepUp: .07, evHard: .1,
+  hold: { 2: .2, 1: .35 }, lowMax: 1, base: 30, reign: 16, stay: 3, riseMin: 80,
 };
 
 // ── 随机 ──
@@ -42,7 +43,7 @@ function reign(S, heir) {
   const v = { ...K.start };
   if (P) {
     const base = P.end === 'san' ? 0 : 1;
-    for (const k of ['l', 'p', 'm', 'd']) v[k] = Math.round(base ? 36 + (P.val[k] - 36) * .35 : k === 'd' ? 44 : 24);
+    for (const k of ['l', 'p', 'm', 'd']) v[k] = Math.round(base ? K.base + (P.val[k] - K.base) * .35 : k === 'd' ? 44 : 24);
     v.x = 20 + (P.end === 'rise' ? 4 : 0);
     for (const [k, n] of Object.entries(T.PERK[heir?.key] || {})) v[k] += n;
   }
@@ -141,9 +142,14 @@ function advance(S) {
 function newYear(S) {
   const R = S.R; R.yr++; S.abs++;
   if (R.yr === 1) { S.yl = null; return; }
-  const v = R.val, x = R.yr % 2 ? Math.floor(K.xYear) : Math.ceil(K.xYear), l = clamp(Math.round((v.m - 32) / 16 - (v.p - 28) / 14), -4, 4), p = v.m >= 55 ? 1 : v.m <= 14 ? -1 : 0;
-  const mv = {}; for (const [k, n] of Object.entries({ l, p, x })) if (n) mv[k] = add(S, k, n);
-  S.yl = { y: R.yr, line: T.yearLine(S), moved: mv };
+  const v = R.val, mv = {}, x = R.yr % 2 ? Math.floor(K.xYear) : Math.ceil(K.xYear), ks = ['l', 'p', 'm', 'd'];
+  const low = ks.find((k) => v[k] <= 8); let dir, k, n = 0;
+  if (low && !(S.yrUsed || []).includes('low' + R.g)) { dir = 'low'; k = low; (S.yrUsed ||= []).push('low' + R.g); }
+  else if (rnd(S) < K.upYear) { dir = 'up'; k = ks.slice().sort((a, b) => v[a] - v[b])[Math.floor(rnd(S) * 2)]; n = K.up; }
+  else { dir = 'down'; const w = ks.map((q) => Math.max(0, v[q] - K.wearAt) ** 1.4), sum = w.reduce((a, b) => a + b, 0); let r = rnd(S) * sum; k = ks[w.findIndex((q) => (r -= q) < 0)] || 'l'; n = sum ? -Math.round(Math.min(K.wearMax, K.wear + (v[k] - K.wearAt) * K.wearK)) : 0; }
+  const list = T.YEAR[dir][k], used = (S.yrUsed ||= []), idx = list.map((_, i) => i).filter((i) => !used.includes(dir + k + i)), i = pickOf(S, idx.length ? idx : list.map((_, j) => j)); used.push(dir + k + i);
+  if (n) mv[k] = add(S, k, n); if (x) mv.x = add(S, 'x', x);
+  S.yl = { y: R.yr, line: list[i], moved: mv };
 }
 function add(S, k, n) { const v = S.R.val, o = v[k]; v[k] = clamp(o + n, 0, 100); return v[k] - o; }
 
@@ -166,21 +172,24 @@ function open(S, ref, card) {
 
 // ── 把握 ──
 export function chance(S, o) {
-  const R = S.R, c = S.cur, e = c.ref.k === 'ev' && /^r/.test(c.ref.c) ? R.ev.prep[+c.ref.c[1] - 1] : 0;
+  const R = S.R, c = S.cur, e = c.ref.k === 'ev' && /^r/.test(c.ref.c) ? R.ev.prep[+c.ref.c[1] - 1] : null;
   if (o.fixed) return o.odds;
-  const p = o.odds + (R.val[o.by] - K.oddsMid) / K.oddsDiv + (c.sense ? K.senseUp : 0) + R.realm * K.realmUp + e * K.prepUp;
+  const p = o.odds + (R.val[o.by] - K.oddsMid) / K.oddsDiv + (c.sense ? K.senseUp : 0) + R.realm * K.realmUp + (e == null ? 0 : e * K.prepUp - K.evHard);
   return Math.round(clamp(p, .05, .95) * 20) / 20;
 }
 export function pillars(S) { // 大事三样各有几成把握（按稳的那句算）
   const R = S.R; if (!R.ev) return null; const E = C.events[R.ev.id];
-  return E.pillars.map((p, i) => { const o = E.cards['r' + (i + 1)].opts.find((q) => q.odds) || { odds: .6, by: p.by }; const v = o.odds + (R.val[o.by] - K.oddsMid) / K.oddsDiv + R.realm * K.realmUp + R.ev.prep[i] * K.prepUp; return { name: p.name, by: p.by, tip: p.tip, p: Math.round(clamp(v, .05, .95) * 20) / 20, free: !!R.ev.free[i] }; });
+  return E.pillars.map((p, i) => { const o = E.cards['r' + (i + 1)].opts.find((q) => q.odds) || { odds: .6, by: p.by }; const v = o.odds + (R.val[o.by] - K.oddsMid) / K.oddsDiv + R.realm * K.realmUp + R.ev.prep[i] * K.prepUp - K.evHard; return { name: p.name, by: p.by, tip: p.tip, p: Math.round(clamp(v, .05, .95) * 20) / 20, free: !!R.ev.free[i] }; });
 }
 
 // ── 玩家动作 ──
 export function sense(S) { if (S.step !== 'pick' || S.cur.sense || S.R.sense <= 0 || !cardOf(S).heart) return false; S.R.sense--; S.cur.sense = true; return true; }
 export function tear(S) { if (S.cur?.held < 0) return false; add(S, 'x', -K.tear); S.R.flags.tore = (S.R.flags.tore || 0) + 1; S.cur.held = -2; return true; }
 
-const swappable = (S, card, o) => S.R.far > 0 && !S.R.cover && !o.noswap && !card.noswap;
+// 险事办成了，修为涨一点（镜子、见底、雷劫不算）
+const bold = (S, o, out) => (out && o.odds != null && !o.fixed && !['st', 'low'].includes(S.cur.ref.k) ? { ...out.fx, x: (out.fx?.x || 0) + K.riskX } : null);
+const inJie = (S) => /^jie/.test(S.cur?.ref?.id || '');
+const swappable = (S, card, o) => S.R.far > 0 && !S.R.cover && !o.noswap && !card.noswap && !(inJie(S) && S.R.flags.jm); // 雷底下，镜子只肯帮一回
 export function pick(S, i) {
   if (S.step !== 'pick') return; const card = cardOf(S), o = card.opts[i]; if (!o || o.no) return;
   if (S.cur.held >= 0 && i !== S.cur.held) return;
@@ -193,17 +202,17 @@ export function pick(S, i) {
 }
 function apply(S, card, o, out, ok) {
   const R = S.R, c = S.cur, m = ctx(S), r = S.res, ref = c.ref;
-  r.moved = {}; for (const [k, n] of Object.entries(out.fx || {})) { const d = add(S, k, n); if (d || n) r.moved[k] = n; }
+  r.moved = {}; for (const [k, n] of Object.entries(bold(S, o, ok ? out : null) || out.fx || {})) { let q = n; if (ref.k === 'low' && k !== ref.v && n < 0) q = Math.max(n, 1 - R.val[k]); const d = add(S, k, q); if (d || q) r.moved[k] = q; } // 救急割的是别处的肉，割不到见底
   r.after = fill(out.after, m); r.more = []; r.dead = [];
   if (out.after2) r.more.push(fill(out.after2, m));
   const self = ref.k === 'hero' ? ref.key : null, H = self && ref.set === R.trio ? R.heroes[self] : null, t = ok ? o.t : out.t;
   if (H && t) { H.t += t; r.t = t; }
   if (out.die) {
     const w = out.die === 'self' ? self : out.die === 'h' ? c.h : c[out.die], hd = heroData(S, w);
-    if (hd && R.heroes[w]) { R.heroes[w].st = 'dead'; if (out.die === 'h') r.more.push(hd.fall); R.dead.push({ n: hd.name, key: w, yr: R.yr, how: card.brief, title: hd.title }); r.dead.push({ n: hd.name, sub: hd.title, line: '想' + hd.want.replace(/^想/, ''), hero: true }); S.q.push({ k: 'hero', key: w, set: R.trio, c: 'grave' }); }
+    if (hd && R.heroes[w]) { R.heroes[w].st = 'dead'; if (out.die === 'h') r.more.push(fill(hd.fall, m)); R.dead.push({ n: hd.name, key: w, yr: R.yr, how: card.brief, title: hd.title }); r.dead.push({ n: hd.name, sub: hd.title, line: '想' + hd.want.replace(/^想/, ''), hero: true }); S.q.push({ k: 'hero', key: w, set: R.trio, c: 'grave' }); }
     else { const q = minor(S, w); q.alive = false; R.dead.push({ n: q.n, yr: R.yr, how: card.brief, age: q.age }); r.dead.push({ n: q.n, sub: q.age ? cn(q.age) + '岁' : '', line: q.relic || '' }); }
   }
-  if (H && out.gone) { H.st = out.foe ? 'foe' : 'gone'; if (ref.c !== 'leave') r.more.push(heroData(S, self).gone); if (out.foe) S.foes.push({ key: self, set: R.trio, abs: S.abs }); }
+  if (H && out.gone) { H.st = out.foe ? 'foe' : 'gone'; if (ref.c !== 'leave') r.more.push(fill(heroData(S, self).gone, m)); else H.left = !out.foe; if (out.foe) S.foes.push({ key: self, set: R.trio, abs: S.abs }); }
   if (H && ref.c === 'leave' && out.t >= 2) H.t = Math.max(H.t, 1);
   if (out.back && self) { r.back = true; if (H) { H.st = 'in'; H.t = 1; } else S.flags['back.' + self] = R.g; }
   if (H && out.end) H.end = out.end;
@@ -220,16 +229,18 @@ function record(S, card, o, ok) {
   const R = S.R, m = ctx(S), ref = S.cur.ref, r = S.res;
   R.log.push({ id: refId(ref), k: ref.k, yr: R.yr, who: fill(card.who, m), brief: fill(card.brief, m), label: fill(o.label, m), mem: fill(o.mem, m), fmem: ok ? '' : fill(o.fail?.mem, m), ok, ask: ok ? fill(o.ask, m) : '', sw: !!r.swapped, d: o.fx?.d || 0 });
 }
+// 换别的走一步，换人命走两步（底下的人、老掌门、雷底下的自己，都算）
+export const swapCost = (S) => { const r = S.res, o = r && cardOf(S).opts[r.i]; return r?.dead?.length || /jieDie|masterDead/.test(o?.fail?.do || '') ? 2 : 1; };
 export function swap(S) {
-  if (S.step !== 'fail') return; const keep = S.r, pre = JSON.parse(S.pre), i = S.res.i, dead = S.res.dead, p = S.res.p;
+  if (S.step !== 'fail') return; const keep = S.r, cost = Math.min(swapCost(S), S.R.far), pre = JSON.parse(S.pre), i = S.res.i, dead = S.res.dead, p = S.res.p;
   for (const k of Object.keys(S)) delete S[k]; Object.assign(S, pre); S.r = keep; S.pre = null;
   const card = cardOf(S), o = card.opts[i], m = ctx(S), R = S.R;
   S.res = { i, ok: true, p, swapped: true };
   const out = o.swap ? { ...o, ...o.swap } : o;
   apply(S, card, o, out, true);
-  R.far = Math.max(0, R.far - 1); R.swaps++; S.res.far = -1;
+  R.far -= cost; R.swaps++; S.res.far = -cost; if (inJie(S)) R.flags.jm = true;
   R.ledger.push({ brief: fill(card.brief, m), fmem: fill(o.fail.mem, m), mem: fill(o.mem, m), yr: R.yr, n: R.n, g: R.g, dead: dead?.[0]?.n || '', hero: dead?.[0]?.hero || false });
-  S.res.mirror = T.swapped(S, fill(o.fail.mem, m), dead?.[0]);
+  S.res.mirror = T.swapped(S, fill(o.fail.mem, m), cost);
   S.step = 'done'; record(S, card, o, true);
 }
 export function own(S) { if (S.step !== 'fail') return; const card = cardOf(S), o = card.opts[S.res.i]; S.pre = null; S.R.own++; S.R.fails++; add(S, 'd', K.own); S.res.owned = K.own; S.step = 'done'; record(S, card, o, false); }
@@ -254,14 +265,14 @@ function finish(S, kind, extra) {
   if (kind === 'fin') { S.page = { t: 'fin', ...T.finale(S, S.flags.fin, ctx(S)) }; archive(S); return; }
   if (kind === 'pass' || kind === 'rise') { const list = candidates(S); S.page = { t: 'heir', list, rise: kind === 'rise' }; if (!list.length) choose(S, null); return; }
   const h = candidates(S)[0] || { key: '', name: T.STRAY[R.g % T.STRAY.length], near: 0 };
-  S.heir = h; S.page = { t: 'end', kind, ...T.ending(S, kind, extra, ctx(S), heroesIn(S).map((k) => heroData(S, k))) };
+  S.heir = h; S.page = { t: 'end', kind, ...T.ending(S, kind, extra, ctx(S), heroesIn(S).map((k) => ({ ...heroData(S, k), san: fill(heroData(S, k).san, ctx(S)) }))) };
 }
 export function candidates(S) {
   const R = S.R; const hs = heroesIn(S).map((k) => { const d = heroData(S, k), h = R.heroes[k]; return { key: k, name: d.name, title: d.title, she: d.she, face: d.face, want: d.want, end: h.end || '', near: h.t >= 1 ? 1 : 0, mem: R.log.filter((x) => x.id.startsWith(k + '.')).slice(-3).map((x) => x.fmem || x.mem) }; });
   if (hs.length) return hs;
   return living(S).sort((a, b) => b.seen - a.seen).slice(0, 2).map((m) => ({ key: '', name: m.n, title: '外门弟子', she: m.she, face: '', want: '', end: '', near: 0, mem: [] }));
 }
-export function choose(S, key) { const list = candidates(S), h = list.find((x) => (x.key || x.name) === key) || list[0] || { key: '', name: T.STRAY[0], near: 0 }; S.heir = h; const d = heroData(S, h.key); S.page = { t: 'take', name: h.name, face: h.face, text: d ? d.take[h.near ? 'near' : 'far'] : T.minorTake(h.name), pass: list.filter((x) => x !== h && x.key).map((x) => ({ name: x.name, text: heroData(S, x.key).pass[x.near ? 'near' : 'far'] })) }; }
+export function choose(S, key) { const list = candidates(S), h = list.find((x) => (x.key || x.name) === key) || list[0] || { key: '', name: T.STRAY[0], near: 0 }; S.heir = h; const d = heroData(S, h.key); S.page = { t: 'take', name: h.name, face: h.face, text: d ? fill(d.take[h.near ? 'near' : 'far'], ctx(S)) : T.minorTake(h.name), pass: list.filter((x) => x !== h && x.key).map((x) => ({ name: x.name, text: fill(heroData(S, x.key).pass[x.near ? 'near' : 'far'], ctx(S)) })) }; }
 export function setName(S, s) { S.R.name = clean(s, 4) || T.NAMES[S.seed % T.NAMES.length]; go(S, true); }
 const clean = (s, n) => [...String(s || '').replace(/[\s"'<>{}\\]/g, '')].slice(0, n).join('');
 export function setLine(S, s) { S.R.line = clean(s, 16); hang(S); }
@@ -277,7 +288,7 @@ export function go(S, named) {
   if (p.t === 'name') { if (!S.R.name) return; S.page = null; return advance(S); }
   if (p.t === 'take') { S.page = { t: 'line', sug: T.lineSug(S), rise: S.R.end === 'rise' }; return; }
   if (p.t === 'end') { const R = S.R; R.line = T.lastWords(S); hang(S); return; }
-  if (p.t === 'wall') { S.page = { t: 'epi', ...T.epilogue(S, ctx(S)) }; return; }
+  if (p.t === 'wall') { const m = ctx(S), ep = T.epilogue(S, m); for (const h of ep.heroes) if (h.st === 'gone' && S.R.heroes[h.key].left) h.after = fill(heroData(S, h.key).gone, m); S.page = { t: 'epi', ...ep }; return; }
   if (p.t === 'epi') { archive(S); if (S.reigns.length >= 4) { S.page = { t: 'fin', ...T.finale(S, 'fall', ctx(S)) }; return; } return reign(S, S.heir); }
 }
 
@@ -294,10 +305,9 @@ export function view(S) {
   return {
     t: 'card', step: S.step, id: refId(ref), k: ref.k, c: ref.c || '', tag, yl: S.yl, year: R.yr, who: fill(card.who, m), role: fill(card.role, m), face: card.face || '', hero: ref.k === 'hero' ? heroData(S, ref.key).name : '', art: card.art, brief: fill(card.brief, m), text: fill(card.text, m), big: ref.k === 'ev' && /^r|win|mid|lose|start/.test(ref.c) || ref.k === 'low',
     heart: S.cur.sense ? fill(card.heart, m) : '', canSense: !!card.heart && !S.cur.sense && R.sense > 0 && S.step === 'pick', sensed: S.cur.sense, held: S.cur.held,
-    past: ref.k === 'debt' && ref.c !== 'a' && ref.from ? T.past(S, ref) : '',
-    opts: card.opts.map((o, i) => ({ i, label: fill(o.label, m), p: o.odds != null ? chance(S, o) : null, by: o.fixed ? '' : o.by, no: o.no || '', touch: touch(S, o), kill: danger(S, o), far: o.far || 0, note: o.note || '', free: ref.k === 'ev' && /^r/.test(ref.c) && !!R.ev.free[+ref.c[1] - 1] && o.odds != null })),
-    res: r && { ...r, label: fill(card.opts[r.i].label, m) }, strip: S.step === 'fail' ? T.offer(S, r) : null, hud: hud(S),
+    past: ref.k === 'low' || (ref.k === 'debt' && ref.c !== 'a' && ref.from) ? T.past(S, ref) : '',
+    opts: card.opts.map((o, i) => ({ i, label: fill(o.label, m), p: o.odds != null ? chance(S, o) : null, by: o.fixed ? '' : o.by, no: o.no || '', touch: touch(S, o), far: o.far || 0, note: o.note || '', free: ref.k === 'ev' && /^r/.test(ref.c) && !!R.ev.free[+ref.c[1] - 1] && o.odds != null })),
+    res: r && { ...r, label: fill(card.opts[r.i].label, m) }, strip: S.step === 'fail' ? T.offer(S, r, swapCost(S)) : null, hud: hud(S),
   };
 }
-const touch = (S, o) => { const s = {}; for (const [k, n] of Object.entries(o.fx || {})) if (n) s[k] = Math.sign(n); return s; };
-const danger = (S, o) => Object.entries(o.fx || {}).filter(([k, n]) => k !== 'x' && n < 0 && S.R.val[k] + n <= 0).map(([k]) => VN[k]);
+const touch = (S, o) => { const s = {}; for (const [k, n] of Object.entries(bold(S, o, o) || o.fx || {})) if (n) s[k] = Math.sign(n) * (Math.abs(n) >= K.much ? 2 : 1); return s; }; // 2 是大涨大跌
