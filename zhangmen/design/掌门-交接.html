@@ -1,10 +1,196 @@
-<html><head><meta charset="utf-8"><style>body{font-family:"WenQuanYi Zen Hei","WenQuanYi Micro Hei",sans-serif;font-size:11pt;line-height:1.6;color:#222;margin:0}h1{font-size:18pt;border-bottom:2px solid #333;padding-bottom:4px}h2{font-size:14pt;margin-top:18px;border-bottom:1px solid #ccc}h3{font-size:12pt}table{border-collapse:collapse;margin:6px 0;width:100%}th,td{border:1px solid #bbb;padding:3px 6px;font-size:10pt;vertical-align:top}th{background:#eee}code{background:#f2f2f2;padding:0 3px;font-size:9.5pt}pre{background:#f6f6f6;padding:8px;font-size:9pt;white-space:pre-wrap}ul,ol{padding-left:22px;margin:4px 0}li{margin:2px 0}a{color:#225}</style></head><body><h1>《掌门》交接（2026-12-22）</h1><p>开新会话先读这份，再读 <code>CLAUDE.md</code>（工作方式）和 <code>design/decisions.md</code>（每一轮作者定了什么、为什么）。仓库根目录的 <code>CLAUDE.md</code>、<code>docs/HANDOFF.md</code> 写的是另一个游戏《凡骨》，跟本作无关。</p><h2>一、这是什么</h2><ul><li>纯文字修仙门派经营：玩家是青崖派掌门。一年四季，每季案头有一两件“要事”（写好的故事帖，几种批法）和几件“庶务”（一行字的小事）。批语改动四个数值：灵石、弟子、名声、道心，另有修为。</li><li>掌门会老死、飞升、入魔，换一代接着玩。门派散了就重开山门。目标是三四代之内见分晓：飞升难，普通玩家多数会散。</li><li>试玩页：<a href="https://claude.ai/artifact/6i7r59YxjZ5dREhZMD4agx">https://claude.ai/artifact/6i7r59YxjZ5dREhZMD4agx</a><ul><li>slug <code>2e3b682a-e689-4c1c-8873-9609fbab2f69</code>，只有作者能看（read=owner）。</li><li>当前线上版本 <code>1797900834-f3ce</code>；交接后如有更新，以 <code>get_artifact</code> 为准。</li></ul></li><li>代码：<code>/home/user/NewGames-2/zhangmen/</code>，原生 ES 模块，浏览器直接跑，没有构建框架。</li><li>开发分支 <code>claude/tender-mccarthy-w41qm8</code>。不开 PR。</li></ul><h2>二、作者</h2><ul><li>中文交流，不是程序员，用 AI 做游戏。消息常是语音转文字，有错字（“任务头像”=人物头像，“酷玩玩家”=会玩的玩家，“失误”=事务/执事），按意思理解。</li><li><b>回复要短，只说重点</b>；作者嫌长总结。</li><li><b>给作者的文档一律做成 PDF</b>（作者打不开 .md）。用 Playwright 把 HTML 打印成 PDF，字体用 WenQuanYi。</li><li>本环境不能出图。美术部写提示词，作者用 ChatGPT 出图。ChatGPT 会把图直接推到 <code>codex/*</code> 分支（例如 <code>origin/codex/zhangmen-scrolls-36</code>），作者说“ChatGPT 上传了新图”时，就去 fetch 这些分支，合进来，检查图和人物、场景是否对得上。</li><li>只借别的游戏的机制，不抄内容。</li><li>agent 不要一跑一小时以上，作者不喜欢。每个 agent 限时约 20–30 分钟，范围给窄。</li><li>更新试玩页后对作者说“更新了”，不说“发布了”。</li><li>作者对难度的最新意见（2026-12-21）：<ul><li>乱选的普通玩家要容易散；会玩的玩家散得少、飞升得多。</li><li>第一代也可以飞升（以前禁止，已取消）。</li><li>普通玩家飞升约 10%，会玩的约 30%；后来为了“交给执事也有好处”，接受了更高的飞升率（见第五节）。</li><li>每个选项都要有得有失，很少有全赚的；“几成把握”要真的会失败，并且跟数值挂钩。</li><li>交给执事不能有暗中惩罚，也不能“修为 +0”。</li></ul></li></ul><h2>三、工作方式（详见 <code>CLAUDE.md</code>、<code>design/TEAM.md</code>）</h2><ul><li>主会话当总控：分活、合并、把关、提交、更新试玩页。活按部门派给 <code>.claude/agents/</code> 里定义的 agent（design-numbers、design-systems、design-ux、story-writer、qa-*、art-*、tech-* 等）。</li><li>同时最多 10 个 agent。同一个文件同一时间只派给一个 agent。</li><li>每轮：设计定规则 → 剧情、美术照做 → 测试查 → 总控合并、检查、提交、更新试玩页。</li><li>提交信息末尾加两行：Co-Authored-By 和 Claude-Session，按系统给的格式。提交和代码里不写模型型号。</li></ul><h3>每轮结束必跑（都在 <code>zhangmen/</code> 下）</h3><pre>node build-after.mjs            # 重新生成 content.js（不要手改 content.js）
+<html><head><meta charset="utf-8"><style>body{font-family:"WenQuanYi Zen Hei","WenQuanYi Micro Hei",sans-serif;font-size:11pt;line-height:1.6;color:#222;margin:0}h1{font-size:18pt;border-bottom:2px solid #333;padding-bottom:4px}h2{font-size:14pt;margin-top:18px;border-bottom:1px solid #ccc}h3{font-size:12pt}table{border-collapse:collapse;margin:6px 0;width:100%}th,td{border:1px solid #bbb;padding:3px 6px;font-size:10pt;vertical-align:top}th{background:#eee}code{background:#f2f2f2;padding:0 3px;font-size:9.5pt}pre{background:#f6f6f6;padding:8px;font-size:9pt;white-space:pre-wrap}ul,ol{padding-left:22px;margin:4px 0}li{margin:2px 0}a{color:#225}</style></head><body><h1>《掌门》交接（2026-12-22）</h1>
+<p>开新会话先读这份，再读 <code>CLAUDE.md</code>（工作方式）和 <code>design/decisions.md</code>（每一轮作者定了什么、为什么）。仓库根目录的 <code>CLAUDE.md</code>、<code>docs/HANDOFF.md</code> 写的是另一个游戏《凡骨》，跟本作无关。</p>
+<h2>一、这是什么</h2>
+<ul>
+<li>纯文字修仙门派经营：玩家是青崖派掌门。一年四季，每季案头有一两件“要事”（写好的故事帖，几种批法）和两三件“庶务”（一行字的小事）。每代有三个弟子当主角，还有一两件大事（几年后的论剑大会、血河宗上门之类）要准备。批语改动四个数值：灵石、弟子、名声、道心，另有修为。
+</li>
+<li>掌门会老死、飞升、入魔，换一代接着玩。门派散了就重开山门。目标是三四代之内见分晓：飞升难，普通玩家多数会散。
+</li>
+<li>试玩页：<a href="https://claude.ai/artifact/6i7r59YxjZ5dREhZMD4agx">https://claude.ai/artifact/6i7r59YxjZ5dREhZMD4agx</a>
+<ul>
+<li>slug <code>2e3b682a-e689-4c1c-8873-9609fbab2f69</code>，只有作者能看（read=owner）。
+</li>
+<li>当前线上版本 <code>1797925553-afe6</code>；交接后如有更新，以 <code>get_artifact</code> 为准。
+</li></ul>
+</li>
+<li>代码：<code>/home/user/NewGames-2/zhangmen/</code>，原生 ES 模块，浏览器直接跑，没有构建框架。
+</li>
+<li>开发分支 <code>claude/practical-newton-arzok3</code>。不开 PR。
+</li></ul>
+<h2>二、作者</h2>
+<ul>
+<li>中文交流，不是程序员，用 AI 做游戏。消息常是语音转文字，有错字（“任务头像”=人物头像，“酷玩玩家”=会玩的玩家，“失误”=事务/执事），按意思理解。
+</li>
+<li><b>回复要短，只说重点</b>；作者嫌长总结。
+</li>
+<li><b>给作者的文档一律做成 PDF</b>（作者打不开 .md）。用 Playwright 把 HTML 打印成 PDF，字体用 WenQuanYi。
+</li>
+<li>本环境不能出图。美术部写提示词，作者用 ChatGPT 出图。ChatGPT 会把图直接推到 <code>codex/*</code> 分支（例如 <code>origin/codex/zhangmen-scrolls-36</code>），作者说“ChatGPT 上传了新图”时，就去 fetch 这些分支，合进来，检查图和人物、场景是否对得上。
+</li>
+<li>只借别的游戏的机制，不抄内容。
+</li>
+<li>agent 不要一跑一小时以上，作者不喜欢。每个 agent 限时约 20–30 分钟，范围给窄。
+</li>
+<li>更新试玩页后对作者说“更新了”，不说“发布了”。
+</li>
+<li>作者对难度的最新意见（2026-12-21）：
+<ul>
+<li>乱选的普通玩家要容易散；会玩的玩家散得少、飞升得多。
+</li>
+<li>第一代也可以飞升（以前禁止，已取消）。
+</li>
+<li>普通玩家飞升约 10%，会玩的约 30%；后来为了“交给执事也有好处”，接受了更高的飞升率（见第五节）。
+</li>
+<li>每个选项都要有得有失，很少有全赚的；“几成把握”要真的会失败，并且跟数值挂钩。
+</li>
+<li>交给执事不能有暗中惩罚，也不能“修为 +0”。
+</li></ul>
+</li></ul>
+<h2>三、工作方式（详见 <code>CLAUDE.md</code>、<code>design/TEAM.md</code>）</h2>
+<ul>
+<li>主会话当总控：分活、合并、把关、提交、更新试玩页。活按部门派给 <code>.claude/agents/</code> 里定义的 agent（design-numbers、design-systems、design-ux、story-writer、qa-*、art-*、tech-* 等）。
+</li>
+<li>同时最多 10 个 agent。同一个文件同一时间只派给一个 agent。
+</li>
+<li>每轮：设计定规则 → 剧情、美术照做 → 测试查 → 总控合并、检查、提交、更新试玩页。
+</li>
+<li>提交信息末尾加两行：Co-Authored-By 和 Claude-Session，按系统给的格式。提交和代码里不写模型型号。
+</li></ul>
+<h3>每轮结束必跑（都在 <code>zhangmen/</code> 下）</h3>
+<pre>node build-after.mjs            # 重新生成 content.js（不要手改 content.js）
 bash tools/build-check.sh
-node check.mjs                  # 要 0 个 ERROR（提醒 79 个是老的）
+node check.mjs                  # 要 0 个 ERROR（提醒 80 个是老的）
 node links.mjs
+node tools/arccheck.mjs         # 弟子主线、大事：帖子齐不齐、每条路走不走得通，要“没有问题”
 node tools/freecheck.mjs        # 要“共 0”
 node tools/numcheck.mjs         # 21 行（含表头），都是老的误报
 node tools/selftest.mjs         # 要“全部通过”
 node tools/hxcheck.mjs          # 交执事修为不出现 +0
 node tools/balcheck.mjs         # 全赚、全亏、把握分布
-node tools/simpar.mjs 300 1-10 常人,全知,乱点   # 验收模拟，4 核约 4–5 分钟</pre><h3>更新试玩页（一个版本最多 512 个文件）</h3><ol><li>复制到临时目录（不要在仓库里跑 pack）：</li></ol><p>   <code>S=&lt;scratchpad&gt;/pub; rm -rf "${S:?}"; mkdir -p "$S"; cd zhangmen &amp;&amp; tar --exclude=./.git --exclude=./node_modules -cf - . | tar -xf - -C $S</code></p><ol><li><code>node tools/pack.mjs $S</code>：把图鉴小图、图标、音效打成 <code>pk/</code> 下几个包，生成 <code>$S/publish.json</code>（现在约 474 个文件）。</li><li><code>cd $S &amp;&amp; node smoke.mjs</code>：冒烟测试，约 10–15 分钟，最后一行“通过：…”且退出码 0。</li><li><code>list_files</code>（slug 见上）拿线上清单，存成文件，然后 <code>node tools/pubdiff.mjs &lt;清单文件&gt; $S</code>，得到改了的文件和线上多余的文件（写在 <code>$S/pubdiff.json</code>）。</li><li><code>publish_files</code>：只传改了的文件，<code>base_version</code> 填线上版本；线上多余的放进 <code>remove</code>。</li></ol><h2>四、技术结构</h2><table><tr><th>文件</th><th>管什么</th></tr><tr><td><code>engine.js</code></td><td>全部规则和数值：把握 odds、四项结算、拜师、换代、渡劫、执事、到 0 判定、数值面板 statInfo</td></tr><tr><td><code>main.js</code></td><td>界面：案头、批语、顶栏、数值面板、结局页</td></tr><tr><td><code>cards.js</code></td><td>老要事、继承人、结局文字 ENDINGS</td></tr><tr><td><code>chores*.js</code></td><td>庶务（直接在原文件里改）</td></tr><tr><td><code>alt/*.js</code></td><td>要事的换皮写法</td></tr><tr><td><code>more/*.json</code></td><td>新要事</td></tr><tr><td><code>after/*.json</code></td><td>覆盖已有要事的字段（文字、后续、fail、<code>_card</code>）；后面的文件覆盖前面的，fail 深合并</td></tr><tr><td><code>remap/*.json</code></td><td>最后套上，只改 left/right 两句的 fx/end/fail</td></tr><tr><td><code>content.js</code></td><td><code>build-after.mjs</code> 生成，别手改</td></tr><tr><td><code>simulate.mjs</code></td><td>模拟器：玩家类型 乱点、常人、只批要事、只批要事听劝、只修炼、只修道心、全知，加内置 大善人、精明算计、铁腕、避世清修、甩手掌柜、新手照字面</td></tr><tr><td><code>smoke.mjs</code></td><td>Playwright 冒烟，真点界面玩三代</td></tr></table><p>写内容的规矩（写手常踩，check.mjs 会报）：</p><ul><li>remap 里 fail 只许写 fx 和 end，不许写 odds；原来带失败分支的批语，remap 里必须照抄 fail.fx。</li><li>要改把握（如真险 0.65），写进 <code>after/zzzz-*.json</code> 的 <code>fail.odds</code>。</li><li>后续文字 40–110 字；文字里的人数、钱数要和 fx 对得上（numcheck 查）。</li><li>fx 单位：l=10 灵石，p=人，m=名声，d=道心，x=修为。</li></ul><h2>五、现在的规则和数（2026-12-21 定，细节见 <code>design/balance/rules.md</code>、<code>design/decisions.md</code> 最后一节）</h2><ul><li><b>四项到 0 都散</b>：弟子到 0 当场散。灵石、名声、道心到 0 先报警，当年年底还是 0 就散（冬天或闭关中到 0，限次年年底）。三种新结局：断炊、无名、心散。顶栏到 0 那格变红写期限，快见底的标红。</li><li><b>把握</b>：底数 0.8（原 0.88）；收益超过 4 点，每点 −0.015，最多 −0.2。相关那一项高于中间最多 +0.4，低于中间最多 −0.2，普通批语不低于 0.5。只有写手写了把握的才算“险”。</li><li><b>低值缓冲</b>：名声、道心低于 25 时，批语扣这一项按“当前值/25”打折，最少三成；批语上显示的就是打折后的数。</li><li><b>拜师</b>：每年来人 = 名声/30，最多 1.8 人，再乘“养得起”0.3–1.25；库空或不足 14 人没人来。人心惶惶线 14 人。</li><li><b>换代</b>：前任余荫，新掌门的香火、名声底子先按前任境界算，每年淡一层；库里灵石整份传下。</li><li><b>渡劫</b>：每关把握最多 0.8；第一代可飞升（<code>FOUNDER_NO_ASCEND=false</code>）。修炼速度 1.7。</li><li><b>执事</b>：不暗罚。替你批时只挑稳妥的一句，不花超过 50 灵石且超过库存一成的钱，进项七五折，道心不计。每季修为 = max(3 − 亲批耗时, min(3, 0.5 × 交执事的庶务件数))，亲批庶务每件耗 0.5，要事每件耗 1（<code>HAND_X=0.5</code>，作者定）。</li><li><b>批语</b>：8 位写手改了 1065 句（清单在 <code>design/balance/list-*.tsv</code>）。要事全赚 11%（其中不带险的 44 句），庶务全赚 0。</li></ul><h3>最近一次验收（300 × 种子 1–10）</h3><table><tr><th>玩家</th><th>飞升</th><th>四代内散</th><th>备注</th></tr><tr><td>常人</td><td>约 15%</td><td>约 84%</td><td>HAND_X=0.5 时</td></tr><tr><td>全知</td><td>约 58%</td><td>约 63%</td><td>同上</td></tr><tr><td>乱点</td><td>0</td><td>约 100%</td><td></td></tr></table><p>HAND_X 试过三档：0.25 时常人 7.4% / 全知 39%；0.35 时 6.0% / 49%；0.5 时 14.7% / 58.1%。作者看过对比，定 0.5。四种性子玩到底（大善人、精明算计、铁腕、避世清修），40 年还在的比例都远低于常人，这是故意的。</p><h2>六、已知问题、没做完的</h2><ul><li>全知模拟玩家同一种子结果也会变（有地方没走传入的 rng，例如 <code>newReign(undefined, meta)</code>），没修。种子之间波动大：常人飞升单组 1.6–11.7%，看结果要看 10 组平均。</li><li>模拟玩家不看“到 0 警告”，也不会存钱，所以模拟里的散门率偏高；真人会补救。</li><li>全知四代内散约 60%，主要散在二代中后期断炊。</li><li>精明、避世两种玩法几乎都活不过 40 年，“各有长短”目前只体现在死法不同。</li><li>数值面板里“没人管走了”那行只在旧存档出现，留着是为了旧账对得上。</li><li>写手报的几处拿不准，都还没改：<ul><li>h1_xie_tea 左、h1_man_guest 左扣灵石的理由有点牵强；</li><li>g3_hesan_house 左灵石从 +4 改 −4，用修房子圆过去；</li><li>cave 右、harvest 右扣道心的理由；</li><li>n3_r2_fruit 失败反而道心 +2。</li></ul></li><li>197 张老卡还没按新口径改写数值（check.mjs 开头会列）。</li><li>作者 2026-12-21 让 ChatGPT 推了新美术（40 人 48 张小像重绘、山河志秋暮雪夜全图、六处新景、木刻舆图），已合进本分支，并已更新到试玩页。</li></ul><h2>七、常用文档</h2><ul><li><code>design/decisions.md</code>：每轮作者原话和决定，按日期。</li><li><code>design/balance/rules.md</code>：把握、拜师、换代、渡劫公式（第六、七、八节是最近三轮）。</li><li><code>design/balance/writer-brief.md</code>：给写手的改数值说明（odds 写法已按 check.mjs 改正，见第四节）。</li><li><code>design/qa/persona-howto.md</code>：怎么写模拟玩家、内置玩家。</li><li><code>design/qa/四项数值逐年-2026-12-20.pdf</code>：各类玩家四项数值逐年曲线（<code>tools/yearchart.mjs</code> 生成）。</li><li><code>design/*.pdf</code>：历次给作者的说明。</li></ul></body></html>
+node tools/simpar.mjs 300 1-10 常人,全知,乱点   # 验收模拟，4 核约 4–5 分钟</pre>
+<h3>更新试玩页（一个版本最多 512 个文件）</h3>
+<ol>
+<li>复制到临时目录（不要在仓库里跑 pack）：
+<br><code>S=&lt;scratchpad&gt;/pub; rm -rf &quot;${S:?}&quot;; mkdir -p &quot;$S&quot;; cd zhangmen &amp;&amp; tar --exclude=./.git --exclude=./node_modules -cf - . | tar -xf - -C $S</code>
+</li>
+<li><code>node tools/pack.mjs $S</code>：把图鉴小图、图标、音效打成 <code>pk/</code> 下几个包，生成 <code>$S/publish.json</code>（现在 485 个文件）。
+</li>
+<li><code>cd $S &amp;&amp; node smoke.mjs</code>：冒烟测试，约 10–15 分钟，最后一行“通过：…”且退出码 0。
+</li>
+<li><code>list_files</code>（slug 见上）拿线上清单，存成文件，然后 <code>node tools/pubdiff.mjs &lt;清单文件&gt; $S</code>，得到改了的文件和线上多余的文件（写在 <code>$S/pubdiff.json</code>）。
+</li>
+<li><code>publish_files</code>：只传改了的文件，<code>base_version</code> 填线上版本；线上多余的放进 <code>remove</code>。
+</li></ol>
+<h2>四、技术结构</h2>
+<table><tr><th>文件</th><th>管什么</th></tr>
+<tr><td><code>engine.js</code></td><td>全部规则和数值：把握 odds、四项结算、拜师、换代、渡劫、执事、到 0 判定、数值面板 statInfo</td></tr>
+<tr><td><code>main.js</code></td><td>界面：案头、批语、顶栏、数值面板、结局页</td></tr>
+<tr><td><code>heart.js</code></td><td>弟子主线、大事、余泽的规则（和 engine.js 互相引用，模块顶层不能用对方的东西）</td></tr>
+<tr><td><code>quests.js</code></td><td>六件大事：帖子、看哪三样、把握怎么算</td></tr>
+<tr><td><code>dis/arc1.js</code>～<code>arc4.js</code></td><td>每代三个弟子：想要什么、帖子顺序、传位和死时的话；帖子正文在 <code>more/arc-g1..4.json</code>，大事的在 <code>more/q-*.json</code></td></tr>
+<tr><td><code>chores-arc.js</code>、<code>chores-h1.js</code>～<code>h4.js</code></td><td>十二个主角自己的庶务，每人六件</td></tr>
+<tr><td><code>cards.js</code></td><td>老要事、继承人、结局文字 ENDINGS</td></tr>
+<tr><td><code>chores*.js</code></td><td>庶务（直接在原文件里改）</td></tr>
+<tr><td><code>alt/*.js</code></td><td>要事的换皮写法</td></tr>
+<tr><td><code>more/*.json</code></td><td>新要事</td></tr>
+<tr><td><code>after/*.json</code></td><td>覆盖已有要事的字段（文字、后续、fail、<code>_card</code>）；后面的文件覆盖前面的，fail 深合并</td></tr>
+<tr><td><code>remap/*.json</code></td><td>最后套上，只改 left/right 两句的 fx/end/fail</td></tr>
+<tr><td><code>content.js</code></td><td><code>build-after.mjs</code> 生成，别手改</td></tr>
+<tr><td><code>simulate.mjs</code></td><td>模拟器：玩家类型 乱点、常人、只批要事、只批要事听劝、只修炼、只修道心、全知，加内置 大善人、精明算计、铁腕、避世清修、甩手掌柜、新手照字面</td></tr>
+<tr><td><code>smoke.mjs</code></td><td>Playwright 冒烟，真点界面玩三代</td></tr>
+</table>
+<p>写内容的规矩（写手常踩，check.mjs 会报）：</p>
+<ul>
+<li>remap 里 fail 只许写 fx 和 end，不许写 odds；原来带失败分支的批语，remap 里必须照抄 fail.fx。
+</li>
+<li>要改把握（如真险 0.65），写进 <code>after/zzzz-*.json</code> 的 <code>fail.odds</code>。
+</li>
+<li>后续文字 40–110 字；文字里的人数、钱数要和 fx 对得上（numcheck 查）。
+</li>
+<li>fx 单位：l=10 灵石，p=人，m=名声，d=道心，x=修为。
+</li></ul>
+<h2>五、现在的规则和数（2026-12-22，细节见 <code>design/plan-heart.md</code>、<code>design/balance/rules.md</code>、<code>design/decisions.md</code> 最后两节）</h2>
+<ul>
+<li><b>弟子主线</b>：每代三个主角，帖子由引擎按顺序排，两张之间至少隔两年；批语写 <code>wish: 1 / -1</code>，走完看合计出哪种结局。状态在 <code>meta.arc</code>。
+</li>
+<li><b>大事</b>：每代一两件，接任那年夏天定下，五到十年后开春连打三场。把握直接看家底，准备帖每点 +6%，一成到八成八。状态在 <code>meta.quest</code>。
+</li>
+<li><b>庶务</b>：每季摆两三件，剩下的小事季末合成一行，数值折半。
+</li>
+<li><b>第一次破境</b>：第一代开局修为 40，炼气修炼 1.6，能闭一、三、七年；普通玩家中位数第 7 年。
+</li>
+<li><b>见底救急帖</b>：灵石、名声、道心到 0，下一季必有一张能补回来的帖子，同一样八年里只来一张（<code>LOW</code>、<code>LOW_GAP</code>）。
+</li>
+<li><b>散门快慢</b>主要看 <code>TURNOVER</code>（每年下山的比例，0.1）、<code>FOUNDER_TURN</code>（第一代打几折）、<code>KEEP</code>（换代留几成人）。
+</li>
+<li><b>四项到 0 都散</b>：弟子到 0 当场散。灵石、名声、道心到 0 先报警，当年年底还是 0 就散（冬天或闭关中到 0，限次年年底）。三种新结局：断炊、无名、心散。顶栏到 0 那格变红写期限，快见底的标红。
+</li>
+<li><b>把握</b>：底数 0.8（原 0.88）；收益超过 4 点，每点 −0.015，最多 −0.2。相关那一项高于中间最多 +0.4，低于中间最多 −0.2，普通批语不低于 0.5。只有写手写了把握的才算“险”。
+</li>
+<li><b>低值缓冲</b>：名声、道心低于 25 时，批语扣这一项按“当前值/25”打折，最少三成；批语上显示的就是打折后的数。
+</li>
+<li><b>拜师</b>：每年来人 = 名声/30，最多 1.8 人，再乘“养得起”0.3–1.25；库空或不足 14 人没人来。人心惶惶线 14 人。
+</li>
+<li><b>换代</b>：前任余荫，新掌门的香火、名声底子先按前任境界算，每年淡一层；库里灵石整份传下。
+</li>
+<li><b>渡劫</b>：每关把握最多 0.8；第一代可飞升（<code>FOUNDER_NO_ASCEND=false</code>）。修炼总倍率 1.7（<code>XMULT</code>），各境界快慢在 <code>REALMS</code>。
+</li>
+<li><b>执事</b>：不暗罚。替你批时只挑稳妥的一句，不花超过 50 灵石且超过库存一成的钱，进项七五折，道心不计。每季修为 = max(3 − 亲批耗时, min(3, 0.5 × 交执事的庶务件数))，亲批庶务每件耗 0.5，要事每件耗 1（<code>HAND_X=0.5</code>，作者定）。
+</li>
+<li><b>批语</b>：8 位写手改了 1065 句（清单在 <code>design/balance/list-*.tsv</code>）。要事全赚 11%（其中不带险的 44 句），庶务全赚 0。
+</li></ul>
+<h3>最近一次验收（300 × 种子 1–10）</h3>
+<table><tr><th>玩家</th><th>飞升</th><th>四代内散</th><th>备注</th></tr>
+<tr><td>常人</td><td>约 18%</td><td>约 68%</td><td>两代内散约 52%（2026-12-22）</td></tr>
+<tr><td>全知</td><td>约 50%</td><td>约 14%</td><td>同上</td></tr>
+<tr><td>乱点</td><td>0</td><td>100%</td><td></td></tr>
+</table>
+<p>这一栏是 2026-12-22 的；再早一版常人 15% / 84%，全知 58% / 63%。</p>
+<p>HAND_X 试过三档：0.25 时常人 7.4% / 全知 39%；0.35 时 6.0% / 49%；0.5 时 14.7% / 58.1%。作者看过对比，定 0.5。四种性子玩到底（大善人、精明算计、铁腕、避世清修），40 年还在的比例都远低于常人，这是故意的。</p>
+<h2>六、已知问题、没做完的</h2>
+<ul>
+<li>全知模拟玩家同一种子结果也会变（有地方没走传入的 rng，例如 <code>newReign(undefined, meta)</code>），没修。种子之间波动大：常人飞升单组 1.6–11.7%，看结果要看 10 组平均。
+</li>
+<li>模拟玩家不看“到 0 警告”，也不会存钱，所以模拟里的散门率偏高；真人会补救。
+</li>
+<li>还想再难：<code>PANIC_BELOW</code> 14 改 15，常人四代内散约 73%，可第一代就散从 23% 涨到 31%。换代留人、下山比例再加，几乎看不出差别。
+</li>
+<li>精明、避世两种玩法几乎都活不过 40 年，“各有长短”目前只体现在死法不同。
+</li>
+<li>数值面板里“没人管走了”那行只在旧存档出现，留着是为了旧账对得上。
+</li>
+<li>写手报的几处拿不准，都还没改：
+<ul>
+<li>h1_xie_tea 左、h1_man_guest 左扣灵石的理由有点牵强；
+</li>
+<li>g3_hesan_house 左灵石从 +4 改 −4，用修房子圆过去；
+</li>
+<li>cave 右、harvest 右扣道心的理由；
+</li>
+<li>n3_r2_fruit 失败反而道心 +2。
+</li></ul>
+</li>
+<li>197 张老卡还没按新口径改写数值（check.mjs 开头会列）。
+</li>
+<li>弟子主线只写到第四代（第四代的三个人之后，外门弟子顶上，没有专门的线）。
+</li>
+<li>作者 2026-12-21 让 ChatGPT 推了新美术（40 人 48 张小像重绘、山河志秋暮雪夜全图、六处新景、木刻舆图），已合进本分支，并已更新到试玩页。
+</li></ul>
+<h2>七、常用文档</h2>
+<ul>
+<li><code>design/plan-heart.md</code>、<code>design/writer-heart.md</code>：弟子主线、大事的规则；写手的格式和提纲。
+</li>
+<li><code>design/decisions.md</code>：每轮作者原话和决定，按日期。
+</li>
+<li><code>design/lore.md</code>：新人名、门派名、地名的登记表。
+</li>
+<li><code>design/balance/rules.md</code>：把握、拜师、换代、渡劫公式（第六、七、八节是最近三轮）。
+</li>
+<li><code>design/balance/writer-brief.md</code>：给写手的改数值说明（odds 写法已按 check.mjs 改正，见第四节）。
+</li>
+<li><code>design/qa/persona-howto.md</code>：怎么写模拟玩家、内置玩家。
+</li>
+<li><code>design/qa/四项数值逐年-2026-12-20.pdf</code>：各类玩家四项数值逐年曲线（<code>tools/yearchart.mjs</code> 生成）。
+</li>
+<li><code>design/*.pdf</code>：历次给作者的说明。
+</li></ul></body></html>

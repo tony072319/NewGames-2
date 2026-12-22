@@ -3151,12 +3151,10 @@ export const HANDOVER_TOOK = {
   jie: '青崖顶上的焦土还冒着烟，{prev}没有下来。{heir}捧着掌门令跪在焦土边上，山顶的风把灰吹进了每个人的眼睛，没有人抬手去擦。',
   mo: '禁地的门已经封了。{heir}把掌门令放在门口的台阶上，跪下磕了头，才又捧起来。起身的时候，看见台阶上还有{prev}的一个手印。',
   up: '{prev}飞升那天照下来的光，把青石板晒得发烫。{heir}捧着掌门令，跪在空了的蒲团前头，满山的人都抬头看天，只有钱伯看着{heir}。',
-  'r-100': '五位长老一字排开，叫{heir}把掌门令供到桌上，挨个看过。{heir}跪下磕了头，起身前先回头看了一眼后山，{prev}在那儿下棋。',
-  else: '{prev}{prevEnd}。{heir}捧着掌门令走进祖师堂，里头没人说话。跪下磕了头，再站起来，令牌比方才沉。',
 };
 export function handoverScene(meta, heirName, heirId = null, took = false) {
   const stone = !!(meta.history || []).at(-1)?.stone;
-  const t = (took ? HANDOVER_TOOK[stone ? 'stone' : meta.lastEnd] || HANDOVER_TOOK.else : stone ? HANDOVER_STONE : HANDOVER[meta.lastEnd] || HANDOVER_ELSE).replaceAll('钱伯', stewardAt(meta, heirId, heirName));
+  const t = ((took && HANDOVER_TOOK[stone ? 'stone' : meta.lastEnd]) || (stone ? HANDOVER_STONE : HANDOVER[meta.lastEnd] || HANDOVER_ELSE)).replaceAll('钱伯', stewardAt(meta, heirId, heirName));
   return t.replaceAll('{heir}', heirName).replaceAll('{prevEnd}', PREV_END[meta.lastEnd] || '走了').replaceAll('{prev}', prevName(meta));
 }
 // 交接清单：人情账、还开着的故事线、执事、家底

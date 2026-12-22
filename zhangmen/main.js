@@ -1053,7 +1053,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     if (!e) return h.end === 'up' ? '你走得干净，什么也没交代，只回头看了一眼山门。' : '你最后什么也没交代，只是握了握那只手。';
     // 怎么走的，话就怎么起头：寿尽是临终，飞升、渡劫、入魔、被逐各不一样
     const LEAD = { old: '你临终只提了一件事', up: '飞升之前，你只交代了一件事', jie: '进石室渡劫之前，你只交代了一件事', mo: '心魔上来之前，你清醒着交代了一件事' };
-    return `${(h.stone ? '进石室之前，你只提了一件事' : LEAD[h.end]) || '你走之前，只交代了一件事'}：${cn(e.age)}岁那年，${esc(T(e.brief || (e.who ? e.who + '的事' : '')))}${e.label ? `，你批了“${esc(T(e.label))}”` : ''}。`;
+    return `${(h.stone ? '进石室之前，你只交代了一件事' : LEAD[h.end]) || '你走之前，只交代了一件事'}：${cn(e.age)}岁那年，${esc(T(e.brief || (e.who ? e.who + '的事' : '')))}${e.label ? `，你批了“${esc(T(e.label))}”` : ''}。`;
   }
   // 四项见底各算一种散门：配图借断炊、门散的；“你走后”那句照怎么散的说
   const END_PIC = { 'san-l': 'l-0', 'san-m': 'san', 'san-d': 'san' };
@@ -1064,10 +1064,12 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     'san-d': '弟子们怕你，夜里收拾了东西。最后一个弟子也下了山。',
   };
   function goStep(n) { P().step = n; save(); showEnd(); }
+  // 掌门令是不是你亲手给的：逼宫、众叛这些是被人拿走的，那天只写没选上的人做了什么
+  const handOwn = () => ['old', 'jie', 'mo', 'up'].includes(meta.lastEnd);
   const handScene = (p, c) => {
-    const take = c.outer ? '' : takeText(c.id, c.aff);
+    const take = c.outer || !handOwn() ? '' : takeText(c.id, c.aff);
     const pass = p.cands.filter((x) => x !== c && !x.outer).map((x) => passText(x.id, x.aff)).filter(Boolean);
-    return [take || (pass.length ? `你把掌门令放到${c.name}手里。` : ''), pass.join('\n')].filter(Boolean);
+    return [take || (pass.length && handOwn() ? `你把掌门令放到${c.name}手里。` : ''), pass.join('\n')].filter(Boolean);
   };
   const stepBtn = (n, label, cls = 'go wide') => `<button class="${cls}" data-step="${n}">${label}</button>`;
   function showEnd() {
@@ -1137,7 +1139,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     } else if (step === 6) {
       // 传位那天：选中的人怎么接，没选上的人那天做了什么（弟子主线，2026-12-22）
       const c = p.cands[p.pick];
-      html = `<img class="heirs-art" src="${art('legacy-2')}" alt=""><h3>传位于${esc(c.name)}</h3><p class="note">这是你走之前的事。</p>
+      html = `<img class="heirs-art" src="${art('legacy-2')}" alt=""><h3>传位于${esc(c.name)}</h3>${handOwn() ? '<p class="note">这是你走之前的事。</p>' : ''}
         ${handScene(p, c).map((t) => `<p class="story">${esc(T(t)).replaceAll('\n', '<br>')}</p>`).join('')}
         ${stepBtn(5, '往后')}`;
     } else {
@@ -1179,7 +1181,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const st = b.dataset.step;
     if (st === 'take') {
       audio.sfx('seal');
-      const took = handScene(p, p.cands[p.pick]).length > 0; // 传位那天已经亲手给过掌门令
+      const took = handOwn() && handScene(p, p.cands[p.pick]).length > 0; // 传位那天已经亲手给过掌门令
       const c = handover(meta, p.pick, p.will);
       const scene = handoverScene(meta, c.name, c.id, took);
       run = newReign(c, meta);
