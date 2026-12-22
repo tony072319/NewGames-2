@@ -198,7 +198,7 @@ function render(fx = 'in') {
   if (v.t === 'fin' && !finWall) return black('fin', { ...v, go: '看看这四代', done: () => { finWall = true; meta(); render(); } });
   if (v.t === 'epi' && epiTurn) return black('turn' + S.R.g, { art: 'realm-2', lines: v.turn, done: () => { epiTurn = false; E.go(S); save(); render(); } });
   show('play');
-  $('hud').innerHTML = hudHTML(v.hud); $('hud').hidden = v.t === 'fin';
+  $('hud').innerHTML = hudHTML(v.t === 'card' ? v.hud : { ...v.hud, ev: null }); $('hud').hidden = v.t === 'fin';
   const foot = (h) => { $('foot').innerHTML = h; };
   if (v.t === 'card') {
     $('view').innerHTML = cardHTML(v, v.step === 'pick' ? fx : fx === 'in' ? '' : fx);
