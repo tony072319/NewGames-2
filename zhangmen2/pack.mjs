@@ -6,7 +6,7 @@ const code = ['main.js', 'engine.js', 'story.js', 'content.js', 'style.css', 'in
 const all = []; (function walk(d, p) { for (const e of fs.readdirSync(d, { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name), p + e.name + '/') : /\.(webp|svg|png)$/.test(e.name) && all.push(p + e.name); })(path.join(OLD, 'art'), '');
 const text = Object.values(src).join('\n'), use = new Set();
 for (const f of all) { const n = f.replace(/\.\w+$/, ''); if (text.includes(`"${n}"`) || text.includes(`'${n}'`) || text.includes(`\`${n}\``) || text.includes(`art/${f}`)) use.add(f); }
-for (const [, b] of text.matchAll(/'([\w/]+)\*'/g)) for (const m of [0, 1, 2]) if (all.includes(`${b}-${m}.webp`)) use.add(`${b}-${m}.webp`); // 人脸按心情取：笑、怒、悲
+for (const [, b] of text.matchAll(/'([\w/]+)\*'/g)) for (const m of [0, 1, 2, 3]) if (all.includes(`${b}-${m}.webp`)) use.add(`${b}-${m}.webp`); // 人脸按心情取：笑、怒、悲，还有镜子里那张
 for (const [, b, n] of text.matchAll(/'([\w/]+-)' \+ Math\.min\((\d+)/g)) for (let i = 1; i <= +n; i++) if (all.includes(`${b}${i}.webp`)) use.add(`${b}${i}.webp`); // 'dao-' + Math.min(4, …) 这样拼出来的
 const put = (f, d) => { fs.mkdirSync(path.dirname(path.join(OUT, f)), { recursive: true }); fs.writeFileSync(path.join(OUT, f), d); };
 for (const f of code) put(f, src[f].replaceAll('../zhangmen/audio.js', './audio.js').replaceAll('../zhangmen/art/', 'art/'));
