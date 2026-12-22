@@ -8,12 +8,13 @@ import * as T from './story.js';
 // ── 几种玩家 ──
 const rng = (n) => { let r = (n * 7919 + 13) >>> 0; return () => { r = (r + 0x6d2b79f5) >>> 0; let t = Math.imul(r ^ (r >>> 15), r | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 // skill 0 乱点；1 普通：看得懂提示，家底快见底会躲；2 会玩：线索都用上；3 老好人：认准一个人对他好，除夕一口气念完
+const spot = (S, skill) => ((S.seed * 2654435761) >>> 0) / 4294967296 < (skill === 1 ? .55 : .8); // 头一回盯他，看没看出不对来。没看出来的，当他是好人
 function suspects(S, skill) { // 只用玩家看得到的东西推
   let s = E.living(S);
   const p = S.ppl; if (skill >= 2) s = s.filter((k) => !p[k].n.includes('ask'));
   s = s.filter((k) => ['h', 's', 'f'].every((t) => S.kn[t] == null || !p[k].see[t] || CAST[k][t] === S.kn[t]));
-  s = s.filter((k) => !p[k].w); const got = s.find((k) => p[k].k1 || p[k].n.includes('still')); if (got) return [got];
-  return s;
+  s = s.filter((k) => !p[k].w && !(p[k].k1 && !p[k].k2 && !spot(S, skill))); const got = s.find((k) => p[k].k1 || p[k].n.includes('still')); if (got) return [got];
+  return s.length ? s : E.living(S);
 }
 function value(S, o, skill) { // 看得见的好坏：第一回不知道底细，只看家底缺什么
   let v = 0; const fx = o.fx || {}, w = { l: 1, p: 1.3, m: .7, d: .8, x: 3 };
@@ -24,11 +25,16 @@ export function choose(S, skill, r) {
   const c = S.card, ok = c.opts.map((_, i) => i).filter((i) => !c.opts[i].dis), k = S.at.k; const any = () => ok[Math.floor(r() * ok.length)];
   if (skill === 0) return any();
   if (skill === 3) { const pal = S.living3 ||= E.living(S)[Math.floor(r() * E.living(S).length)]; if (k === 'night') { const i = c.opts.findIndex((o) => o.t.startsWith('找一个')); if (i >= 0) return i; } if (k === 'who') { const i = E.living(S).indexOf(pal); if (i >= 0 && !c.opts[i].dis) return i; } if (k === 'hall') return c.opts.length - 1; if (k === 'prep') { const i = c.opts.findIndex((o) => o.t.startsWith('挨家')); if (i >= 0 && !c.opts[i].dis) return i; } skill = 2; }
-  if (k === 'hz') { const see = skill === 1 ? .72 : .93; if (c.know) return r() < (E.looks(S).length < 3 && c.opts[1].p >= .75 ? .5 : .15) ? 1 : 0; if (r() > see) return 0; return c.opts[2].p >= .7 ? 2 : 1; }
+  if (k === 'hz') { // 要命的那一条，会玩的看得出破绽，听过闲话的又多几分；普通的一半靠蒙
+    if (c.know) return r() < ((E.looks(S).length < 3 || !(S.st || S.ppl[S.K].k1)) && c.opts[1].p >= .75 ? .5 : .15) ? 1 : 0;
+    const at = (n) => S.at.ord.indexOf(n), see = (skill === 1 ? .5 : .75) + (S.rum.includes(S.hz[S.at.i]) ? .12 : 0) + (c.opts.some((o) => o.bad) ? .3 : 0); if (r() > see) return at(0); return c.opts[at(2)].p >= .7 ? at(2) : at(1);
+  }
   if (k === 'night') { const s = suspects(S, skill), f = (t) => c.opts.findIndex((o) => o.t.startsWith(t)); if (S.val.d < 14) return c.opts.length - 1; if (!S.ppl[S.K].k2 && f('悄悄') === 0 && (skill === 2 ? r() < .85 : r() < .5)) return 0; if (S.lore < 4 && r() < .5) return c.opts.findIndex((o) => o.note === '看看从前出过什么事'); if (r() < .3) return f('找一个'); return r() < .5 ? c.opts.length - 2 : c.opts.length - 1; }
   if (k === 'who') { const s = suspects(S, skill), i = ok.filter((i) => s.includes(E.living(S)[i])); return i.length ? i[Math.floor(r() * i.length)] : any(); }
-  if (k === 'hall') { const s = suspects(S, skill), n = E.living(S), p = S.ppl[S.K]; if (p.k1 || p.n.includes('still') || s.length === 1 || (s.length === 2 && r() < .6) || (skill === 1 && r() < .4)) { const x = p.k1 || p.n.includes('still') ? S.K : s[Math.floor(r() * s.length)] || n[0]; return n.indexOf(x); } return c.opts.length - 1; }
-  if (k === 'say' || k === 'caught') return 0;
+  if (k === 'hall') { const s = suspects(S, skill), n = E.living(S), p = S.ppl[S.K], sure = p.k2 || p.n.includes('still') || (p.k1 && spot(S, skill)); if (sure || s.length === 1 || (s.length === 2 && r() < .6) || (skill === 1 && r() < .4)) { const x = sure ? S.K : s[Math.floor(r() * s.length)] || n[0]; return n.indexOf(x); } return c.opts.length - 1; }
+  if (k === 'say') { const p = S.ppl[S.K], st = c.opts.findIndex((o) => o.t.includes('石头')); return p.k2 ? 0 : st >= 0 ? st : S.sawL && r() < .6 ? 0 : c.opts.length - 1; }
+  if (k === 'caught') return 0;
+  if (k === 'nameq') { const w = S.at.w === 'lamp' ? CAST[S.K].lost.l || CAST[S.K].lost.n : CAST[S.gone.at(-1)].name; return r() < (skill === 1 ? .7 : .9) ? c.opts.findIndex((o) => o.t === w) : any(); }
   if (k === 'knock') return any();
   if (k === 'hai') return S.asked.includes('who') ? any() : 0;
   if (k === 'final') return 0; if (k === 'stone') return r() < .5 ? 1 : 0; if (k === 'strike') return 0;
@@ -63,7 +69,7 @@ function sim(n) {
   }
 }
 // ── 检查：真走几百局，一屏一屏看有没有写坏的、说漏嘴的 ──
-const LEN = { tx: 230, res: 230, t: 18, note: 22, who: 12 }, FREE = new Set(['out', 'roll2', 'patch', 'V', 'mid', 'tellk', 'quiz', 'board', 'strike', 'door', 'call', 'end', 'lostk', 'final', 'two']); // 这几处可以提到少了的人
+const LEN = { tx: 230, res: 230, t: 18, note: 22, who: 12 }, FREE = new Set(['out', 'roll2', 'patch', 'V', 'mid', 'tellk', 'quiz', 'board', 'strike', 'door', 'call', 'end', 'lostk', 'final', 'two', 'nameq']); // 这几处可以提到少了的人
 function check(n) {
   const bad = new Map(), say = (k, t) => { const q = bad.get(k) || { n: 0, t }; q.n++; bad.set(k, q); };
   const arts = new Set(), ART = new URL('../zhangmen/art/', import.meta.url), seen = {};
