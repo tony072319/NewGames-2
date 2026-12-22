@@ -12,9 +12,10 @@ const put = (f, d) => { fs.mkdirSync(path.dirname(path.join(OUT, f)), { recursiv
 for (const f of code) put(f, src[f].replaceAll('../zhangmen/audio.js', './audio.js').replaceAll('../zhangmen/art/', 'art/'));
 for (const f of use) put('art/' + f, fs.readFileSync(path.join(OLD, 'art', f)));
 for (const f of fs.readdirSync(path.join(H, 'art'))) put('art/' + f, fs.readFileSync(path.join(H, 'art', f)));
-const au = fs.readFileSync(path.join(OLD, 'audio.js'), 'utf8'); put('audio.js', au);
+const au0 = fs.readFileSync(path.join(OLD, 'audio.js'), 'utf8'), list0 = au0.match(/const SFX = \[([^\]]*)\]/)[1], SF = [...list0.matchAll(/'(\w+)'/g)].map((m) => m[1]).filter((n) => src['main.js'].includes(`'${n}'`)); // 音效只带用到的
+put('audio.js', au0.replace(list0, SF.map((n) => `'${n}'`).join(', ')));
 const snd = { music: [...text.matchAll(/audio\.music\(([^)]*)\)/g)].map((m) => m[1]).join(' '), sfx: text };
-for (const k of ['music', 'sfx']) for (const f of fs.readdirSync(path.join(OLD, 'sound', k))) { const n = f.replace(/\.\w+$/, ''); if (k === 'sfx' || snd.music.includes(`'${n}'`) || text.includes(`'${n}'`)) put(`sound/${k}/${f}`, fs.readFileSync(path.join(OLD, 'sound', k, f))); }
+for (const k of ['music', 'sfx']) for (const f of fs.readdirSync(path.join(OLD, 'sound', k))) { const n = f.replace(/\.\w+$/, ''); if (k === 'sfx' ? SF.includes(n) : snd.music.includes(`'${n}'`) || text.includes(`'${n}'`)) put(`sound/${k}/${f}`, fs.readFileSync(path.join(OLD, 'sound', k, f))); }
 const list = []; (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name)) : list.push(path.join(d, e.name)); })(OUT);
 fs.writeFileSync(path.join(OUT, '..', path.basename(OUT) + '-files.json'), JSON.stringify(list.map((f) => ({ as: path.relative(OUT, f), path: f })), null, 1));
 console.log(`${list.length} 个文件，${(list.reduce((a, f) => a + fs.statSync(f).size, 0) / 1048576).toFixed(1)} MB，画 ${use.size} 张 → ${OUT}`);

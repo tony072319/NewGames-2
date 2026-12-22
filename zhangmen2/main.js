@@ -8,7 +8,7 @@ const ART = '../zhangmen/art/';
 const SAVE = 'zm2.save', META = 'zm2.meta';
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const cn = E.cn, lg = E.lg;
+const cn = E.cn, lg = E.lg, dot = (t) => (/[。！？!?…”]$/.test(t) ? t : t + '。');
 const pic = (n) => `${ART}${n}.webp`;
 const ls = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 存不了就算了 */ } }, del: (k) => { try { localStorage.removeItem(k); } catch { /* 同上 */ } } };
 
@@ -69,13 +69,14 @@ const inMir = () => (S.R.g === 1 ? '老掌门' : E.prevOf(S).name); // 镜子里
 const heroFace = (key, mood) => { const f = HF[key]; return f ? f.replace('*', '-' + mood) : ''; };
 const keyOf = (name) => Object.values(C.trios).flatMap((t) => t.people).find((p) => p.name === name)?.key || '';
 const imgFace = (src) => `<img class="face" src="${pic(src)}" alt="">`;
-const charFace = (name) => { const c = [...String(name)], t = (c.length > 3 ? c.slice(-2) : c).join(''); return `<span class="face nm"><i>${esc(t)}</i></span>`; }; // 没有画像的人，盖一枚名印
+const charFace = (name) => { const c = [...String(name).replace(/的人$/, '')], t = c.length > 3 ? c.slice(-2) : c; return `<span class="face nm"><i${t.length > 2 ? ' class="t3"' : ''}>${esc(t.join(''))}</i></span>`; }; // 没有画像的人，盖一枚名印
 const mirFace = () => `<span class="face" style="background:none;border:0;border-radius:0">${mirror(2, false)}</span>`;
 function face(who, given, mood = 1) {
   const n = String(who || '').split(/[ ·]/)[0];
   if (given === 'prev') { const P = E.prevOf(S), k = P?.heirKey; return k ? imgFace(heroFace(k, mood === 0 ? 0 : 3)) : mirFace(); }
   if (/^ask:/.test(given)) { const id = given.slice(4), key = id.split('.')[0], d = C.debts.find((x) => x.id === key); return HF[key] ? imgFace(heroFace(key, 2)) : d ? face(E.fill(d.a.who, E.ctx(S)), d.a.face) : mirFace(); }
   if (given) return imgFace(given);
+  if (/^黑地里/.test(n)) return mirFace(); // 那是你自己
   const k = keyOf(n); if (k) return imgFace(heroFace(k, mood));
   for (const [w, f] of Object.entries(WF)) if (n.includes(w)) return imgFace(f.replace('*', '-' + mood));
   return charFace(n || '？');
@@ -97,20 +98,20 @@ const VI = { l: 'base-1', p: 'base-2', m: 'base-3', d: 'base-4' };
 // 一句话的提醒：头几张帖子教人点顶上；修为快到坎儿了，说一声到了能干什么（一代各说一回）
 function tipOf(R) {
   if (S.step !== 'pick') return '';
-  if (R.lows && R.lows >= E.K.lowMax) { const k = ['l', 'p', 'm', 'd'].find((q) => R.val[q] <= 10); if (k) return `<b>${E.VN[k]}快见底了。已经救过一回，再见底，青崖就散</b>`; }
+  if (R.lows && R.lows >= E.K.lowMax) { const k = ['l', 'p', 'm', 'd'].find((q) => R.val[q] <= 10); if (k) return `<b>${E.VN[k]}快见底了。已经救过一回，再见底就散</b>`; }
   if (R.g === 1 && R.log.length <= 4 && !ls.get('zm2.tip')) return '顶上这些，点一下就说给你听';
   if (R.g === 1 && R.log.length < 12 && !R.log.some((x) => x.k === 'ev') && E.view(S).canSense && E.view(S).opts.some((o) => o.p != null && o.by) && !ls.get('zm2.pry')) return '看心事：露出这人瞒着的，把握多一成';
   const x = R.val.x, [k, t] = !R.realm && x >= 32 && x < 40 ? ['a', '修为到四十，就能冲筑基'] : x >= 60 && x < 70 ? ['b', R.yr >= 12 ? '修为到七十，最后一夜能渡劫' : '修为到七十，就能冲金丹'] : [];
   if (!k) return ''; R.tip ||= {}; R.tip[k] ??= R.log.length; return R.tip[k] === R.log.length ? t : '';
 }
-function hudHTML(h) {
+function hudHTML(h, quiet) {
   const R = S.R, early = R.g === 1 && !R.log.length, P = E.prevOf(S), who = R.g === 1 ? '老掌门' : P.name;
   const tip = early ? '' : tipOf(R);
   const near = h.far <= 2 && !h.cover, wh = [...who].length > 3 ? ta(S) : who;
   const v = h.val, dv = prevVals || v;
   const vals = early ? '' : `<div class="vals">${E.VK.map((k) => `<button type="button" class="val${k !== 'x' && v[k] <= 10 ? ' low' : ''}${v[k] > dv[k] ? ' u' : v[k] < dv[k] ? ' n' : ''}" data-sheet="v-${k}"><img src="${pic(k === 'x' ? 'dao-' + Math.min(4, R.realm + 1) : VI[k])}" alt=""><b>${Math.round(amt(k, v[k]))}</b><small>${E.VN[k]}</small></button>`).join('')}</div>`;
   prevVals = { ...v };
-  const ev = h.ev && h.ev.started ? `<button type="button" class="ev" data-sheet="ev"><span><b>${esc(h.ev.due)}</b>${h.ev.left > 0 ? '还有' + lg(h.ev.left) + '年' : '就是今年'}</span>${h.ev.p.map((x, i) => { const pl = h.ev.played[i]; return `<i class="${pl === true ? 'ok' : pl === false ? 'no' : ''}">${esc(x.name)} <em>${pl === true ? '守住' : pl === false ? '丢了' : x.free ? '必赢' : E.odds(x.p)}</em></i>`; }).join('')}</button>` : '';
+  const ev = h.ev && h.ev.started ? `<button type="button" class="ev${quiet ? ' quiet' : ''}" data-sheet="ev"><span><b>${esc(h.ev.due)}</b>${h.ev.left > 0 ? '还有' + lg(h.ev.left) + '年' : '就是今年'}</span>${h.ev.p.map((x, i) => { const pl = h.ev.played[i]; return `<i class="${pl === true ? 'ok' : pl === false ? 'no' : ''}">${esc(x.name)} <em>${pl === true ? '守住' : pl === false ? '丢了' : x.free ? '必赢' : E.odds(x.p)}</em></i>`; }).join('')}</button>` : '';
   return `<button type="button" class="mir${near ? ' near' : ''}" data-sheet="mir" aria-label="看镜子">${mirror(h.far, h.cover)}</button>
     <div class="hl"><b>${h.n}${h.name ? ' ' + esc(h.name) : ''}</b><p class="fr${near ? ' near' : ''}"><span>第${cn(Math.max(1, h.yr))}年</span>${h.cover ? '镜子蒙着布' : h.far <= 0 ? `${esc(wh)}站在镜子跟前` : `${esc(wh)}离镜面${lg(h.far)}步`}</p></div>
     <div class="tools">${early ? '' : '<button type="button" data-sheet="ppl" aria-label="名册">册</button>'}<button type="button" data-sheet="menu" aria-label="声音和封面"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>${vals}${ev}${tip ? `<p class="tip">${tip}</p>` : ''}`;
@@ -121,12 +122,14 @@ const sgn = (n) => (n > 0 ? '+' + n : '−' + Math.abs(n)), amt = (k, n) => (k =
 const chips = (mv, o = {}) => { const a = Object.entries(mv || {}).filter(([, n]) => n).map(([k, n]) => `<span class="chip ${n > 0 ? 'u' : 'n'}">${E.VN[k]} ${sgn(amt(k, n))}</span>`); return a.join('') + (o.extra || ''); };
 function optHTML(o, v) {
   const hi = o.p >= .65 ? ' hi' : o.p >= .5 ? ' md' : '';
-  const od = o.p == null ? (o.round ? `<span class="od${o.round > 0 ? ' hi' : ''}">${o.round > 0 ? '稳赢' : '认输'}<small>${o.round < 0 ? '丢这一场' : o.round >= 2 ? '代价翻倍' : o.round > 1 ? '代价加半' : '代价大'}</small></span>` : '') : `<span class="od${hi}">${o.free ? '必成' : E.odds(o.p) + '把握'}<small>${o.free ? '他替你打' : o.by ? '凭' + E.VN[o.by] : '天意'}</small></span>`;
+  const od = o.p == null ? (o.round ? `<span class="od${o.round > 0 && !(o.doom?.sure && o.doom.last) ? ' hi' : ''}">${o.round > 0 ? '稳赢' : '认输'}<small>${o.round < 0 ? '丢这一场' : o.round >= 2 ? '代价翻倍' : o.round > 1 ? '代价加半' : '代价大'}</small></span>` : '<span class="od"></span>') : `<span class="od${hi}">${o.free ? '必成' : E.odds(o.p) + '把握'}<small>${o.free ? '他替你打' : o.by ? '凭' + E.VN[o.by] : '天意'}</small></span>`;
   const tc = Object.entries(o.touch).map(([k, s]) => `<span class="${s > 0 ? 'u' : 'n'}">${E.VN[k]}${(s > 0 ? '↑' : '↓').repeat(Math.abs(s))}</span>`).join('');
   const note = o.no ? `<span class="n">${esc(o.no)}</span>` : o.note ? `<span>${esc(o.note)}</span>` : '';
   const off = o.no || (v.held >= 0 && v.held !== o.i), up = (o.prep || []).map((x) => `<span class="${x.up ? 'u' : 'n'}">${esc(x.n)}${x.up ? '↑' : '↓'}</span>`).join('');
-  const dm = o.doom ? `<span class="dm${o.doom.last ? ' last' : ''}">${o.doom.sure ? '' : '要是砸了，'}${E.VN[o.doom.sure || o.doom.fail]}就见底了${o.doom.last ? '，青崖就散了' : ''}</span>` : '';
-  return `<button type="button" class="opt${armed === o.i ? ' on' : ''}${off ? ' off' : ''}" data-opt="${o.i}"${off ? ' disabled' : ''}><span class="lb">${esc(o.label)}</span>${od}<span class="ft">${tc}${up}${note}</span>${dm}</button>`;
+  // 会见底的写明白：办成了也见底（末一回就是散门，整条换样子），还是砸了才见底
+  const d = o.doom, ruin = !!(d?.both && d.last), vn = d ? E.VN[d.sure || d.fail] : '';
+  const dm = d ? `<span class="dm${d.last ? ' last' : ''}">${!d.sure ? `要是砸了，${vn}就见底` : d.bet ? (d.both ? `就算办成，${vn}也见底` : `办成了，${vn}就见底`) : o.round > 0 ? `赢是赢了，${vn}见底` : `批了这句，${vn}就见底`}${d.last ? '，青崖就散' : ''}</span>` : '';
+  return `<button type="button" class="opt${armed === o.i ? ' on' : ''}${off ? ' off' : ''}${ruin ? ' ruin' : ''}" data-opt="${o.i}"${off ? ' disabled' : ''}><span class="lb">${esc(o.label)}</span>${od}<span class="ft">${tc}${up}${note}</span>${dm}</button>`;
 }
 const ylHTML = (y) => `<p class="yl"><b>第${cn(y.y)}年</b>${esc(y.line)}${Object.entries(y.moved || {}).filter(([k, n]) => n && k !== 'x').map(([k, n]) => ` <span class="${n > 0 ? 'u' : 'n'}">${E.VN[k]} ${sgn(amt(k, n))}</span>`).join('')}</p>`;
 function cardHTML(v, fx) {
@@ -135,12 +138,12 @@ function cardHTML(v, fx) {
   const mood = r ? (r.ok ? (r.dead?.length || (r.t || 0) < 0 ? 2 : 0) : v.step === 'fail' || !r.ok ? 2 : 1) : /b3|leave|endB|grave/.test(v.c) ? 2 : /endA/.test(v.c) ? 0 : 1;
   const inMirror = v.k === 'st' && ['realm-2', 'trial-2'].includes(v.art) && /^镜子里/.test(v.who); // 画里已经有这个人了，就不再画一回脸
   const pry = !r && v.canSense ? `<button type="button" class="pry" data-act="sense" aria-label="看这人心里瞒着什么">看心事<small>剩${lg(v.hud.sense)}回</small></button>` : '';
-  let h = `<article class="card ${fx || ''}${v.big ? ' big' : ''}${r ? ' done' : ''}"><div class="pw${inMirror ? ' gl' : ''}${v.yl && !r ? ' wy' : ''}">${picHTML(v)}${v.yl && !r ? ylHTML(v.yl) : ''}<span class="tag k-${v.k}">${v.tag}</span><div class="by">${inMirror ? '' : face(v.who, v.face, mood)}<div><h2>${esc(v.brief)}</h2><p><i class="tg k-${v.k}">${v.tag}</i>${esc(v.who)}${v.role ? ' · ' + esc(v.role) : ''}</p></div>${pry}</div></div>`;
+  let h = `<article class="card ${fx || ''}${v.big ? ' big' : ''}${r ? ' done' : ''}"><div class="pw${inMirror ? ' gl' : ''}${v.yl && !r ? ' wy' : ''}${[...v.tag].length > 3 ? ' tl' : ''}">${picHTML(v)}${v.yl && !r ? ylHTML(v.yl) : ''}<span class="tag k-${v.k}">${v.tag}</span><div class="by">${inMirror ? '' : face(v.who, v.face, mood)}<div><h2>${esc(v.brief)}</h2><p><i class="tg k-${v.k}">${v.tag}</i>${esc(v.who)}${v.role ? ' · ' + esc(v.role) : ''}</p></div>${pry}</div></div>`;
   if (!r) {
     if (v.past) h += `<p class="past">${esc(v.past)}</p>`;
     h += `<div class="tx">${set(v.text, seen)}</div>`;
     if (v.fresh?.length) h += `<p class="new">${v.fresh.map(esc).join('。')}。</p>`;
-    if (v.heart) h += `<p class="hrt">${esc(v.heart)}</p>`;
+    if (v.heart) h += `<p class="hrt">${esc(v.heart)}${v.lift ? '<small>看准了，把握多一成</small>' : ''}</p>`;
     return h + '</article>' + `<div class="opts">${v.opts.map((o) => optHTML(o, v)).join('')}</div>`;
   }
   const p = r.p, vd = p == null ? '' : r.swapped ? '<small>换过来了</small>' : `<small>${E.odds(p)}把握，<span class="${r.ok ? 'ok' : 'no'}">${r.ok ? '成了' : '砸了'}</span></small>`;
@@ -160,7 +163,7 @@ function cardHTML(v, fx) {
 
 // ── 整页 ──
 function heirHTML(v) {
-  return `<article class="card in page"><h2>${v.rise ? '天门开着，掌门令给谁' : '掌门令给谁'}</h2><p class="tx">${v.rise ? '你还有一炷香的工夫。' : '接了位的人，明天夜里就会去照那面镜子。'}</p>${v.list.map((x) => `<button type="button" class="heir${armed === (x.key || x.name) ? ' on' : ''}" data-heir="${esc(x.key || x.name)}">${x.key ? imgFace(heroFace(x.key, x.near ? 0 : 1)) : charFace(x.name)}<p><b>${esc(x.name)}</b><span>${esc(x.title || '')}${x.key ? (x.near ? '，跟你亲近' : '，跟你有点生分') : ''}</span></p><p>${x.end ? `如今：${esc(x.end)}。` : x.want ? `想要：${esc(x.want)}。` : ''}</p>${x.mem?.length ? `<ul>${x.mem.slice(-2).map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}</button>`).join('')}</article>`;
+  return `<article class="card in page"><h2>${v.rise ? '天门开着，掌门令给谁' : '掌门令给谁'}</h2><p class="tx">${v.rise ? '你还有一炷香的工夫。' : '接了位的人，明天夜里就会去照那面镜子。'}</p>${v.list.map((x) => `<button type="button" class="heir${armed === (x.key || x.name) ? ' on' : ''}" data-heir="${esc(x.key || x.name)}">${x.key ? imgFace(heroFace(x.key, x.near ? 0 : 1)) : charFace(x.name)}<p><b>${esc(x.name)}</b><span>${esc(x.title || '')}${x.key ? (x.near ? '，跟你亲近' : '，跟你有点生分') : ''}</span></p><p>${x.end ? `如今：${esc(dot(x.end))}` : x.want ? `想要：${esc(dot(x.want))}` : ''}</p>${x.mem?.length ? `<ul>${x.mem.slice(-2).map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}</button>`).join('')}</article>`;
 }
 const takeHTML = (v) => `<article class="card in page"><div class="by" style="padding:0 0 10px">${face(v.name, '', 0)}<div><h2>${esc(v.name)}接了掌门令</h2></div></div><div class="tx">${set(v.text)}${v.pass.map((x) => set(x.text)).join('')}</div></article>`;
 const lineHTML = (v) => `<article class="card in page"><h2>给祖师堂留一句话</h2><div class="tx"><p>历代掌门走的时候，都留一句。</p><p>弟子会记着它，下一任掌门会听见它。</p></div><div class="board"><input id="line" maxlength="16" autocomplete="off" placeholder="十六个字以内" aria-label="留一句话"></div><div class="sug">${v.sug.map((s) => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div></article>`;
@@ -182,7 +185,7 @@ function black(key, o) {
   if (blackKey !== key) { blackKey = key; blackAt = 1; }
   const n = Math.min(blackAt, o.lines.length), el = $('black');
   el.style.setProperty('--pic', `url("${pic(o.art || 'bg-1')}")`);
-  el.innerHTML = `<div class="bl">${o.title ? `<h2>${esc(o.title)}</h2>` : ''}${o.why ? `<p class="why">${esc(o.why)}</p>` : ''}${o.lines.slice(0, n).map((l, i) => `<p${i === o.lines.length - 1 && [...l].length <= 12 ? ' class="key"' : ''}>${esc(l)}</p>`).join('')}</div><div class="tap">${n >= o.lines.length ? `<button type="button" class="go">${esc(o.go || '接着')}</button>` : '<span>点一下，往下看</span>'}</div>`;
+  el.innerHTML = `<div class="bk">${o.title ? `<div class="bh"><h2>${esc(o.title)}</h2>${o.why ? `<p class="why">${esc(o.why)}</p>` : ''}</div>` : ''}<div class="bl">${o.lines.slice(0, n).map((l, i) => `<p${i === o.lines.length - 1 && [...l].length <= 12 ? ' class="key"' : ''}>${esc(l)}</p>`).join('')}</div></div><div class="tap">${n >= o.lines.length ? `<button type="button" class="go">${esc(o.go || '接着')}</button>` : '<span>点一下，往下看</span>'}</div>`;
   el.onclick = () => { if (blackAt < o.lines.length) { blackAt++; audio.sfx('tap'); black(key, o); } else { el.onclick = null; blackKey = ''; audio.sfx('page'); o.done(); } };
   show('black'); const bl = el.querySelector('.bl'); bl.scrollTop = bl.scrollHeight;
 }
@@ -216,13 +219,13 @@ function render(fx = 'in') {
   if (v.t === 'fin' && !finWall) return black('fin', { ...v, go: '看看这四代', done: () => { finWall = true; meta(); render(); } });
   if (v.t === 'epi' && epiTurn) return black('turn' + S.R.g, { art: 'realm-2', lines: v.turn, done: () => { epiTurn = false; E.go(S); save(); render(); } });
   show('play');
-  $('hud').innerHTML = hudHTML(v.t === 'card' ? v.hud : { ...v.hud, ev: null }); $('hud').hidden = v.t === 'fin';
+  $('hud').innerHTML = hudHTML(v.t === 'card' ? v.hud : { ...v.hud, ev: null }, v.k !== 'ev' && !v.opts?.some((o) => o.prep?.length)); $('hud').hidden = v.t === 'fin';
   const foot = (h) => { $('foot').innerHTML = h; };
   if (v.t === 'card') {
     $('view').innerHTML = cardHTML(v, v.step === 'pick' ? fx : fx === 'in' ? '' : fx);
     if (v.step === 'pick') foot(v.held >= 0 ? `<p class="held">${esc(inMir())}替你批过了，用的是你的字。</p><div class="two"><button type="button" class="b-swap" data-opt="${v.held}" data-now="1">就按这句办<small>${esc(v.opts[v.held].label)}</small></button><button type="button" class="b-own" data-act="tear">撕了重批<small>修为 −${E.K.tear}</small></button></div>` : '');
-    else if (v.step === 'fail') foot(`<div class="offer"><span class="mir">${mirror(v.hud.far)}</span><p>${esc(v.strip.line)}</p></div><div class="two"><button type="button" class="b-swap" data-act="swap">换过来<small>${v.strip.left <= 0 ? `${ta(S)}出来，你进去` : `${ta(S)}走近${lg(v.strip.cost)}步，还剩${lg(v.strip.left)}步`}</small></button><button type="button" class="b-own" data-act="own">认了<small>${v.strip.die ? '命就交代在这儿了' : v.strip.fall ? '青崖今夜就散' : '道心 +' + v.strip.own}</small></button></div>`);
-    else foot('<button type="button" class="go" data-act="next">接着</button>');
+    else if (v.step === 'fail') foot(`<div class="offer"><span class="mir">${mirror(v.hud.far)}</span><p>${esc(v.strip.line)}</p></div><div class="two"><button type="button" class="b-swap" data-act="swap">换过来<small>${v.strip.vain ? `换了，${E.VN[v.strip.vain.k]}还是见底` : v.strip.left <= 0 ? `${ta(S)}出来，你进去` : `${ta(S)}走近${lg(v.strip.cost)}步，还剩${lg(v.strip.left)}步`}</small></button><button type="button" class="b-own" data-act="own">认了<small${v.floor?.last || v.strip.die || v.strip.fall ? ' class="n"' : ''}>${v.strip.die ? '命就交代在这儿了' : v.strip.fall ? '青崖今夜就散' : v.floor ? `${E.VN[v.floor.k]}见底，${v.floor.last ? '青崖就散' : '得割肉来救'}` : '道心 +' + v.strip.own}</small></button></div>`);
+    else foot(`${v.floor ? `<p class="floor${v.floor.last ? ' last' : ''}">${E.VN[v.floor.k]}见了底。${v.floor.last ? '这一代已经救过一回，青崖散了' : '得割别处的肉来救'}</p>` : ''}<button type="button" class="go" data-act="next">接着</button>`);
   } else if (v.t === 'name') {
     $('view').innerHTML = `<article class="card in"><img class="pic" src="${pic('hall-4')}" alt=""><div class="page"><h2>掌门谱上，写你的名字</h2><div class="tx"><p>钱伯把掌门谱摊开，蘸好了笔。</p><p>第九任那一行，空着。</p></div><div class="board"><input id="name" maxlength="4" autocomplete="off" placeholder="四个字以内" aria-label="你的名字"></div><p class="nmw" id="nmw" role="alert" hidden></p><div class="sug">${v.sug.map((s) => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div></div></article>`;
     foot('<button type="button" class="go" data-act="name">写上去</button>');
@@ -238,10 +241,17 @@ function render(fx = 'in') {
 const glide = (n = 1e5) => $('view').scrollBy({ top: n, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 // 底下还有没露出来的，给个记号。记号自己占一条，不压着批语；滚到底字就没了，那一条留着，免得跳
 // 一屏放得下就放下：画收窄，字和批语收紧，一档一档试
-const fit = () => { const w = $('view'); for (let i = 0; i < 6; i++) { w.dataset.fit = i; if (w.scrollHeight - w.clientHeight < 2) break; } };
+const fit = () => {
+  const w = $('view'), over = () => w.scrollHeight - w.clientHeight;
+  for (let i = 0; i < 7; i++) { w.dataset.fit = i; if (over() < 2) return; }
+  if (over() > 60) w.dataset.fit = 2; // 怎么收也放不下，就别硬挤，照平常的大小往下滑
+};
+// 手机横过来：批语挪到左边那一栏，右边整屏留给字；竖回去再挪回来
+const flat = matchMedia('(max-height: 480px) and (orientation: landscape)');
+const place = () => { const o = document.querySelector('.opts'); if (!o) return; const to = flat.matches && !document.querySelector('.held') ? $('foot') : $('view'); if (o.parentNode !== to) to.append(o); };
 const below = (w) => w.scrollHeight - w.clientHeight - w.scrollTop;
 const atEnd = () => $('mr').classList.toggle('end', below($('view')) < 18);
-const more = () => { const w = $('view'), t = w.scrollTop; $('mr').hidden = true; fit(); $('mr').hidden = w.scrollHeight - w.clientHeight < 18; w.scrollTop = t; atEnd(); };
+const more = () => { const w = $('view'), t = w.scrollTop; $('mr').hidden = true; place(); fit(); $('mr').hidden = w.scrollHeight - w.clientHeight < 18; w.scrollTop = t; atEnd(); };
 $('view').addEventListener('scroll', atEnd, { passive: true }); addEventListener('resize', more); document.fonts?.ready.then(more);
 const tail = () => { const w = document.querySelector('#sheet .box'); if (w) w.classList.toggle('long', below(w) > 12); };
 $('sheet').addEventListener('scroll', tail, { passive: true, capture: true });
@@ -258,7 +268,7 @@ function sheet(k) {
   if (k === 'ev') { const e = E.hud(S).ev, D = C.events[R.ev.id]; t = e.due; b = `<p>${e.left > 0 ? `还有${lg(e.left)}年。` : ''}一共三场，赢两场算赢，赢一场算险胜。备战的帖子里，批语底下标着“${esc(e.p[0].name)}↑”这样的，批了更有把握。</p><p>到了那天，标着“稳赢”的一定赢，可越用越贵：第二回加半，第三回翻倍。</p><ul>${e.p.map((x) => `<li>${esc(x.name)}：${x.free ? '头一场卖给了镜子里的人，必赢' : E.odds(x.p) + '把握'}<br><small>凭${E.VN[x.by]}，如今${Math.round(amt(x.by, R.val[x.by]))}</small></li>`).join('')}</ul>`; void D; }
   if (k === 'ppl') {
     t = '名册'; const word = (h) => (h.t >= 2 ? '跟你一条心' : h.t >= 1 ? '亲近' : h.t <= -2 ? '心凉了' : h.t < 0 ? '有疙瘩' : '不远不近');
-    b = `<ul>${R.order.map((key) => { const h = R.heroes[key], d = E.heroData(S, key), met = h.at > 0; return met ? `<li class="row">${imgFace(heroFace(key, h.st === 'in' ? (h.t >= 1 ? 0 : 1) : 2))}<span>${esc(d.name)} <small>${esc(d.title)}，${h.st === 'in' ? word(h) : h.st === 'dead' ? '没了' : '走了'}</small><br><small>想要：${esc(d.want)}</small>${R.yr >= 4 && d.there ? `<br><small class="th">镜子里：“${esc(d.there)}。”</small>` : ''}</span></li>` : ''; }).join('')}</ul><h3>底下的人</h3><p>${R.minors.filter((m) => m.alive && m.seen).map((m) => esc(m.n)).join('、') || '还没认全。'}</p>${R.dead.length ? `<h3>没了的</h3><ul>${R.dead.map((d) => `<li class="dead">${esc(d.n)} <small>第${cn(d.yr)}年，${esc(d.how)}</small></li>`).join('')}</ul>` : ''}`;
+    b = `<ul>${R.order.map((key) => { const h = R.heroes[key], d = E.heroData(S, key), met = h.at > 0; return met ? `<li class="row">${imgFace(heroFace(key, h.st === 'in' ? (h.t >= 1 ? 0 : 1) : 2))}<span>${esc(d.name)} <small>${esc(d.title)}，${h.st === 'in' ? word(h) : h.st === 'dead' ? '没了' : '走了'}</small><br><small>想要：${esc(d.want)}</small>${R.yr >= 4 && d.there ? `<br><small class="th">镜子里：“${esc(dot(d.there))}”</small>` : ''}</span></li>` : ''; }).join('')}</ul><h3>底下的人</h3><p>${R.minors.filter((m) => m.alive && m.seen).map((m) => esc(m.n)).join('、') || '还没认全。'}</p>${R.dead.length ? `<h3>没了的</h3><ul>${R.dead.map((d) => `<li class="dead">${esc(d.n)} <small>第${cn(d.yr)}年，${esc(d.how)}</small></li>`).join('')}</ul>` : ''}`;
   }
   if (k === 'menu') { t = '声音和封面'; const m = audio.mode; b = `<div class="two"><button type="button" class="b-own" data-act="sound">声音<small>${{ all: '音乐和音效', sfx: '只有音效', off: '关了' }[m] || '开着'}</small></button><button type="button" class="b-swap" data-act="home">回到封面<small>下回接着玩</small></button></div>`; }
   el.innerHTML = `<div class="box" role="dialog" aria-label="${esc(t)}"><header><h2>${esc(t)}</h2><button type="button" class="x" data-act="shut" aria-label="关上">✕</button></header>${b}</div>`; el.hidden = false; el.querySelector('.x').focus({ preventScroll: true }); tail();

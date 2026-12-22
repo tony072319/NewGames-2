@@ -15,7 +15,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // ── 平衡用的旋钮，只在这里改 ──
 export const K = {
   start: { l: 30, p: 28, m: 32, d: 46, x: 20 },
-  far: 5, sense: 3, own: 2, tear: 4, xYear: [2.5, 4.5, 4.5, 3.5], xStep: 4, upYear: .18, up: 5, wear: 5, wearAt: 8, wearK: .33, wearMax: 8, wearVar: .3, evYear: 10, riskX: 2, much: 10, oddsMid: 40, oddsDiv: 250, senseUp: .1, realmUp: .03, prepUp: .07, evHard: [.15, .18, .21, .24], bite: [1.2, 1.3, 1.4, 1.5], biteFail: 1.17, pay: [1, 1.5, 2], faceGap: 1, cast: 4,
+  far: 5, sense: 3, own: 2, tear: 4, xYear: [2.5, 4.5, 4.5, 3.5], xStep: 4, upYear: .1, up: 5, evYear: 10, riskX: 2, much: 10, oddsMid: 40, oddsDiv: 250, senseUp: .1, realmUp: .03, prepUp: .07, evHard: [.15, .18, .21, .24], bite: [1.4, 1.5, 1.6, 1.7], biteFail: 1.17, pay: [1, 1.5, 2], gain: { m: .6, d: .7 }, faceGap: 1, cast: 4,
   hold: { 2: .2, 1: .35 }, lowMax: 1, base: 30, reign: 16, stay: 3,
 };
 
@@ -148,12 +148,11 @@ function newYear(S) {
   const R = S.R; R.yr++; S.abs++;
   if (R.yr === 1) { S.yl = null; return; }
   const v = R.val, mv = {}, xy = K.xYear[Math.min(R.g, 4) - 1], x = R.yr % 2 ? Math.floor(xy) : Math.ceil(xy), ks = ['l', 'p', 'm', 'd'];
-  const low = ks.find((k) => v[k] <= 8); let dir, k, n = 0;
-  if (low && !(S.yrUsed || []).includes('low' + R.g)) { dir = 'low'; k = low; (S.yrUsed ||= []).push('low' + R.g); }
+  const used = (S.yrUsed ||= []), low = ks.find((q) => v[q] <= 8); let dir = R.yr % 3 ? 'day' : 'night', k = '', n = 0; // 平常年头只说日子怎么过的，不扣东西
+  if (low && !used.includes('low' + R.g)) { dir = 'low'; k = low; used.push('low' + R.g); }
   else if (R.yr === K.evYear && R.ev) dir = 'big';
   else if (rnd(S) < K.upYear) { dir = 'up'; k = ks.slice().sort((a, b) => v[a] - v[b])[Math.floor(rnd(S) * 2)]; n = K.up; }
-  else { dir = 'down'; const w = ks.map((q) => Math.max(0, v[q] - K.wearAt) ** 1.4), sum = w.reduce((a, b) => a + b, 0); let r = rnd(S) * sum; k = ks[w.findIndex((q) => (r -= q) < 0)] || 'l'; n = sum ? -Math.round(Math.min(K.wearMax, K.wear + (v[k] - K.wearAt) * K.wearK) * (1 - K.wearVar + 2 * K.wearVar * rnd(S))) : 0; }
-  const list = dir === 'big' ? T.YEAR.big : T.YEAR[dir][k], used = (S.yrUsed ||= []), idx = list.map((_, i) => i).filter((i) => !used.includes(dir + k + i)), i = pickOf(S, idx.length ? idx : list.map((_, j) => j)); used.push(dir + k + i);
+  const list = k ? T.YEAR[dir][k] : T.YEAR[dir], idx = list.map((_, i) => i).filter((i) => !used.includes(dir + k + i)), i = pickOf(S, idx.length ? idx : list.map((_, j) => j)); used.push(dir + k + i);
   if (n) mv[k] = add(S, k, n); if (x) mv.x = add(S, 'x', x);
   S.yl = { y: R.yr, line: list[i], moved: mv };
 }
@@ -165,7 +164,7 @@ function open(S, ref, card) {
   if (ref.k === 'st' || ref.k === 'low') S.cur.card = card;
   const lv = living(S).slice(0, K.cast).sort((x, y) => y.seen - x.seen); // 常露面的就这几个，没了一个才补一个
   const take = (not) => { const l = lv.filter((m) => m.n !== not); if (!l.length) return ''; return (rnd(S) < .6 ? l[0] : pickOf(S, l)).n; };
-  if (/\{a[.}T]/.test(txt)) S.cur.a = take();
+  if (/\{a[.}T]/.test(txt)) S.cur.a = ref.from?.a && living(S).some((m) => m.n === ref.from.a) ? ref.from.a : take(); // 旧账里那个小弟子还在，就还是他
   if (/\{b[.}T]/.test(txt)) S.cur.b = take(S.cur.a);
   if (ref.k === 'ev' && /^r/.test(ref.c)) { const hs = heroesIn(S), un = hs.filter((k) => !R.ev.leads.includes(k)); S.cur.h = (un[0] || hs[0]) || take(S.cur.a) || '守山的弟子'; R.ev.leads.push(S.cur.h); }
   S.cur.fresh = []; for (const n of [S.cur.a, S.cur.b, S.cur.h]) { const m = n && R.minors.find((x) => x.n === n); if (m && !m.seen++) S.cur.fresh.push(n); }
@@ -197,11 +196,12 @@ export function pillars(S) { // 大事三样各有几成把握（按稳的那句
 export function sense(S) { if (S.step !== 'pick' || S.cur.sense || S.R.sense <= 0 || !cardOf(S).heart) return false; S.R.sense--; S.cur.sense = true; return true; }
 export function tear(S) { if (S.cur?.held < 0) return false; add(S, 'x', -K.tear); S.R.flags.tore = (S.R.flags.tore || 0) + 1; S.cur.held = -2; return true; }
 
-// 一句批语到底涨多少跌多少：名声、道心的亏按旋钮放大，一代比一代疼（灵石、弟子字里写着数，不动），办砸了更疼；险事办成了，修为涨一点（镜子、见底、雷劫不算）
+// 一句批语到底涨多少跌多少：名声、道心，涨的打个折（gain），亏的放大（bite），一代比一代疼（灵石、弟子字里写着数，不动），办砸了更疼；险事办成了，修为涨一点（镜子、见底、雷劫不算）
 const isSure = (S, o) => S.cur.ref.k === 'ev' && /^r/.test(S.cur.ref.c) && o.odds == null && !!o.win; // 大事里不看把握、包赢的那几句
 const payOf = (S, o) => (isSure(S, o) ? K.pay[Math.min(S.R.ev.sure || 0, 2)] : 1); // 稳赢的路越走越贵：头一回照价，第二回加半，第三回翻倍
 function fxOf(S, o, out, ok = true) {
   const st = ['st', 'low'].includes(S.cur.ref.k), fx = { ...(out?.fx || {}) }, b = K.bite[Math.min(S.R.g, 4) - 1] * (ok ? 1 : K.biteFail), pay = payOf(S, o);
+  if (!st) for (const k of ['m', 'd']) if (fx[k] > 0) fx[k] = Math.max(1, Math.round(fx[k] * K.gain[k]));
   if (!st) for (const k of ['l', 'm', 'd', 'x']) if (fx[k] < 0) fx[k] = -Math.round(-fx[k] * pay * (k === 'm' || k === 'd' ? b : 1));
   if (ok && out && o.odds != null && !o.fixed && !st) fx.x = (fx.x || 0) + K.riskX;
   return fx;
@@ -236,7 +236,7 @@ function apply(S, card, o, out, ok) {
   if (H && out.end) H.end = out.end;
   if (out.prep && R.ev) for (const [k, n] of Object.entries(out.prep)) R.ev.prep[+k] += n;
   if (ref.k === 'ev' && /^r/.test(ref.c)) { const i = +ref.c[1] - 1, won = !!(ok && o.win); R.ev.played[i] = won; if (won) R.ev.won++; if (isSure(S, o)) R.ev.sure = (R.ev.sure || 0) + 1; r.round = won ? '守住了' : '丢了'; }
-  if (ref.k === 'debt') { const D = C.debts.find((x) => x.id === ref.id), nx = ref.c === 'a' ? 'b' : ref.c === 'b' ? 'c' : null; if (nx && (D[nx] || []).some((b) => (b.when || []).includes(r.i))) S.debts.push({ id: ref.id, c: nx, pick: r.i, abs: S.abs, g: R.g, label: fill(o.label, m), brief: fill(card.brief, m) }); }
+  if (ref.k === 'debt') { const D = C.debts.find((x) => x.id === ref.id), nx = ref.c === 'a' ? 'b' : ref.c === 'b' ? 'c' : null; if (nx && (D[nx] || []).some((b) => (b.when || []).includes(r.i))) S.debts.push({ id: ref.id, c: nx, pick: r.i, a: c.a || '', abs: S.abs, g: R.g, label: fill(o.label, m), brief: fill(card.brief, m) }); }
   if (out.sense) { R.sense += out.sense; r.sense = out.sense; }
   if (out.far) { const o0 = R.far; R.far = clamp(R.far + out.far, 0, 7); r.far = R.far - o0; if (out.count) { R.swaps += out.count; if (out.there) R.ledger.push({ brief: fill(card.brief, m), fmem: out.there, mem: fill(o.mem, m), yr: R.yr, n: R.n, g: R.g, dead: '' }); } }
   if (out.fall) r.fall = true;
@@ -325,15 +325,19 @@ export function view(S) {
   return {
     fresh: news(S, card, m),
     t: 'card', step: S.step, id: refId(ref), k: ref.k, c: ref.c || '', tag, yl: S.yl, year: R.yr, who: fill(card.who, m), role: fill(card.role, m), face: S.cur.face ?? card.face ?? '', hero: ref.k === 'hero' ? heroData(S, ref.key).name : '', art: card.art, brief: fill(card.brief, m), text: fill(card.text, m), big: ref.k === 'ev' && /^r|win|mid|lose|start/.test(ref.c) || ref.k === 'low',
-    heart: S.cur.sense ? fill(card.heart, m) : '', canSense: !!card.heart && !S.cur.sense && R.sense > 0 && S.step === 'pick', sensed: S.cur.sense, held: S.cur.held,
+    heart: S.cur.sense ? fill(card.heart, m) : '', lift: S.cur.sense && card.opts.some((o) => o.odds != null && !o.fixed), floor: floor(S), canSense: !!card.heart && !S.cur.sense && R.sense > 0 && S.step === 'pick', sensed: S.cur.sense, held: S.cur.held,
     past: ref.k === 'low' || (ref.k === 'debt' && ref.c !== 'a' && ref.from) ? T.past(S, ref) : '',
     opts: card.opts.map((o, i) => ({ i, label: fill(o.label, m), p: o.odds != null ? chance(S, o) : null, by: o.fixed ? '' : o.by, no: o.no || '', touch: touch(S, o), far: o.far || 0, note: o.note || '', free: ref.k === 'ev' && /^r/.test(ref.c) && !!R.ev.free[+ref.c[1] - 1] && o.odds != null, prep: preps(S, o), round: ref.k === 'ev' && /^r/.test(ref.c) && o.odds == null ? (o.win ? payOf(S, o) : -1) : 0, doom: ref.k === 'low' || /^jie/.test(ref.id || '') ? null : doom(S, o) })),
-    res: r && { ...r, prep: r.ok || !card.opts[r.i].odds ? preps(S, card.opts[r.i]) : preps(S, card.opts[r.i].fail), label: fill(card.opts[r.i].label, m) }, strip: S.step === 'fail' ? T.offer(S, r, swapCost(S)) : null, hud: hud(S),
+    res: r && { ...r, prep: r.ok || !card.opts[r.i].odds ? preps(S, card.opts[r.i]) : preps(S, card.opts[r.i].fail), label: fill(card.opts[r.i].label, m) }, strip: S.step === 'fail' ? { ...T.offer(S, r, swapCost(S)), vain: vain(S, card.opts[r.i]) } : null, hud: hud(S),
   };
 }
 // 头一回露面的小弟子，在他名字出来的那一屏底下注一句
 const news = (S, card, m) => { const at = S.step === 'pick' ? 0 : 1, pick = fill(card.text, m), r = S.res, res = r ? (r.after || '') + (r.more || []).join('') : ''; return (S.cur.fresh || []).filter((n) => (at ? !pick.includes(n) && res.includes(n) : pick.includes(n))).map((n) => minor(S, n)).filter((q) => q.age).map((q) => `${q.n}，外门弟子，${cn(q.age)}岁`); };
 const preps = (S, o) => (o?.prep && S.R.ev ? Object.entries(o.prep).map(([k, n]) => ({ n: S.R.ev.names[+k], up: n > 0 })) : []);
-// 这一句批下去，哪样会见底：办成了也见底的、砸了才见底的
-const doom = (S, o) => { const hit = (fx) => ['l', 'p', 'm', 'd'].find((k) => (fx?.[k] || 0) < 0 && S.R.val[k] + fx[k] <= 0) || ''; const a = hit(fxOf(S, o, o)), b = o.odds != null ? hit(fxOf(S, o, o.fail, false)) : ''; return a || b ? { sure: a, fail: a ? '' : b, last: S.R.lows >= K.lowMax } : null; };
+// 这一句批下去，哪样会见底：办成了也见底的（both：砸了也一样）、砸了才见底的
+const doom = (S, o) => { const hit = (fx) => ['l', 'p', 'm', 'd'].find((k) => (fx?.[k] || 0) < 0 && S.R.val[k] + fx[k] <= 0) || ''; const a = hit(fxOf(S, o, o)), b = o.odds != null ? hit(fxOf(S, o, o.fail, false)) : ''; return a || b ? { sure: a, fail: a ? '' : b, bet: o.odds != null, both: !!(a && (o.odds == null || b)), last: S.R.lows >= K.lowMax } : null; };
+// 办完了（或者砸了、还没定换不换）哪样已经见底：跟 next() 里那句一个算法。砸了认下来道心会加一点，先算进去
+const floor = (S) => { const r = S.res, R = S.R; if (!r || r.end || r.fall || R.far <= 0 || R.end || inJie(S)) return null; const k = ['l', 'p', 'm', 'd'].find((q) => R.val[q] + (S.step === 'fail' && q === 'd' ? K.own : 0) <= 0); return k ? { k, last: R.lows >= K.lowMax } : null; };
+// 砸了想换：换成办成的，是不是也照样见底
+const vain = (S, o) => { if (S.step !== 'fail' || !S.pre || inJie(S)) return null; const p = JSON.parse(S.pre), d = doom({ ...p, cur: S.cur }, o); return d?.sure ? { k: d.sure, last: d.last } : null; };
 const touch = (S, o) => { const s = {}; for (const [k, n] of Object.entries(fxOf(S, o, o))) if (n) s[k] = Math.sign(n) * (Math.abs(n) >= K.much * 2 ? 3 : Math.abs(n) >= K.much ? 2 : 1); return s; }; // 2 是大涨大跌，3 是伤筋动骨
