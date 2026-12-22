@@ -21,6 +21,12 @@ export const scrolls = [
  ['七村 · 风雨','xc_zai1 w1_tianzai0 w1_tianzai1a w1_tianzai1b w1_tianzai2a w1_tianzai2b','裂梁 叩山门 三百年参 枯河祭台 雪中遗孤 春雨之后'],
  ['故约 · 密信','n4_spy_1 n4_spy_2a n4_spy_2b n4_spy_3a n4_spy_3b n6_master_vow','同心 未寄的信 密报 雨中单履 携子归山 四十年之约'],
  ['山中 · 秘藏','n6_r2_cave w1_lingmai1a w1_lingmai1b w1_lingmai2a n3_g_will e1_sword_back','石壁忽开 隔涧扎营 一盏茶 石中有声 梁上遗书 蛟纹旧剑'],
+ ['雪岭 · 异兽','xc_yao1 xc_yao2 xc_yao3 xc_yao3b xc_yao4 n6_r2_yao','空鸡笼 负孙上山 雪夜衔子 鹿圈爪痕 灵田夜巡 蛇杖来客'],
+ ['石敢 · 问刀','n4_kid_1 n4_kid_2a n4_kid_2b n4_kid_3a n4_kid_3b n6_blind_master','赤足叩关 十八铁尺 山门三倒 解刀阶前 辞山 听风教剑'],
+ ['州府 · 度牒','xc_gov1 xc_gov2 xc_gov2b xc_gov3 xc_gov4 xc_gov4b','黄纸新令 点册征税 县门木枷 北地征调 归来三人 暗夜送米'],
+ ['青崖 · 异兆','n6_comet n6_red_rain n6_hot_crack n6_bell n6_bones n6_rubbing','彗星过顶 红雨沉穗 悬绳入隙 河堤古钟 香案之下 北崖拓印'],
+ ['山下 · 岁时','n6_spring_flood n6_spring_fire n6_dragon_boat n6_winter_thief n6_winter_rite n6_new_year','春汛断桥 南坡救火 端午争渡 半袋米 冬至祭祖 岁末归心'],
+ ['盐路 · 青崖集','xc_shi1 xc_shi2 xc_shi3 xc_shi4 n6_salt_runner ny_market','马帮问路 岔路茶棚 镖局设卡 青崖成镇 月下私盐 坊市开张'],
 ].flatMap(([series,ids,names])=>ids.split(' ').map((id,i)=>({series,id,title:names.split(' ')[i],src:'art/scroll/'+id+'.webp'})));
 const byID = new Map(scrolls.map(x=>[x.id,x]));
 export const special = c => c?.old && c.again?.text ? undefined : byID.get(c?.id);
