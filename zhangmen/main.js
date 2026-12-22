@@ -302,7 +302,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   const TIPS = {
     d40: '道心跌破四十：心不静，修炼慢下来，弟子也走得多。到零又在年底前补不回来，门就散。亲手批的事最养道心，也最伤道心。',
     life10: '寿元不到十年了。修为不满渡不了劫；临终要从名册里挑人接班，平时多带带你想传的人。',
-    x100: '修为满了。开春案头会有执事来问闭关的事：闭关几年，门里全交执事，出关就渡劫。',
+    x100: '修为满了。每年开春，执事会来问你闭不闭关：闭关那几年，门里全交给他，出关就渡劫。',
     quest: '顶上那行是这一代的大事。三样准备各有几成把握，平时每个选择都在给它攒本钱。',
     yr2: '执事替你批过的事，季末交代里都有。不想管的庶务尽管交出去，省下的工夫变成修为。',
   };
@@ -510,7 +510,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   // 一张帖子（要事、渡劫）
   const leftTxt = (n) => (n > 0 ? `寿元还剩${cnQ(n)}年` : '寿元已尽');
   // 渡劫输了赔什么，动手前说清楚（盲玩：折寿十年、修为掉回两成，事先没说）
-  const hurtTxt = () => { const a = !!run.flags.jie_hurt; return `三关过两关就成。只过一关：重伤，折寿${cnQ(HURT_YEARS[a ? 1 : 0])}年，修为跌回${a ? 10 : 20}，道心−${a ? 15 : 10}。一关没过：道消，这一代到此为止。`; };
+  const hurtTxt = () => { const a = !!run.flags.jie_hurt; return `三关过两关就成。只过一关：重伤，折寿${cnQ(HURT_YEARS[a ? 1 : 0])}年，修为跌回${a ? 10 : 20}，道心−${a ? 15 : 10}。三关全没过：道消，这一代到此为止。`; };
   function prepHtml() {
     const p = prepState(run, meta, HEIRS);
     const up = run.realm === REALMS.length - 1, mk = up ? skyMarks(run) : [];
@@ -551,7 +551,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       if (cut && n < left) t.push(`${n > 1 ? `${cnQ(n)}年后，` : '明年'}${esc(cut.name)}就到，${esc(stew())}会叫你出关`);
     }
     // 批下去会见底的，直接说（门散、见底不该是闷声来的）
-    if (!o.retreat && !(o.end && !chore)) for (const k of drains(run, chore ? choreFx(o) : okFx(run, run.card, o))) t.push(`<b class="n">${k === 'p' ? '批了这句，门里就没人了，门派当场散' : `批了这句，${NAME[k]}见底，${zeroDue(run) > run.turn ? '明年' : '今年'}年底前补不回来，门就散`}</b>`);
+    if (!o.retreat && !(o.end && !chore)) for (const k of drains(run, chore ? choreFx(o) : plusStingy(okFx(run, run.card, o), o, true))) t.push(`<b class="n">${k === 'p' ? '门里就没人了，门派当场散' : `${NAME[k]}见底，${zeroDue(run) > run.turn ? '明年' : '今年'}年底前补不回来，门就散`}</b>`);
     if (o.up && BLD[o.up]) t.push(`修好后：${esc(BLD[o.up].desc)}`);
     if (!chore && o.end && o.end !== 'up') t.push('批了这句，这一代就到此为止');
     else if (!chore && o.qk) { if (!run.revealed) t.push(`${PCT(questOdds(run, o.qk, o.bold))}过这一场${o.bold ? '，成了赚得多' : ''}`); }
@@ -568,7 +568,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
   // 渡劫标题：三道过两道就成，照现在过了几道直说还差什么
   const trialHead = (step, safe) => {
     const need = 2 - safe, left = 3 - step;
-    if (step === 0) return '三道里过两道就成';
+    if (step === 0) return '过两道就成，全没过道消';
     if (need > left) return '前两道都没过，成不了了；这道过了能保住命';
     if (need === 1) return step === 2 ? '这一道过了就成' : '已过一道，再过一道就成';
     return '头一道没过，剩下两道都得过';
@@ -585,7 +585,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const lastPg = pg >= pages.length - 1;
     const body = `<div class="text">${rich(pages[pg], c.letter ? 'body' : 'text', seenUpTo(pages, pg, c.letter ? 'body' : 'text'))}</div>`;
     const top = trial
-      ? `<p class="sub2">渡劫 · 第${cn(c.trial + 1)}道劫 · ${trialHead(c.trial, run.trial.safe)}${[' · 只过一道重伤，一道没过会死', run.trial.prep?.pill ? ' · 你服下了破境丹' : run.trial.prep?.kept ? ' · 破境丹留着没服' : ' · 身上没有破境丹', run.trial.prep?.guard ? ' · 有弟子护法' : ''][c.trial] || ''}</p>`
+      ? `<p class="sub2">渡劫 · 第${cn(c.trial + 1)}道劫 · ${trialHead(c.trial, run.trial.safe)}${['', run.trial.prep?.pill ? ' · 你服下了破境丹' : run.trial.prep?.kept ? ' · 破境丹留着没服' : ' · 身上没有破境丹', run.trial.prep?.guard ? ' · 有弟子护法' : ''][c.trial] || ''}</p>`
       : c.quest ? `<p class="sub2">${SEASONS[run.season]} · ${esc(c.quest.name)}${c.quest.step === 'round' ? ` · 第${cn(c.quest.i + 1)}场看${esc(c.quest.pillar)} · ${c.quest.i === 0 ? '三场过两场算赢' : meta.quest?.wins ? `已过${cnQ(meta.quest.wins)}场` : '一场还没过'}` : ''}</p>`
       : `<p class="sub2">${SEASONS[run.season]} · ${c.arc ? `${esc(c.arc.name)} · ${esc(c.arc.text)}` : c.old?.world ? '江湖又起' : c.world ? '江湖大事' : '要事'}</p>`;
     // 渡劫：每句批语都明说是稳路还是险路、几成把握、花多少
@@ -713,7 +713,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const again = hurt && run.x <= 10;
     const hurtBox = hurt ? `<div class="prep"><p><b class="no">伤</b>你活下来了，可伤得${again ? '比上回更重' : '不轻'}。</p>
         <p class="dim">寿元 <b class="no">−${HURT_YEARS[again ? 1 : 0]}年</b>（${realm(run).life - run.age > 0 ? `还剩${cnQ(realm(run).life - run.age)}年` : '折过了寿限，撑不过今年'}） · 修为跌回 ${run.x} · 道心 −${again ? 15 : 10}</p>
-        <p class="dim">养好了还能再闭关渡劫；${again ? '再这样败一回，伤还是这么重' : '同一境界再败一回，伤得更重'}，三关全挂就是道消。</p></div>` : '';
+        <p class="dim">养好了还能再闭关渡劫；${again ? '再这样败一回，伤还是这么重' : '同一境界再败一回，伤得更重'}，三关全没过就是道消。</p></div>` : '';
     setView(`<p class="sub2">${last.trial ? '渡劫' : SEASONS[run.season]}${hurt ? ` · <b class="hurt">没成，人还活着，折寿${cnQ(HURT_YEARS[again ? 1 : 0])}年</b>` : ''}</p>${backHtml({ ...last, pic: last.pic || picFor(last) }, hurtBox + heartHtml(last.heart), lpg)}`,
       endPg ? `<button class="go wide${nx ? ' chain' : ''}" id="goon" data-act="goon">${btn}</button>` : `<button class="go wide" id="lpgnext" data-act="lpgnext">往下看 <small>${lpg + 1}/${ap.length}</small></button>`);
     enter();
@@ -1074,7 +1074,8 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const last = meta.history[meta.history.length - 1];
     const step = endStep();
     if (step === 0) { audio.music(last.end === 'up' ? 'win' : 'end'); audio.sfx(last.end === 'up' ? 'rise' : 'death'); }
-    const e = ENDINGS[last.end] || { title: '终', text: '' };
+    const e = { ...(ENDINGS[last.end] || { title: '终', text: '' }) };
+    if (last.stone && e.stone) e.text = e.stone; // 死在石室里：不写“在廊下晒太阳”
     $('end').classList.toggle('win', last.end === 'up');
     const who = genName(last.gen) + (last.name ? ' ' + last.name : '') + (last.dao ? ` · 人称“${DAO[last.dao]}掌门”` : '');
     const rc = meta.fallen ? [] : relicChoices(meta);
@@ -1102,7 +1103,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
         <h3>你走后</h3>
         ${lead ? `<p class="story">${esc(lead)}</p>` : ''}
         ${meta.fallen ? '' : `<div class="trio after-sum"><span>库里 <b>${S.l * 10}</b> 灵石</span><span>弟子 <b>${S.p}</b> 人</span><span>名声 <b>${S.m}</b> · ${fameWord(S.m)}</span></div>`}
-        ${who.length ? `<p class="story">${who.map((id) => esc(T(sanText(id)))).join('<br>')}</p>` : ''}${lead !== lostTxt ? `<p class="story">${LAST_GO}</p>` : ''}
+        ${who.length ? `<p class="story">${who.map((id) => esc(T(sanText(id)))).join('<br><br>')}</p>` : ''}${lead !== lostTxt ? `<p class="story">${LAST_GO}</p>` : ''}
         ${gone.length ? `<p class="note">这些年下了山的：${esc(gone.join('、'))}。</p>` : ''}
         ${meta.fallen ? `<button class="heir" data-new="1"><span class="nm">重立山门</span><span class="ds">另起一座青崖派，从头再来。前面这些掌门，只留在这张名录里。</span></button>` : stepBtn(needRelic ? 2 : 3, needRelic ? '留一样东西' : '立遗命')}`;
     } else if (step === 2) {

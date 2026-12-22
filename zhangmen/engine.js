@@ -2199,6 +2199,7 @@ function retreatRun(s, R, years, first, cards, meta, heirs, rng, chores) {
     if (!s.over && zl.length) { R.later.push(`${stewName(s)}敲开了石室的门，请你出关。`, ...zl.map((z) => z.text)); R.called = zl.map((z) => z.k); break; }
   }
   s.retreating = false;
+  if (s.over === 'old') s.inStone = true; // 死在石室里：结局页另有一句
   R.after = snap(s);
   R.trial = s.x >= 100 && !s.over && !founderLocked(s);
   R.bonus = retreatBonus(R.base ?? R.want) + (R.trial ? skyFx(s) : 0);
@@ -3238,7 +3239,7 @@ export function close(s, meta, cands, rand = Math.random) {
   const prev0 = prevName(meta), prevEnd0 = meta.lastEnd ? PREV_END[meta.lastEnd] || '走了' : '坐化了';
   const goals = (s.goals || []).filter((g) => g.done).map((g) => g.name);
   const life = (s.bio || []).slice().sort((a, b) => b.w - a.w).slice(0, 6).sort((a, b) => a.t - b.t || a.age - b.age);
-  meta.history.push({ gen: s.gen, name: s.heir.name, years: s.turn, end: s.over, realm: s.realm, age: s.age, goals, dao: topDao(s), life });
+  meta.history.push({ gen: s.gen, name: s.heir.name, years: s.turn, end: s.over, realm: s.realm, age: s.age, goals, dao: topDao(s), life, ...(s.over === 'old' && s.inStone ? { stone: 1 } : {}) });
   meta.gens = meta.history.length;
   // 当过掌门的亲传弟子，往后不再进名册（新弟子 id 不在 NPC 表里时也算：除了开山的 you 和外门 o…）
   if (NPC_IDS.includes(s.heir.id) || (s.heir.id !== 'you' && !String(s.heir.id).startsWith('o'))) meta.served.push(s.heir.id);
