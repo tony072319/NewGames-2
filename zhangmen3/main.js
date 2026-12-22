@@ -61,11 +61,10 @@ function set(text, seen = new Set(), tail = false, cut = null) { // cut：只出
 }
 // ── 顶上：第几回、哪个月，八个名字一排，少一个就空一格 ──
 const VI = { l: 'base-1', p: 'base-2', m: 'base-3', d: 'base-4' };
-const PRO = /^(pro|roll|named|knock)/;
 function hudHTML(v) {
   const h = E.hud(S), k = S.at.k, pro = S.life === 0, called = k === 'roll' ? S.at.n || 0 : 9;
   const when = pro ? (k === 'knock' ? '你当掌门的头一夜' : '你接掌门印的这一天') : S.fin || ['hall', 'say', 'caught'].includes(k) ? '子时' : S.m === 0 ? (['dawn', 'patch', 'plan'].includes(k) ? '正月初一' : '又回到了那天夜里') : S.m >= 13 ? '就是今晚' : S.m === 12 ? '腊月，离除夕没有几天了' : `${h.mon}，离除夕还有${lg(h.left)}个月`;
-  const row = /^pro/.test(k) ? '' : `<button type="button" class="ros" data-sheet="ros" aria-label="翻名册">${h.row.map((q, i) => (q && i < called ? `<i class="${S.cross[q] && !S.fin ? 'x' : ''}">${E.nick[q]}</i>` : '<i class="no"></i>')).join('')}<i class="me${h.me ? '' : ' no'}">${h.me ? esc([...S.me].at(-1)) : ''}</i></button>`;
+  const row = /^(pro|knock)/.test(k) ? '' : `<button type="button" class="ros" data-sheet="ros" aria-label="翻名册">${h.row.map((q, i) => (q && i < called ? `<i class="${S.cross[q] && !S.fin ? 'x' : ''}">${E.nick[q]}</i>` : '<i class="no"></i>')).join('')}<i class="me${h.me ? '' : ' no'}">${h.me ? esc([...S.me].at(-1)) : ''}</i></button>`;
   let vals = '';
   if (!pro && !S.fin && v.t !== 'end') { const w = h.val, d = prevVals || w; vals = `<div class="vals">${E.VK.map((q) => `<button type="button" class="val${q !== 'x' && w[q] <= 10 ? ' low' : ''}${w[q] > d[q] ? ' u' : w[q] < d[q] ? ' n' : ''}" data-sheet="v-${q}"><img src="${pic(q === 'x' ? 'dao-1' : VI[q])}" alt=""><b>${w[q]}</b><small>${E.VN[q]}</small></button>`).join('')}</div>`; prevVals = { ...w }; }
   const tip = tipOf(v);
@@ -100,11 +99,12 @@ function optHTML(o, i, v) {
   return `<button type="button" class="opt${armed === i ? ' on' : ''}${o.dis ? ' off' : ''}${o.wide ? ' wide' : ''}" data-opt="${i}"${o.dis ? ' disabled' : ''}><span class="lb">${esc(o.t)}</span>${o.p != null ? od(o.p) : o.bad ? `<span class="od">${o.bad}</span>` : ''}${o.dis || o.note ? `<span class="nt">${esc(o.dis || o.note)}</span>` : ''}${by || ft ? `<span class="ft">${by}${ft}</span>` : ''}${dm}</button>`;
 }
 const tileHTML = (o, i) => `<button type="button" class="opt tile${o.face ? '' : ' nm'}${armed === i ? ' on' : ''}${o.dis ? ' off' : ''}${o.x ? ' x' : ''}" data-opt="${i}"${o.dis ? ' disabled' : ''}>${o.face ? imgFace(o.face) : ''}<span class="lb">${esc(o.t)}</span>${o.dis || o.note ? `<span class="nt">${esc(o.dis || o.note)}</span>` : ''}</button>`;
-const optsHTML = (v) => `<nav class="opts${v.grid ? ' grid' : ''}">${v.opts.map((o, i) => (v.grid && !o.wide ? tileHTML(o, i) : optHTML(o, i, v))).join('')}</nav>`;
+const optsHTML = (v) => `<nav class="opts${v.grid ? ' grid' : v.opts.length > 4 ? ' many' : ''}">${v.opts.map((o, i) => (v.grid && !o.wide ? tileHTML(o, i) : optHTML(o, i, v))).join('')}</nav>`;
 const ylHTML = (a) => `<div class="yls">${a.map((y) => `<p class="yl"><b>${E.MON[y.m]}</b>${esc(y.line)}${Object.entries(y.moved || {}).filter(([, n]) => n).map(([k, n]) => ` <span class="${n > 0 ? 'u' : 'n'}">${E.VN[k]}${sgn(n)}</span>`).join('')}</p>`).join('')}</div>`;
 const dotsHTML = (P, st) => (P && P.n > 1 ? `<p class="dots${st ? ' st' : ''}" aria-hidden="true">${Array.from({ length: P.n }, (_, i) => `<i${i === P.i ? ' class="on"' : ''}></i>`).join('')}</p>` : '');
 const TRT = { h: ['个子矮', '个子高'], s: ['手是软的', '手是糙的'], f: ['脚步轻', '脚步重'] };
 const nameOf = (k) => CAST[k].short || CAST[k].name;
+const note1 = (t) => `<p class="nte"><i>记下了</i>${esc(t)}</p>`; // 谁的手、谁的脚，头一回留意到，记在名册上
 function cardHTML(v, fx, P = null) { // P：分了页的，这是第几页 { i, n, cut }。pg.orig：后果看到一半，翻回去看原来那张
   const old = pg.orig, r = old ? null : v.res, seen = new Set(), first = !P || !P.i, last = !P || P.i === P.n - 1, cut = P?.cut, dots = dotsHTML(P, r);
   const turn = !first ? '<button type="button" class="turnb" data-act="pgup">上一页</button>' : old ? (last ? '' : '<button type="button" class="turnb" data-act="orig">翻回来</button>') : r ? '<button type="button" class="turnb" data-act="orig" aria-label="翻回去看前情">前情</button>' : '';
@@ -116,11 +116,12 @@ function cardHTML(v, fx, P = null) { // P：分了页的，这是第几页 { i, 
     h += `<div class="tx">${set(v.tx, seen, v.t === 'tell', cut)}</div>${last ? nine : ''}${dots}`;
     if (!last) return h + '</article>';
     if (v.gp != null) h += `<p class="gn">跟得住的${od(v.gp)}<small>凭功力</small></p>`;
+    if (v.mark || v.gain) h += `<div class="tally t2">${v.gain ? `<p class="mv">${moved(v.gain)}</p>` : ''}${v.mark ? note1(v.mark) : ''}</div>`;
     if (v.moved) h += `<div class="tally t2"><p class="nte"><i>从今往后</i>每年开头：${esc(v.movedT)}，${moved(v.moved)}</p></div>`;
     return h + '</article>' + (v.opts && !one(v) ? optsHTML(v) : '');
   }
   const x = [], nt = (k, t, up) => x.push(`<p class="nte"><i>${k}</i><span class="${up === 1 ? 'u' : up === 0 ? 'n' : ''}">${t}</span></p>`);
-  if (r.know?.length) nt('记下了', `他${[...new Set(r.know)].map((t) => TRT[t][S.kn[t]]).join('，')}`);
+  if (r.know?.length) nt('记下了', `要杀你的人，${[...new Set(r.know)].map((t) => TRT[t][S.kn[t]]).join('，')}`); if (r.mark) x.push(note1(r.mark));
   if (r.tr?.[1]) nt('人心', `${esc(nameOf(r.tr[0]))}跟你${r.tr[1] > 0 ? '近了' : '远了'}一些`, r.tr[1] > 0 ? 1 : 0);
   if (r.all) nt('人心', '每个人都跟你近了一些', 1);
   for (const g of r.got || []) nt('带上了', `${esc(E.item(g).n)}，${esc(E.item(g).d)}`);
@@ -137,11 +138,11 @@ let bk = null;
 function black(o) { bk = { o, i: 0, at: null }; drawBlack(); show('black'); if (!bk.ok) { bk.at = null; drawBlack(); } }
 function drawBlack() {
   const el = $('black'), { o } = bk, text = o.lines.join('｜'), us = unitsOf(text), N = us.length; el.style.setProperty('--pic', `url("${pic(o.art || 'bg-1')}")`);
-  const put = (i, n, cut) => { el.className = 'scr' + (o.big ? ' big' : '') + (o.art ? '' : ' bare'); el.innerHTML = `<div class="bk"><div class="bl">${!i && o.title ? `<h2>${esc(o.title)}</h2>` : ''}${!i && o.why ? `<p class="why">${esc(o.why)}</p>` : ''}<div class="tx">${set(text, new Set(), true, cut)}</div></div></div><div class="tap"><button type="button" class="go">${i < n - 1 ? `往下看<small>${i + 1}/${n}</small>` : esc(o.go || '接着')}</button></div>`; };
+  const put = (i, n, cut) => { el.className = 'scr' + (o.big ? ' big' : '') + (o.art ? '' : ' bare'); el.innerHTML = `<div class="bk"><div class="bl">${!i && o.title ? `<h2>${esc(o.title)}</h2>` : ''}${!i && o.why ? `<p class="why">${esc(o.why)}</p>` : ''}<div class="tx">${set(text, new Set(), true, cut)}</div></div></div><div class="tap"><button type="button" class="go">${i < n - 1 ? `往下看<small>${i + 1}/${n}</small>` : esc(o.go || '接着')}</button>${o.link && i === n - 1 ? `<button type="button" class="link" data-act="skip">${o.link}</button>` : ''}</div>`; };
   if (!bk.at) {
     put(0, 1, [0, N]); const b = el.querySelector('.bl'), cs = getComputedStyle(b), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom), box = el.querySelector('.bk').clientHeight, room = Math.min(box * .94 - pt, box * .88 - pt + pb) + 1; // 底下 6% 是化开的，字不能压进去
     const T = [...b.querySelectorAll('.ln, .say, .tail')].map((e) => { const q = e.getBoundingClientRect(); return [q.top, q.bottom]; }), head = T[0][0] - b.getBoundingClientRect().top - pt + b.scrollTop, h = (a, z) => T[z - 1][1] - T[a][0] + (a ? 0 : head);
-    const bad = (i) => (us[i].p === us[i - 1].p ? 24 : 0) + (/[：，、—]$/.test(us[i - 1].t) ? 400 : 0), must = o.cut ? us.findIndex((u) => u.p === o.cut) : -1;
+    const bad = (i) => (us[i].p === us[i - 1].p ? 24 : 0) + (/[：，、—]$/.test(us[i - 1].t) ? 400 : 0) + (i < 2 && N > 3 ? 90 : 0), must = o.cut ? us.findIndex((u) => u.p === o.cut) : -1;
     const split = (a, z) => { let was = [a]; for (let n = 1; n < 6; n++) { let best = null; const go = (at) => { if (at.length === n) { const m = Math.max(...at.map((x, i) => h(x, at[i + 1] ?? z))), c = m + at.slice(1).reduce((x, i) => x + bad(i), 0) + (m > room ? 999 : 0); if (!best || c < best.c) best = { m, c, at }; return; } for (let c = at.at(-1) + 1; c < z; c++) go([...at, c]); }; go([a]); if (!best) return was; was = best.at; if (best.m <= room) break; } return was; };
     bk.at = [...(must > 0 ? [...split(0, must), ...split(must, N)] : split(0, N)), N]; bk.ok = box > 0; if (bk.u != null) bk.i = Math.max(0, bk.at.findLastIndex((c, i) => c <= bk.u && i < bk.at.length - 1));
   }
@@ -177,7 +178,7 @@ const planHTML = (v) => `<article class="card in page"><h2>${esc(v.who)}</h2><di
 function endHTML(v) {
   const m = ls.get(META) || {}, ends = m.ends || {}, tr = m.truths || [], K = CAST[S.K];
   const who = v.e === 'hei' && !S.true ? '<p>要杀你的人是谁，你到最后也不知道。</p>' : `<p>要杀你的人是${esc(K.name)}。${S.true ? `他为的是${esc(K.lost.who)}，${esc(K.lost.n)}。`.replace(/^他/, K.she ? '她' : '他') : `${K.she ? '她' : '他'}为了谁，你还不知道。`}</p>`;
-  return `<article class="card in page"><div class="ill">${picHTML(v.art)}</div><h2>${esc(v.who)}</h2><p class="why">${esc(v.h)}</p><div class="tx">${who}</div><div class="sum"><div><b>${S.life}</b>死过几回</div><div><b>${S.gone.length - S.back.length}</b>山上少了几个</div><div><b>${Object.keys(ends).length}/${T.ENDS.length}</b>见过的结局</div><div><b>${tr.length}/${IDS.length}</b>知道的真相</div></div>${v.again ? `<p class="gn">${esc(v.tip)}退回今年正月，知道了的事都还记得。</p>` : ''}</article>`;
+  return `<article class="card in page"><div class="ill">${picHTML(v.art)}</div><h2>${esc(v.who)}</h2><p class="why">${esc(v.h)}</p><div class="tx">${who}</div><div class="sum"><div><b>${S.life}</b>死过几回</div><div><b>${S.gone.length - S.back.length}</b>少了几个人</div><div><b>${Object.keys(ends).length}/${T.ENDS.length}</b>见过的结局</div><div><b>${tr.length}/${IDS.length}</b>知道的真相</div></div>${v.again ? `<p class="gn">${esc(v.tip)}退回今年正月，知道了的事都还记得。</p>` : ''}</article>`;
 }
 
 // 这一局会用到的图，提前取
@@ -202,7 +203,7 @@ function footHTML(v) {
   if (one(v)) return `<button type="button" class="go say" data-act="only">${esc(v.opts[0].t)}</button>`;
   if (v.opts && !v.res) return '<div class="bar"><button type="button" class="hint" data-act="more"></button><button type="button" class="tool stampb" data-act="stamp"' + (armed < 0 ? ' disabled' : '') + '>落印</button></div>';
   if (v.t === 'call') return `<button type="button" class="go say" data-act="next">${esc(v.go)}</button>`;
-  return `<button type="button" class="go" data-act="next">${v.end || v.res?.die ? '……' : '接着'}</button>${S.at.k === 'proA' && ls.get(META)?.games ? '<button type="button" class="link" data-act="skip">看过了，直接到半夜</button>' : ''}`;
+  return `<button type="button" class="go" data-act="next">${v.end || v.res?.die ? '……' : '接着'}</button>`;
 }
 // ── 分页：一屏放不下的，从两句中间断开，点“往下看”接着读 ──
 let pg = { card: '', key: '', orig: false }, job = null; // now 是眼下这一面，was 是翻回去看的前情，各记各的页
@@ -256,10 +257,10 @@ function cutAt() {
 const act = () => { save(); render(); };
 function render(fx = 'in') {
   const v = view(); music(v); warm();
-  if (v.t === 'black') return black({ lines: [v.big || v.tx], big: !!v.big, go: v.go, art: v.art, done: () => { E.go(S); audio.sfx('page'); act(); } });
+  if (v.t === 'black') return black({ lines: [v.big || v.tx], big: !!v.big, go: v.go, art: v.art, link: S.at.k === 'dead' && !S.me && ls.get(META)?.games ? '那一晚上看过了，直接去看灯' : '', done: () => { E.go(S); audio.sfx('page'); act(); } });
   if (v.t === 'lamps') return lampsView(v);
   if (v.t === 'end') { record(v); if (!sum) return black({ title: v.who, lines: [v.tx], art: v.art, go: '接着', done: () => { sum = true; render(); } }); }
-  show('play'); $('play').className = 'scr' + (v.tag === '前世' ? ' jz' : ['夜里', '变数'].includes(v.tag) || TK[v.tag] === 'k-xi' || S.fin || S.m >= 13 ? ' ye' : '');
+  show('play'); $('play').className = 'scr' + (['夜里', '变数'].includes(v.tag) || TK[v.tag] === 'k-xi' || S.fin || S.m >= 13 ? ' ye' : '');
   $('hud').innerHTML = hudHTML(v);
   if (v.t === 'card' || v.t === 'tell' || v.t === 'call') drawCard(v, v.res ? (fx === 'in' ? '' : fx) : fx);
   else if (v.t === 'roll') { $('view').innerHTML = rollHTML(v); const n = S.at.n || 0; $('foot').innerHTML = S.at.ask ? '<button type="button" class="go" data-act="name">写上去</button>' : `<button type="button" class="go" data-act="calln">${n < v.rows.length ? `念：${esc(v.rows[n].n)}` : '八个都应了'}</button>`; }
@@ -298,7 +299,7 @@ const VT = {
 function rosHTML() {
   const b = E.book(S), li = (t, a) => (a.length ? `<h3>${t}</h3><ul>${a.map((x) => `<li>${x}</li>`).join('')}</ul>` : '');
   const top = S.life ? `<p class="kt">要杀你的人：<b>${b.looks.length ? b.looks.map(esc).join('，') : '还不知道什么样'}</b></p>${b.pair ? `<p class="kt">不是${esc(b.pair[0])}，就是${esc(b.pair[1])}。</p>` : ''}` : '';
-  const rows = b.rows.map((r) => (r.blank ? '<li class="bk0"><span>这一行是空的</span></li>' : `<li class="pr${r.x ? ' x' : ''}">${imgFace(r.face)}<div><p><b>${esc(r.n)}</b> <small>${esc(r.job)}</small></p><p class="tr">${r.tr.map(([t, on]) => `<span${on ? '' : ' class="un"'}>${t}</span>`).join('')}</p>${r.notes.length ? `<p class="no2">${r.notes.map(esc).join('。')}。</p>` : ''}</div>${S.life && !S.fin ? `<button type="button" class="cx" data-cross="${r.id}" aria-label="${r.x ? '不划了' : '划掉'}${esc(r.n)}">${r.x ? '不划了' : '划掉'}</button>` : ''}</li>`)).join('');
+  const rows = b.rows.map((r) => (r.blank ? '<li class="bk0"><span>这一行是空的</span></li>' : `<li class="pr${r.x ? ' crs' : ''}">${imgFace(r.face)}<div><p><b>${esc(r.n)}</b> <small>${esc(r.job)}</small></p><p class="tr">${r.tr.map(([t, on]) => `<span${on ? '' : ' class="un"'}>${t}</span>`).join('')}</p>${r.notes.length ? `<p class="no2">${r.notes.map(esc).join('。')}。</p>` : ''}</div>${S.life && !S.fin ? `<button type="button" class="cx" data-cross="${r.id}" aria-label="${r.x ? '不划了' : '划掉'}${esc(r.n)}">${r.x ? '不划了' : '划掉'}</button>` : ''}</li>`)).join('');
   return `${top}<ul class="rows">${rows}</ul>${li('身上带的', b.items.map(([n, d]) => `${esc(n)} <small>${esc(d)}</small>`))}${li('除夕那天要防的', b.hz.map(([w, n]) => `${esc(n)} <small>${w}</small>`))}${li('今年还会出的事', b.ev.map(([m, t]) => `<small>${m}</small> ${esc(t)}`))}${li('师父说过', b.asked.map(esc))}${li('你翻出来的旧事', b.lore.map(esc))}`;
 }
 function albumHTML() {
@@ -322,7 +323,8 @@ function record(v) { // 走到一个结局，记进册子
   if (S.true) m.truths = [...new Set([...(m.truths || []), S.K])]; m.ev = [...new Set([...(m.ev || []), ...Object.keys(S.evs)])]; ls.set(META, m); save();
 }
 const begin = () => { prevVals = null; armed = -1; sum = false; pg = { card: '', key: '', orig: false }; };
-function fresh() { const m = ls.get(META) || {}; begin(); S = E.create((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0, { lastK: m.lastK, ev: m.ev }); act(); }
+const knocks = () => [250, 620, 990].forEach((t) => setTimeout(() => audio.sfx('tap'), t)); // 敲了三下
+function fresh() { const m = ls.get(META) || {}; begin(); S = E.create((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0, { lastK: m.lastK, ev: m.ev }); act(); knocks(); }
 function commit(i) {
   armed = -1; const t = ls.get('zm3.tip') || {}; if (S.card.know) { t.two = 1; ls.set('zm3.tip', t); }
   E.pick(S, i); save(); const r = S.res; audio.sfx('seal'); if (!r) return render();
@@ -334,9 +336,9 @@ const ACT = {
   more() { if (flat.matches && below($('foot')) > 12) $('foot').scrollTop = 1e5; glide($('view').clientHeight * .8); },
   stamp() { if (armed !== -1) commit(armed); }, only() { commit(0); },
   pgdn() { turnTo(side().i + 1); }, pgup() { turnTo(side().i - 1); }, orig() { pg.orig = !pg.orig; turnTo(pg.orig ? 0 : pg.now.i); },
-  next() { const m = S.m; E.go(S); audio.sfx(S.m !== m ? 'year' : 'page'); armed = -1; act(); if (S.at.k === 'knock' && !S.res) [250, 620, 990].forEach((t) => setTimeout(() => audio.sfx('tap'), t)); },
+  next() { const m = S.m; E.go(S); audio.sfx(S.m !== m ? 'year' : 'page'); armed = -1; act(); if (S.at.k === 'named') knocks(); },
   calln() { S.at.n = (S.at.n || 0) + 1; if (S.at.n > S.card.rows.length) { S.at.n = S.card.rows.length; S.at.ask = 1; } audio.sfx('tap'); act(); },
-  name() { const s = $('name').value.trim(); if (IDS.some((k) => CAST[k].name === s || CAST[k].short === s) || s === '师父') { $('nmw').textContent = `册子上已经有个${s}了，换一个。`; $('nmw').hidden = false; return; } E.setName(S, s); audio.sfx('seal'); act(); },
+  name() { const s = $('name').value.trim(); if (IDS.some((k) => CAST[k].name === s || CAST[k].short === s) || s === '师父') { $('nmw').textContent = `册子上已经有个${s}了，换一个。`; $('nmw').hidden = false; return; } E.setName(S, s); audio.sfx('seal'); act(); knocks(); },
   skip() { E.skip(S, ls.get(META)?.name); audio.sfx('page'); act(); },
   keep() {
     if (bye || held.length !== S.card.lamps.length - 1) return; const k = held.slice(); bye = 1; audio.sfx('fail');
@@ -349,7 +351,7 @@ const ACT = {
 document.addEventListener('click', (e) => {
   audio.unlock?.(); const b = e.target.closest('button'); if (e.target.id === 'sheet') return shut(); if (!b || b.disabled) return; const d = b.dataset;
   if (d.sheet) { if (d.sheet === 'ros') ls.set('zm3.tip', { ...ls.get('zm3.tip'), ros: 1 }); audio.sfx('open'); return sheet(d.sheet); }
-  if (d.cross) { E.cross(S, d.cross); audio.sfx('arm'); save(); const w = $('sheet').querySelector('.box'), y = w.scrollTop; sheet('ros'); $('sheet').querySelector('.box').scrollTop = y; return; }
+  if (d.cross) { E.cross(S, d.cross); audio.sfx('arm'); save(); const w = $('sheet').querySelector('.box'), y = w.scrollTop; sheet('ros'); const x = $('sheet').querySelector('.box'); x.style.animation = 'none'; x.scrollTop = y; $('sheet').querySelector(`[data-cross="${d.cross}"]`)?.focus({ preventScroll: true }); return; }
   if (d.act) return ACT[d.act]?.();
   if (d.lamp) return hold(+d.lamp);
   if (d.plan) { const w = S.card.rows.find((r) => r.id === d.plan); E.setPlan(S, d.plan, (w.pick + 1) % w.opts.length); audio.sfx('tap'); save(); const y = $('view').scrollTop; $('view').innerHTML = planHTML(view()).replace('card in', 'card'); more(); $('view').scrollTop = y; return; }
