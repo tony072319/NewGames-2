@@ -1053,7 +1053,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     if (!e) return h.end === 'up' ? '你走得干净，什么也没交代，只回头看了一眼山门。' : '你最后什么也没交代，只是握了握那只手。';
     // 怎么走的，话就怎么起头：寿尽是临终，飞升、渡劫、入魔、被逐各不一样
     const LEAD = { old: '你临终只提了一件事', up: '飞升之前，你只交代了一件事', jie: '进石室渡劫之前，你只交代了一件事', mo: '心魔上来之前，你清醒着交代了一件事' };
-    return `${LEAD[h.end] || '你走之前，只交代了一件事'}：${cn(e.age)}岁那年，${esc(T(e.brief || (e.who ? e.who + '的事' : '')))}${e.label ? `，你批了“${esc(T(e.label))}”` : ''}。`;
+    return `${(h.stone ? '进石室之前，你只提了一件事' : LEAD[h.end]) || '你走之前，只交代了一件事'}：${cn(e.age)}岁那年，${esc(T(e.brief || (e.who ? e.who + '的事' : '')))}${e.label ? `，你批了“${esc(T(e.label))}”` : ''}。`;
   }
   // 四项见底各算一种散门：配图借断炊、门散的；“你走后”那句照怎么散的说
   const END_PIC = { 'san-l': 'l-0', 'san-m': 'san', 'san-d': 'san' };
@@ -1083,7 +1083,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const p = P();
     let html = '';
     if (step === 0) {
-      html = `<img class="end-art" src="${endArt(END_PIC[last.end] || last.end)}" alt="">
+      html = `<img class="end-art" src="${endArt(last.stone ? 'stone' : END_PIC[last.end] || last.end)}" alt="">
         <p class="sub">${esc(who)}</p>
         <h2 class="seal-title${last.end === 'up' ? ' win' : ''}">${esc(e.title)}</h2>
         <p class="story">${esc(e.text).replace(/\n/g, '<br>')}</p>
@@ -1137,7 +1137,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     } else if (step === 6) {
       // 传位那天：选中的人怎么接，没选上的人那天做了什么（弟子主线，2026-12-22）
       const c = p.cands[p.pick];
-      html = `<img class="heirs-art" src="${art('legacy-2')}" alt=""><h3>传位于${esc(c.name)}</h3>
+      html = `<img class="heirs-art" src="${art('legacy-2')}" alt=""><h3>传位于${esc(c.name)}</h3><p class="note">这是你走之前的事。</p>
         ${handScene(p, c).map((t) => `<p class="story">${esc(T(t)).replaceAll('\n', '<br>')}</p>`).join('')}
         ${stepBtn(5, '往后')}`;
     } else {
@@ -1179,8 +1179,9 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const st = b.dataset.step;
     if (st === 'take') {
       audio.sfx('seal');
+      const took = handScene(p, p.cands[p.pick]).length > 0; // 传位那天已经亲手给过掌门令
       const c = handover(meta, p.pick, p.will);
-      const scene = handoverScene(meta, c.name);
+      const scene = handoverScene(meta, c.name, c.id, took);
       run = newReign(c, meta);
       save();
       // 交接过场：新掌门跪接掌门令

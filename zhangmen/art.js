@@ -166,7 +166,7 @@ export const SEASON_ART = ['seasons-1', 'seasons-2', 'seasons-3', 'seasons-4'].m
 export const CAT_ICON = { money: A('act-9'), build: A('act-10'), people: A('act-11'), outside: A('act-12'), rule: A('act-13') };
 export const VAL_ICON = { l: A('base-1'), p: A('base-2'), m: A('base-3'), d: A('base-4') };
 export const REALM_ICON = [A('dao-1'), A('dao-2'), A('dao-3'), A('dao-4'), A('dao-4')];
-export const END_ART = { up: A('end-4'), mo: A('end-3'), san: A('end-2'), jie: A('trial-3'), old: A('end-1') };
+export const END_ART = { up: A('end-4'), mo: A('end-3'), san: A('end-2'), jie: A('trial-3'), old: A('end-1'), stone: A('meditate') };
 export const endArt = (k) => END_ART[k] || A(k?.startsWith('r-') ? 'council' : k?.startsWith('l-0') ? 'poor' : k?.startsWith('l-') ? 'rich' : 'end-1');
 export const art = A;
 

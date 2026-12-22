@@ -3142,8 +3142,21 @@ export const HANDOVER = {
   san: '山门外只剩几个没走的人。掌门令是在空了的祖师堂里找到的，压着一张字条，只写了“对不住”。{heir}把字条折好，揣进怀里，跪下去接了令。',
 };
 export const HANDOVER_ELSE = '{prev}{prevEnd}。掌门令交到{heir}手里的时候，祖师堂里没人说话。{heir}跪着接了，令牌比想的重。';
-export function handoverScene(meta, heirName, heirId = null) {
-  const t = (HANDOVER[meta.lastEnd] || HANDOVER_ELSE).replaceAll('钱伯', stewardAt(meta, heirId, heirName));
+// 寿元尽在闭关里（meta.history 记了 stone）：令是从石室里取出来的
+export const HANDOVER_STONE = '石室的门是钱伯叫人撬开的。掌门令端端正正搁在蒲团边上，{prev}还坐着，背挺得很直。{heir}跪着接了，退出来的时候，把门口那双鞋摆正了。';
+// 传位那天前任已经亲手把令给了（main.js 的 handScene 演过）：这里只写接任，不再交第二回（2026-12-22）
+export const HANDOVER_TOOK = {
+  old: '{prev}的灵位摆上去那天，香灰落了一桌。{heir}把掌门令供在案上，跪下磕了头，才又双手捧起来。钱伯在边上看着，说：“这就算接过了。”{heir}起身时膝盖上沾着香灰，没拍。',
+  stone: '石室的门是钱伯叫人撬开的。{prev}还坐着，背挺得很直，灯早干了。{heir}捧着掌门令，在蒲团前头跪了一会儿，退出来的时候，把门口那双鞋摆正了。',
+  jie: '青崖顶上的焦土还冒着烟，{prev}没有下来。{heir}捧着掌门令跪在焦土边上，山顶的风把灰吹进了每个人的眼睛，没有人抬手去擦。',
+  mo: '禁地的门已经封了。{heir}把掌门令放在门口的台阶上，跪下磕了头，才又捧起来。起身的时候，看见台阶上还有{prev}的一个手印。',
+  up: '{prev}飞升那天照下来的光，把青石板晒得发烫。{heir}捧着掌门令，跪在空了的蒲团前头，满山的人都抬头看天，只有钱伯看着{heir}。',
+  'r-100': '五位长老一字排开，叫{heir}把掌门令供到桌上，挨个看过。{heir}跪下磕了头，起身前先回头看了一眼后山，{prev}在那儿下棋。',
+  else: '{prev}{prevEnd}。{heir}捧着掌门令走进祖师堂，里头没人说话。跪下磕了头，再站起来，令牌比方才沉。',
+};
+export function handoverScene(meta, heirName, heirId = null, took = false) {
+  const stone = !!(meta.history || []).at(-1)?.stone;
+  const t = (took ? HANDOVER_TOOK[stone ? 'stone' : meta.lastEnd] || HANDOVER_TOOK.else : stone ? HANDOVER_STONE : HANDOVER[meta.lastEnd] || HANDOVER_ELSE).replaceAll('钱伯', stewardAt(meta, heirId, heirName));
   return t.replaceAll('{heir}', heirName).replaceAll('{prevEnd}', PREV_END[meta.lastEnd] || '走了').replaceAll('{prev}', prevName(meta));
 }
 // 交接清单：人情账、还开着的故事线、执事、家底
