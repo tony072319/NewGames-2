@@ -13,13 +13,13 @@ export const cn = (n) => (n <= 10 ? N1[n] : n < 20 ? '十' + N1[n - 10] : n < 10
 export const lg = (n) => (n === 2 ? '两' : cn(n));
 export const odds = (p) => { const n = Math.round(p * 20), a = Math.floor(n / 2), h = n % 2; return a ? N1[a] + '成' + (h ? '半' : '') : '半成'; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const ED = 2; // 选项换过先后就加一：旧存档会把眼下这一张重搭一遍
+const ED = 3; // 选项换过先后就加一：旧存档会把眼下这一张重搭一遍
 
 // ── 平衡用的旋钮，只在这里改 ──
 export const Q = {
-  start: { l: 48, p: 30, m: 30, d: 48, x: 4 }, cap: { l: 200, p: 80, m: 100, d: 100, x: 40 }, eat: 5, crop: 2.5, watch: .45, soft: .12, keep: .5, ask: 1, kl: .4, midn: 3, evn: 5, obj: { xia: ['l', 14], bian: ['m', 12], dan: ['d', 12] },
+  start: { l: 48, p: 30, m: 30, d: 48, x: 4 }, cap: { l: 200, p: 80, m: 100, d: 100, x: 40 }, eat: 5, crop: 2.5, watch: .42, soft: .1, keep: .5, ask: 1, kl: [0, .15, .4, .5], midn: 4, nap: .5, rum: .4, evn: 5, obj: { xia: ['l', 14], bian: ['m', 12], dan: ['d', 12] },
   byX: .03, byV: .004, midX: 4, mid: { m: 30, d: 48 },
-  atk: .04, atkX: .03, atkFr: .05, atkIt: { tong: .25, shi: .1, zei: .1, er: .12 }, atkWrong: -.08, atkSaid: .15, leave: 4,
+  atk: .04, atkX: .03, atkFr: .05, atkIt: { tong: .25, shi: .1, zei: .1, er: .12 }, atkSaid: .15, leave: 4,
 };
 
 // ── 随机 ──
@@ -46,7 +46,7 @@ export function create(seed, meta = {}) {
   S.pq.splice(0, 3, ['S', a[0]], ['S', a[1]], ['D', b[0]]); S.pq.splice(3, 1); // 头两张都是可疑的事
   S.pq = [...new Set(S.pq.map((x) => x.join()))].map((x) => x.split(',')); for (const k of IDS) for (const c of ['S', 'D']) if (!S.pq.some((x) => x[0] === c && x[1] === k)) S.pq.push([c, k]);
   S.ev = drawEvents(S);
-  for (const e of S.ev) if (meta.ev?.includes(e.id)) S.evs[e.id] = { n: 1, pick: 0 }; // 从前哪一局见过，这回一上来就认得
+  for (const e of S.ev) if (meta.ev?.includes(e.id)) S.evs[e.id] = { n: 1, pick: 0, old: 1 }; // 从前哪一局见过，这回一上来就认得
   S.hz = [1, 2, 3].map((n) => pickOf(S, Object.keys(T.HZ).filter((k) => T.HZ[k].at === n)));
   S.vars = shuffle(S, Object.keys(T.VAR));
   S.q = ['knock']; // 先死一回，再倒回去看这一晚上
@@ -65,12 +65,12 @@ const news = (S, k, ts) => { const s = S.ppl[k].see, t = [...(ts || '')].filter(
 const ALONE = ['guan', 'zei']; // 半夜的事，没有人来叫你
 const fresh = (S) => S.hz.filter((h) => !S.hzk[h] && S.letter !== h && !S.rum.includes(h));
 function rumor(S, id) { // 山下来的人捎来一句闲话：除夕要用的东西，是山上哪个人去镇上置办的。没有说是谁
-  const h = ALONE.includes(id) ? '' : fresh(S)[0]; if (!h) return ''; S.rum.push(h); return T.HZ[h].rum;
+  const h = ALONE.includes(id) || rnd(S) >= Q.rum ? '' : fresh(S)[0]; if (!h) return ''; S.rum.push(h); return T.HZ[h].rum;
 }
 function caller(S, id) { // 外头来了人，挑一个手脚你还没留意过的来叫你
   if (ALONE.includes(id)) return ''; const c = living(S).flatMap((k) => ['s', 'f'].filter((t) => !S.ppl[k].see[t]).map((t) => ({ k, t }))); if (!c.length) return ''; const a = pickOf(S, c); return { ...a, mk: news(S, a.k, a.t) };
 }
-const KNOW = { h: ['他个子不高。', '他个子很高。'], s: ['他的手是软的，没有茧子。', '他的手上全是茧子。'], f: ['他走路没有声音。', '他走路一步一个响。'] };
+const KNOW = { h: ['那人个子不高。', '那人个子很高。'], s: ['那人的手是软的，没有茧子。', '那人的手上全是茧子。'], f: ['那人走路没有声音。', '那人走路一步一个响。'] };
 const learn = (S, t) => { S.kn[t] = CAST[S.K][t]; };
 const nextTrait = (S) => S.tro.find((t) => S.kn[t] == null) || S.tro[0];
 export const looks = (S) => S.tro.filter((t) => S.kn[t] != null).map((t) => TR[t][S.kn[t]]);
@@ -87,6 +87,7 @@ const FACE1 = { heng: 'heng-0', man: 'man-0', shen: 'shen-0', lu: 'lu-2', qian: 
 export const faceOf = (k, mood = '') => { const f = CAST[k].face; return f.includes('*') ? (mood ? f.replace('*', mood) : FACE1[k]) : f; };
 const named = (S, id, n = 4) => shuffle(S, [CAST[id].name, ...LIKE[id], pickOf(S, IDS.filter((k) => k !== id).flatMap((k) => LIKE[k]))].slice(0, n));
 
+const askd = (ks) => (ks.length ? `${ks.map((k) => CAST[k].name).join('、')}问过“谁？”` : '');
 const lampOf = (S) => CAST[S.K].lost.l || CAST[S.K].lost.n;
 const N = {
   proA: () => tell({ tag: '除夕', ...pro('a') }),
@@ -97,7 +98,7 @@ const N = {
   knock: (S) => ({ t: 'card', tag: '三更', who: T.KNOCK.h, art: T.KNOCK.art, tx: T.KNOCK.tx, opts: T.KNOCK.o.map((o) => ({ t: o.t, run: () => { learn(S, o.w); return { tx: o.a, x: { c: o.c[CAST[S.K][o.w]] }, know: [o.w], die: 'K' }; } })) }),
   dead: (S) => ({ t: 'black', big: S.life === 0 ? T.DEAD0 : fill(S, T.DEAD[0], { n: cn(S.life + 1), m: MON[S.m] }), go: '……' }),
   low: (S) => ({ t: 'tell', tag: MON[S.m], who: T.LOW[S.at.w].h, art: T.LOW[S.at.w].art, tx: T.LOW[S.at.w].tx, end: 1 }),
-  lamps: (S) => { S.at.lamps ||= drawLamps(S); return { t: 'lamps', tx: T.LAMP.tx[Math.min(S.life, T.LAMP.tx.length - 1)] + (S.life && S.asked.includes('who') && !still(S) ? T.LAMP.hint : ''), lamps: S.at.lamps, hands: S.at.lamps.length - 1 }; },
+  lamps: (S) => { S.at.lamps ||= drawLamps(S); return { t: 'lamps', tx: T.LAMP.tx[Math.min(S.life, T.LAMP.tx.length - 1)] + (kinP(S) && S.asked.includes('who') && !still(S) ? T.LAMP.hint : ''), lamps: S.at.lamps, hands: S.at.lamps.length - 1 }; },
   out: (S) => ({ t: 'black', tx: S.at.tx, go: '……' }),
   seal: () => ({ t: 'black', tx: T.SEAL, go: '睁开眼' }),
   hai: (S) => {
@@ -108,15 +109,15 @@ const N = {
   roll2: (S) => {
     if (S.lost !== 'p') return tell({ tag: '子时', who: '点名', art: 'legacy-5', tx: S.lost === 'k' ? fill(S, T.ROLLK) : T.ROLLOK });
     const x = S.gone.at(-1), b = S.gone.length; if (!S.at.ask) { S.at.ask = shuffle(S, inno(S)).slice(0, Q.ask); for (const k of S.at.ask) note(S, k, 'ask'); }
-    return tell({ tag: '子时', who: '点名', art: 'legacy-5', tx: fill(S, T.ROLL2[Math.min(b - 1, T.ROLL2.length - 1)], { X: CAST[x].name, i: cn(IDS.indexOf(x) + 1), b: lg(b), ask: askLines(S, S.at.ask) }) });
+    return tell({ tag: '子时', who: '点名', art: 'legacy-5', tx: fill(S, T.ROLL2[Math.min(b - 1, T.ROLL2.length - 1)], { X: CAST[x].name, i: cn(IDS.indexOf(x) + 1), b: lg(b), ask: askLines(S, S.at.ask) }), mark: askd(S.at.ask) });
   },
   night0: (S) => ({ t: 'card', tag: '三更', who: T.NIGHT0.h, art: T.NIGHT0.art, tx: fill(S, T.NIGHT0.tx, { know: S.tro.filter((t) => S.kn[t] != null).map((t) => KNOW[t][S.kn[t]]).join('') }), opts: T.NIGHT0.o.map((o) => ({ ...o, clue: o.c ? 1 : 0, die: undefined })) }),
   dawn: (S) => tell({ tag: '正月初一', who: '天亮了', art: 'seasons-4', tx: T.DAWN[Math.min(S.life - 1, T.DAWN.length - 1)] }),
   patch: (S) => { const x = S.gone.at(-1), c = CAST[x]; return tell({ tag: '正月', who: T.GONE.h, art: 'fate-26', tx: c.patch, moved: c.cost, movedT: c.costT }); },
 
   E: (S) => {
-    const { id } = S.at, e = EV[id], st = S.evs[id] || { n: 0 }, two = st.n > 0, c = two ? e.two : e.one, by = (S.at.by ??= caller(S, id));
-    return { t: 'card', tag: two ? '前世' : MON[S.m], who: e.who, h: c.h, face: e.face, art: c.art || e.art, tx: (by ? `${CAST[by.k].by[by.t]}“${e.ann}”` : '') + c.tx, mark: by ? by.mk : '', know: two, show: two ? 'num' : 'new', opts: c.o.map((o, i) => ({ ...o, sure: two, run: () => { S.evs[id] = { n: st.n + 1, pick: i, seen: two ? [...new Set([...(st.seen || []), i])] : [] }; return { rum: rumor(S, id) }; } })) };
+    const { id } = S.at, e = EV[id], st = S.evs[id] || { n: 0 }, two = st.n > 0, dream = st.old && st.n === 1, c = two ? e.two : e.one, by = (S.at.by ??= caller(S, id));
+    return { t: 'card', tag: dream ? '似曾相识' : two ? '前世' : MON[S.m], who: e.who, h: c.h, face: e.face, art: c.art || e.art, tx: (by ? `${CAST[by.k].by[by.t]}“${e.ann}”` : '') + (dream ? T.DREAM : '') + c.tx, mark: by ? by.mk : '', know: two, show: two ? 'num' : 'new', opts: c.o.map((o, i) => ({ ...o, sure: two, run: () => { S.evs[id] = { n: st.n + 1, pick: i, seen: two ? [...new Set([...(st.seen || []), i])] : [] }; return { rum: rumor(S, id) }; } })) };
   },
   plan: (S) => ({ t: 'plan', tag: '前世', who: T.PLAN.h, art: 'books/2', tx: T.PLAN.tx, rows: S.ev.filter((e) => S.evs[e.id]?.n >= 2).map((e) => ({ id: e.id, m: MON[e.m], who: EV[e.id].who, h: EV[e.id].two.h, pick: S.evs[e.id].pick, opts: EV[e.id].two.o.map((o, i) => ({ t: fill(S, o.t), fx: o.fx, item: o.item, seen: !!S.evs[e.id].seen?.includes(i), risky: o.odds != null })) })), rest: S.ev.filter((e) => !(S.evs[e.id]?.n >= 2)).map((e) => MON[e.m]) }),
   P: (S) => { const { id, c } = S.at, d = CAST[id][c], mk = (S.at.mk ??= news(S, id, d.see)); return { t: 'card', tag: MON[S.m], ...per(S, id), face: faceOf(id, c === 'S' ? '1' : ''), h: d.brief, art: d.art, tx: d.text, mark: mk, id, show: 'arr', opts: d.opts.map((o) => ({ ...o, run: () => { if (c === 'S') note(S, id, 's'); return { mark: news(S, id, o.see) }; } })) }; },
@@ -135,7 +136,7 @@ const N = {
   seen: (S) => { const { id, tx } = S.at; return tell({ tag: '夜里', ...per(S, id), face: faceOf(id, S.at.mood), h: S.at.h, art: S.at.art, tx: fill(S, tx, { X: nm(S, id) }), mark: S.at.mk, gain: S.at.gain }); },
   lore: (S) => { const r = T.LORE[S.lore]; S.at.i ??= S.lore++; const x = T.LORE[S.at.i] || r; return tell({ tag: '旧事', who: x.h, art: x.art, tx: x.tx }); },
   V: (S) => {
-    const { id } = S.at, v = T.VAR[id], last = S.life > 1 ? v.last || T.LAST : '', lg1 = S.gone.at(-1), X = lg1 ? CAST[lg1].name : '师父';
+    const { id } = S.at, v = T.VAR[id], last = S.at.redo ? T.LASTR[S.at.redo - 1] : S.life > 1 ? v.last || T.LAST : '', lg1 = S.gone.at(-1), X = lg1 ? CAST[lg1].name : '师父';
     if (id === 'meng') { S.at.x ||= pickOf(S, S.gone); S.at.ns ||= named(S, S.at.x); const x = S.at.x; return { t: 'card', tag: '变数', names: 1, who: v.h, art: v.art, tx: fill(S, v.tx, { quiz: CAST[x].quiz, XT: ta(x), lot: S.gone.length > 1 ? '少了的那些人里头，有一个，' : '少了的那个人，' }), grid: 1, opts: S.at.ns.map((n) => ({ t: n, fx: { d: n === CAST[x].name ? 6 : -8 }, a: n === CAST[x].name ? v.ok : v.no })) }; }
     if (id === 'xin') { S.at.hz ??= S.hz.find((h) => !S.hzk[h]) || ''; const h = S.at.hz; return { t: 'card', tag: '变数', show: 'arr', who: v.h, art: v.art, tx: last + fill(S, v.tx, { hint: h ? T.HZ[h].hint : '你走吧，别在山上过年' }), opts: v.o.map((o) => ({ ...o, run: () => { if (h) S.letter = h; return {}; } })) }; }
     if (id === 'he') S.sawL = 1; // 河灯上的名字，见过一眼
@@ -143,9 +144,9 @@ const N = {
   },
   mid: (S) => {
     const M = T.MID, liu = !gone(S, 'liu'), x = [...S.gone].reverse().find((k) => !(S.said || []).includes(k)) || S.gone.at(-1);
-    if (!S.at.ask) { const sh = shuffle(S, living(S)).slice(0, Q.midn), i = sh.filter((k) => k !== S.K); S.at.nap = i[0] || ''; S.at.ask = i.slice(1); S.at.ord = sh.map((k) => [k === S.K ? 'still' : k === S.at.nap ? 'nap' : 'ask', k]); } // 只看得见几个人的脸：要杀你的人不一定在里头，没有问的也不一定是他
+    if (!S.at.ask) { const sh = shuffle(S, living(S)).slice(0, Q.midn), i = sh.filter((k) => k !== S.K), z = rnd(S) < Q.nap; S.at.nap = z ? i[0] || '' : ''; S.at.ask = z ? i.slice(1) : i; S.at.ord = sh.map((k) => [k === S.K ? 'still' : k === S.at.nap ? 'nap' : 'ask', k]); } // 只看得见几个人的脸：要杀你的人不一定在里头，没有问的也不一定是他
     const f = { bowl: M.bowl[liu ? 0 : 1], who: liu ? '刘婶' : '有人' };
-    return { t: 'card', tag: '中秋', who: M.h, art: M.art, tx: fill(S, M.tx, f), show: 'arr', opts: M.o.filter((o) => o.k !== 'say' || inno(S).length).map((o) => ({ ...o, a: o.k === 'say' ? fill(S, o.a, { X: CAST[x].name, ask: S.at.ord.map(([w, k]) => CAST[k][w]).join('') }) : o.a, run: () => { if (o.k === 'say') { (S.said ||= []).push(x); for (const k of S.at.ask) note(S, k, 'ask'); } return {}; } })) };
+    return { t: 'card', tag: '中秋', who: M.h, art: M.art, tx: fill(S, M.tx, f), show: 'arr', opts: M.o.filter((o) => o.k !== 'say' || inno(S).length).map((o) => ({ ...o, a: o.k === 'say' ? fill(S, o.a, { X: CAST[x].name, ask: S.at.ord.map(([w, k]) => CAST[k][w]).join(''), rest: living(S).length > S.at.ord.length ? M.rest : '' }) : o.a, run: () => { if (o.k === 'say') { (S.said ||= []).push(x); for (const k of S.at.ask) note(S, k, 'ask'); return { mark: askd(S.at.ask) }; } return {}; } })) };
   },
   prep: (S) => {
     const L = T.LA, i = S.at.i; if (!i && !S.at.req) { S.at.req = shuffle(S, [...S.hz.map((h) => T.HZ[h].req), shuffle(S, T.LA.fill)[0]]).join(''); }
@@ -158,20 +159,20 @@ const N = {
     return tell({ tag: '除夕', who: T.EVE.h, art: T.EVE.art, tx: fill(S, T.EVE.tx, { n: cn(n), help: g + (S.flags.er ? '两个弟子留下来陪你守岁。' : ''), swap: S.swap ? T.EVE.swap : '' }) + z + T.EVE.warn, mark: mk });
   },
   hz: (S) => {
-    const id = S.hz[S.at.i], h = T.HZ[id], known = !!S.hzk[id] || S.letter === id, dog = h.at === 1 && S.items.includes('gou'), dao = h.at > 1 && S.items.includes('dao'), warn = known ? '' : dog ? h.dog : dao ? h.dao : '', tag = ['', '天黑以前', '席上', '子时以前'][h.at];
+    const id = S.hz[S.at.i], h = T.HZ[id], known = !!S.hzk[id] || S.letter === id, dog = h.at === 1 && S.items.includes('gou'), dao = h.at > 1 && S.items.includes('dao'), warn = known ? '' : dog ? h.dog : dao ? h.dao : '', bad = dog ? '狗不让' : '道士摇头', tag = ['', '天黑以前', '席上', '子时以前'][h.at];
     S.at.x ??= pickOf(S, inno(S)) || S.K; S.at.ord ??= shuffle(S, [0, 1, 2]); const px = (t) => t.replaceAll('{X}', nm(S, S.at.x)); // 选项的先后每回不一样，不然要命的老在头一条
-    if (known) { const P = T.HZ2.pass, R = T.HZ2.trap, g = h.o[2]; return { t: 'card', tag: S.hzk[id] ? '前世' : tag, who: h.h, art: h.art, tx: (S.hzk[id] ? '' : '你想起了那封信。') + px(h.two), know: 1, show: 'num', opts: [{ t: P.t, note: P.note, fx: P.fx, a: px(P.a[id]), sure: 1, run: () => { S.hzk[id] = 1; return {}; } }, { ...R, note: looks(S).length > 2 ? R.note2 : R.note, a: px(g.a), c: h.c, n: { ...g.n, a: px(g.n.a), die: 'hz' }, hz: id }] }; }
-    return { t: 'card', tag, who: h.h, art: h.art, tx: px(h.tx) + warn, show: 'new', opts: S.at.ord.map((i) => { const o = h.o[i]; return { ...o, a: px(o.a), c: h.c, die: o.die ? 'hz' : '', n: o.n && { ...o.n, a: px(o.n.a), die: 'hz' }, bad: warn && !i ? '不对劲' : '', hz: id, run: () => { if (!o.die) S.hzk[id] = 1; return {}; } }; }) };
+    if (known) { const P = T.HZ2.pass, R = T.HZ2.trap, g = h.o[2], alt = other(S, S.at.i + 1); return { t: 'card', tag: S.hzk[id] ? '前世' : tag, who: h.h, art: h.art, tx: (S.hzk[id] ? '' : '你想起了那封信。') + px(h.two), know: 1, show: 'num', opts: [{ t: P.t, note: alt.length ? P.note2 : P.note, fx: P.fx, a: px(P.a[id]) + (alt.length ? T.HZ2.seen : ''), sure: 1, run: () => { S.hzk[id] = 1; if (alt.length) { S.hz[S.at.i + 1] = pickOf(S, alt); S.newer = S.at.i + 1; } return {}; } }, { ...R, note: looks(S).length > 2 ? R.note2 : R.note, a: px(g.a), c: h.c, n: { ...g.n, a: px(g.n.a), die: 'hz' }, hz: id }] }; }
+    return { t: 'card', tag, who: h.h, art: h.art, tx: (S.newer === S.at.i && S.at.i ? T.HZ2.newer : '') + px(h.tx) + warn, show: 'new', opts: S.at.ord.map((i) => { const o = h.o[i]; return { ...o, a: px(o.a), c: h.c, die: o.die ? 'hz' : '', n: o.n && { ...o.n, a: px(o.n.a), die: 'hz' }, bad: warn && !i ? bad : '', hz: id, run: () => { if (!o.die) S.hzk[id] = 1; return {}; } }; }) };
   },
   two: (S) => ({ t: 'card', tag: '除夕', ...per(S, S.K), face: faceOf(S.K, '2'), h: T.TWO.h, art: T.TWO.art, tx: fill(S, T.TWO.tx), opts: [{ t: T.TWO.o.t, run: () => ({ next: ['conf'] }) }, { t: T.TWO.run.t, a: fill(S, T.TWO.run.a), run: () => ({ die: 'K', again: ['caught'] }) }] }),
-  hall: (S) => ({ t: 'card', tag: '子时', who: T.HALL.h, art: T.HALL.art, tx: fill(S, T.HALL.tx, { n: cn(living(S).length), warn: S.flags.dark ? T.HALL.warn : '' }), grid: 1, opts: [...living(S).map((k) => ({ t: CAST[k].name, face: faceOf(k), x: S.cross[k] ? 1 : 0, note: CAST[k].role, run: () => (k === S.K ? { next: ['say'] } : attack(S, 'wrong', k)) })), { t: T.HALL.all, wide: 1, run: () => attack(S, 'all') }] }),
+  hall: (S) => ({ t: 'card', tag: '子时', who: T.HALL.h, art: T.HALL.art, tx: fill(S, T.HALL.tx, { n: cn(living(S).length), warn: S.flags.dark ? T.HALL.warn : '' }), grid: 1, opts: [...living(S).map((k) => ({ t: CAST[k].name, face: faceOf(k), x: S.cross[k] ? 1 : 0, note: CAST[k].role, run: () => ({ next: [{ k: 'say', id: k }] }) })), { t: T.HALL.all, note: T.HALL.left[S.flags.dark ? 1 : 0], wide: 1, by: 'x', p: atkP(S), n: { die: 'K' }, run: () => attack(S, 'all') }] }),
   say: (S) => {
-    const p = S.ppl[S.K], H = T.HALL, tr = looks(S), opts = [];
-    if (p.k2) opts.push({ t: `念另一个名字：${CAST[S.K].lost.n}`, a: fill(S, H.name), run: () => ({ next: ['conf'] }) });
-    else if (S.sawL) opts.push({ t: T.CAUGHT.o.lamp.t, run: () => ({ next: [{ k: 'nameq', w: 'lamp', say: 1 }] }) });
-    if (p.k1 || S.st) opts.push({ t: '“把那块石头拿出来”', a: fill(S, H.stone), run: () => ({ next: [{ k: 'caught', s: 1 }] }) });
-    opts.push({ t: tr.length ? `“${tr.join('，')}，就是你”` : '“就是你”', run: () => attack(S, 'said') });
-    return { t: 'card', tag: '子时', ...per(S, S.K), face: faceOf(S.K, '2'), h: '你停在这个名字上', art: 'hall/6', tx: fill(S, '你停在{K}的名字上。{KT}抬起头来看你。满屋子的人都在等你往下念。'), opts };
+    const k = S.at.id ||= S.K, me = k === S.K, G = T.HALL.say, tr = looks(S), F = (t) => fill(S, t, { X: nm(S, k), XT: ta(k) }), opts = [], pf = (o) => ({ ...o, by: 'x', p: atkP(S, 1), n: { die: 'K' } });
+    if (S.ppl[k].k2) opts.push({ t: F(G.name[0]), note: F(G.name[1]), a: fill(S, T.HALL.name), run: () => ({ next: ['conf'] }) });
+    else if (S.sawL) opts.push({ t: T.CAUGHT.o.lamp.t, note: F(G.lamp), run: () => ({ next: [{ k: 'nameq', w: 'lamp', say: 1, id: k }] }) });
+    if (S.st || living(S).some((q) => S.ppl[q].k1)) opts.push({ t: G.stone[0], note: G.stone[1], run: () => (me ? { tx: fill(S, T.HALL.stone), next: [{ k: 'caught', s: 1 }] } : attack(S, 'stone', k)) });
+    opts.push(pf({ t: tr.length ? `“${tr.join('，')}，就是你”` : '“就是你”', note: G.only, run: () => attack(S, 'said', k) }), { t: G.no, run: () => ({ next: ['hall'] }) });
+    return { t: 'card', tag: '子时', ...per(S, k), face: faceOf(k), h: '你停在这个名字上', art: 'hall/6', tx: F(G.tx), show: 'num', opts };
   },
   caught: (S) => {
     const C = T.CAUGHT, p = S.ppl[S.K], opts = [];
@@ -182,11 +183,11 @@ const N = {
     return { t: 'card', tag: '子时', ...per(S, S.K), face: faceOf(S.K, '2'), h: '抓住了', art: 'hall/6', tx: (S.flags.er ? C.er : '') + fill(S, C.tx[S.at.s ? 1 : 0]), opts };
   },
   nameq: (S) => { // 念对名字，才问得出为了谁。say：还没有抓住，念错了他就动手
-    const { w, say } = S.at, M = T.NAME[w], x = S.gone.at(-1), right = w === 'lamp' ? lampOf(S) : CAST[x].name; if (w === 'gone') S.kq = x;
+    const { w, say } = S.at, id = S.at.id || S.K, M = T.NAME[w], x = S.gone.at(-1), right = w === 'lamp' ? lampOf(S) : CAST[x].name; if (w === 'gone') S.kq = x;
     S.at.ns ||= w === 'lamp' ? shuffle(S, [right, ...CAST[S.K].lost.like]) : named(S, x);
-    return { t: 'card', tag: '子时', names: 1, ...per(S, S.K), face: faceOf(S.K, '2'), h: fill(S, M.h), art: 'legacy-5', tx: fill(S, M.tx, w === 'gone' ? { i: cn(IDS.indexOf(x) + 1), quiz: CAST[x].quiz, XT: ta(x) } : {}), grid: 1, opts: S.at.ns.map((n) => ({ t: n, run: () => {
-      if (n === right) return { tx: fill(S, M.ok, { X: n, L: n }), good: 1, next: ['conf'] };
-      return say ? attack(S, 'name', n) : { tx: fill(S, M.no, { w: n }), bad: 1, next: [{ k: 'end', e: 'mute' }] };
+    return { t: 'card', tag: '子时', names: 1, ...per(S, id), face: faceOf(id, say ? '' : '2'), h: fill(S, M.h), art: 'legacy-5', tx: fill(S, M.tx, w === 'gone' ? { i: cn(IDS.indexOf(x) + 1), quiz: CAST[x].quiz, XT: ta(x) } : {}), grid: 1, opts: S.at.ns.map((n) => ({ t: n, run: () => {
+      if (n === right && id === S.K) return { tx: fill(S, M.ok, { X: n, L: n }), good: 1, next: ['conf'] };
+      return say ? attack(S, 'name', id, n) : { tx: fill(S, M.no, { w: n }), bad: 1, next: [{ k: 'end', e: 'mute' }] };
     } })) };
   },
   conf: (S) => { S.fin = true; S.true = true; return tell({ tag: '子时', ...per(S, S.K), face: faceOf(S.K, '2'), h: `${CAST[S.K].lost.who}，${CAST[S.K].lost.n}`, art: CAST[S.K].lost.art || CAST[S.K].place, tx: CAST[S.K].conf.join('') }); },
@@ -209,7 +210,7 @@ const N = {
   call: (S) => ({ t: 'call', tag: '除夕', ...per(S, S.K), face: faceOf(S.K, '2'), h: '那副空碗筷', art: 'seasons-4', tx: fill(S, T.CALL, { open: CAST[S.K].open }), go: '到。' }),
   end: (S) => {
     const e = S.at.e, E = T.END[e], c = CAST[S.K], miss = S.gone.find((k) => !S.back.includes(k)), liu = !gone(S, 'liu') || S.back.includes('liu');
-    return { t: 'end', e, who: E.h, h: E.d, tip: fill(S, E.tip || ''), art: E.art, tx: fill(S, E.tx, { mute: c.mute, note: c.note, who: liu ? '刘婶' : '有人', n: lg(S.gone.length - S.back.length), quiz: miss ? CAST[miss].quiz : '', b: lg(S.gone.length + 1) }), again: !['dao', 'hei'].includes(e) && !!S.ck };
+    return { t: 'end', e, who: E.h, h: E.d, tip: fill(S, E.tip || ''), art: E.art, tx: fill(S, E.tx, { mute: c.mute, note: c.note, who: liu ? '刘婶' : '有人', n: lg(S.gone.length - S.back.length), quiz: miss ? CAST[miss].quiz : '', b: lg(S.gone.length + 1) }), again: !['dao', 'hei'].includes(e) && !!S.ck, late: S.ckn || '' };
   },
 };
 const pro = (k) => ({ who: T.PRO[k].h, art: T.PRO[k].art, tx: T.PRO[k].tx });
@@ -237,23 +238,28 @@ function talk(S, k) {
 
 // ── 灯 ──
 function drawLamps(S) {
-  const kin = S.life && !still(S) && (!inno(S).length || rnd(S) < Q.kl); // 头一回只有别人的灯；往后，要杀你的人的灯也可能在里头，认出来以后就不再有了
+  const kin = S.life && !still(S) && (!inno(S).length || pool(S) < 2 || rnd(S) < kinP(S)); // 头一回只有别人的灯；死得越多，要杀你的人的灯越可能在里头，认出来以后就不再有了
   const ps = shuffle(S, kin ? [S.K, ...shuffle(S, inno(S)).slice(0, 1)] : inno(S)), os = shuffle(S, Object.keys(T.LAMP.obj).filter((o) => !S.objs.includes(o))), P = (k) => ({ k, n: CAST[k].name, f: faceOf(k, '0'), d: S.ppl[k].n.includes('w') ? T.NOTE[k].w : T.LAMP.one[k] }), O = (k) => ({ k, n: T.LAMP.obj[k].n, d: T.LAMP.obj[k].d, o: 1 });
   const a = S.life === 0 ? ps.slice(0, 3).map(P) : [...ps.slice(0, os.length ? 2 : 3).map(P), ...os.slice(0, Math.max(1, 3 - ps.length)).map(O)];
   return shuffle(S, a);
 }
+const kinP = (S) => Q.kl[Math.min(S.life, 3)];
+const pool = (S) => inno(S).length + Object.keys(T.LAMP.obj).filter((o) => !S.objs.includes(o)).length; // 除了要杀你的人，前头还有几盏灯
 export function save(S, keep) { // keep：护住的几盏
-  const L = S.at?.lamps; if (S.card?.t !== 'lamps' || keep.length !== L.length - 1) return;
+  const L = S.at?.lamps, only = L?.length === 1 ? T.LAMP.only : ''; if (S.card?.t !== 'lamps' || keep.length !== L.length - 1) return;
   const out = L.find((_, i) => !keep.includes(i)); let tx = '';
   if (out.k === S.K) { S.lost = 'k'; note(S, S.K, 'still'); tx = fill(S, T.LAMP.k[S.asked.includes('who') ? 1 : 0]); } // 没去护，他的灯自己没灭
   else if (out.o) { S.objs.push(out.k); S.lost = 'o'; tx = T.LAMP.obj[out.k].a; if (out.k === 'ce') { for (const k of IDS) S.ppl[k].n = []; S.kn = {}; S.cross = {}; S.forgot = 1; } } else { S.gone.push(out.k); S.lost = 'p'; tx = `${CAST[out.k].name}的灯灭了。${T.LAMP.out[out.k]}${T.LAMP.far}`; }
   S.life++; const x = S.val.x, g = S.objs.includes('gong'); S.val = { ...Q.start, x: g ? 0 : Q.start.x + Math.floor((x - Q.start.x) * Q.keep) }; // 功夫留一半
   for (const [o, [k, n]] of Object.entries(Q.obj)) if (S.objs.includes(o)) S.val[k] -= n;
   for (const k of S.gone) for (const [q, n] of Object.entries(CAST[k].cost)) S.val[q] = Math.max(4, S.val[q] + n);
-  S.m = 0; S.items = []; S.flags = { cross: S.flags.cross, dark: S.flags.dark, ok: S.flags.ok }; S.did = []; S.letter = ''; S.yl = []; for (const k of IDS) S.ppl[k].tr = 0; swapHz(S);
-  S.q = [{ k: 'out', tx }, ...(S.life < 4 ? ['seal'] : []), 'hai', ...(S.lost !== 'o' || !S.flags.ok ? ['roll2'] : []), ...(S.life === 1 ? ['night0'] : []), ...(S.life < 5 ? ['dawn'] : []), ...(S.lost === 'p' ? ['patch'] : []), ...planPage(S)]; if (S.lost === 'o') S.flags.ok = 1; S.plan = null; next(S);
+  S.m = 0; S.items = []; S.flags = { cross: S.flags.cross, dark: S.flags.dark, ok: S.flags.ok }; S.did = []; S.letter = ''; S.newer = 0; S.yl = []; for (const k of IDS) S.ppl[k].tr = 0; swapHz(S);
+  S.q = [{ k: 'out', tx: only + tx }, ...(S.life < 4 ? ['seal'] : []), 'hai', ...(S.lost !== 'o' || !S.flags.ok ? ['roll2'] : []), ...(S.life === 1 ? ['night0'] : []), ...(S.life < 5 ? ['dawn'] : []), ...(S.lost === 'p' ? ['patch'] : []), ...planPage(S)]; if (S.lost === 'o') S.flags.ok = 1; S.plan = null; next(S);
 }
 const still = (S) => S.ppl[S.K].n.includes('still');
+function other(S, i) { // 第 i 关是认得的，还有没有没见过的可以换
+  const id = S.hz[i]; return id && S.hzk[id] && S.letter !== id ? Object.keys(T.HZ).filter((k) => T.HZ[k].at === i + 1 && !S.hzk[k]) : [];
+}
 function swapHz(S) { // 第二回起，认得的关里换掉一样
   S.swap = 0; if (S.life < 2) return; const i = shuffle(S, [0, 1, 2]).find((i) => S.hzk[S.hz[i]] && Object.keys(T.HZ).some((k) => T.HZ[k].at === i + 1 && !S.hzk[k])); if (i == null) return;
   S.hz[i] = pickOf(S, Object.keys(T.HZ).filter((k) => T.HZ[k].at === i + 1 && !S.hzk[k])); S.swap = 1;
@@ -268,12 +274,12 @@ function newYear(S) {
   for (let m = 1; m <= 11; m++) { if (M[m]) S.plan.push({ k: 'E', id: M[m], m }); else if (m === 8) S.plan.push({ k: 'mid', m }); else if (m === 7 && v) S.plan.push({ k: 'V', id: v, m }); else S.plan.push({ k: 'P', m }); if ([3, 6, 9, 11].includes(m)) S.plan.push({ k: 'night', i: [3, 6, 9, 11].indexOf(m), m }); }
   S.plan.push({ k: 'prep', i: 0, m: 12 }, { k: 'prep', i: 1, m: 12 });
   if (!inno(S).length) S.plan.push({ k: 'two', m: 13 }); else S.plan.push({ k: 'eve', m: 13 }, { k: 'hz', i: 0, m: 13 }, { k: 'hz', i: 1, m: 13 }, { k: 'hz', i: 2, m: 13 }, { k: 'hall', m: 13 });
-  S.ck = ''; S.ck = JSON.stringify(S);
+  S.ck = S.ck2 = ''; S.ckn = ''; S.ck = JSON.stringify(S);
 }
 function calendar(S) {
   if (!S.plan) newYear(S);
   const a = S.plan.shift(); S.m = a.m; let { m, ...at } = a;
-  if (at.k === 'night') { if (m === 9) S.yl.push({ m, line: T.LINE.crop, moved: add2(S, { l: Math.round(S.val.p / Q.crop) }) }); S.yl.push({ m, line: T.LINE.eat, moved: add2(S, { l: -Q.eat }) }); } // 人越多，秋粮越多
+  if (at.k === 'night') { if (m === 9) S.yl.push({ m, line: T.LINE.crop, moved: add2(S, { l: Math.round(S.val.p / Q.crop) }) }); S.yl.push({ m, line: T.LINE.eat, moved: add2(S, { l: -Q.eat }) }); const w = low(S); if (w) return w; } // 人越多，秋粮越多。吃光了，当场就断粮，不等他挑完夜里做什么
   if (at.k === 'P') { const i = S.pq.findIndex(([, k]) => !gone(S, k)); if (i < 0) return calendar(S); else { const [[c, id]] = S.pq.splice(i, 1); at = { k: 'P', c, id }; } }
   if (at.k === 'E' && S.evs[at.id]?.n >= 2) { // 第三回起，照上回的办
     const st = S.evs[at.id], e = EV[at.id], o = e.two.o[st.pick]; st.n++; if (o.item) gain(S, o.item); S.yl.push({ m, line: e.then[st.pick], moved: add2(S, o.fx) }); const w = rumor(S, at.id); if (w) S.yl.push({ m, line: w }); return low(S) || calendar(S);
@@ -291,7 +297,8 @@ function open(S) {
   const n = N[S.at.k](S); if (n.opts) for (const o of n.opts) { if (o.odds != null) o.p = chance(S, o); if (n.show !== 'new' && !S.fin && !o.dis) o.low = ['l', 'p', 'm', 'd'].find((k) => (o.fx?.[k] || 0) < 0 && S.val[k] + o.fx[k] <= 0) || ''; }
   n.tx = fill(S, n.tx); for (const o of n.opts || []) { o.t = fill(S, o.t); if (o.note) o.note = fill(S, o.note); } S.card = strip(n); if (S.yl.length) { S.card.yl = S.yl; S.yl = []; }
 }
-export function next(S) { const a = S.q.length ? S.q.shift() : calendar(S); S.at = typeof a === 'string' ? { k: a } : { ...a }; S.res = null; open(S); }
+function snap(S, n) { const { ck, ck2 } = S; S.ck = S.ck2 = ''; const j = JSON.stringify(S); S.ck = ck; S.ck2 = j; S.ckn = n; } // 记下这一处，结局以后能退回来
+export function next(S) { if (S.q[0] === 'stone') snap(S, 'bi'); else if (!S.q.length && S.plan?.[0]?.k === 'prep' && !S.plan[0].i) snap(S, 'la'); const a = S.q.length ? S.q.shift() : calendar(S); S.at = typeof a === 'string' ? { k: a } : { ...a }; S.res = null; open(S); }
 export function renew(S) { if (S.ed === ED) return S; S.ed = ED; if (!S.res && S.at) open(S); return S; }
 
 export function chance(S, o) { const v = S.val, p = o.odds + (o.by === 'x' ? (v.x - Q.midX) * Q.byX : o.by ? (v[o.by] - Q.mid[o.by]) * Q.byV : 0); return Math.round(clamp(p, .05, .95) * 20) / 20; }
@@ -313,13 +320,18 @@ export function pick(S, i) {
   const die = u.die || b.die; if (die) { if (o.hz) S.hzk[o.hz] = 1; if (S.items.includes('fu')) { S.items = S.items.filter((k) => k !== 'fu'); R.tx += T.FU; R.saved = 1; if (u.again) S.q.unshift(...u.again); } else { R.die = die; S.kills++; } }
   S.res = R; if (!R.tx) go(S);
 }
-function attack(S, how, who) { // 灯灭的那一下
-  const w = how === 'wrong', said = how === 'said' || how === 'name', H = T.HALL, A = T.ATK, k = S.K, pre = w ? fill(S, H.wrong, { X: nm(S, who), w: H.w[who] }) : how === 'name' ? fill(S, T.NAME.lamp.no, { w: who }) + T.NAME.lamp.out : said ? fill(S, looks(S).length ? H.only : H.only.replace('“{tr}，”你说，“就是你。”', '“就是你。”你说。'), { tr: looks(S).join('，') }) : '';
-  S.flags.dark = 1; if (w) S.ppl[who].tr--;
-  if (!said && S.ppl[k].tr >= Q.leave) return { tx: pre, next: [{ k: 'end', e: 'zou' }] };
-  const fr = inno(S).filter((q) => S.ppl[q].tr >= 2), its = ['tong', 'er', 'zei', 'shi'].filter((q) => S.items.includes(q) || S.flags[q]), p = clamp(Q.atk + (S.val.x - Q.midX) * Q.atkX + fr.length * Q.atkFr + its.reduce((s, q) => s + Q.atkIt[q], 0) + (w ? Q.atkWrong : 0) + (said ? Q.atkSaid : 0), .05, .9), ok = rnd(S) < p;
-  if (ok) { const h = its.length ? A.help[its[0]] : fr.length ? A.help.fr : A.help.x; return { tx: pre + fill(S, A.live[pre ? 1 : 0], { help: h, wp: k === 'lu' ? '剑' : '刀' }), next: [{ k: 'caught' }] }; }
-  const t = nextTrait(S); learn(S, t); return { tx: pre + fill(S, A.die[pre ? 1 : 0], { c: A.c[t][CAST[k][t]] }), know: [t], die: 'K', again: ['hall'] };
+const helpers = (S) => ({ fr: inno(S).filter((q) => S.ppl[q].tr >= 2), its: ['tong', 'er', 'zei', 'shi'].filter((q) => S.items.includes(q) || S.flags[q]) });
+function atkP(S, right) { // 灯灭的那一下，躲得过的把握。认对了人，你正盯着他，把握大些
+  const { fr, its } = helpers(S); return Math.round(clamp(Q.atk + (S.val.x - Q.midX) * Q.atkX + fr.length * Q.atkFr + its.reduce((s, q) => s + Q.atkIt[q], 0) + (right ? Q.atkSaid : 0), .05, .9) * 20) / 20;
+}
+function attack(S, how, who, w) { // how：all 念完了 said 只说样子 stone 叫他拿石头 name 念名字。who：停在谁的名字上；w：念的是哪个名字
+  const H = T.HALL, A = T.ATK, k = S.K, right = who === k, tr = looks(S), X = { X: who ? nm(S, who) : '', XT: who ? ta(who) : '', pk: who ? CAST[who].pk : '', w: how === 'name' ? w : !who ? '' : S.kn.h != null && CAST[who].h !== S.kn.h ? fill(S, H.odd[S.kn.h], { X: nm(S, who) }) : H.w[who], tr: tr.join('，') };
+  const pre = !who ? '' : how === 'stone' ? fill(S, H.wstone, X) : how === 'name' ? fill(S, right ? T.NAME.lamp.no + T.NAME.lamp.out : H.wlamp, X) : fill(S, H.it[tr.length ? 0 : 1] + (right ? H.only : H.wrong), X);
+  const p = atkP(S, right), { fr, its } = helpers(S);
+  S.flags.dark = 1; if (who && !right) S.ppl[who].tr--; if (who) note(S, who, right ? 'yes' : 'not');
+  if (!right && S.ppl[k].tr >= Q.leave) return { tx: pre, next: [{ k: 'end', e: 'zou' }] };
+  if (rnd(S) < p) { const h = its.length ? A.help[its[0]] : fr.length ? A.help.fr : A.help.x; return { tx: pre + fill(S, A.live[pre ? 1 : 0], { help: h, wp: k === 'lu' ? '剑' : '刀' }), next: [{ k: 'caught' }] }; }
+  const t = nextTrait(S); learn(S, t); return { tx: pre + fill(S, A.die[right ? 2 : pre ? 1 : 0], { c: A.c[t][CAST[k][t]] }), know: [t], die: 'K', again: ['hall'] };
 }
 export function skip(S, name) { if (S.life || S.at.k !== 'dead') return; S.me = String(name || '').trim().slice(0, 6) || '平安'; S.q = ['lamps']; next(S); } // 看过这一晚上的，直接到灯跟前
 export function setName(S, name) { if (S.card?.t !== 'roll') return; S.me = String(name || '').trim().slice(0, 6) || '平安'; next(S); }
@@ -327,7 +339,10 @@ export function cross(S, k) { if (S.cross[k]) delete S.cross[k]; else { S.cross[
 export function go(S) {
   const c = S.card; if (!c || c.t === 'end' || c.t === 'lamps' || c.t === 'roll' || (c.opts && !S.res)) return;
   if (S.at.k === 'dead' && !S.me) { S.q = ['proA', 'proB', 'proD', 'roll', 'named', 'lamps']; return next(S); } // 头一回死：倒回去，把这一晚上看一遍
-  if (S.at.k === 'dead' || S.at.k === 'low') { S.at = { k: 'lamps' }; S.res = null; if (!drawable(S)) S.at = { k: 'end', e: 'hei' }; return open(S); }
+  if (S.at.k === 'dead' || S.at.k === 'low') {
+    S.res = null; S.at = pool(S) ? { k: 'lamps' } : { k: 'end', e: 'hei' }; open(S);
+    if (S.card.t === 'lamps' && S.card.lamps.length === 1) save(S, []); return; // 只剩一盏了，两只手也护不住
+  }
   if (S.res?.die) { S.at = { k: 'dead' }; S.res = null; S.q = []; return open(S); }
   if (S.at.k === 'patch') { /* 少了人的坏处已经算在开头的家底里 */ }
   if (S.at.k === 'conf') S.q = ['tellk', 'paper', 'stone', 'final'];
@@ -335,13 +350,14 @@ export function go(S) {
   const w = low(S); if (w) { S.q = []; S.at = w; S.res = null; return open(S); }
   next(S);
 }
-const drawable = (S) => inno(S).length || !still(S) || Object.keys(T.LAMP.obj).some((o) => !S.objs.includes(o));
 
-// ── 结局以后，退回今年正月：家底和人心退回去，知道了的事不退 ──
-export function again(S) {
-  if (!S.ck) return; const c = JSON.parse(S.ck), keep = { r: S.r, ck: S.ck, kn: S.kn, evs: S.evs, hzk: S.hzk, lore: S.lore, asked: S.asked, cross: S.cross, pq: S.pq, said: S.said, pair: S.pair, rum: S.rum, sawL: S.sawL, st: S.st };
-  for (const k of IDS) c.ppl[k] = { ...S.ppl[k], tr: c.ppl[k].tr }; const dark = S.flags.dark; for (const k of Object.keys(S)) delete S[k];
-  Object.assign(S, c, keep); if (dark) S.flags.dark = 1; S.fin = false; S.q = planPage(S); next(S);
+// ── 结局以后，退回去：家底和人心退回去，知道了的事不退。late：只退回走到过的最后一处（腊月，或者落笔以前）；不然退回今年正月 ──
+export function again(S, late) {
+  const src = late ? S.ck2 : S.ck; if (!src) return; const c = JSON.parse(src), keep = { r: S.r, ck: S.ck, ck2: '', ckn: '', kn: S.kn, evs: S.evs, hzk: S.hzk, lore: S.lore, asked: S.asked, cross: S.cross, pq: S.pq, said: S.said, pair: S.pair, rum: S.rum, sawL: S.sawL, st: S.st };
+  for (const k of IDS) c.ppl[k] = { ...S.ppl[k], tr: c.ppl[k].tr }; const dark = S.flags.dark, vs = S.vars;
+  if (!late) { const v = c.plan.find((q) => q.k === 'V'); if (v) { v.redo = vs.length ? 1 : 2; if (vs.length) { v.id = vs[0]; keep.vars = vs.slice(1); } } } // 七月换一件没出过的
+  for (const k of Object.keys(S)) delete S[k];
+  Object.assign(S, c, keep); if (dark) S.flags.dark = 1; if (!late) { S.fin = false; S.q = planPage(S); } next(S);
 }
 
 // ── 顶上和名册要用的 ──
@@ -349,7 +365,7 @@ export const hud = (S) => ({ val: S.val, life: S.life + 1, m: S.m, mon: MON[S.m]
   row: IDS.map((k) => (gone(S, k) && !S.back.includes(k) ? '' : k)), me: S.me && !S.struck });
 export const nick = { shen: '沈', lu: '陆', heng: '蘅', man: '满', qian: '钱', liu: '刘', ge: '葛', pang: '庞' };
 export function book(S) { // 名册：八行，没来过的那一行空着
-  const txt = { still: '灯吹不灭', ask: '问过“谁？”' };
+  const txt = { still: '灯吹不灭', ask: '问过“谁？”', yes: '你点过名，没有认错', not: '你点过名，认错了' };
   return { rum: S.rum.filter((h) => !S.hzk[h]).map((h) => T.HZ[h].rum), st: S.st, rows: IDS.map((k) => (gone(S, k) && !S.back.includes(k) ? { blank: 1 } : { id: k, n: CAST[k].name, job: CAST[k].role, face: faceOf(k), tr: ['h', 's', 'f'].map((t) => (S.ppl[k].see[t] ? [TR[t][CAST[k][t]], 1] : [t === 's' ? '手没留意过' : '脚步没留意过', 0])), x: !!S.cross[k], notes: S.ppl[k].n.map((q) => txt[q] || T.NOTE[k][q]) })), looks: looks(S), pair: S.pair?.every((k) => !gone(S, k)) ? S.pair.map((k) => CAST[k].name) : null, asked: T.ASK.filter((a) => S.asked.includes(a.k)).map((a) => a.n), lore: T.LORE.slice(0, S.lore).map((l) => l.n), ev: S.ev.filter((e) => S.evs[e.id]?.n).map((e) => [MON[e.m], EV[e.id].sum]), hz: S.hz.filter((h) => S.hzk[h] || S.letter === h).map((h) => [['', '天黑以前', '席上', '子时以前'][T.HZ[h].at], T.HZ[h].n]), items: [...S.items.map((k) => [ITEM[k].n, ITEM[k].d]), ...(S.flags.er ? [['两个弟子', '留下来陪你守岁']] : [])] };
 }
 export const item = (k) => ITEM[k];

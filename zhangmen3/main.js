@@ -74,6 +74,7 @@ function hudHTML(v) {
 function tipOf(v) { // 一句话的提醒，各说一回
   if (S.res || S.life === 0 || v.t !== 'card') return '';
   const w = S.val, lo = S.fin || S.m > 12 ? '' : ['l', 'p', 'm', 'd'].find((q) => w[q] <= 6); // 到了除夕，家底就不要紧了
+  if (S.m && S.m < 11 && w.l <= 10) return `<b>灵石剩${w.l}块，一季要吃${cn(E.Q.eat)}块。吃光了，你熬不到除夕</b>`;
   if (lo) return `<b>${E.VN[lo]}快见底了。见了底，你熬不到除夕</b>`;
   const t = ls.get('zm3.tip') || {};
   if (S.m && !S.fin && S.m < 13 && !t.low) return '上头前四样，哪一样见了底，你都熬不到除夕';
@@ -90,7 +91,7 @@ const sgn = (n) => (n > 0 ? '+' + n : '−' + Math.abs(n));
 const moved = (mv) => Object.entries(mv || {}).filter(([, n]) => n).map(([k, n]) => `<span class="${n > 0 ? 'u' : 'n'}">${E.VN[k]}${sgn(n)}</span>`).join('');
 const arrows = (fx) => Object.entries(fx || {}).filter(([, n]) => n).map(([k, n]) => { const a = Math.abs(n), c = k === 'x' ? a : a >= 12 ? 3 : a >= 6 ? 2 : 1; return `<span class="${n > 0 ? 'u' : 'n'}">${E.VN[k]}${(n > 0 ? '↑' : '↓').repeat(Math.min(3, c))}</span>`; }).join('');
 const od = (p, t = '把握') => `<span class="od${p >= .65 ? ' hi' : p >= .5 ? ' md' : ''}">${E.odds(p)}${t}</span>`;
-const TK = { 前世: 'k-know', 夜里: 'k-ye', 除夕: 'k-xi', 子时: 'k-xi', 席上: 'k-xi', 天黑以前: 'k-xi', 子时以前: 'k-xi', 三更: 'k-xi', 二更: 'k-xi', 变数: 'k-var', 点名: 'k-var' };
+const TK = { 前世: 'k-know', 似曾相识: 'k-know', 夜里: 'k-ye', 除夕: 'k-xi', 子时: 'k-xi', 席上: 'k-xi', 天黑以前: 'k-xi', 子时以前: 'k-xi', 三更: 'k-xi', 二更: 'k-xi', 变数: 'k-var', 点名: 'k-var' };
 
 const one = (v) => v.opts?.length === 1 && !v.res && v.opts[0].p == null; // 只有一句可说的，不用挑
 // 一句一条纸。点一下露出会动到什么；会输的，右边写着几成把握
@@ -180,7 +181,7 @@ const planHTML = (v) => `<article class="card in page"><h2>${esc(v.who)}</h2><di
 function endHTML(v) {
   const m = ls.get(META) || {}, ends = m.ends || {}, tr = m.truths || [], K = CAST[S.K];
   const who = v.e === 'hei' && !S.true ? '<p>要杀你的人是谁，你到最后也不知道。</p>' : `<p>要杀你的人是${esc(K.name)}。${S.true ? `他为的是${esc(K.lost.who)}，${esc(K.lost.n)}。`.replace(/^他/, K.she ? '她' : '他') : `${K.she ? '她' : '他'}为了谁，你还不知道。`}</p>`;
-  return `<article class="card in page"><div class="ill">${picHTML(v.art)}</div><h2>${esc(v.who)}</h2><p class="why">${esc(v.h)}</p><div class="tx">${who}</div><div class="sum"><div><b>${S.life}</b>死过几回</div><div><b>${S.gone.length - S.back.length}</b>少了几个人</div><div><b>${Object.keys(ends).length}/${T.ENDS.length}</b>见过的结局</div><div><b>${tr.length}/${IDS.length}</b>知道的真相</div></div>${v.again ? `<p class="gn">${esc(v.tip)}退回今年正月，知道了的事都还记得。</p>` : ''}</article>`;
+  return `<article class="card in page"><div class="ill">${picHTML(v.art)}</div><h2>${esc(v.who)}</h2><p class="why">${esc(v.h)}</p><div class="tx">${who}</div><div class="sum"><div><b>${S.life}</b>死过几回</div><div><b>${S.gone.length - S.back.length}</b>少了几个人</div><div><b>${Object.keys(ends).length}/${T.ENDS.length}</b>见过的结局</div><div><b>${tr.length}/${IDS.length}</b>知道的真相</div></div>${v.again ? `<p class="gn">${esc(v.tip)}退回去，知道了的事都还记得。</p>` : ''}</article>`;
 }
 
 // 这一局会用到的图，提前取
@@ -265,9 +266,9 @@ function render(fx = 'in') {
   show('play'); $('play').className = 'scr' + (['夜里', '变数'].includes(v.tag) || TK[v.tag] === 'k-xi' || S.fin || S.m >= 13 ? ' ye' : '');
   $('hud').innerHTML = hudHTML(v);
   if (v.t === 'card' || v.t === 'tell' || v.t === 'call') drawCard(v, v.res ? (fx === 'in' ? '' : fx) : fx);
-  else if (v.t === 'roll') { $('view').innerHTML = rollHTML(v); const n = S.at.n || 0; $('foot').innerHTML = S.at.ask ? '<button type="button" class="go" data-act="name">写上去</button>' : `<button type="button" class="go" data-act="calln">${n < v.rows.length ? `念：${esc(v.rows[n].n)}` : '八个都应了'}</button>`; }
+  else if (v.t === 'roll') { $('view').innerHTML = rollHTML(v); const n = S.at.n || 0; $('foot').innerHTML = S.at.ask ? '<button type="button" class="go" data-act="name">写上去</button>' : `<button type="button" class="go" data-act="calln">${n < v.rows.length ? `念：${esc(v.rows[n].n)}` : '八个都应了'}</button>${n < v.rows.length ? '<button type="button" class="link" data-act="callall">一口气念完</button>' : ''}`; }
   else if (v.t === 'plan') { $('view').innerHTML = planHTML(v); $('foot').innerHTML = '<button type="button" class="go" data-act="next">就这么办</button>'; }
-  else if (v.t === 'end') { $('view').innerHTML = endHTML(v); $('foot').innerHTML = (v.again ? '<div class="two"><button type="button" class="b-swap" data-act="back">退回今年正月<small>还从这一年走起</small></button><button type="button" class="b-own" data-act="anew">再来一局<small>换一个人要杀你</small></button></div>' : '<button type="button" class="go" data-act="anew">再来一局</button>') + '<button type="button" class="link" data-sheet="album">看过的结局</button>'; }
+  else if (v.t === 'end') { $('view').innerHTML = endHTML(v); $('foot').innerHTML = (v.again ? `<div class="two"><button type="button" class="b-swap" data-act="${v.late ? 'late' : 'back'}">${{ bi: '退回落笔以前<small>名册还摊在那儿</small>', la: '退回今年腊月<small>把除夕再过一遍</small>' }[v.late] || '退回今年正月<small>把这一年重过一遍</small>'}</button><button type="button" class="b-own" data-act="anew">再来一局<small>换一个人要杀你</small></button></div>` : '<button type="button" class="go" data-act="anew">再来一局</button>') + `<div class="links">${v.again && v.late ? '<button type="button" class="link" data-act="back">退回今年正月</button>' : ''}<button type="button" class="link" data-sheet="album">看过的结局</button></div>`; }
   $('view').scrollTop = 0; $('view').focus({ preventScroll: true }); more();
 }
 const glide = (n = 1e5) => $('view').scrollBy({ top: n, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -302,7 +303,7 @@ function rosHTML() {
   const b = E.book(S), li = (t, a) => (a.length ? `<h3>${t}</h3><ul>${a.map((x) => `<li>${x}</li>`).join('')}</ul>` : '');
   const top = S.life ? `<p class="kt">要杀你的人：<b>${b.looks.length ? b.looks.map(esc).join('，') : '还不知道什么样'}${b.st ? '，身上有块小石头' : ''}</b></p>${b.pair ? `<p class="kt">不是${esc(b.pair[0])}，就是${esc(b.pair[1])}。</p>` : ''}` : '';
   const rows = b.rows.map((r) => (r.blank ? '<li class="bk0"><span>这一行是空的</span></li>' : `<li class="pr${r.x ? ' crs' : ''}">${imgFace(r.face)}<div><p><b>${esc(r.n)}</b> <small>${esc(r.job)}</small></p><p class="tr">${r.tr.map(([t, on]) => `<span${on ? '' : ' class="un"'}>${t}</span>`).join('')}</p>${r.notes.length ? `<p class="no2">${r.notes.map(esc).join('。')}。</p>` : ''}</div>${S.life && !S.fin ? `<button type="button" class="cx" data-cross="${r.id}" aria-label="${r.x ? '不划了' : '划掉'}${esc(r.n)}">${r.x ? '不划了' : '划掉'}</button>` : ''}</li>`)).join('');
-  return `${top}<ul class="rows">${rows}</ul>${li('身上带的', b.items.map(([n, d]) => `${esc(n)} <small>${esc(d)}</small>`))}${li('山下听来的', b.rum.map(esc))}${li('除夕那天要防的', b.hz.map(([w, n]) => `${esc(n)} <small>${w}</small>`))}${li('今年还会出的事', b.ev.map(([m, t]) => `<small>${m}</small> ${esc(t)}`))}${li('师父说过', b.asked.map(esc))}${li('你翻出来的旧事', b.lore.map(esc))}`;
+  return `${top}<ul class="rows">${rows}</ul>${S.life && !S.fin ? '<p class="kt">心里放下了谁，就划掉谁。只有你自己看得见。</p>' : ''}${li('身上带的', b.items.map(([n, d]) => `${esc(n)} <small>${esc(d)}</small>`))}${li('山下听来的', b.rum.map(esc))}${li('除夕那天要防的', b.hz.map(([w, n]) => `${esc(n)} <small>${w}</small>`))}${li('今年还会出的事', b.ev.map(([m, t]) => `<small>${m}</small> ${esc(t)}`))}${li('师父说过', b.asked.map(esc))}${li('你翻出来的旧事', b.lore.map(esc))}`;
 }
 function albumHTML() {
   const m = ls.get(META) || {}, ends = m.ends || {}, tr = m.truths || [];
@@ -347,7 +348,8 @@ const ACT = {
     for (const b of document.querySelectorAll('.lamp')) if (!k.includes(+b.dataset.lamp)) b.classList.add('out');
     setTimeout(() => { bye = 0; E.save(S, k); begin(); act(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 1300);
   },
-  back() { E.again(S); begin(); audio.sfx('year'); act(); }, anew() { audio.sfx('seal'); fresh(); },
+  back() { E.again(S); begin(); audio.sfx('year'); act(); }, late() { E.again(S, 1); begin(); audio.sfx('page'); act(); },
+  callall() { S.at.n = S.card.rows.length; S.at.ask = 1; audio.sfx('page'); act(); }, anew() { audio.sfx('seal'); fresh(); },
   shut, sound() { audio.cycle(); sheet('menu'); }, home() { shut(); titleShow(); },
 };
 document.addEventListener('click', (e) => {
