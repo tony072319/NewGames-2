@@ -17,6 +17,10 @@ export const scrolls = [
  ['钱伯 · 交账','st_qian_1 st_qian_2 st_qian_3 st_qian_4 st_qian_5 st_zhou_1','字小 错账 病榻 引荐 旧印 新算盘'],
  ['山门 · 来客','xc_d_sword xc_d_match xc_d_statue xc_d_seed xc_d_brawl xc_d_herb','三把剑 红帖 金身 春借 一剑两主 紫灵芝'],
  ['人间 · 冷暖','xc_d_cold xc_d_scholar xc_d_filial xc_d_mirror xc_d_fair xc_d_pilgrim','旧棉袍 借宿 家书 西来铜镜 三月庙会 功德箱'],
+ ['黑水 · 战后','w1_zhengmo1a w1_zhengmo1b w1_zhengmo2a w1_zhengmo2b w1_zhengmo2c g4_name_seat','夜报 洞中人 功劳簿 索人 空白一页 当年守桥'],
+ ['七村 · 风雨','xc_zai1 w1_tianzai0 w1_tianzai1a w1_tianzai1b w1_tianzai2a w1_tianzai2b','裂梁 叩山门 三百年参 枯河祭台 雪中遗孤 春雨之后'],
+ ['故约 · 密信','n4_spy_1 n4_spy_2a n4_spy_2b n4_spy_3a n4_spy_3b n6_master_vow','同心 未寄的信 密报 雨中单履 携子归山 四十年之约'],
+ ['山中 · 秘藏','n6_r2_cave w1_lingmai1a w1_lingmai1b w1_lingmai2a n3_g_will e1_sword_back','石壁忽开 隔涧扎营 一盏茶 石中有声 梁上遗书 蛟纹旧剑'],
 ].flatMap(([series,ids,names])=>ids.split(' ').map((id,i)=>({series,id,title:names.split(' ')[i],src:'art/scroll/'+id+'.webp'})));
 const byID = new Map(scrolls.map(x=>[x.id,x]));
 export const special = c => c?.old && c.again?.text ? undefined : byID.get(c?.id);
