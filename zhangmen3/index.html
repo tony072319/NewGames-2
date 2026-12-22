@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>掌门 点名</title>
+<meta name="claude:search" content="中文悬疑修仙文字游戏。你当上青崖派掌门的那天夜里，被人杀了。醒来又回到点名那一刻，八个人少了一个，除了你没人记得有过他。一年之内，经营门派，跟人、问人、对口供，找出是谁要杀你。每一局凶手都不一样，画面是水墨古风。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap">
+<!-- 楷体用简体字形的霞鹜文楷 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section id="title" class="scr">
+    <div class="glass"><h1>掌门</h1><p>点名</p></div>
+    <div class="t-foot">
+      <p class="hook">你当上掌门的那天夜里，有人来杀你。<br>他就在给你敬酒的那八个人里头。</p>
+      <button id="start" class="go" type="button" disabled>稍等</button>
+      <div class="links"><button id="again" class="link" type="button" hidden>从头来过</button><button id="alb" class="link" type="button" data-sheet="album" hidden>看过的结局</button></div>
+      <p class="credit">一局半个来钟头，每一局要杀你的人都不一样。音乐：Kevin MacLeod (incompetech.com)，CC BY 4.0；音效：freesound.org（CC0）</p>
+    </div>
+  </section>
+  <section id="play" class="scr" hidden>
+    <header id="hud"></header>
+    <div id="view" tabindex="-1"></div>
+    <div class="mr" id="mr" hidden><button id="more" type="button" data-act="more">往下还有</button></div>
+    <footer id="foot"></footer>
+  </section>
+  <section id="black" class="scr" hidden></section>
+  <div id="sheet" class="sheet" hidden></div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

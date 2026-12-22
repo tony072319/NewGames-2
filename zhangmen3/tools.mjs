@@ -1,0 +1,93 @@
+// 模拟和检查。用法：node tools.mjs sim [局数]｜node tools.mjs check [局数]
+import fs from 'node:fs';
+import * as E from './engine.js';
+import { CAST, IDS, LIKE } from './cast.js';
+import { EV } from './events.js';
+import * as T from './story.js';
+
+// ── 几种玩家 ──
+const rng = (n) => { let r = (n * 7919 + 13) >>> 0; return () => { r = (r + 0x6d2b79f5) >>> 0; let t = Math.imul(r ^ (r >>> 15), r | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+// skill 0 乱点；1 普通：看得懂提示，家底快见底会躲；2 会玩：线索都用上；3 老好人：认准一个人对他好，除夕一口气念完
+function suspects(S, skill) { // 只用玩家看得到的东西推
+  let s = E.living(S);
+  const p = S.ppl; if (skill >= 2) s = s.filter((k) => !p[k].n.includes('ask'));
+  if (S.asked.includes('who') || skill >= 2) s = s.filter((k) => !p[k].n.includes('lamp'));
+  s = s.filter((k) => ['h', 's', 'f'].every((t) => S.kn[t] == null || !p[k].see[t] || CAST[k][t] === S.kn[t]));
+  s = s.filter((k) => !p[k].w); const got = s.find((k) => p[k].k1); if (got) return [got];
+  return s;
+}
+function value(S, o, skill) { // 看得见的好坏：第一回不知道底细，只看家底缺什么
+  let v = 0; const fx = o.fx || {}, w = { l: 1, p: 1.3, m: .7, d: .8, x: 3 };
+  for (const [k, n] of Object.entries(fx)) { const now = S.val[k]; v += n * w[k]; if (k !== 'x' && now + n <= 6) v -= 40; else if (k !== 'x' && now < 16 && n > 0) v += n; }
+  if (o.item) v += skill >= 2 ? 26 : 12; if (o.p != null) v -= (1 - o.p) * (S.at.k === 'night0' ? 40 : 10); return v;
+}
+export function choose(S, skill, r) {
+  const c = S.card, ok = c.opts.map((_, i) => i).filter((i) => !c.opts[i].dis), k = S.at.k; const any = () => ok[Math.floor(r() * ok.length)];
+  if (skill === 0) return any();
+  if (skill === 3) { const pal = S.living3 ||= E.living(S)[Math.floor(r() * E.living(S).length)]; if (k === 'night') { const i = c.opts.findIndex((o) => o.t.startsWith('找一个')); if (i >= 0) return i; } if (k === 'who') { const i = E.living(S).indexOf(pal); if (i >= 0 && !c.opts[i].dis) return i; } if (k === 'hall') return c.opts.length - 1; if (k === 'prep') { const i = c.opts.findIndex((o) => o.t.startsWith('挨家')); if (i >= 0 && !c.opts[i].dis) return i; } skill = 2; }
+  if (k === 'hz') { const see = skill === 1 ? .72 : .93; if (c.know) return r() < (E.looks(S).length < 3 && c.opts[1].p >= .75 ? .5 : .15) ? 1 : 0; if (r() > see) return 0; return c.opts[2].p >= .7 ? 2 : 1; }
+  if (k === 'night') { const s = suspects(S, skill), f = (t) => c.opts.findIndex((o) => o.t.startsWith(t)); if (S.val.d < 14) return c.opts.length - 1; if (!S.ppl[S.K].k2 && f('悄悄') === 0 && (skill === 2 ? r() < .85 : r() < .5)) return 0; if (S.lore < 4 && r() < .5) return c.opts.findIndex((o) => o.note === '看看从前出过什么事'); if (r() < .3) return f('找一个'); return r() < .5 ? c.opts.length - 2 : c.opts.length - 1; }
+  if (k === 'who') { const s = suspects(S, skill), i = ok.filter((i) => s.includes(E.living(S)[i])); return i.length ? i[Math.floor(r() * i.length)] : any(); }
+  if (k === 'hall') { const s = suspects(S, skill), n = E.living(S), p = S.ppl[S.K]; if (p.k1 || s.length === 1 || (s.length === 2 && r() < .6) || (skill === 1 && r() < .4)) { const x = p.k1 ? S.K : s[Math.floor(r() * s.length)] || n[0]; return n.indexOf(x); } return c.opts.length - 1; }
+  if (k === 'say' || k === 'caught') return 0;
+  if (k === 'knock') return any();
+  if (k === 'hai') return S.asked.includes('who') ? any() : 0;
+  if (k === 'final') return 0; if (k === 'stone') return r() < .5 ? 1 : 0; if (k === 'strike') return 0;
+  if (k === 'quiz') { const right = c.opts.findIndex((o) => o.t === CAST[S.gone[S.at.i]].name); return r() < (skill === 1 ? .7 : .92) ? right : any(); }
+  if (k === 'two') return 0;
+  if (k === 'V' && S.at.id === 'meng') { const right = c.opts.findIndex((o) => o.t === CAST[S.at.x].name); return r() < .75 ? right : any(); }
+  const first = k === 'E' && !c.know; // 头一回看不见后果：普通玩家半蒙半猜
+  if (first && r() < (skill === 1 ? .7 : .45)) return any();
+  let b = ok[0], bv = -1e9; for (const i of ok) { const v = value(S, c.opts[i], skill) + r() * 6; if (v > bv) { bv = v; b = i; } } return b;
+}
+export function play(seed, skill, meta = {}, max = 900, on, json) { // json：每一步都存了再读
+  let S = E.create(seed, meta); const r = rng(seed + skill * 1e6), log = { steps: 0, chars: 0, deaths: [], retry: 0 };
+  for (; log.steps < max; log.steps++) {
+    if (json) S = JSON.parse(JSON.stringify(S)); const c = S.card; on?.(S); log.chars += (c.tx || '').length + (c.big || '').length;
+    if (c.t === 'end') return { S, log, end: c.e };
+    if (c.t === 'roll') { E.setName(S, '平安'); continue; }
+    if (c.t === 'plan') { for (const row of c.rows) { if (skill === 0) E.setPlan(S, row.id, Math.floor(r() * 3)); else { let b = 0, bv = -1e9; row.opts.forEach((o, i) => { const v = value(S, o, skill) + r() * 8; if (v > bv) { bv = v; b = i; } }); E.setPlan(S, row.id, b); } } E.go(S); continue; }
+    if (c.t === 'lamps') { const n = c.lamps.length; let out = Math.floor(r() * n); if (skill > 0) { const o = c.lamps.findIndex((l) => l.o); if (o >= 0 && r() < (skill === 2 ? .5 : .25)) out = o; } E.save(S, c.lamps.map((_, i) => i).filter((i) => i !== out)); continue; }
+    if (c.opts && !S.res) { const at = S.at, i = choose(S, skill, r), m = S.m, life = S.life; E.pick(S, i); if (S.res) { on?.(S, true); log.chars += S.res.tx.length; if (S.res.die) log.deaths.push([life, m, at.k === 'hz' ? 'hz' : at.k]); } continue; }
+    if (S.at.k === 'low') log.deaths.push([S.life, S.m, 'low.' + S.at.w]);
+    E.go(S);
+  }
+  return { S, log, end: 'long' };
+}
+const pct = (a, b) => (100 * a / b).toFixed(0) + '%';
+function sim(n) {
+  for (const [skill, name] of [[0, '乱点'], [1, '普通'], [2, '会玩']]) {
+    const ends = {}, lives = {}, y1 = {}, dc = {}; let st = 0, ch = 0, lf = 0, gone = 0, first = 0, tr = 0;
+    for (let i = 0; i < n; i++) { const { S, log, end } = play(i + 1, skill); ends[end] = (ends[end] || 0) + 1; const L = S.life; lives[L] = (lives[L] || 0) + 1; st += log.steps; ch += log.chars; lf += L; gone += S.gone.length; if (S.true) tr++; const d = log.deaths.find((x) => x[0] === 1); y1[d ? (d[1] === 13 ? '除夕' + (d[2] === 'hz' ? '关' : '灯灭') : d[2]) : '过了'] = (y1[d ? (d[1] === 13 ? '除夕' + (d[2] === 'hz' ? '关' : '灯灭') : d[2]) : '过了'] || 0) + 1; for (const x of log.deaths) { const k = x[2].startsWith('low') ? x[2] : x[1] === 13 ? (x[2] === 'hz' ? '关' : '灯灭') : x[2]; dc[k] = (dc[k] || 0) + 1; } }
+    const f = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pct(v, n)}`).join('  ');
+    console.log(`【${name}】平均死 ${(lf / n).toFixed(1)} 回  少 ${(gone / n).toFixed(1)} 人  ${(st / n).toFixed(0)} 屏  ${(ch / n / 1000).toFixed(1)} 千字  听到真相 ${pct(tr, n)}\n  结局 ${f(ends)}\n  第一年 ${f(y1)}\n  死法(每局) ${f(dc)}\n  死几回 ${f(lives)}`);
+  }
+}
+// ── 检查：真走几百局，一屏一屏看有没有写坏的、说漏嘴的 ──
+const LEN = { tx: 230, res: 230, t: 18, note: 22, who: 12 }, FREE = new Set(['out', 'roll2', 'patch', 'V', 'mid', 'tellk', 'quiz', 'board', 'strike', 'door', 'call', 'end', 'lostk', 'final', 'two']); // 这几处可以提到少了的人
+function check(n) {
+  const bad = new Map(), say = (k, t) => { const q = bad.get(k) || { n: 0, t }; q.n++; bad.set(k, q); };
+  const arts = new Set(), ART = new URL('../zhangmen/art/', import.meta.url), seen = {};
+  const one = (S, where, text, max) => { if (text == null || text === '') return; const s = String(text); if (/[{}]|undefined|NaN|null|\[object/.test(s)) say(`${where} 有没填上的字`, s.slice(0, 80)); if (/[，。！？]{2}|“”|[，、]。|。，/.test(s.replace(/……/g, ''))) say(`${where} 标点叠了`, s.slice(0, 90)); if ((s.match(/“/g) || []).length !== (s.match(/”/g) || []).length) say(`${where} 引号不成对`, s.slice(0, 90)); if (max && s.length > max) say(`${where} 太长 ${s.length}`, s.slice(0, 60)); return s; };
+  const look = (S) => {
+    const c = S.card, k = S.at.k, w = k + (S.at.id ? '.' + S.at.id : '') + (S.at.c || ''); seen[k + (S.at.e || '')] = 1; if (c.art) arts.add(c.art); if (c.face) arts.add(c.face);
+    one(S, w, c.tx, k === 'door' ? 310 : LEN.tx); one(S, w + ' 题', c.who, LEN.who); one(S, w + ' 小题', c.h, 14); for (const o of c.opts || []) { one(S, w + ' 选项', o.t, LEN.t); one(S, w + ' 小字', o.note, LEN.note); } for (const y of c.yl || []) one(S, w + ' 一行', y.line, 28);
+    if (S.res) one(S, w + ' 后果', S.res.tx, LEN.res);
+    if (!FREE.has(k) && !S.fin) for (const g of S.gone) { const s = [c.tx, ...(c.opts || []).map((o) => o.t), S.res?.tx].join(); if (s.includes(CAST[g].name) && !(S.at.id === g)) say(`${w} 提到了少了的人`, `${CAST[g].name}｜${s.slice(Math.max(0, s.indexOf(CAST[g].name) - 20), s.indexOf(CAST[g].name) + 30)}`); }
+    if (c.t === 'lamps' && S.at.lamps.some((l) => l.k === S.K)) say('要杀你的人也有灯', S.K); if (S.ppl[S.K].n.includes('ask') || S.ppl[S.K].n.includes('lamp')) say('要杀你的人问了“谁”', w);
+    for (const t of ['h', 's', 'f']) if (S.kn[t] != null && S.kn[t] !== CAST[S.K][t]) say('记下的样子不对', t);
+    if (Object.values(S.val).some((v) => v < 0 || !Number.isInteger(v))) say('家底不是整数', JSON.stringify(S.val));
+    if (c.opts && !c.opts.some((o) => !o.dis)) say(w + ' 一个能选的也没有', '');
+  };
+  for (let i = 0; i < n; i++) for (const skill of [0, 1, 2, 3]) {
+    let warn = null; const { S, end, log } = play(i * 17 + 3, skill, i % 3 ? {} : { ev: Object.keys(EV) }, 900, (S, res) => { look(S); if (!res && S.card.opts) warn = S.card.opts.map((o) => o.low); if (res && S.card.show !== 'new') { const z = ['l', 'p', 'm', 'd'].filter((k) => S.val[k] <= 0 && S.res.moved?.[k] < 0); if (z.length && S.m > 0 && !S.fin && !S.res.risky && !warn[S.res.i]) say(`${S.at.k}.${S.at.id || ''} 见了底，事先没有说`, z.join() + S.res.label); } });
+    if (end === 'long') say('走不完', `种子 ${i} 玩家 ${skill}`);
+    if (i % 5 === 0) { const r = replay(i * 17 + 3, skill, i % 3 ? {} : { ev: Object.keys(EV) }); if (r !== end + log.steps + JSON.stringify(S.val)) say('存了再读，走得不一样', `种子 ${i} 玩家 ${skill}`); }
+  }
+  for (const a of arts) if (!fs.existsSync(new URL(a + '.webp', ART))) say('没有这张图', a);
+  const miss = T.ENDS.filter((e) => !seen['end' + e]); console.log(`走了 ${n * 4} 局，图 ${arts.size} 张，见过 ${Object.keys(seen).length} 种页面${miss.length ? '，没走到的结局 ' + miss.join() : '，结局都走到了'}`);
+  for (const [k, q] of [...bad].sort((a, b) => b[1].n - a[1].n)) console.log(`✗ ${k} ×${q.n}  ${q.t}`); console.log(bad.size ? `有 ${bad.size} 处不对` : '都对'); process.exitCode = bad.size ? 1 : 0;
+}
+// 每一步都存一遍、读一遍，再走一回，结果应当一样
+function replay(seed, skill, meta) { const { S, end, log } = play(seed, skill, meta, 900, null, true); return end + log.steps + JSON.stringify(S.val); }
+if (process.argv[1]?.endsWith('tools.mjs')) { const [, , w, n] = process.argv; if (w === 'sim') sim(+n || 1000); else if (w === 'check') check(+n || 200); }
