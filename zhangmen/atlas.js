@@ -2,6 +2,7 @@ import { people, openPeople } from './people.js';
 import { scrolls } from './scroll.js';
 import { factions } from './factions.js';
 import { locales } from './locales.js';
+const rivers=[[38,38],[58,49],[23,25],[13,86],[71,24],[50,14],[29,53],[10,44],[79,60],[45,24],[92,84],[35,31],[24,69],[65,80],[51,65]];
 const gazetteer=[[53,41],[83,43],[16,21],[12,69],[65,21],[89,20],[29,47],[10,43],[61,95],[42,20],[89,95],[83,70],[12,94],[34,95],[37,69]];
 const landscape=[[49,32],[77,35],[9,14],[22,51],[51,11],[86,18],[12,31],[28,18],[63,92],[40,23],[89,80],[66,47],[11,83],[46,76],[32,60]];
 const paths=Array.from({length:15},(_,i)=>'art/atlas/'+(i<9?'s'+(i+1):'l'+(i-8))+'.webp');
@@ -16,7 +17,7 @@ export function openAtlas(meta,run,example=false){
  d.innerHTML=`<header><h2>江湖山河志</h2><button class="ja-rel">势力关系</button><button class="ja-close" autofocus>收卷</button></header>
  <div class="ja-layout">
  <div class="ja-west">
- <div class="ja-weather"><button>舆图</button><button>晴昼</button><button>秋暮</button><button>雪夜</button><button class="ja-panorama">赏全图</button></div>
+ <div class="ja-weather"><button>山河</button><button>舆图</button><button>晴昼</button><button>秋暮</button><button>雪夜</button><button class="ja-panorama">赏全图</button></div>
  <div class="ja-port"><div class="ja-chart"></div></div>
  <div class="ja-ties" hidden></div>
  <div class="ja-tools"><button class="ja-minus" aria-label="缩小地图">−</button><button class="ja-plus" aria-label="放大地图">＋</button><button class="ja-home">青崖</button><select aria-label="直达地点"></select></div>
@@ -24,7 +25,7 @@ export function openAtlas(meta,run,example=false){
  <article><header><img class="ja-badge" alt=""><div><small></small><h3></h3></div></header>
  <button class="ja-art" aria-label="放大此景"><img class="ja-scene" alt=""><span>展画</span></button>
  <button class="ja-other" hidden>看旧景</button><p></p><div class="ja-log"></div></article></div>
- <footer>山川方位为示意　·　${example?'交往为示例，未读取游戏存档':'交往取自本脉门史'}</footer>`;
+ <footer><span class="ja-progress"></span>山川方位为示意　·　${example?'交往为示例，未读取游戏存档':'交往取自本脉门史'}</footer>`;
  const q=s=>d.querySelector(s),port=q('.ja-port'),chart=q('.ja-chart'),ties=q('.ja-ties'),menu=q('select');
  const flags=run?.flags || meta?.flags || {};
  const records=p=>Object.entries(p.flags||{}).filter(([k])=>flags[k]).map(([,v])=>v);
@@ -34,17 +35,38 @@ export function openAtlas(meta,run,example=false){
    if(Array.isArray(ids))collected=scrolls.filter(s=>ids.includes(s.id));
  }catch{}
  let current=0,scale=1,modern=true;
- let positions=gazetteer;
- const maps=['art/scenery/woodcut.webp','art/atlas/map.webp','art/scenery/autumn.webp','art/scenery/winter.webp'];
- const choices=Array.from(q('.ja-weather').children).slice(0,4);
+ let positions=rivers;
+ const seen=new Set([0]);
+ const trails={
+   3:'M345 605 Q300 623 308 659 T250 709 L181 767',
+   7:'M235 385 Q178 413 208 446 T158 492',
+   10:'M1320 581 Q1430 556 1385 654 T1462 760',
+   11:'M543 233 L512 262 Q516 289 578 313 L613 325',
+   12:'M483 557 L401 587 Q323 577 347 610 L299 647'
+ };
+ function explore(){
+   const active=positions===rivers;
+   q('.ja-progress').textContent=active?'已览 '+seen.size+'/15 · 点地名散雾　':'';
+   if(!active)return;
+   let ink='';
+   rivers.forEach(([x,y],i)=>{
+     if(!seen.has(i))ink+='<ellipse cx="'+x+'%" cy="'+y+'%" rx="148" ry="105" fill="url(#fog)"/>';
+     else if(trails[i])ink+='<path d="'+trails[i]+'" fill="none" stroke="#a82f1b" stroke-width="5" stroke-dasharray="5 9" stroke-linecap="round"/>';
+   });
+   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024"><defs><radialGradient id="fog"><stop stop-color="#fff9e9" stop-opacity=".94"/><stop offset="1" stop-color="#fff9e9" stop-opacity="0"/></radialGradient></defs>'+ink+'</svg>';
+   chart.style.setProperty('--tracks','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
+ }
+ const maps=['art/scenery/rivers.webp','art/scenery/woodcut.webp','art/atlas/map.webp','art/scenery/autumn.webp','art/scenery/winter.webp'];
+ const choices=Array.from(q('.ja-weather').children).slice(0,5);
  function paint(n){
-   const next=n===0?gazetteer:landscape;
-   chart.classList.toggle('ja-print',n===0);
+   const next=n===0?rivers:n===1?gazetteer:landscape;
+   chart.classList.toggle('ja-print',n<=1);chart.classList.toggle('ja-rivers',n===0);
    if(next!==positions){
      positions=next;
      Array.from(chart.children).forEach((pin,i)=>locate(pin,i));
      center();
    }
+   explore();
    chart.style.backgroundImage='url("'+maps[n]+'")';
    choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
    q('.ja-panorama').onclick=()=>enlarge(maps[n],'江湖山河志 · '+choices[n].textContent);
@@ -67,7 +89,7 @@ export function openAtlas(meta,run,example=false){
    port.scrollTop=chart.offsetHeight*y/100-port.clientHeight/2;
  }
  function pick(i){
-   current=i;
+   current=i;seen.add(i);explore();
    const place=places[i],isSect=i<9;
    menu.value=String(i);
    q('h3').textContent=place.name;

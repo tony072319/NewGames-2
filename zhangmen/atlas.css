@@ -68,3 +68,8 @@
 .ja-chart.ja-print .ja-local{color:#82371f}
 .ja-chart.ja-print .ja-pin:hover,.ja-chart.ja-print .ja-pin[aria-pressed=true]{background:#912f1e;color:#fff2ce;box-shadow:inset 0 0 0 2px #912f1e,inset 0 0 0 3px #ffeac3;outline:none}
 @media(max-width:380px){.qy-atlasbook .ja-weather button{padding:3px 5px}.ja-weather{gap:3px}}
+.ja-rivers:before{content:"";position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;background:var(--tracks) center/100% 100% no-repeat}
+.ja-chart.ja-rivers .ja-pin{font-family:STKaiti,KaiTi,"Kaiti SC",serif;border:none;box-shadow:none;background:#fff0cedb;padding:3px 6px;min-height:32px}
+.ja-rivers .ja-pin img{display:block;width:19px;height:19px;border-radius:2px;border:1px solid #96371d}
+.ja-chart.ja-rivers .ja-pin[aria-pressed=true],.ja-chart.ja-rivers .ja-pin:hover{color:#fff5dc;background:#8d2f1d}
+@media(max-width:480px){.qy-atlasbook .ja-weather button{padding:3px 4px;font-size:13px}.ja-weather{gap:2px}.qy-atlasbook footer{font-size:11px}}
