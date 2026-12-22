@@ -419,8 +419,9 @@ document.addEventListener('keydown', (e) => {
   if (/^[1-4]$/.test(e.key)) return document.querySelector(`.opt[data-opt="${e.key - 1}"]:not(:disabled)`)?.click();
   if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') (document.querySelector('.opt.on') || document.querySelector('#foot .go'))?.click();
 });
+const saved = () => { const s = ls.get(SAVE); return s?.v === 1 && s.R ? E.renew(s) : null; }; // 上一回没玩完的
 function titleShow() {
-  show('title'); const old = ls.get(SAVE), ok = old?.v === 1 && old.R; audio.music('title');
+  show('title'); const old = saved(), ok = !!old; audio.music('title');
   $('start').disabled = false; $('start').textContent = ok ? '接着玩' : '开始'; $('again').hidden = !ok; $('again').textContent = '从头来过'; $('again').dataset.sure = '';
   $('start').onclick = () => { audio.unlock?.(); audio.sfx('seal'); if (ok) { S = old; prevVals = null; armed = -1; epiTurn = finWall = false; render(); } else fresh(); };
   $('again').onclick = (e) => { if (e.target.dataset.sure) return fresh(); e.target.dataset.sure = '1'; e.target.textContent = '再点一下，这一局就没了'; };
@@ -428,6 +429,6 @@ function titleShow() {
 // 试玩页换新版的时候，浏览器会自己刷新：正在玩的接着玩，写到一半的字也还在
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ on: !$('play').hidden || !$('black').hidden, name: $('name')?.value || '', line: $('line')?.value || '' }));
-const boot = (d) => { titleShow(); const old = ls.get(SAVE); if (d?.on && old?.v === 1 && old.R) { S = old; render(); for (const k of ['name', 'line']) if (d[k] && $(k)) $(k).value = d[k]; } };
+const boot = (d) => { titleShow(); const old = saved(); if (d?.on && old) { S = old; render(); for (const k of ['name', 'line']) if (d[k] && $(k)) $(k).value = d[k]; } };
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 if (/[?&]debug/.test(location.search)) window.__zm = { E, get S() { return S; }, set S(v) { S = v; armed = -1; save(); render(); }, render };

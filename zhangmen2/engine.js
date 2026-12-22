@@ -24,13 +24,22 @@ export function rnd(S) { S.r = (S.r + 0x6d2b79f5) >>> 0; let t = S.r; t = Math.i
 const pickOf = (S, a) => a[Math.floor(rnd(S) * a.length)];
 const shuffle = (S, a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd(S) * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
+// ── 稿子的版次 ──
+const ED = 2; // 批语换过先后、多了少了，就加一：旧存档里只记着“第几句”，对不上了
+// 旧稿存下来的局，接着玩以前过一下：恰好停在“办砸了，换不换”的，退回去重批这一张
+export function renew(S) {
+  if (S.ed === ED) return S;
+  if (S.step === 'fail' && S.pre) { const { r, off } = S, pre = JSON.parse(S.pre); for (const k of Object.keys(S)) delete S[k]; Object.assign(S, pre, { r, off, pre: null }); }
+  S.ed = ED; return S;
+}
+
 // ── 开局、换代 ──
 const PLAN = [[1, 'mir1'], [1, 'wall'], [1, 'dis'], [2, 'start'], [2, 'dis'], [2, 'A'], [3, 'dis'], [3, 'A'], [4, 'mir2'], [4, 'dis'], [5, 'p1'], [5, 'dis'], [5, 'B'],
   [6, 'quote'], [6, 'dis'], [7, 'dis'], [7, 'B'], [8, 'p2'], [8, 'dis'], [9, 'dis'], [9, 'mir3'], [10, 'r1'], [10, 'r2'], [10, 'r3'], [10, 'res'],
   [11, 'end'], [11, 'B'], [12, 'end'], [13, 'mir4'], [14, 'end'], [15, 'back'], [16, 'last']];
 
 export function create(seed, opt = {}) {
-  const S = { v: 1, r: seed >>> 0, seed: seed >>> 0, saga: opt.saga || 1, abs: 0, wall: T.WALL.map((w) => ({ ...w })), reigns: [], debts: [], debtUsed: (opt.debtUsed || []).slice(), foes: [], evUsed: (opt.evUsed || []).slice(), flags: {}, R: null, q: [], cur: null, step: '', res: null, pre: null };
+  const S = { v: 1, ed: ED, r: seed >>> 0, seed: seed >>> 0, saga: opt.saga || 1, abs: 0, wall: T.WALL.map((w) => ({ ...w })), reigns: [], debts: [], debtUsed: (opt.debtUsed || []).slice(), foes: [], evUsed: (opt.evUsed || []).slice(), flags: {}, R: null, q: [], cur: null, step: '', res: null, pre: null };
   reign(S, null);
   return S;
 }
