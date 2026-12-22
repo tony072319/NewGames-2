@@ -11,7 +11,8 @@
 - **调性子**：只改幅度（比如道心 +4 → +2）。文字一般不用动；如果文字写得很重（“从此心如止水”）而数值减了，收一收；如果把道心换成了名声，补半句让名声的变化说得通。
 
 ## 写到哪（别动别人的文件）
-- 要事 left/right 的新 fx：`remap/zzz-bal-<份号>.json`（只许 left/right，写完整 fx，格式照 remap/zz-fx-b.json）。
+- 要事 left/right 的新 fx：`remap/zzz-bal-<份号>.json`（只许 left/right，写完整 fx，格式照 remap/zz-fx-b.json）。check.mjs 的两条规矩：remap 的 fail 里只许写 fx 和 end，**不许写 odds**；原来带失败分支的批语，remap 里**必须照抄 fail.fx**（要改就写新的）。
+- 把握（如真险的 0.65）写进 `after/zzzz-bal-<份号>.json` 的 `fail.odds`。（2026-12-21 补：第一版说明让写进 remap，跟 check.mjs 冲突，8 份写手都改成了这样写。）
 - 要事 m0/m1 的 fx、以及所有**改文字**：`after/zzzz-bal-<份号>.json`。after 文件按键合并，后面的文件覆盖同一个键：比如要改某卡 left 的后续文字，就写 `{"卡id": {"left": {"after": "完整的新文字"}}}`；改批语字面写 `label`；改失败写 `fail`；改卡面正文写 `{"卡id": {"_card": {"text": "..."}}}`。原文先从合并后的 content.js 或原文件里查到再改。
 - 卡在 `more/<你清单里的文件>.json` 的，也可以直接改那个文件里的文字（只限你清单里列的 more 文件）。`after/` 下别的文件一律别改（大家共用，会撞）。
 - `cards.js` 只有 list-1 能改。
