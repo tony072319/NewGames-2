@@ -149,7 +149,8 @@ function newYear(S) {
   if (R.yr === 1) { S.yl = null; return; }
   const v = R.val, mv = {}, xy = K.xYear[Math.min(R.g, 4) - 1], x = R.yr % 2 ? Math.floor(xy) : Math.ceil(xy), ks = ['l', 'p', 'm', 'd'];
   const used = (S.yrUsed ||= []), low = ks.find((q) => v[q] <= 8); let dir = R.yr % 3 ? 'day' : 'night', k = '', n = 0; // 平常年头只说日子怎么过的，不扣东西
-  if (low && !used.includes('low' + R.g)) { dir = 'low'; k = low; used.push('low' + R.g); }
+  if (R.yr === K.reign) { dir = 'last'; k = Math.min(R.g, 4); } // 最后一年，那句话是说你的
+  else if (low && !used.includes('low' + R.g)) { dir = 'low'; k = low; used.push('low' + R.g); }
   else if (R.yr === K.evYear && R.ev) dir = 'big';
   else if (rnd(S) < K.upYear) { dir = 'up'; k = ks.slice().sort((a, b) => v[a] - v[b])[Math.floor(rnd(S) * 2)]; n = K.up; }
   const list = k ? T.YEAR[dir][k] : T.YEAR[dir], idx = list.map((_, i) => i).filter((i) => !used.includes(dir + k + i)), i = pickOf(S, idx.length ? idx : list.map((_, j) => j)); used.push(dir + k + i);

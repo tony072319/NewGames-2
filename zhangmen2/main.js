@@ -52,7 +52,7 @@ function set(text, seen = new Set()) {
 
 // ── 镜子：里头那个人离得越近，影子越大 ──
 let uid = 0;
-const MAN = 'M-27 0C-27-17-15-23-7-26V-31C-12-35-13-41-12.5-47-12-56-6-61 0-61S12-56 12.5-47C13-41 12-35 7-31V-26C15-23 27-17 27 0ZM-5-60a5 6 0 1 0 10 0a5 6 0 1 0-10 0Z';
+const MAN = 'M-27 0C-27-17-15-23-7-26V-31C-12-35-13-41-12.5-47-12-56-6-61 0-61S12-56 12.5-47C13-41 12-35 7-31V-26C15-23 27-17 27 0ZM-5-60a5 6 0 1 1 10 0a5 6 0 1 1-10 0Z';
 function mirror(far, cover) {
   const id = 'g' + ++uid, n = Math.max(0, Math.min(6, far)), k = [1.5, 1.12, .88, .68, .52, .38, .28][n], y = [104, 96, 90, 84, 78, 73, 69][n];
   const knobs = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<circle cx="${(50 + 44 * Math.cos(a)).toFixed(1)}" cy="${(50 + 44 * Math.sin(a)).toFixed(1)}" r="1.7"/>`; }).join('');
@@ -84,12 +84,12 @@ function face(who, given, mood = 1) {
 
 // 照镜子的帖子：把镜子里那个人画进镜子，走近一步大一圈
 // 第三代起镜子里不止一个人，最近的那任站中间
-const menIn = (v) => { if (S.R.g === 1) return ['people/a3']; const n = /^(open3|mir4_3)$/.test(v.id) ? 2 : /^(open4|finale)$/.test(v.id) ? 3 : 1; return S.reigns.slice(-n).reverse().map((r) => (r.heirKey ? heroFace(r.heirKey, 3) : '')); };
+const menIn = (v) => { if (S.R.g === 1) return ['people/a3']; const w = v.who + v.brief, n = /^(open4|finale)$/.test(v.id) || /三个人/.test(w) ? 3 : /^(open3|mir4_3)$/.test(v.id) || /两个人/.test(w) ? 2 : 1; return S.reigns.slice(-n).reverse().map((r) => (r.heirKey ? heroFace(r.heirKey, 3) : '')); };
 function picHTML(v) {
   const inGlass = v.k === 'st' && ['realm-2', 'trial-2'].includes(v.art) && /^镜子里/.test(v.who);
   if (!inGlass) return `<img class="pic" src="${pic(v.art)}" alt="">`;
-  const k = [1.35, 1.12, .92, .78, .66, .56, .48][Math.max(0, Math.min(6, v.hud.far))];
-  const men = menIn(v).map((m, i) => { const st = `--dx:${[0, -25, 24][i]}%;--k:${(k * [1, .86, .8][i]).toFixed(2)}`; return m ? `<img class="man" style="${st}" src="${pic(m)}" alt="">` : `<svg class="man ink" style="${st}" viewBox="-40 -66 80 66" aria-hidden="true"><path d="${MAN}" fill="#0c1a1e"/><g fill="#efe3b0"><ellipse cx="-4.6" cy="-47" rx="1.3" ry=".7"/><ellipse cx="4.6" cy="-47" rx="1.3" ry=".7"/></g></svg>`; });
+  const k = [1.3, 1.16, 1.02, .9, .8, .7, .62][Math.max(0, Math.min(6, v.hud.far))];
+  const men = menIn(v).map((m, i) => { const st = `--dx:${[0, -25, 24][i]}%;--k:${(k * [1, .86, .8][i]).toFixed(2)}`; return m ? `<img class="man${/\//.test(m) ? '' : ' cut'}" style="${st}" src="${pic(m)}" alt="">` : `<svg class="man ink" style="${st}" viewBox="-40 -66 80 66" aria-hidden="true"><path d="${MAN}" fill="#0c1a1e"/><g fill="#efe3b0"><ellipse cx="-4.6" cy="-47" rx="1.3" ry=".7"/><ellipse cx="4.6" cy="-47" rx="1.3" ry=".7"/></g></svg>`; });
   return `<div class="glas${v.art === 'trial-2' ? ' side' : ''}"><img class="pic" src="${pic(v.art)}" alt="">${men.reverse().join('')}</div>`;
 }
 
@@ -244,15 +244,15 @@ const glide = (n = 1e5) => $('view').scrollBy({ top: n, behavior: matchMedia('(p
 const fit = () => {
   const w = $('view'), over = () => w.scrollHeight - w.clientHeight;
   for (let i = 0; i < 7; i++) { w.dataset.fit = i; if (over() < 2) return; }
-  if (over() > 60) w.dataset.fit = 2; // 怎么收也放不下，就别硬挤，照平常的大小往下滑
+  if (over() > 60) w.dataset.fit = 4; // 怎么收也放不下，就别硬挤，字放回大一号，往下滑着看
 };
 // 手机横过来：批语挪到左边那一栏，右边整屏留给字；竖回去再挪回来
 const flat = matchMedia('(max-height: 480px) and (orientation: landscape)');
 const place = () => { const o = document.querySelector('.opts'); if (!o) return; const to = flat.matches && !document.querySelector('.held') ? $('foot') : $('view'); if (o.parentNode !== to) to.append(o); };
 const below = (w) => w.scrollHeight - w.clientHeight - w.scrollTop;
-const atEnd = () => $('mr').classList.toggle('end', below($('view')) < 18);
-const more = () => { const w = $('view'), t = w.scrollTop; $('mr').hidden = true; place(); fit(); $('mr').hidden = w.scrollHeight - w.clientHeight < 18; w.scrollTop = t; atEnd(); };
-$('view').addEventListener('scroll', atEnd, { passive: true }); addEventListener('resize', more); document.fonts?.ready.then(more);
+const atEnd = () => { $('mr').classList.toggle('end', below($('view')) < 18); $('foot').classList.toggle('cut', flat.matches && below($('foot')) > 12); };
+const more = () => { const w = $('view'), t = w.scrollTop; $('mr').hidden = true; place(); fit(); $('mr').hidden = w.scrollHeight - w.clientHeight < 18; w.scrollTop = t; $('foot').scrollTop = 0; atEnd(); };
+for (const k of ['view', 'foot']) $(k).addEventListener('scroll', atEnd, { passive: true }); addEventListener('resize', more); document.fonts?.ready.then(more);
 const tail = () => { const w = document.querySelector('#sheet .box'); if (w) w.classList.toggle('long', below(w) > 12); };
 $('sheet').addEventListener('scroll', tail, { passive: true, capture: true });
 
