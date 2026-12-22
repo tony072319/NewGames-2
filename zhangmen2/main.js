@@ -224,7 +224,7 @@ function sheet(k) {
   if (k.startsWith('v-')) { const q = k[2], [n, d] = VT[q]; t = `${n} ${Math.round(R.val[q])}`; b = `<p>${d}</p><p>批语旁边写着“凭${n}”的，${n}越高，把握越大。</p>`; }
   if (k === 'mir') {
     const who = R.g === 1 ? '老掌门' : E.prevOf(S).name; t = '镜子';
-    b = `<p>${esc(who)}在里头。办砸了的事，能替你换成办成的，那边替你砸。</p><p>换一回，往前走一步。换的是人命，走两步。走到镜子跟前，${esc(who)}出来，你进去。</p><h3>这一代换掉的</h3>${R.ledger.length ? `<ul>${R.ledger.map((e) => `<li>${esc(e.brief)} <small>第${cn(e.yr)}年</small><br><em>那边：${esc(e.fmem)}。</em></li>`).join('')}</ul>` : '<p class="dead">一件也没有。</p>'}<p style="margin-top:10px">办砸了没换，自己认下的：${lg(R.own)}件。</p>`;
+    b = `<p>${esc(who)}在里头。办砸了的事，能替你换成办成的，那边替你砸。</p><p>换一回，往前走一步。换的是人命，走两步。走到镜子跟前，${esc(who)}出来，你进去。</p><h3>这一代换掉的</h3>${R.ledger.length ? `<ul>${R.ledger.map((e) => `<li>${esc(e.brief)} <small>第${cn(e.yr)}年</small><br><em>那边：${esc(e.fmem)}。</em></li>`).join('')}</ul>` : '<p class="dead">一件也没有。</p>'}<p style="margin-top:10px">办砸了没换，自己认下的：${R.own ? lg(R.own) + '件' : '还没有'}。</p>`;
   }
   if (k === 'ev') { const e = E.hud(S).ev, D = C.events[R.ev.id]; t = e.due; b = `<p>${e.left > 0 ? `还有${lg(e.left)}年。` : ''}一共三场，赢两场算赢，赢一场算险胜。</p><ul>${e.p.map((x) => `<li>${esc(x.name)}：${x.free ? '头一场卖给了镜子里的人，必赢' : E.odds(x.p) + '把握'}<br><small>凭${E.VN[x.by]}，如今${Math.round(R.val[x.by])}。备战时使过劲，也会涨。</small></li>`).join('')}</ul>`; void D; }
   if (k === 'ppl') {
@@ -276,7 +276,7 @@ document.addEventListener('keydown', (e) => {
 });
 function titleShow() {
   show('title'); const old = ls.get(SAVE), ok = old?.v === 1 && old.R; audio.music('title');
-  $('start').textContent = ok ? '接着玩' : '开始'; $('again').hidden = !ok; $('again').textContent = '从头来过'; $('again').dataset.sure = '';
+  $('start').disabled = false; $('start').textContent = ok ? '接着玩' : '开始'; $('again').hidden = !ok; $('again').textContent = '从头来过'; $('again').dataset.sure = '';
   $('start').onclick = () => { audio.unlock?.(); audio.sfx('seal'); if (ok) { S = old; prevVals = null; armed = -1; epiTurn = finWall = false; blackKey = ''; render(); } else fresh(); };
   $('again').onclick = (e) => { if (e.target.dataset.sure) return fresh(); e.target.dataset.sure = '1'; e.target.textContent = '再点一下，这一局就没了'; };
 }

@@ -15,7 +15,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // ── 平衡用的旋钮，只在这里改 ──
 export const K = {
   start: { l: 30, p: 28, m: 32, d: 46, x: 20 },
-  far: 5, sense: 3, own: 2, tear: 4, xYear: [2.5, 3.5, 3.5, 3], xStep: 4, upYear: .25, up: 5, wear: 3, wearAt: 12, wearK: .25, wearMax: 8, riskX: 2, much: 10, oddsMid: 40, oddsDiv: 250, senseUp: .1, realmUp: .03, prepUp: .07, evHard: .15,
+  far: 5, sense: 3, own: 2, tear: 4, xYear: [2.5, 3.5, 3.5, 3], xStep: 4, upYear: .25, up: 5, wear: 3, wearAt: 12, wearK: .25, wearMax: 8, riskX: 2, much: 10, oddsMid: 40, oddsDiv: 250, senseUp: .1, realmUp: .03, prepUp: .07, evHard: .15, faceGap: 1,
   hold: { 2: .2, 1: .35 }, lowMax: 1, base: 30, reign: 16, stay: 3, riseMin: 80,
 };
 
@@ -167,6 +167,10 @@ function open(S, ref, card) {
     let bi = -1, bv = 99; card.opts.forEach((o, i) => { const s = (o.fx?.d || 0) + (o.t || 0) * 2 - (o.fx?.l || 0) * .2; if (s < bv) { bv = s; bi = i; } });
     S.cur.held = bi;
   }
+  // 一张脸只归一个人：这一代里别人用过，就不画脸，只写字
+  const f = card.face, who = String(card.who).split(/[ ·]/)[0].replace(/^镜子里的/, ''); S.faces ||= {};
+  const had = S.faces[f];
+  if (!f || f === 'prev' || /^ask:/.test(f)) S.cur.face = f || ''; else if (had && had[0] !== who && R.g - had[1] < K.faceGap) S.cur.face = ''; else { S.faces[f] = [who, R.g]; S.cur.face = f; }
   S.step = 'pick'; S.res = null; S.pre = null;
 }
 
@@ -303,7 +307,7 @@ export function view(S) {
   const card = cardOf(S), m = ctx(S), ref = S.cur.ref, R = S.R, r = S.res;
   const tag = ref.k === 'debt' ? (ref.c === 'a' ? '小事' : '旧账') : card.tag || TAG[ref.k];
   return {
-    t: 'card', step: S.step, id: refId(ref), k: ref.k, c: ref.c || '', tag, yl: S.yl, year: R.yr, who: fill(card.who, m), role: fill(card.role, m), face: card.face || '', hero: ref.k === 'hero' ? heroData(S, ref.key).name : '', art: card.art, brief: fill(card.brief, m), text: fill(card.text, m), big: ref.k === 'ev' && /^r|win|mid|lose|start/.test(ref.c) || ref.k === 'low',
+    t: 'card', step: S.step, id: refId(ref), k: ref.k, c: ref.c || '', tag, yl: S.yl, year: R.yr, who: fill(card.who, m), role: fill(card.role, m), face: S.cur.face ?? card.face ?? '', hero: ref.k === 'hero' ? heroData(S, ref.key).name : '', art: card.art, brief: fill(card.brief, m), text: fill(card.text, m), big: ref.k === 'ev' && /^r|win|mid|lose|start/.test(ref.c) || ref.k === 'low',
     heart: S.cur.sense ? fill(card.heart, m) : '', canSense: !!card.heart && !S.cur.sense && R.sense > 0 && S.step === 'pick', sensed: S.cur.sense, held: S.cur.held,
     past: ref.k === 'low' || (ref.k === 'debt' && ref.c !== 'a' && ref.from) ? T.past(S, ref) : '',
     opts: card.opts.map((o, i) => ({ i, label: fill(o.label, m), p: o.odds != null ? chance(S, o) : null, by: o.fixed ? '' : o.by, no: o.no || '', touch: touch(S, o), far: o.far || 0, note: o.note || '', free: ref.k === 'ev' && /^r/.test(ref.c) && !!R.ev.free[+ref.c[1] - 1] && o.odds != null })),
