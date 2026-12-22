@@ -442,3 +442,9 @@ details.bag-more summary { font-size: 12px; color: var(--ink-soft); cursor: poin
 .opt.on .risk.risk-end { color: #7d1f17; background: #fff3d6; }
 /* 窄屏：工具按钮收一点边距，让“选一句批语”放得下一行（2026-12-20） */
 @media (max-width: 440px) { .tools .tool { padding-left: 9px; padding-right: 9px; letter-spacing: .04em; } .tools { gap: 6px; } }
+/* 大目标、弟子主线（2026-12-22）：签色跟别的帖子一样按 --k 走 */
+.k-quest { --k: #7d1f17; }
+.k-arc { --k: #2f7564; }
+.will-line .link { float: right; background: none; border: 0; padding: 0; min-height: 28px; color: #e6c27a; font-size: 13px; }
+/* 名册、传位那两页的好坏字，浅底上用深绿深红（原来的浅绿浅红看不清） */
+.dis .p, .heir .p, .mark-note .p { color: #2f6b3c; } .dis .n, .heir .n, .mark-note .n { color: #a23a2e; }

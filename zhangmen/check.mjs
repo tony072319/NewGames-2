@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { CARDS, ENDINGS, HEIRS } from './cards.js';
 import { CARRY, withAfter } from './engine.js';
 import { CHORES, ALT_MISS } from './chores.js';
+import { QUESTS, PILLARS } from './quests.js';
 
 const dir = fileURLToPath(new URL('.', import.meta.url));
 const KINDS = ['fight', 'talk', 'money', 'people', 'mind'];
@@ -19,14 +20,19 @@ const REQ_KEYS = ['has', 'not', 'year', 'realm', 'v', 'gens', 'fresh', 'prev', '
 const CARD_KEYS = ['id', 'who', 'text', 'req', 'once', 'perReign', 'urgent', 'newyear', 'first', 'weight', 'also', 'left', 'right', 'npc', 'trial', 'realms', 'src', 'act', 'hook', 'brief', 'heart', 'cause', 'skip', 'echo', 'world', 'step', 'more', 'cool', 'again', 're', 'pages', 'letter', 'part'];
 // pages：选之前的后几页；letter：书信 { from, to? }；part：连场里被接的卡，只能由 next 接出来
 // like：第三四句剧情上算哪一句；mark/of：人情账（要事里也认，但引擎只在庶务里记账）
-const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe', 'dao', 'go', 'tx', 'pill', 'steady', 'trial', 'seed', 'fate', 'dx', 'retreat', 'stewOut', 'stewXp', 'stewPow', 'up', 'like', 'next', 'later', 'zhuan'];
+const OPT_KEYS = ['label', 'fx', 'after', 'fail', 'kind', 'set', 'unset', 'aff', 'end', 'safe', 'dao', 'go', 'tx', 'pill', 'steady', 'trial', 'seed', 'fate', 'dx', 'retreat', 'stewOut', 'stewXp', 'stewPow', 'up', 'like', 'next', 'later', 'zhuan',
+  // 弟子主线和大目标（2026-12-22，见 design/writer-heart.md）：wish 心愿近一步/远一步；arcEnd 结局名；legacy 余泽；prep 大目标的准备点；win 这一场算过；bold 险招
+  'wish', 'arcEnd', 'legacy', 'prep', 'win', 'bold'];
 // next：看完后果接着出哪张（part 卡）；later：几年后的回响 { years: [a, b], text, req? }；zhuan：进列传的一句
 // after 里 _card 能改的
 const CARD_PATCH = ['brief', 'heart', 'hook', 'text', 'req', 'once', 'cause', 'perReign', 'cool', 'again', 're', 'also', 'weight', 'urgent', 'echo', 'who', 'pages', 'letter', 'part'];
 const MARKS = ['恩', '怨', '诺'];
 // 地方类的 who：记人情账必须写 of
 const PLACE = /^(山门|外门|内门|伙房|灶房|厨房|账房|库房|知客|门房|后山|灵田|丹房|藏经阁|执事|戒律堂|议事堂|演武场|祖师堂|柴房|山下|镇上|县里|门里|弟子)/;
-const ENGINE_FLAGS = [...['shen', 'heng', 'lu', 'man', 'xie', 'song'].flatMap((id) => ['passed_' + id, 'c_' + id + '_dead']), ...['w_book', 'w_loan', 'w_p', 'w_m', 'w_pupil', 'w_l']]; // 遗命 id：引擎在领了遗命的那一代设
+const ROUND_OF = Object.fromEntries(Object.values(QUESTS).flatMap((q) => q.rounds)); // 大目标三场的帖子 → 看哪一样
+const QUEST_CARD = new Set(Object.values(QUESTS).flatMap((q) => [q.start, ...q.prep, ...q.rounds.map((r) => r[0]), ...Object.values(q.ends)])); // 大目标的帖子：aff、dx、fate 里可以写 d1（最强的弟子）
+const ENGINE_FLAGS = [...Object.keys(QUESTS).flatMap((k) => ['win', 'mid', 'lose'].map((r) => `c_q_${k}_${r}`)), // 大目标的结果：引擎设
+  ...['shen', 'heng', 'lu', 'man', 'xie', 'song'].flatMap((id) => ['passed_' + id, 'c_' + id + '_dead']), ...['w_book', 'w_loan', 'w_p', 'w_m', 'w_pupil', 'w_l']]; // 遗命 id：引擎在领了遗命的那一代设
 const ACT_KEYS = ['close', 'teach', 'down', 'manage', 'pill', 'trial'];
 const DAOS = ['ren', 'ying', 'jing', 'yin'];
 const len = (t) => [...(t || '')].length;
@@ -119,6 +125,34 @@ function checkNames(where, card, text) {
     if (!ok) err(where, `提到了“${n}”，但他可能是现任掌门或已故。只在他本人说话的卡里提，或者给卡加 "also": ["${id}"]`);
   }
 }
+// 弟子主线、大目标的字段
+function checkHeart(where, card, o) {
+  for (const x of [o, o.fail || {}]) if (x.wish !== undefined && ![1, -1].includes(x.wish)) err(where, 'wish 只能是 1 或 -1（不动就别写）');
+  if (o.arcEnd !== undefined && (typeof o.arcEnd !== 'string' || !o.arcEnd.trim() || len(o.arcEnd) > 10)) err(where, 'arcEnd 写结局名，最多 10 字');
+  const L = o.legacy;
+  if (L !== undefined) {
+    if (!L || typeof L !== 'object') err(where, 'legacy 写成 { name, k, v, years, line }');
+    else {
+      if (!['l', 'p', 'm', 'd'].includes(L.k)) err(where, 'legacy.k 只能是 l p m d');
+      if (!(Number.isInteger(L.v) && L.v >= 1 && L.v <= (L.k === 'l' ? 3 : 1))) err(where, 'legacy.v 每年的好处：灵石 1–3，其余 1');
+      if (!(Number.isInteger(L.years) && L.years >= 5 && L.years <= 30)) err(where, 'legacy.years 5 到 30 年');
+      if (!L.name || len(L.name) > 8) err(where, 'legacy.name 写名字，最多 8 字');
+      if (!L.line || len(L.line) < 8 || len(L.line) > 50) err(where, 'legacy.line 写一句（8–50 字），说后人每年得什么好处');
+    }
+  }
+  if (o.prep !== undefined) {
+    const q = Object.values(QUESTS).find((x) => x.start === card.id || x.prep.includes(card.id));
+    if (!q) err(where, 'prep 只能写在大目标的开头帖和准备帖上');
+    else for (const [k, v] of Object.entries(o.prep)) {
+      if (!q.rounds.some((r) => r[1] === k)) err(where, `prep.${k}：这件大事不看${PILLARS[k]?.name || k}（只看 ${q.rounds.map((r) => r[1]).join(' ')}）`);
+      if (![-2, -1, 1, 2, 3].includes(v)) err(where, 'prep 的点数写 -2、-1、1、2、3');
+    }
+  }
+  if ((o.win !== undefined || o.bold !== undefined) && !ROUND_OF[card.id]) err(where, 'win、bold 只能写在大目标的三场帖子上');
+  if (o.win !== undefined && o.win !== true) err(where, 'win 只写 true');
+  if (o.bold !== undefined && (o.bold !== true || !o.win || !o.fail)) err(where, 'bold（险招）要配 win: true 和 fail');
+  if (ROUND_OF[card.id] && o.win && o.fail && o.fail.odds !== undefined) err(where, '大目标三场的把握由引擎按家底算，不写 fail.odds');
+}
 function checkOpt(where, card, o, isNew) {
   if (!o) return err(where, '缺批语');
   for (const k of Object.keys(o)) if (!OPT_KEYS.includes(k)) warn(where, `不认识的字段 ${k}（引擎不管它）`);
@@ -132,7 +166,7 @@ function checkOpt(where, card, o, isNew) {
     if (!o.end && card.trial === undefined && !card.act) {
       if (!o.after) err(where, '缺 after');
       if (!o.kind) err(where, '缺 kind');
-      if (!o.fail && !o.set && !o.unset && !o.fate) err(where, '缺 fail（没有 set/unset/end/fate 的批语都要有失败分支）');
+      if (!o.fail && !o.set && !o.unset && !o.fate && !o.arcEnd && !o.prep && !ROUND_OF[card.id]) err(where, '缺 fail（没有 set/unset/end/fate/arcEnd/prep 的批语都要有失败分支）');
     }
     if (card.trial !== undefined && card.src) {
       if (!o.after) err(where, '劫卡也要写 after');
@@ -152,8 +186,9 @@ function checkOpt(where, card, o, isNew) {
     if (o.fail.odds !== undefined && !(o.fail.odds >= 0.5 && o.fail.odds <= 0.8)) err(where, 'fail.odds 要在 0.5 到 0.8 之间（不写就是普通批语，默认 0.88）');
     checkFx(where + '.fail', o.fail.fx);
   }
-  for (const [h] of Object.entries(o.aff || {})) if (!HEIRS[h]) err(where, `aff 里没有这个弟子 ${h}`);
+  for (const [h] of Object.entries(o.aff || {})) if (!HEIRS[h] && !(h === 'd1' && QUEST_CARD.has(card.id))) err(where, `aff 里没有这个弟子 ${h}`);
   if (o.like !== undefined && !['left', 'right'].includes(o.like)) err(where, 'like 只能是 left 或 right');
+  checkHeart(where, card, o);
   checkRich(where, o);
   checkNames(where, card, txt(o.after) + txt(o.fail?.after) + (o.label || '') + txt(o.later?.text) + txt(o.zhuan));
 }
@@ -185,6 +220,7 @@ function checkCard(c, isNew) {
   if (c.first && !(q.prev || q.heir || q.gens || q.fresh)) err(w, '开局卡（first）要有 prev、heir、gens 或 fresh 条件');
   if (c.urgent && !(c.once || c.perReign)) warn(w, 'urgent 卡最好加 once 或 perReign，不然会一直插队');
   newScope.add(c.id);
+  if (!QUEST_CARD.has(c.id) && /\{(qn|d1|ta1)\}/.test(JSON.stringify(c))) err(w, '{qn}、{d1}、{ta1} 只能写在大目标的帖子里');
   checkNames(w, c, c.text + txt(c.pages));
   if (c.pages !== undefined) checkPages(w, c.pages);
   if (c.letter !== undefined) checkLetter(w, c.letter);
