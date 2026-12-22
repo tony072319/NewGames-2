@@ -1,0 +1,285 @@
+// 《掌门》新版界面。规则全在 engine.js，这里只画、只收点击。
+import * as E from './engine.js';
+import { C } from './content.js';
+import { audio } from '../zhangmen/audio.js';
+
+const ART = '../zhangmen/art/';
+const SAVE = 'zm2.save', META = 'zm2.meta';
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const cn = E.cn;
+const pic = (n) => `${ART}${n}.webp`;
+const ls = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 存不了就算了 */ } }, del: (k) => { try { localStorage.removeItem(k); } catch { /* 同上 */ } } };
+
+let S = null, armed = -1, prevVals = null, blackAt = 0, blackKey = '', epiTurn = false, finWall = false;
+const save = () => ls.set(SAVE, S);
+
+// ── 一句一行 ──
+const END = /[。！？!?…]/, BOUND = /[。！？!?…；;\n”]/;
+function lines(p) { // 拆成叙述和对白；说话人跟话放一行
+  const out = []; let nar = '', i = 0;
+  const flush = () => { if (nar.trim()) out.push({ t: nar.trim() }); nar = ''; };
+  while (i < p.length) {
+    const q = p.indexOf('“', i); if (q < 0) { nar += p.slice(i); break; }
+    const e = p.indexOf('”', q + 1); if (e < 0) { nar += p.slice(i); break; }
+    const body = p.slice(q + 1, e), before = p.slice(i, q), pre = nar + before;
+    const colon = /[：:]\s*$/.test(before) || (/[，,]\s*$/.test(pre) && END.test(body.replace(/’$/, '').slice(-1)));
+    const start = !pre.trim() || BOUND.test(pre.trim().slice(-1));
+    if (!(colon || (start && /[。！？!?…，、—]’?$/.test(body)))) { nar += p.slice(i, e + 1); i = e + 1; continue; }
+    let lead = ''; nar = pre;
+    if (colon) { let k = pre.length - 1; while (k >= 0 && !BOUND.test(pre[k])) k--; if (pre.length - 1 - k <= 24) { lead = pre.slice(k + 1); nar = pre.slice(0, k + 1); } }
+    flush(); let end = e + 1;
+    if (/[，、：:]$/.test(body)) { let j = end, inq = false; while (j < p.length) { const ch = p[j]; if (ch === '“') inq = true; else if (ch === '”') { inq = false; if (END.test(p[j - 1])) { j++; break; } } else if (!inq && END.test(ch)) { j++; break; } j++; } end = Math.min(j, p.length); }
+    while (end < p.length && END.test(p[end])) end++;
+    const tail = p.slice(end).match(/^[^。！？!?…“，,｜\n]{1,10}(说|道|问|喊|骂|答|念|笑|叫|嚷)[^。！？!?…“，,｜\n]{0,4}[。！？!?]/); if (tail) end += tail[0].length; // “你批吧。”沈砚说。 跟在一行
+    out.push({ say: 1, lead: lead.trimStart(), t: p.slice(q, end) }); i = end;
+  }
+  flush(); return out;
+}
+const sentences = (t) => t.match(/[^。！？!?…]+(?:[。！？!?]+|…+)[”’）]*|[^。！？!?…]+$/g) || [t];
+function names() { const R = S?.R; if (!R) return []; const P = E.prevOf(S); return [...R.order.map((k) => E.heroData(S, k)?.name), S.cur?.a, S.cur?.b, ...S.reigns.map((r) => r.name), P && E.heroData(S, P.heirKey)?.name, '钱伯', '钱禄', '葛老', '青禾', '刘婶', '老掌门'].filter((x) => x && x.length > 1).sort((a, b) => b.length - a.length); }
+function mark(s, seen) { const N = names(); if (!N.length) return esc(s); let out = '', i = 0; for (const m of s.matchAll(new RegExp([...new Set(N)].join('|'), 'g'))) { out += esc(s.slice(i, m.index)); out += seen.has(m[0]) ? esc(m[0]) : (seen.add(m[0]), `<b>${esc(m[0])}</b>`); i = m.index + m[0].length; } return out + esc(s.slice(i)); }
+function set(text, seen = new Set()) {
+  let h = '';
+  for (const para of String(text || '').split(/[｜\n]+/)) for (const l of lines(para)) {
+    if (l.say) { h += `<p class="say">${mark(l.lead, seen)}${mark(l.t, seen).replace(/“[^”]*”/g, (q) => `<q>${q}</q>`)}</p>`; continue; }
+    const ss = []; for (const s of sentences(l.t)) { const p = ss[ss.length - 1]; if (p && p.length + s.length <= 17) ss[ss.length - 1] = p + s; else ss.push(s); }
+    h += ss.map((s) => `<p>${mark(s, seen)}</p>`).join('');
+  }
+  return h;
+}
+
+// ── 镜子：里头那个人离得越近，影子越大 ──
+let uid = 0;
+const MAN = 'M-27 0C-27-17-15-23-7-26V-31C-12-35-13-41-12.5-47-12-56-6-61 0-61S12-56 12.5-47C13-41 12-35 7-31V-26C15-23 27-17 27 0ZM-5-60a5 6 0 1 0 10 0a5 6 0 1 0-10 0Z';
+function mirror(far, cover) {
+  const id = 'g' + ++uid, n = Math.max(0, Math.min(6, far)), k = [1.5, 1.12, .88, .68, .52, .38, .28][n], y = [104, 96, 90, 84, 78, 73, 69][n];
+  const knobs = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<circle cx="${(50 + 44 * Math.cos(a)).toFixed(1)}" cy="${(50 + 44 * Math.sin(a)).toFixed(1)}" r="1.7"/>`; }).join('');
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e7c981"/><stop offset=".45" stop-color="#8f6b35"/><stop offset="1" stop-color="#4d3818"/></linearGradient><radialGradient id="${id}b" cx=".42" cy=".34" r=".8"><stop offset="0" stop-color="#7fb3ab"/><stop offset=".5" stop-color="#2d5a5c"/><stop offset="1" stop-color="#0d1f24"/></radialGradient><clipPath id="${id}c"><circle cx="50" cy="50" r="37"/></clipPath></defs>
+  <circle cx="50" cy="50" r="49" fill="url(#${id}a)"/><g fill="#5b431d">${knobs}</g><circle cx="50" cy="50" r="39" fill="#2b1f0e"/><circle cx="50" cy="50" r="37" fill="url(#${id}b)"/>
+  <g clip-path="url(#${id}c)"><g class="fig" style="transform:translate(50px,${y}px) scale(${k})"><path d="${MAN}" fill="#08161a" opacity="${.55 + (6 - n) * .075}"/>${n <= 2 ? '<g fill="#f3e6b4"><ellipse cx="-4.6" cy="-47" rx="1.5" ry=".9"/><ellipse cx="4.6" cy="-47" rx="1.5" ry=".9"/></g>' : ''}</g>
+  ${cover ? '<path d="M8 8H92V100H8Z" fill="#6e2a20"/><path d="M26 8C24 40 30 70 24 100M44 8C48 40 40 70 46 100M64 8C60 40 68 70 62 100M80 8C82 40 76 70 80 100" stroke="#4d1c15" stroke-width="3" fill="none"/>' : '<path d="M22 34C28 22 40 17 52 18" stroke="#dff3ee" stroke-width="3" stroke-linecap="round" fill="none" opacity=".55"/>'}</g></svg>`;
+}
+
+// ── 脸 ──
+const HF = { shen: 'shen*', heng: 'heng*', lu: 'lu*', ruan: 'xie*', gan: 'zhou*', luo: 'people/a1', sui: 'people/b4', liang: 'man*', nian: 'cast/wensu', zheng: 'cast/weishaozhao', que: 'people/c8', ruo: 'song*' };
+const WF = { 钱伯: 'qian*', 钱禄: 'people/b6', 葛老: 'people/b3', 青禾: 'cast/xiaohao', 刘婶: 'cast/liushen', 老掌门: 'people/a3', 雷: 'act-6' };
+const heroFace = (key, mood) => { const f = HF[key]; return f ? f.replace('*', '-' + mood) : ''; };
+const keyOf = (name) => Object.values(C.trios).flatMap((t) => t.people).find((p) => p.name === name)?.key || '';
+const imgFace = (src) => `<img class="face" src="${pic(src)}" alt="">`;
+const charFace = (name) => `<span class="face" style="display:grid;place-items:center;font:28px/1 var(--f-title);color:#6b5f52">${esc([...name].at(-1))}</span>`;
+const mirFace = () => `<span class="face" style="background:none;border:0;border-radius:0">${mirror(2, false)}</span>`;
+function face(who, given, mood = 1) {
+  const n = String(who || '').split(/[ ·]/)[0];
+  if (given === 'prev') { const P = E.prevOf(S), k = P?.heirKey; return k ? imgFace(heroFace(k, mood === 0 ? 0 : 3)) : mirFace(); }
+  if (/^ask:/.test(given)) { const id = given.slice(4), key = id.split('.')[0], d = C.debts.find((x) => x.id === key); return HF[key] ? imgFace(heroFace(key, 2)) : d ? face(E.fill(d.a.who, E.ctx(S)), d.a.face) : mirFace(); }
+  if (given) return imgFace(given);
+  const k = keyOf(n); if (k) return imgFace(heroFace(k, mood));
+  for (const [w, f] of Object.entries(WF)) if (n.includes(w)) return imgFace(f.replace('*', '-' + mood));
+  return charFace(n || '？');
+}
+
+// 照镜子的帖子：把镜子里那个人画进镜子，走近一步大一圈
+// 第三代起镜子里不止一个人，最近的那任站中间
+const menIn = (v) => { if (S.R.g === 1) return ['people/a3']; const n = /^(open3|mir4_3)$/.test(v.id) ? 2 : /^(open4|finale)$/.test(v.id) ? 3 : 1; return S.reigns.slice(-n).reverse().map((r) => (r.heirKey ? heroFace(r.heirKey, 3) : '')); };
+function picHTML(v) {
+  const inGlass = v.k === 'st' && ['realm-2', 'trial-2'].includes(v.art) && /^镜子里/.test(v.who);
+  if (!inGlass) return `<img class="pic" src="${pic(v.art)}" alt="">`;
+  const k = [1.35, 1.12, .92, .78, .66, .56, .48][Math.max(0, Math.min(6, v.hud.far))];
+  const men = menIn(v).map((m, i) => { const st = `--dx:${[0, -25, 24][i]}%;--k:${(k * [1, .86, .8][i]).toFixed(2)}`; return m ? `<img class="man" style="${st}" src="${pic(m)}" alt="">` : `<svg class="man ink" style="${st}" viewBox="-40 -66 80 66" aria-hidden="true"><path d="${MAN}" fill="#0c1a1e"/><g fill="#efe3b0"><ellipse cx="-4.6" cy="-47" rx="1.3" ry=".7"/><ellipse cx="4.6" cy="-47" rx="1.3" ry=".7"/></g></svg>`; });
+  return `<div class="glas${v.art === 'trial-2' ? ' side' : ''}"><img class="pic" src="${pic(v.art)}" alt="">${men.reverse().join('')}</div>`;
+}
+
+// ── 顶上 ──
+const VI = { l: 'base-1', p: 'base-2', m: 'base-3', d: 'base-4' };
+function hudHTML(h) {
+  const R = S.R, early = R.g === 1 && !R.log.length, P = E.prevOf(S), who = R.g === 1 ? '老掌门' : P.name;
+  const near = h.far <= 2 && !h.cover;
+  const v = h.val, dv = prevVals || v;
+  const vals = early ? '' : `<div class="vals">${E.VK.map((k) => `<button type="button" class="val${k !== 'x' && v[k] <= 10 ? ' low' : ''}${v[k] > dv[k] ? ' u' : v[k] < dv[k] ? ' n' : ''}" data-sheet="v-${k}"><img src="${pic(k === 'x' ? 'dao-' + Math.min(4, R.realm + 1) : VI[k])}" alt=""><b>${Math.round(v[k])}</b><small>${E.VN[k]}</small></button>`).join('')}</div>`;
+  prevVals = { ...v };
+  const ev = h.ev && h.ev.started ? `<button type="button" class="ev" data-sheet="ev"><span><b>${esc(h.ev.due)}</b>${h.ev.left > 0 ? '还有' + cn(h.ev.left) + '年' : '就是今年'}</span>${h.ev.p.map((x, i) => { const pl = h.ev.played[i]; return `<i class="${pl === true ? 'ok' : pl === false ? 'no' : ''}">${esc(x.name)} <em>${pl === true ? '守住' : pl === false ? '丢了' : x.free ? '必赢' : E.odds(x.p)}</em></i>`; }).join('')}</button>` : '';
+  return `<button type="button" class="mir${near ? ' near' : ''}" data-sheet="mir" aria-label="看镜子">${mirror(h.far, h.cover)}</button>
+    <div class="hl"><b>${h.n}${h.name ? ' ' + esc(h.name) : ''}</b><span>第${cn(Math.max(1, h.yr))}年</span><p class="fr${near ? ' near' : ''}">${h.cover ? '镜子蒙着布' : h.far <= 0 ? `${esc(who)}站在镜子跟前` : `${esc(who)}离镜面${cn(h.far)}步`}</p></div>
+    <div class="tools">${early ? '' : '<button type="button" data-sheet="ppl" aria-label="名册">册</button>'}<button type="button" data-sheet="menu" aria-label="声音和封面"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>${vals}${ev}`;
+}
+
+// ── 帖子 ──
+const sgn = (n) => (n > 0 ? '+' + n : '−' + Math.abs(n));
+const chips = (mv, o = {}) => { const a = Object.entries(mv || {}).filter(([, n]) => n).map(([k, n]) => `<span class="chip ${n > 0 ? 'u' : 'n'}">${E.VN[k]} ${sgn(n)}</span>`); return a.join('') + (o.extra || ''); };
+function optHTML(o, v) {
+  const hi = o.p >= .65 ? ' hi' : o.p >= .5 ? ' md' : '';
+  const od = o.p == null ? '' : `<span class="od${hi}">${o.free ? '必成' : E.odds(o.p) + '把握'}<small>${o.free ? '他替你打' : o.by ? '凭' + E.VN[o.by] : '天意'}</small></span>`;
+  const tc = Object.entries(o.touch).map(([k, s]) => `<span class="${s > 0 ? 'u' : 'n'}">${E.VN[k]}${s > 0 ? '↑' : '↓'}</span>`).join('');
+  const wr = o.kill.length ? `<span class="wr">${o.kill.join('、')}会见底</span>` : '';
+  const note = o.no ? `<span class="n">${esc(o.no)}</span>` : o.note ? `<span>${esc(o.note)}</span>` : '';
+  const off = o.no || (v.held >= 0 && v.held !== o.i);
+  return `<button type="button" class="opt${armed === o.i ? ' on' : ''}${off ? ' off' : ''}" data-opt="${o.i}"${off ? ' disabled' : ''}><span class="lb">${esc(o.label)}</span>${od}<span class="ft">${tc}${note}${wr}</span></button>`;
+}
+function cardHTML(v, fx) {
+  const r = v.res, seen = new Set();
+  const heroK = v.k === 'hero' ? v.id.split('.')[0] : '';
+  const mood = r ? (r.ok ? (r.dead?.length || (r.t || 0) < 0 ? 2 : 0) : v.step === 'fail' || !r.ok ? 2 : 1) : /b3|leave|endB|grave/.test(v.c) ? 2 : /endA/.test(v.c) ? 0 : 1;
+  let h = `<article class="card ${fx || ''}${v.big ? ' big' : ''}${r ? ' done' : ''}">${picHTML(v)}<span class="tag k-${v.k}">${v.tag}</span>`;
+  if (v.yl && !r) h += `<p class="yl"><b>第${cn(v.yl.y)}年</b>${esc(v.yl.line)}${Object.entries(v.yl.moved || {}).filter(([k, n]) => n && k !== 'x').map(([k, n]) => ` <span class="${n > 0 ? 'u' : 'n'}">${E.VN[k]} ${sgn(n)}</span>`).join('')}</p>`;
+  h += `<div class="by">${face(v.who, v.face, mood)}<div><h2>${esc(v.brief)}</h2><p>${esc(v.who)}${v.role ? ' · ' + esc(v.role) : ''}</p></div></div>`;
+  if (!r) {
+    if (v.past) h += `<p class="past">${esc(v.past)}</p>`;
+    h += `<div class="tx">${set(v.text, seen)}</div>`;
+    if (v.heart) h += `<p class="hrt">${esc(v.heart)}</p>`;
+    else if (v.canSense) h += `<button type="button" class="pry" data-act="sense"><span>看他心里瞒着什么</span><small>还剩${cn(v.hud.sense)}回${v.opts.some((o) => o.p != null && o.by) ? '，把握加一成' : ''}</small></button>`;
+    return h + '</article>' + (v.held >= 0 ? '<p class="held">你拿起笔，发现这张已经批过了。是你的字，不是你写的。</p>' : '') + `<div class="opts">${v.opts.map((o) => optHTML(o, v)).join('')}</div>`;
+  }
+  const p = r.p, vd = p == null ? '' : r.swapped ? '<small>换过来了</small>' : `<small>${E.odds(p)}把握，<span class="${r.ok ? 'ok' : 'no'}">${r.ok ? '成了' : '砸了'}</span></small>`;
+  const x = []; if (r.t) x.push(`<span class="chip ${r.t > 0 ? 'u' : 'n'}">${esc(v.hero)}跟你${r.t > 0 ? '近了' : '远了'}</span>`);
+  if (r.round) x.push(`<span class="chip ${r.round === '守住了' ? 'u' : 'n'}">这一场，${r.round}</span>`);
+  if (r.realm) x.push(`<span class="chip u">${r.realm === 1 ? '筑基' : '金丹'}成了</span>`);
+  if (r.sense) x.push(`<span class="chip m">能多看人${cn(r.sense)}回</span>`);
+  if (r.far) x.push(`<span class="chip m">镜子里的人${r.far < 0 ? '走近' : '退后'}${cn(Math.abs(r.far))}步</span>`);
+  if (r.owned) x.push(`<span class="chip u">认了，道心 +${r.owned}</span>`);
+  h += `<div class="res"><p class="lab">“${esc(r.label.replace(/[“”]/g, ''))}”${vd}</p><div class="tx">${set(r.after, seen)}${(r.more || []).map((t) => set(t, seen)).join('')}</div>`;
+  for (const d of r.dead || []) h += `<div class="plate"><b>${esc(d.n)}</b><span>${esc(d.sub || '')}</span><p>${esc(d.line || '')}</p></div>`;
+  if (r.mirror) h += `<div class="mline">${r.mirror.map((t) => `<p>${esc(t)}</p>`).join('')}</div>`;
+  h += `<div class="chips">${chips(r.moved, { extra: x.join('') })}</div>`;
+  return h + '<i class="seal"></i></div></article>';
+}
+
+// ── 整页 ──
+function heirHTML(v) {
+  return `<article class="card in page"><h2>${v.rise ? '天门开着，掌门令给谁' : '掌门令给谁'}</h2><p class="tx">${v.rise ? '你还有一炷香的工夫。' : '接了位的人，明天夜里就会去照那面镜子。'}</p>${v.list.map((x) => `<button type="button" class="heir${armed === (x.key || x.name) ? ' on' : ''}" data-heir="${esc(x.key || x.name)}">${x.key ? imgFace(heroFace(x.key, x.near ? 0 : 1)) : charFace(x.name)}<p><b>${esc(x.name)}</b><span>${esc(x.title || '')}${x.key ? (x.near ? '，跟你亲近' : '，跟你有点生分') : ''}</span></p><p>${x.end ? `如今：${esc(x.end)}。` : x.want ? `想要：${esc(x.want)}。` : ''}</p>${x.mem?.length ? `<ul>${x.mem.slice(-2).map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}</button>`).join('')}</article>`;
+}
+const takeHTML = (v) => `<article class="card in page"><div class="by" style="padding:0 0 10px">${face(v.name, '', 0)}<div><h2>${esc(v.name)}接了掌门令</h2></div></div><div class="tx">${set(v.text)}${v.pass.map((x) => set(x.text)).join('')}</div></article>`;
+const lineHTML = (v) => `<article class="card in page"><h2>给祖师堂留一句话</h2><div class="tx"><p>历代掌门走的时候，都留一句。</p><p>弟子会记着它，下一任掌门会听见它。</p></div><div class="board"><input id="line" maxlength="16" autocomplete="off" placeholder="十六个字以内" aria-label="留一句话"></div><div class="sug">${v.sug.map((s) => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div></article>`;
+const wallRow = (w) => w.map((x, i) => { const s = (x.s || '').replace(/。$/, ''), half = [...s].length > 8 ? Math.ceil([...s].length / 2) : 99, a = [...s].slice(0, half).join(''), b = [...s].slice(half).join(''); return `<div class="plank${i === w.length - 1 && w.length > 8 ? ' new' : ''}">${s ? `<span>${esc(a)}</span>${b ? `<span>${esc(b)}</span>` : ''}` : '<span></span>'}<i>${esc(x.n)}</i></div>`; }).join('');
+const wallHTML = (v) => `<article class="card in page"><h2>祖师堂的墙</h2><div class="wall">${wallRow(v.wall)}</div><div class="tx">${set(v.say)}</div></article>`;
+function epiHTML(v) {
+  const st = v.stats, fate = (h) => { const d = E.heroData(S, h.key), t = h.heir ? '接了掌门令' : h.st === 'dead' ? '埋在后山' : h.st === 'foe' ? '翻了脸，走了' : h.st === 'gone' ? '下了山，没回来' : h.end || '还在山上'; return `<li>${imgFace(heroFace(h.key, h.st === 'in' ? 0 : 2))}<span><b>${esc(d.name)}</b>${esc(t)}</span></li>`; };
+  return `<article class="card in page"><h2>${S.R.n ? '第' + cn(S.R.n) + '任 ' + esc(S.R.name) : ''}，坐了${cn(st.yrs)}年</h2><div class="sum"><div><b>${st.n}</b>张帖子</div><div><b>${st.fails}</b>件办砸</div><div><b>${st.swaps}</b>回换掉</div><div><b>${st.own}</b>回认了</div></div><ul class="fates">${v.heroes.map(fate).join('')}</ul>${st.dead.length ? `<p class="tx" style="padding-top:8px">这一代没了的：${st.dead.map(esc).join('、')}。</p>` : ''}</article>`;
+}
+function finHTML(v) {
+  const rs = S.reigns, sum = (f) => rs.reduce((a, r) => a + f(r), 0), wall = S.wall.map((w) => ({ ...w })); if (v.kind === 'smash') { wall[0] = { n: '祖师', s: '错在这边。' }; }
+  return `<article class="card in page"><h2>${esc(v.title)}</h2><div class="sum"><div><b>${rs.length}</b>任掌门</div><div><b>${sum((r) => r.yrs)}</b>年</div><div><b>${sum((r) => r.swaps)}</b>回换掉</div><div><b>${sum((r) => r.own)}</b>回认了</div></div><div class="wall">${wallRow(wall)}</div><ul class="fates">${rs.map((r) => `<li><span><b>${esc(r.name)}</b>${r.line ? '“' + esc(r.line) + '”' : '没留话'}</span></li>`).join('')}</ul></article>`;
+}
+
+// ── 黑底，一句一句点 ──
+function black(key, o) {
+  if (blackKey !== key) { blackKey = key; blackAt = 1; }
+  const n = Math.min(blackAt, o.lines.length), el = $('black');
+  el.style.setProperty('--pic', `url("${pic(o.art || 'bg-1')}")`);
+  el.innerHTML = `<div class="bl">${o.title ? `<h2>${esc(o.title)}</h2>` : ''}${o.lines.slice(0, n).map((l, i) => `<p${i === o.lines.length - 1 && [...l].length <= 12 ? ' class="key"' : ''}>${esc(l)}</p>`).join('')}</div><div class="tap">${n >= o.lines.length ? `<button type="button" class="go">${esc(o.go || '接着')}</button>` : '<span>点一下，往下看</span>'}</div>`;
+  el.onclick = () => { if (blackAt < o.lines.length) { blackAt++; audio.sfx('tap'); black(key, o); } else { el.onclick = null; blackKey = ''; audio.sfx('page'); o.done(); } };
+  show('black'); const bl = el.querySelector('.bl'); bl.scrollTop = bl.scrollHeight;
+}
+const show = (id) => { for (const s of ['title', 'play', 'black']) $(s).hidden = s !== id; };
+
+// 这一代会用到的图，一张一张提前取，翻到的时候不用等
+let warmKey = '';
+function warm() {
+  const R = S.R, k = S.seed + '.' + R.g; if (warmKey === k) return; warmKey = k;
+  const list = new Set(['realm-2', 'trial-2', 'hall-4', 'bg-2', 'paper-3']);
+  for (const p of C.trios[R.trio]?.people || []) { for (const c of Object.values(p.cards)) list.add(c.art); for (const m of [0, 1, 2]) list.add(heroFace(p.key, m)); }
+  if (R.ev) for (const c of Object.values(C.events[R.ev.id].cards)) { list.add(c.art); if (c.face) list.add(c.face); }
+  for (const x of ['qian-0', 'qian-1', 'qian-2', 'people/b3', 'cast/liushen', 'trance', 'legacy-6']) list.add(x);
+  const a = [...list].filter(Boolean); let i = 0; const step = () => { if (warmKey !== k || i >= a.length) return; const im = new Image(); im.onload = im.onerror = () => setTimeout(step, 60); im.src = pic(a[i++]); }; setTimeout(step, 1200);
+}
+
+// ── 画 ──
+function music(v) {
+  if (v.t === 'fin') return audio.music(v.kind === 'fall' ? 'end' : 'win');
+  if (v.t === 'end') return audio.music('end');
+  if (v.t !== 'card') return audio.music(S.R.end ? 'end' : 'retreat');
+  if (/^jie|^r[123]$/.test(v.c) || /^jie/.test(v.id) || v.k === 'low') return audio.music('trial');
+  if (v.k === 'st' && v.tag === '镜中') return audio.music('retreat');
+  audio.music(['spring', 'summer', 'autumn', 'winter'][Math.floor(v.year / 2) % 4]);
+}
+function render(fx = 'in') {
+  const v = E.view(S); music(v); warm();
+  if (v.t === 'intro') return black('intro' + S.R.g, { ...v, title: S.R.g > 1 ? `第${cn(S.R.n)}任 ${S.R.name}` : '', done: () => { E.go(S); save(); render(); } });
+  if (v.t === 'end') return black('end' + S.R.g, { ...v, done: () => { E.go(S); save(); render(); } });
+  if (v.t === 'fin' && !finWall) return black('fin', { ...v, go: '看看这四代', done: () => { finWall = true; meta(); render(); } });
+  if (v.t === 'epi' && epiTurn) return black('turn' + S.R.g, { art: 'realm-2', lines: v.turn, done: () => { epiTurn = false; E.go(S); save(); render(); } });
+  show('play');
+  $('hud').innerHTML = hudHTML(v.hud); $('hud').hidden = v.t === 'fin';
+  const foot = (h) => { $('foot').innerHTML = h; };
+  if (v.t === 'card') {
+    $('view').innerHTML = cardHTML(v, v.step === 'pick' ? fx : fx === 'in' ? '' : fx);
+    if (v.step === 'pick') foot(v.held >= 0 ? `<div class="two"><button type="button" class="b-swap" data-opt="${v.held}" data-now="1">就按这句<small>${esc(v.opts[v.held].label)}</small></button><button type="button" class="b-own" data-act="tear">撕了重批<small>修为 −${E.K.tear}</small></button></div>` : '');
+    else if (v.step === 'fail') foot(`<div class="offer"><span class="mir">${mirror(v.hud.far)}</span><p>${esc(v.strip.line)}</p></div><div class="two"><button type="button" class="b-swap" data-act="swap">换过来<small>${v.strip.left <= 0 ? '他出来，你进去' : `他走近一步，还剩${cn(v.strip.left)}步`}</small></button><button type="button" class="b-own" data-act="own">认了<small>${v.strip.die ? '命就交代在这儿了' : '道心 +' + v.strip.own}</small></button></div>`);
+    else foot('<button type="button" class="go" data-act="next">接着</button>');
+  } else if (v.t === 'name') {
+    $('view').innerHTML = `<article class="card in"><img class="pic" src="${pic('hall-4')}" alt=""><div class="page"><h2>掌门谱上，写你的名字</h2><div class="tx"><p>钱伯把掌门谱摊开，蘸好了笔。</p><p>第九任那一行，空着。</p></div><div class="board"><input id="name" maxlength="4" autocomplete="off" placeholder="四个字以内" aria-label="你的名字"></div><div class="sug">${v.sug.map((s) => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div></div></article>`;
+    foot('<button type="button" class="go" data-act="name">写上去</button>');
+  } else if (v.t === 'heir') { $('view').innerHTML = heirHTML(v); foot(`<button type="button" class="go" data-act="heir"${armed === -1 ? ' disabled' : ''}>交给这个人</button>`); }
+  else if (v.t === 'take') { $('view').innerHTML = takeHTML(v); foot('<button type="button" class="go" data-act="go">接着</button>'); }
+  else if (v.t === 'line') { $('view').innerHTML = lineHTML(v); foot('<button type="button" class="go" data-act="line">挂上去</button><button type="button" class="link" data-act="noline">一个字不写</button>'); }
+  else if (v.t === 'wall') { $('view').innerHTML = wallHTML(v); foot('<button type="button" class="go" data-act="go">接着</button>'); audio.sfx('seal'); }
+  else if (v.t === 'epi') { $('view').innerHTML = epiHTML(v); foot('<button type="button" class="go" data-act="turn">接着</button>'); }
+  else if (v.t === 'fin') { $('view').innerHTML = finHTML(v); foot('<button type="button" class="go" data-act="anew">再来四代</button>'); }
+  $('view').scrollTop = 0; $('view').focus({ preventScroll: true });
+}
+
+// ── 抽屉 ──
+const VT = { l: ['灵石', '一点是十块。到了零，山上断炊。'], p: ['弟子', '山上有多少人。到了零，早课没人应。'], m: ['名声', '山下怎么说青崖。到了零，有人来拆山门。'], d: ['道心', '你夜里睡不睡得着。到了零，一张帖子也批不下去。'], x: ['修为', '过了四十冲筑基，过了七十冲金丹。最后一夜，七十以上可以渡劫。'] };
+function sheet(k) {
+  const R = S?.R, el = $('sheet'); let t = '', b = '';
+  if (k.startsWith('v-')) { const q = k[2], [n, d] = VT[q]; t = `${n} ${Math.round(R.val[q])}`; b = `<p>${d}</p><p>批语旁边写着“凭${n}”的，${n}越高，把握越大。</p>`; }
+  if (k === 'mir') {
+    const who = R.g === 1 ? '老掌门' : E.prevOf(S).name; t = '镜子';
+    b = `<p>${esc(who)}在里头。办砸了的事，能替你换成办成的，那边替你砸。</p><p>换一回，往前走一步。走到镜子跟前，${esc(who)}出来，你进去。</p><h3>这一代换掉的</h3>${R.ledger.length ? `<ul>${R.ledger.map((e) => `<li>${esc(e.brief)} <small>第${cn(e.yr)}年</small><br><em>那边：${esc(e.fmem)}。</em></li>`).join('')}</ul>` : '<p class="dead">一件也没有。</p>'}<p style="margin-top:10px">办砸了没换，自己认下的：${cn(R.own)}件。</p>`;
+  }
+  if (k === 'ev') { const e = E.hud(S).ev, D = C.events[R.ev.id]; t = e.due; b = `<p>${e.left > 0 ? `还有${cn(e.left)}年。` : ''}一共三场，赢两场算赢，赢一场算险胜。</p><ul>${e.p.map((x) => `<li>${esc(x.name)}：${x.free ? '头一场卖给了镜子里的人，必赢' : E.odds(x.p) + '把握'}<br><small>凭${E.VN[x.by]}，如今${Math.round(R.val[x.by])}。备战时使过劲，也会涨。</small></li>`).join('')}</ul>`; void D; }
+  if (k === 'ppl') {
+    t = '名册'; const word = (h) => (h.t >= 2 ? '跟你一条心' : h.t >= 1 ? '亲近' : h.t <= -2 ? '心凉了' : h.t < 0 ? '有疙瘩' : '不远不近');
+    b = `<ul>${R.order.map((key) => { const h = R.heroes[key], d = E.heroData(S, key), met = h.at > 0; return met ? `<li class="row">${imgFace(heroFace(key, h.st === 'in' ? (h.t >= 1 ? 0 : 1) : 2))}<span>${esc(d.name)} <small>${esc(d.title)}，${h.st === 'in' ? word(h) : h.st === 'dead' ? '没了' : '走了'}</small><br><small>想要：${esc(d.want)}</small></span></li>` : ''; }).join('')}</ul><h3>底下的人</h3><p>${R.minors.filter((m) => m.alive && m.seen).map((m) => esc(m.n)).join('、') || '还没认全。'}</p>${R.dead.length ? `<h3>没了的</h3><ul>${R.dead.map((d) => `<li class="dead">${esc(d.n)} <small>第${cn(d.yr)}年，${esc(d.how)}</small></li>`).join('')}</ul>` : ''}`;
+  }
+  if (k === 'menu') { t = '声音和封面'; const m = audio.mode; b = `<button type="button" class="go" data-act="sound">声音：${{ all: '音乐和音效', sfx: '只有音效', off: '关了' }[m] || '开着'}</button><button type="button" class="go" data-act="home">回到封面</button><p style="margin-top:12px" class="dead">随时能关，下回接着玩。</p>`; }
+  el.innerHTML = `<div class="box" role="dialog" aria-label="${esc(t)}"><header><h2>${esc(t)}</h2><button type="button" class="x" data-act="shut" aria-label="关上">✕</button></header>${b}</div>`; el.hidden = false; el.querySelector('.x').focus({ preventScroll: true });
+}
+const shut = () => { $('sheet').hidden = true; $('sheet').innerHTML = ''; };
+
+// ── 动作 ──
+function meta() { const m = ls.get(META) || {}; ls.set(META, { saga: (m.saga || 1) + 1, evUsed: S.evUsed.slice(-5), debtUsed: S.debtUsed, fins: [...new Set([...(m.fins || []), S.page.kind])] }); }
+function fresh() { const m = ls.get(META) || {}; S = E.create((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0, { saga: m.saga || 1, evUsed: m.evUsed, debtUsed: m.debtUsed }); prevVals = null; armed = -1; epiTurn = finWall = false; blackKey = ''; save(); render(); }
+function commit(i) {
+  armed = -1; E.pick(S, i); save(); const r = S.res, jie = S.cur.card && /雷/.test(S.cur.card.who);
+  audio.sfx('seal'); setTimeout(() => audio.sfx(r.dead?.length ? 'death' : !r.ok ? 'fail' : jie ? 'thunder' : r.realm ? 'rise' : r.p != null ? 'good' : 'plain'), 180);
+  render(r.ok ? 'stamp' : 'bad stamp');
+}
+const ACT = {
+  sense() { if (E.sense(S)) { audio.sfx('sense'); save(); const y = $('view').scrollTop; render(''); $('view').scrollTop = y; } },
+  tear() { E.tear(S); audio.sfx('page'); save(); render(''); },
+  swap() { E.swap(S); audio.sfx('sense'); save(); render('flip'); },
+  own() { E.own(S); audio.sfx('seal'); save(); render(''); },
+  next() { const y = S.R.yr; E.next(S); audio.sfx(S.R.yr !== y ? 'year' : 'page'); armed = -1; save(); render(); },
+  go() { E.go(S); audio.sfx('page'); save(); render(); },
+  name() { E.setName(S, $('name').value); audio.sfx('seal'); save(); render(); },
+  heir() { if (armed === -1) return; const k = armed; armed = -1; E.choose(S, k); audio.sfx('seal'); save(); render(); },
+  line() { const s = $('line').value.trim(); if (!s) { $('line').focus(); return; } E.setLine(S, s); save(); render(); },
+  noline() { E.setLine(S, ''); save(); render(); },
+  turn() { epiTurn = true; audio.sfx('page'); render(); },
+  anew() { audio.sfx('seal'); fresh(); },
+  shut, sound() { audio.cycle(); sheet('menu'); }, home() { shut(); titleShow(); },
+};
+document.addEventListener('click', (e) => {
+  audio.unlock?.(); const b = e.target.closest('button'); if (e.target.id === 'sheet') return shut(); if (!b || b.disabled) return;
+  if (b.dataset.sheet) { audio.sfx('open'); return sheet(b.dataset.sheet); }
+  if (b.dataset.act) return ACT[b.dataset.act]?.();
+  if (b.dataset.opt != null) { const i = +b.dataset.opt; if (b.dataset.now || armed === i) return commit(i); armed = i; audio.sfx('arm'); for (const x of document.querySelectorAll('.opt')) x.classList.toggle('on', +x.dataset.opt === i); return; }
+  if (b.dataset.heir) { armed = b.dataset.heir; audio.sfx('arm'); const y = $('view').scrollTop; render(''); $('view').scrollTop = y; return; }
+  if (b.dataset.sug) { const el = $('line') || $('name'); el.value = b.dataset.sug; audio.sfx('tap'); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') return shut(); if (/INPUT/.test(document.activeElement?.tagName)) { if (e.key === 'Enter') document.querySelector('#foot .go')?.click(); return; }
+  if (!$('black').hidden && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return $('black').onclick?.(); }
+  if ($('play').hidden || !$('sheet').hidden) return;
+  if (/^[1-4]$/.test(e.key)) return document.querySelector(`.opt[data-opt="${e.key - 1}"]:not(:disabled)`)?.click();
+  if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') (document.querySelector('.opt.on') || document.querySelector('#foot .go'))?.click();
+});
+function titleShow() {
+  show('title'); const old = ls.get(SAVE), ok = old?.v === 1 && old.R; audio.music('title');
+  $('start').textContent = ok ? '接着玩' : '开始'; $('again').hidden = !ok; $('again').textContent = '从头来过'; $('again').dataset.sure = '';
+  $('start').onclick = () => { audio.unlock?.(); audio.sfx('seal'); if (ok) { S = old; prevVals = null; armed = -1; epiTurn = finWall = false; blackKey = ''; render(); } else fresh(); };
+  $('again').onclick = (e) => { if (e.target.dataset.sure) return fresh(); e.target.dataset.sure = '1'; e.target.textContent = '再点一下，这一局就没了'; };
+}
+titleShow();
+if (/[?&]debug/.test(location.search)) window.__zm = { E, get S() { return S; }, set S(v) { S = v; save(); render(); }, render };

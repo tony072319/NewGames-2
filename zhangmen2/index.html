@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>掌门 镜中人</title>
+<meta name="claude:search" content="一局二十分钟的中文文字游戏。你是破门派青崖派的掌门，每次来一张帖子，挑一句批语落印。静室里有面铜镜，里头站着上一任掌门：办砸了的事，他能替你换成办成的，换一回，他往前走一步。四代人一个故事，画面是水墨古风。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=ZCOOL+XiaoWei&display=swap">
+<!-- 楷体用简体字形的霞鹜文楷 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section id="title" class="scr">
+    <div class="glass"><h1>掌门</h1><p>镜中人</p></div>
+    <div class="t-foot">
+      <button id="start" class="go" type="button">开始</button>
+      <button id="again" class="link" type="button" hidden>从头来过</button>
+      <p class="credit">一代人二十来分钟，四代人一个故事。音乐：Kevin MacLeod (incompetech.com)，CC BY 4.0；音效：freesound.org（CC0）</p>
+    </div>
+  </section>
+  <section id="play" class="scr" hidden>
+    <header id="hud"></header>
+    <div id="view" tabindex="-1"></div>
+    <footer id="foot"></footer>
+  </section>
+  <section id="black" class="scr" hidden></section>
+  <div id="sheet" class="sheet" hidden></div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
