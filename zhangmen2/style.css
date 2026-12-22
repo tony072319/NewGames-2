@@ -71,6 +71,7 @@ h1 { font: 400 clamp(68px, 19vw, 104px)/1.05 var(--f-title); letter-spacing: .16
 
 /* 帖子 */
 #view { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px 14px; }
+#view:has(+ .mr[hidden] + #foot:empty) { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
 .card { position: relative; background: linear-gradient(rgba(242, 233, 211, .55), rgba(242, 233, 211, .55)), url(../zhangmen/art/bg-2.webp) center / cover #efe4cb; color: var(--ink); border-radius: 5px; box-shadow: 0 6px 18px rgba(0, 0, 0, .4); overflow: hidden; }
 .pic { display: block; width: 100%; height: clamp(92px, 15vh, 180px); object-fit: cover; object-position: center 30%; }
 .card.big .pic { height: clamp(112px, 19vh, 220px); }
@@ -146,8 +147,11 @@ h1 { font: 400 clamp(68px, 19vw, 104px)/1.05 var(--f-title); letter-spacing: .16
 @keyframes flip { 0% { transform: scaleX(-1); filter: brightness(2.2) hue-rotate(120deg); } 50% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
 
 /* 底下还有没露出来的：下沿暗下去，写一句 */
-.mr { position: relative; flex: none; height: 0; z-index: 3; }
-#more { position: absolute; left: 0; right: 0; bottom: 0; height: 62px; padding-top: 30px; font: 400 15px/1 var(--f-title); letter-spacing: .1em; color: var(--moon); background: linear-gradient(transparent, rgba(15, 28, 33, .9) 62%, rgba(15, 28, 33, .97)); }
+.mr { position: relative; flex: none; z-index: 3; background: rgba(15, 28, 33, .94); }
+.mr::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 26px; background: linear-gradient(transparent, rgba(15, 28, 33, .94)); pointer-events: none; }
+.mr:has(+ #foot:empty) { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.mr.end { background: none; } .mr.end::before, .mr.end #more { visibility: hidden; }
+#more { display: block; width: 100%; height: 36px; font: 400 15px/1 var(--f-title); letter-spacing: .1em; color: var(--moon); }
 #more::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
 /* 底下 */
@@ -179,6 +183,7 @@ h1 { font: 400 clamp(68px, 19vw, 104px)/1.05 var(--f-title); letter-spacing: .16
 .board { margin: 14px 0; padding: 22px 16px; border-radius: 4px; background: url(../zhangmen/art/paper-3.webp) center 70% / cover; box-shadow: inset 0 0 0 2px #3a2314, 0 4px 10px rgba(0, 0, 0, .35); }
 .board input { width: 100%; background: transparent; border: 0; border-bottom: 2px solid #c9a565; color: #f6e8c4; font: 28px/1.5 var(--f-title); text-align: center; padding: 4px; border-radius: 0; }
 .board input::placeholder { color: #a98c62; }
+.nmw { margin: 0 0 10px; font: 15px/1.5 var(--f-body); color: var(--down-ink); }
 .sug { display: flex; flex-wrap: wrap; gap: 8px; }
 .sug button { min-height: 44px; padding: 4px 14px; font: 17px/1.3 var(--f-say); color: var(--ink); background: rgba(255, 252, 240, .6); border: 1px solid var(--paper-edge); border-radius: 4px; }
 .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 12px 5px; margin: 12px 0; padding: 14px 8px 12px; background: #2a1c14; border-radius: 4px; box-shadow: inset 0 0 24px #0c0705; }
@@ -200,7 +205,7 @@ h1 { font: 400 clamp(68px, 19vw, 104px)/1.05 var(--f-title); letter-spacing: .16
 /* 黑底一句一句 */
 #black { background: #070d0f; z-index: 6; cursor: pointer; }
 #black::before { content: ""; position: absolute; inset: 0; background: var(--pic) center / cover; opacity: .34; -webkit-mask: linear-gradient(#000 20%, transparent 78%); mask: linear-gradient(#000 20%, transparent 78%); }
-.bl { position: relative; margin: auto 0; padding: 24px 28px 90px; display: grid; gap: 12px; max-height: 100%; overflow-y: auto; }
+.bl { position: relative; margin: auto 0; padding: 24px 28px 90px; display: grid; gap: 12px; max-height: 100%; overflow-y: auto; -webkit-mask: linear-gradient(transparent, #000 24px); mask: linear-gradient(transparent, #000 24px); }
 .bl h2 { font: 400 44px/1.2 var(--f-title); color: var(--paper); margin: 0 0 10px; letter-spacing: .08em; }
 .bl p { font: 21px/1.65 var(--f-say); color: #9a937f; transition: color .8s; }
 .bl p:last-of-type { color: var(--paper); animation: in .5s ease-out; }
@@ -210,6 +215,7 @@ h1 { font: 400 clamp(68px, 19vw, 104px)/1.05 var(--f-title); letter-spacing: .16
 /* 抽屉 */
 .sheet { position: absolute; inset: 0; z-index: 10; background: rgba(8, 16, 18, .72); display: flex; align-items: flex-end; }
 .box { width: 100%; max-height: 88%; overflow-y: auto; padding: 16px 18px calc(18px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(rgba(242, 233, 211, .55), rgba(242, 233, 211, .55)), url(../zhangmen/art/bg-2.webp) center / cover #efe4cb; color: var(--ink); border-radius: 12px 12px 0 0; animation: in .22s ease-out; }
+.box.long { -webkit-mask: linear-gradient(#000 calc(100% - 64px), transparent); mask: linear-gradient(#000 calc(100% - 64px), transparent); }
 .box header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
 .box h2 { font: 400 25px/1.3 var(--f-title); margin: 0; }
 .box h3 { font: 400 19px/1.4 var(--f-title); color: var(--seal-ink); margin: 16px 0 4px; }
@@ -225,12 +231,12 @@ h1 { font: 400 clamp(68px, 19vw, 104px)/1.05 var(--f-title); letter-spacing: .16
 .th { color: var(--blue); }
 .fates em { display: block; font: 15px/1.6 var(--f-say); color: var(--ink-soft); font-style: normal; }
 @media (min-width: 700px) { .tx { font-size: 19px; } .opt .lb { font-size: 20px; } }
-@media (max-width: 379px) { #hud { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 2px 8px; } .mir { width: 52px; height: 52px; } .hl b { font-size: 18px; margin-right: 5px; } .hl span { font-size: 13px; } .hl .fr { font-size: 14px; } .tools button { width: 36px; height: 36px; } }
+@media (max-width: 379px) { #hud { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 2px 8px; } .mir { width: 52px; height: 52px; } .hl b { font-size: 18px; margin-right: 5px; } .hl span { font-size: 13px; } .hl .fr { font-size: 14px; } .tools button { width: 36px; height: 36px; } .pry { padding: 6px 9px; gap: 0 5px; font-size: 15px; } .pry small { font-size: 13px; } }
 @media (max-height: 700px) { .face { width: 48px; height: 48px; } .tx { font-size: 17px; line-height: 1.55; } .opt { min-height: 54px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-height: 480px) and (orientation: landscape) {
   #app { max-width: none; }
-  #play { display: grid; grid-template-columns: calc(320px + env(safe-area-inset-left, 0px)) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  #play { display: grid; grid-template-columns: calc(320px + env(safe-area-inset-left, 0px)) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
   #hud { grid-column: 1; grid-row: 1; grid-template-columns: 50px minmax(0, 1fr) auto; padding-left: calc(12px + env(safe-area-inset-left, 0px)); border-bottom: 0; }
   .mir { width: 50px; height: 50px; }
   .hl b { font-size: 18px; margin: 0; white-space: nowrap; }
@@ -240,13 +246,14 @@ h1 { font: 400 clamp(68px, 19vw, 104px)/1.05 var(--f-title); letter-spacing: .16
   .val { grid-template-columns: 20px minmax(0, 1fr); padding-left: 3px; }
   .val img { width: 20px; height: 20px; }
   .val b { font-size: 16px; }
-  #foot { grid-column: 1; grid-row: 2; align-content: end; padding-left: calc(12px + env(safe-area-inset-left, 0px)); background: rgba(16, 32, 37, .86); }
+  #foot { grid-column: 1; grid-row: 2 / -1; align-content: end; padding-left: calc(12px + env(safe-area-inset-left, 0px)); background: rgba(16, 32, 37, .86); }
   #foot:empty { display: block; }
   .offer { grid-template-columns: 44px minmax(0, 1fr); }
   .offer .mir { width: 44px; height: 44px; }
   .offer p, .held { font-size: 16px; line-height: 1.4; }
   .two small { font-size: 13px; } .two button { padding: 6px 3px; }
-  #view { grid-column: 2; grid-row: 1 / -1; padding-right: calc(14px + env(safe-area-inset-right, 0px)); }
-  .mr { grid-column: 2; grid-row: 1 / -1; align-self: end; }
+  #view { grid-column: 2; grid-row: 1 / 3; padding-right: calc(14px + env(safe-area-inset-right, 0px)); }
+  .mr { grid-column: 2; grid-row: 3; }
+  .ev { padding: 4px 6px; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); } .ev b { font-size: 14px; letter-spacing: 0; } .ev i em { font-size: 15px; }
   .pic, .card.big .pic, .pw:has(.yl) .pic { height: 118px; }
 }

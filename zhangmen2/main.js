@@ -162,7 +162,9 @@ function heirHTML(v) {
 }
 const takeHTML = (v) => `<article class="card in page"><div class="by" style="padding:0 0 10px">${face(v.name, '', 0)}<div><h2>${esc(v.name)}接了掌门令</h2></div></div><div class="tx">${set(v.text)}${v.pass.map((x) => set(x.text)).join('')}</div></article>`;
 const lineHTML = (v) => `<article class="card in page"><h2>给祖师堂留一句话</h2><div class="tx"><p>历代掌门走的时候，都留一句。</p><p>弟子会记着它，下一任掌门会听见它。</p></div><div class="board"><input id="line" maxlength="16" autocomplete="off" placeholder="十六个字以内" aria-label="留一句话"></div><div class="sug">${v.sug.map((s) => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div></article>`;
-const wallRow = (w) => w.map((x, i) => { const s = (x.s || '').replace(/。$/, ''), half = [...s].length > 8 ? Math.ceil([...s].length / 2) : 99, a = [...s].slice(0, half).join(''), b = [...s].slice(half).join(''); return `<div class="plank${i === w.length - 1 && w.length > 8 ? ' new' : ''}">${s ? `<span>${esc(a)}</span>${b ? `<span>${esc(b)}</span>` : ''}` : '<span class="no">没留话</span>'}<i>${esc(x.n)}</i></div>`; }).join('');
+// 长句分两列写：有标点就在标点后头断，没有就对半
+const halfAt = (c) => { const m = Math.ceil(c.length / 2); if (c.length <= 8) return 99; const p = c.map((x, i) => (/[，。！？；：、]/.test(x) ? i + 1 : 0)).filter((i) => i && i < c.length && i <= 10 && c.length - i <= 10); return p.sort((a, b) => Math.abs(a - m) - Math.abs(b - m))[0] || (/[，。！？；：、]/.test(c[m] || '') ? m + 1 : m); };
+const wallRow = (w) => w.map((x, i) => { const s = (x.s || '').replace(/。$/, ''), half = halfAt([...s]), a = [...s].slice(0, half).join(''), b = [...s].slice(half).join(''); return `<div class="plank${i === w.length - 1 && w.length > 8 ? ' new' : ''}">${s ? `<span>${esc(a)}</span>${b ? `<span>${esc(b)}</span>` : ''}` : '<span class="no">没留话</span>'}<i>${esc(x.n)}</i></div>`; }).join('');
 const wallHTML = (v) => `<article class="card in page"><h2>祖师堂的墙</h2><div class="wall">${wallRow(v.wall)}</div><div class="tx">${set(v.say)}</div></article>`;
 function epiHTML(v) {
   const st = v.stats, fate = (h) => { const d = E.heroData(S, h.key), san = S.R.end === 'san', t = h.heir ? (san ? '最后一个下山，回了三次头' : '接了掌门令') : h.st === 'dead' ? '埋在后山' : h.st === 'foe' ? '翻了脸，走了' : h.st === 'gone' ? '下了山，没回来' : h.end || (san ? '散的那天，下了山' : '还在山上'); return `<li>${imgFace(heroFace(h.key, h.st === 'in' ? 0 : 2))}<span><b>${esc(d.name)}</b>${esc(t)}${h.after ? `<em>${esc(h.after)}</em>` : ''}</span></li>`; };
@@ -219,7 +221,7 @@ function render(fx = 'in') {
     else if (v.step === 'fail') foot(`<div class="offer"><span class="mir">${mirror(v.hud.far)}</span><p>${esc(v.strip.line)}</p></div><div class="two"><button type="button" class="b-swap" data-act="swap">换过来<small>${v.strip.left <= 0 ? `${ta(S)}出来，你进去` : `${ta(S)}走近${lg(v.strip.cost)}步，还剩${lg(v.strip.left)}步`}</small></button><button type="button" class="b-own" data-act="own">认了<small>${v.strip.die ? '命就交代在这儿了' : v.strip.fall ? '青崖今夜就散' : '道心 +' + v.strip.own}</small></button></div>`);
     else foot('<button type="button" class="go" data-act="next">接着</button>');
   } else if (v.t === 'name') {
-    $('view').innerHTML = `<article class="card in"><img class="pic" src="${pic('hall-4')}" alt=""><div class="page"><h2>掌门谱上，写你的名字</h2><div class="tx"><p>钱伯把掌门谱摊开，蘸好了笔。</p><p>第九任那一行，空着。</p></div><div class="board"><input id="name" maxlength="4" autocomplete="off" placeholder="四个字以内" aria-label="你的名字"></div><div class="sug">${v.sug.map((s) => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div></div></article>`;
+    $('view').innerHTML = `<article class="card in"><img class="pic" src="${pic('hall-4')}" alt=""><div class="page"><h2>掌门谱上，写你的名字</h2><div class="tx"><p>钱伯把掌门谱摊开，蘸好了笔。</p><p>第九任那一行，空着。</p></div><div class="board"><input id="name" maxlength="4" autocomplete="off" placeholder="四个字以内" aria-label="你的名字"></div><p class="nmw" id="nmw" role="alert" hidden></p><div class="sug">${v.sug.map((s) => `<button type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div></div></article>`;
     foot('<button type="button" class="go" data-act="name">写上去</button>');
   } else if (v.t === 'heir') { if (v.list.length === 1) armed = v.list[0].key || v.list[0].name; $('view').innerHTML = heirHTML(v); foot(`<button type="button" class="go" data-act="heir"${armed === -1 ? ' disabled' : ''}>交给这个人</button>`); }
   else if (v.t === 'take') { $('view').innerHTML = takeHTML(v); foot('<button type="button" class="go" data-act="go">接着</button>'); }
@@ -228,10 +230,16 @@ function render(fx = 'in') {
   else if (v.t === 'epi') { $('view').innerHTML = epiHTML(v); foot('<button type="button" class="go" data-act="turn">接着</button>'); }
   else if (v.t === 'fin') { $('view').innerHTML = finHTML(v); foot('<button type="button" class="go" data-act="anew">再来四代</button>'); }
   $('view').scrollTop = 0; $('view').focus({ preventScroll: true }); more();
+  if (v.t === 'wall') setTimeout(() => { if (document.querySelector('.plank.new')) glide(); }, 700); // 板子多了，滚到刚挂上去的那一块
 }
-// 底下还有没露出来的，给个记号
-const more = () => { const w = $('view'); $('more').hidden = w.scrollHeight - w.clientHeight - w.scrollTop < 18; };
-$('view').addEventListener('scroll', more, { passive: true }); addEventListener('resize', more);
+const glide = (n = 1e5) => $('view').scrollBy({ top: n, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+// 底下还有没露出来的，给个记号。记号自己占一条，不压着批语；滚到底字就没了，那一条留着，免得跳
+const below = (w) => w.scrollHeight - w.clientHeight - w.scrollTop;
+const atEnd = () => $('mr').classList.toggle('end', below($('view')) < 18);
+const more = () => { const w = $('view'), t = w.scrollTop; $('mr').hidden = true; $('mr').hidden = w.scrollHeight - w.clientHeight < 18; w.scrollTop = t; atEnd(); };
+$('view').addEventListener('scroll', atEnd, { passive: true }); addEventListener('resize', more); document.fonts?.ready.then(more);
+const tail = () => { const w = document.querySelector('#sheet .box'); if (w) w.classList.toggle('long', below(w) > 12); };
+$('sheet').addEventListener('scroll', tail, { passive: true, capture: true });
 
 // ── 抽屉 ──
 const VT = { l: ['灵石', '买米、治伤、修屋子的钱。到了零，山上断炊。'], p: ['弟子', '山上有多少人。到了零，早课没人应。'], m: ['名声', '山下怎么说青崖。到了零，有人来拆山门。'], d: ['道心', '你夜里睡不睡得着。到了零，一张帖子也批不下去。'], x: ['修为', '过了四十冲筑基，过了七十冲金丹。最后一夜，七十以上可以渡劫。'] };
@@ -248,7 +256,7 @@ function sheet(k) {
     b = `<ul>${R.order.map((key) => { const h = R.heroes[key], d = E.heroData(S, key), met = h.at > 0; return met ? `<li class="row">${imgFace(heroFace(key, h.st === 'in' ? (h.t >= 1 ? 0 : 1) : 2))}<span>${esc(d.name)} <small>${esc(d.title)}，${h.st === 'in' ? word(h) : h.st === 'dead' ? '没了' : '走了'}</small><br><small>想要：${esc(d.want)}</small>${R.yr >= 4 && d.there ? `<br><small class="th">镜子里：“${esc(d.there)}。”</small>` : ''}</span></li>` : ''; }).join('')}</ul><h3>底下的人</h3><p>${R.minors.filter((m) => m.alive && m.seen).map((m) => esc(m.n)).join('、') || '还没认全。'}</p>${R.dead.length ? `<h3>没了的</h3><ul>${R.dead.map((d) => `<li class="dead">${esc(d.n)} <small>第${cn(d.yr)}年，${esc(d.how)}</small></li>`).join('')}</ul>` : ''}`;
   }
   if (k === 'menu') { t = '声音和封面'; const m = audio.mode; b = `<div class="two"><button type="button" class="b-own" data-act="sound">声音<small>${{ all: '音乐和音效', sfx: '只有音效', off: '关了' }[m] || '开着'}</small></button><button type="button" class="b-swap" data-act="home">回到封面<small>下回接着玩</small></button></div>`; }
-  el.innerHTML = `<div class="box" role="dialog" aria-label="${esc(t)}"><header><h2>${esc(t)}</h2><button type="button" class="x" data-act="shut" aria-label="关上">✕</button></header>${b}</div>`; el.hidden = false; el.querySelector('.x').focus({ preventScroll: true });
+  el.innerHTML = `<div class="box" role="dialog" aria-label="${esc(t)}"><header><h2>${esc(t)}</h2><button type="button" class="x" data-act="shut" aria-label="关上">✕</button></header>${b}</div>`; el.hidden = false; el.querySelector('.x').focus({ preventScroll: true }); tail();
 }
 const shut = () => { $('sheet').hidden = true; $('sheet').innerHTML = ''; };
 
@@ -261,14 +269,14 @@ function commit(i) {
   render(r.ok ? 'stamp' : 'bad stamp');
 }
 const ACT = {
-  more() { const w = $('view'); w.scrollBy({ top: w.clientHeight * .8, behavior: 'smooth' }); },
+  more() { glide($('view').clientHeight * .8); },
   sense() { if (E.sense(S)) { audio.sfx('sense'); save(); const y = $('view').scrollTop; render(''); $('view').scrollTop = y; } },
   tear() { E.tear(S); audio.sfx('page'); save(); render(''); },
   swap() { E.swap(S); audio.sfx('sense'); save(); render('flip'); },
   own() { E.own(S); audio.sfx('seal'); save(); render(''); },
   next() { const y = S.R.yr; E.next(S); audio.sfx(S.R.yr !== y ? 'year' : 'page'); armed = -1; save(); render(); },
   go() { E.go(S); audio.sfx('page'); save(); render(); },
-  name() { E.setName(S, $('name').value); audio.sfx('seal'); save(); render(); },
+  name() { const t = E.taken($('name').value); if (t) { $('nmw').textContent = `书里已经有个${t}了，换一个。`; $('nmw').hidden = false; return; } E.setName(S, $('name').value); audio.sfx('seal'); save(); render(); },
   heir() { if (armed === -1) return; const k = armed; armed = -1; E.choose(S, k); audio.sfx('seal'); save(); render(); },
   line() { const s = $('line').value.trim(); if (!s) { $('line').focus(); return; } E.setLine(S, s); save(); render(); },
   noline() { E.setLine(S, ''); save(); render(); },
@@ -282,7 +290,7 @@ document.addEventListener('click', (e) => {
   if (b.dataset.act) return ACT[b.dataset.act]?.();
   if (b.dataset.opt != null) { const i = +b.dataset.opt; if (b.dataset.now || armed === i) return commit(i); armed = i; audio.sfx('arm'); for (const x of document.querySelectorAll('.opt')) x.classList.toggle('on', +x.dataset.opt === i); return; }
   if (b.dataset.heir) { armed = b.dataset.heir; audio.sfx('arm'); const y = $('view').scrollTop; render(''); $('view').scrollTop = y; return; }
-  if (b.dataset.sug) { const el = $('line') || $('name'); el.value = b.dataset.sug; audio.sfx('tap'); }
+  if (b.dataset.sug) { const el = $('line') || $('name'); el.value = b.dataset.sug; if ($('nmw')) $('nmw').hidden = true; audio.sfx('tap'); }
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') return shut(); if (/INPUT/.test(document.activeElement?.tagName)) { if (e.key === 'Enter') document.querySelector('#foot .go')?.click(); return; }

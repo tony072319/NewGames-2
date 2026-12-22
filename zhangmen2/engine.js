@@ -16,7 +16,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const K = {
   start: { l: 30, p: 28, m: 32, d: 46, x: 20 },
   far: 5, sense: 3, own: 2, tear: 4, xYear: [2.5, 4.5, 4.5, 3.5], xStep: 4, upYear: .18, up: 5, wear: 5, wearAt: 8, wearK: .33, wearMax: 11, riskX: 2, much: 10, oddsMid: 40, oddsDiv: 250, senseUp: .1, realmUp: .03, prepUp: .07, evHard: .15, faceGap: 1, cast: 4,
-  hold: { 2: .2, 1: .35 }, lowMax: 1, base: 30, reign: 16, stay: 3, riseMin: 80,
+  hold: { 2: .2, 1: .35 }, lowMax: 1, base: 30, reign: 16, stay: 3,
 };
 
 // ── 随机 ──
@@ -282,6 +282,8 @@ export function candidates(S) {
   return living(S).sort((a, b) => b.seen - a.seen).slice(0, 2).map((m) => ({ key: '', name: m.n, title: '外门弟子', she: m.she, face: '', want: '', end: '', near: 0, mem: [] }));
 }
 export function choose(S, key) { const list = candidates(S), h = list.find((x) => (x.key || x.name) === key) || list[0] || { key: '', name: T.STRAY[0], near: 0 }; S.heir = h; const d = heroData(S, h.key); S.page = { t: 'take', name: h.name, face: h.face, text: d ? fill(d.take[h.near ? 'near' : 'far'], ctx(S)) : T.minorTake(h.name), pass: list.filter((x) => x !== h && x.key).map((x) => ({ name: x.name, text: fill(heroData(S, x.key).pass[x.near ? 'near' : 'far'], ctx(S)) })) }; }
+// 书里已经有的名字，掌门不能再叫（撞了会分不清谁是谁）
+export const taken = (s) => { const n = clean(s, 4), all = [...Object.values(C.trios).flatMap((t) => t.people.map((p) => p.name)), ...T.MINORS.flat().map((m) => m.n), '老掌门', '钱伯', '钱禄', '葛老', '青禾', '刘婶', ...C.debts.flatMap((d) => [d.a, ...(d.b || []), ...(d.c || [])]).map((c) => c?.who), ...Object.values(C.events).flatMap((e) => Object.values(e.cards)).map((c) => c?.who)]; return n && all.includes(n) ? n : ''; };
 export function setName(S, s) { S.R.name = clean(s, 4) || T.NAMES[S.seed % T.NAMES.length]; go(S, true); }
 const clean = (s, n) => [...String(s || '').replace(/[\s"'<>{}\\]/g, '')].slice(0, n).join('');
 export function setLine(S, s) { S.R.line = clean(s, 16); hang(S); }
