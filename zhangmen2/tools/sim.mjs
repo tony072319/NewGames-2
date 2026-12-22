@@ -36,7 +36,7 @@ export function play(kind, seed, hook) {
       else {
         if (v.canSense && c.opts.some((o) => o.odds) && (kind === 'good' ? v.big || v.id.startsWith('heart') || /b3/.test(v.id) : R01() < .15)) E.sense(S);
         const vv = E.view(S), noise = kind === 'good' ? 2 : 10, whim = kind === 'normal' && R01() < .4; // 常人有时候就是想看看这句会怎样
-        const sc = ok.map((i) => { const o = { ...c.opts[i], i }; let s = whim ? 0 : score(S, o, vv.opts[i].p, vv); if (o.far < 0 && S.R.far + o.far <= 0) s -= 80; if (o.do === 'toJie') s = S.R.val.x >= (kind === 'good' ? 78 : 82) ? 60 : -60; if (o.do === 'stay') s = -5; if (o.do === 'toPass') s = 0; if (o.do === 'smash') s = 30; return [s + (R01() - .5) * 2 * noise, i]; });
+        const sc = ok.map((i) => { const o = { ...c.opts[i], i }; let s = whim ? 0 : score(S, o, vv.opts[i].p, vv); if (o.far < 0 && S.R.far + o.far <= 0) s -= 80; if (o.do === 'toJie') s = S.R.val.x >= (kind === 'good' ? 78 : 82) ? 60 : -60; if (o.do === 'stay') s = -5; if (o.do === 'toPass') s = v.id === 'jie3' ? (kind === 'good' && vv.opts[0].p < .4 ? 90 : 0) : 0; if (o.do === 'smash') s = 30; return [s + (R01() - .5) * 2 * noise, i]; });
         sc.sort((a, b) => b[0] - a[0]); i = sc[0][1];
       }
       E.pick(S, i);

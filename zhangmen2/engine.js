@@ -15,7 +15,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // ── 平衡用的旋钮，只在这里改 ──
 export const K = {
   start: { l: 30, p: 28, m: 32, d: 46, x: 20 },
-  far: 5, sense: 3, own: 2, tear: 4, xYear: 2.5, upYear: .25, up: 5, wear: 3, wearAt: 12, wearK: .25, wearMax: 8, riskX: 2, much: 10, oddsMid: 40, oddsDiv: 250, senseUp: .1, realmUp: .03, prepUp: .07, evHard: .1,
+  far: 5, sense: 3, own: 2, tear: 4, xYear: [2.5, 3.5, 3.5, 3], xStep: 4, upYear: .25, up: 5, wear: 3, wearAt: 12, wearK: .25, wearMax: 8, riskX: 2, much: 10, oddsMid: 40, oddsDiv: 250, senseUp: .1, realmUp: .03, prepUp: .07, evHard: .15,
   hold: { 2: .2, 1: .35 }, lowMax: 1, base: 30, reign: 16, stay: 3, riseMin: 80,
 };
 
@@ -44,7 +44,7 @@ function reign(S, heir) {
   if (P) {
     const base = P.end === 'san' ? 0 : 1;
     for (const k of ['l', 'p', 'm', 'd']) v[k] = Math.round(base ? K.base + (P.val[k] - K.base) * .35 : k === 'd' ? 44 : 24);
-    v.x = 20 + (P.end === 'rise' ? 4 : 0);
+    v.x = K.start.x + K.xStep * (g - 1) + (P.end === 'rise' ? 4 : 0); // 底子一代比一代厚
     for (const [k, n] of Object.entries(T.PERK[heir?.key] || {})) v[k] += n;
   }
   const tr = trioOf(S, g), ppl = tr ? C.trios[tr].people : [];
@@ -142,7 +142,7 @@ function advance(S) {
 function newYear(S) {
   const R = S.R; R.yr++; S.abs++;
   if (R.yr === 1) { S.yl = null; return; }
-  const v = R.val, mv = {}, x = R.yr % 2 ? Math.floor(K.xYear) : Math.ceil(K.xYear), ks = ['l', 'p', 'm', 'd'];
+  const v = R.val, mv = {}, xy = K.xYear[Math.min(R.g, 4) - 1], x = R.yr % 2 ? Math.floor(xy) : Math.ceil(xy), ks = ['l', 'p', 'm', 'd'];
   const low = ks.find((k) => v[k] <= 8); let dir, k, n = 0;
   if (low && !(S.yrUsed || []).includes('low' + R.g)) { dir = 'low'; k = low; (S.yrUsed ||= []).push('low' + R.g); }
   else if (rnd(S) < K.upYear) { dir = 'up'; k = ks.slice().sort((a, b) => v[a] - v[b])[Math.floor(rnd(S) * 2)]; n = K.up; }
@@ -252,7 +252,7 @@ export function next(S) {
   if (r.end) return finish(S, r.end);
   if (R.far <= 0) return finish(S, 'out');
   if (r.fall) return finish(S, 'san');
-  const low = ['l', 'p', 'm', 'd'].find((k) => R.val[k] <= 0);
+  const low = !/^jie/.test(ref.id || '') && !R.end && ['l', 'p', 'm', 'd'].find((k) => R.val[k] <= 0); // 雷底下不来催债的
   if (low) { R.lows++; if (R.lows > K.lowMax || !C.low[low]?.length) { return finish(S, 'san', T.noHelp(S, low)); } const i = R.lowSeen[low] || 0; R.lowSeen[low] = i + 1; S.q.unshift({ k: 'low', v: low, i }); return advance(S); }
   const inFight = ref.k === 'ev' && /^r[12]$/.test(ref.c);
   if (!inFight && R.realm < 2 && R.val.x >= (R.realm ? 70 : 40) && R.flags.heartYr !== R.yr && R.yr < K.reign) { R.flags.heartYr = R.yr; S.q.unshift({ k: 'st', id: 'heart' }); }
