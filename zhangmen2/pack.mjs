@@ -7,6 +7,7 @@ const all = []; (function walk(d, p) { for (const e of fs.readdirSync(d, { withF
 const text = Object.values(src).join('\n'), use = new Set();
 for (const f of all) { const n = f.replace(/\.\w+$/, ''); if (text.includes(`"${n}"`) || text.includes(`'${n}'`) || text.includes(`\`${n}\``) || text.includes(`art/${f}`)) use.add(f); }
 for (const [, b] of text.matchAll(/'([\w/]+)\*'/g)) for (const m of [0, 1, 2]) if (all.includes(`${b}-${m}.webp`)) use.add(`${b}-${m}.webp`); // 人脸按心情取：笑、怒、悲
+for (const [, b] of text.matchAll(/'([\w/]+-)' \+/g)) for (const f of all) if (f.startsWith(b) && /^\d+\.webp$/.test(f.slice(b.length))) use.add(f); // 'dao-' + 几 这样拼出来的
 const put = (f, d) => { fs.mkdirSync(path.dirname(path.join(OUT, f)), { recursive: true }); fs.writeFileSync(path.join(OUT, f), d); };
 for (const f of code) put(f, src[f].replaceAll('../zhangmen/audio.js', './audio.js').replaceAll('../zhangmen/art/', 'art/'));
 for (const f of use) put('art/' + f, fs.readFileSync(path.join(OLD, 'art', f)));

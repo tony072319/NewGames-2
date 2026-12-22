@@ -15,7 +15,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // ── 平衡用的旋钮，只在这里改 ──
 export const K = {
   start: { l: 30, p: 28, m: 32, d: 46, x: 20 },
-  far: 5, sense: 3, own: 2, tear: 4, xYear: [2.5, 3.5, 3.5, 3], xStep: 4, upYear: .25, up: 5, wear: 3, wearAt: 12, wearK: .25, wearMax: 8, riskX: 2, much: 10, oddsMid: 40, oddsDiv: 250, senseUp: .1, realmUp: .03, prepUp: .07, evHard: .15, faceGap: 1,
+  far: 5, sense: 3, own: 2, tear: 4, xYear: [2.5, 4.5, 4.5, 3.5], xStep: 4, upYear: .18, up: 5, wear: 5, wearAt: 8, wearK: .33, wearMax: 11, riskX: 2, much: 10, oddsMid: 40, oddsDiv: 250, senseUp: .1, realmUp: .03, prepUp: .07, evHard: .15, faceGap: 1, cast: 4,
   hold: { 2: .2, 1: .35 }, lowMax: 1, base: 30, reign: 16, stay: 3, riseMin: 80,
 };
 
@@ -50,11 +50,11 @@ function reign(S, heir) {
   const tr = trioOf(S, g), ppl = tr ? C.trios[tr].people : [];
   const heroes = {}; for (const p of ppl) heroes[p.key] = { t: 0, st: 'in', at: 0 };
   const evs = Object.keys(C.events); let ev = null;
-  if (evs.length) { const un = evs.filter((e) => !S.evUsed.includes(e)); ev = !S.evUsed.length && C.events.xuehe ? 'xuehe' : pickOf(S, un.length ? un : evs.filter((e) => e !== S.evUsed.at(-1))); S.evUsed.push(ev); }
+  if (evs.length) { const u0 = evs.filter((e) => !S.evUsed.includes(e)), u1 = u0.filter((e) => !clash(S, evFaces(e), ST[g])), un = u1.length ? u1 : u0; ev = !S.evUsed.length && C.events.xuehe ? 'xuehe' : pickOf(S, un.length ? un : evs.filter((e) => e !== S.evUsed.at(-1))); S.evUsed.push(ev); }
   const far = K.far + (P ? (P.swaps === 0 ? 1 : P.swaps >= 3 ? -1 : 0) : 0);
   S.R = {
-    g, n: 8 + g, name: heir?.name || '', heirKey: heir?.key || '', near: heir?.near || 0, yr: 0, far, far0: far, sense: K.sense, val: v, realm: 0, trio: tr,
-    order: shuffle(S, Object.keys(heroes)), heroes, minors: T.MINORS[(g - 1) % T.MINORS.length].map((m) => ({ ...m, seen: 0, alive: true })),
+    g, n: 8 + g, name: heir?.name || '', heirKey: heir?.key || '', she: !!heir?.she, near: heir?.near || 0, yr: 0, far, far0: far, sense: K.sense, val: v, realm: 0, trio: tr,
+    order: shuffle(S, Object.keys(heroes)), heroes, minors: shuffle(S, T.MINORS[(g - 1) % T.MINORS.length].map((m) => ({ ...m, seen: 0, alive: true }))),
     ev: ev ? { id: ev, due: C.events[ev].due, names: C.events[ev].pillars.map((p) => p.name), prep: [0, 0, 0], won: 0, played: [], free: [], res: '', leads: [] } : null,
     log: [], ledger: [], dead: [], own: 0, swaps: 0, fails: 0, lows: 0, lowSeen: {}, plan: PLAN.filter(([, k]) => !(g > 1 && k === 'wall') && !(g === 1 && k === 'quote') && !(k === 'back' && g > 1)).map((x) => x.slice()),
     cover: 0, stayed: false, end: '', line: '', flags: {},
@@ -102,7 +102,12 @@ function openDebt(S) { // 能回来的旧账：第三段（换了代的）先，
   ok.sort((x, y) => (y.g < S.R.g) - (x.g < S.R.g) || x.abs - y.abs);
   return ok[0] || null;
 }
-function newDebt(S) { let pool = C.debts.filter((d) => !S.debtUsed.includes(d.id)); if (!pool.length) { S.debtUsed = S.debts.map((d) => d.id); pool = C.debts.filter((d) => !S.debtUsed.includes(d.id)); } if (!pool.length) return null; const d = pickOf(S, pool); S.debtUsed.push(d.id); return { k: 'debt', id: d.id, c: 'a' }; }
+// 一张脸只归一个人：挑旧账、挑大事的时候，先避开别人已经用了的脸
+const nameOf = (w) => String(w || '').split(/[ ·]/)[0].replace(/^镜子里的/, '');
+const facesOf = (cards) => cards.filter((c) => c?.face && !/^(prev|ask)/.test(c.face)).map((c) => [c.face, nameOf(c.who)]);
+const evFaces = (id) => facesOf(Object.values(C.events[id]?.cards || {})), ST = { 4: [['cast/pangshouyi', '祖师']] };
+const clash = (S, mine, also = []) => mine.some(([f, w]) => (S.faces?.[f] && S.faces[f][0] !== w) || also.some(([g, u]) => g === f && u !== w));
+function newDebt(S) { let pool = C.debts.filter((d) => !S.debtUsed.includes(d.id)); if (!pool.length) { S.debtUsed = S.debts.map((d) => d.id); pool = C.debts.filter((d) => !S.debtUsed.includes(d.id)); } if (!pool.length) return null; const also = [...(S.R.ev ? evFaces(S.R.ev.id) : []), ...(ST[S.R.g] || [])], ok = pool.filter((d) => !clash(S, facesOf([d.a, ...(d.b || []), ...(d.c || [])]), also)), d = pickOf(S, ok.length ? ok : pool); S.debtUsed.push(d.id); return { k: 'debt', id: d.id, c: 'a' }; }
 function foeRef(S) { const f = S.foes.find((x) => S.abs - x.abs >= 3); if (!f) return null; S.foes = S.foes.filter((x) => x !== f); return { k: 'hero', key: f.key, set: f.set, c: 'foe' }; }
 function debtRef(S) {
   const f = foeRef(S); if (f) return f;
@@ -157,18 +162,18 @@ function open(S, ref, card) {
   const R = S.R, txt = JSON.stringify(card);
   S.cur = { ref, sense: false, held: -1, D: ref.D || '你' };
   if (ref.k === 'st' || ref.k === 'low') S.cur.card = card;
-  const lv = living(S).sort((x, y) => y.seen - x.seen);
+  const lv = living(S).slice(0, K.cast).sort((x, y) => y.seen - x.seen); // 常露面的就这几个，没了一个才补一个
   const take = (not) => { const l = lv.filter((m) => m.n !== not); if (!l.length) return ''; return (rnd(S) < .6 ? l[0] : pickOf(S, l)).n; };
   if (/\{a[.}T]/.test(txt)) S.cur.a = take();
   if (/\{b[.}T]/.test(txt)) S.cur.b = take(S.cur.a);
   if (ref.k === 'ev' && /^r/.test(ref.c)) { const hs = heroesIn(S), un = hs.filter((k) => !R.ev.leads.includes(k)); S.cur.h = (un[0] || hs[0]) || take(S.cur.a) || '守山的弟子'; R.ev.leads.push(S.cur.h); }
-  for (const n of [S.cur.a, S.cur.b]) { const m = n && R.minors.find((x) => x.n === n); if (m) m.seen++; }
+  S.cur.fresh = []; for (const n of [S.cur.a, S.cur.b]) { const m = n && R.minors.find((x) => x.n === n); if (m && !m.seen++) S.cur.fresh.push(n); }
   if (R.far <= 2 && !R.cover && ['hero', 'debt'].includes(ref.k) && !/leave|grave|foe|end/.test(ref.c) && rnd(S) < (K.hold[R.far] || 0)) {
     let bi = -1, bv = 99; card.opts.forEach((o, i) => { const s = (o.fx?.d || 0) + (o.t || 0) * 2 - (o.fx?.l || 0) * .2; if (s < bv) { bv = s; bi = i; } });
     S.cur.held = bi;
   }
   // 一张脸只归一个人：这一代里别人用过，就不画脸，只写字
-  const f = card.face, who = String(card.who).split(/[ ·]/)[0].replace(/^镜子里的/, ''); S.faces ||= {};
+  const f = card.face, who = nameOf(card.who); S.faces ||= {};
   const had = S.faces[f];
   if (!f || f === 'prev' || /^ask:/.test(f)) S.cur.face = f || ''; else if (had && had[0] !== who && R.g - had[1] < K.faceGap) S.cur.face = ''; else { S.faces[f] = [who, R.g]; S.cur.face = f; }
   S.step = 'pick'; S.res = null; S.pre = null;
@@ -283,7 +288,7 @@ export function setLine(S, s) { S.R.line = clean(s, 16); hang(S); }
 function hang(S) { const R = S.R; S.wall.push({ n: '第' + cn(R.n) + '任', who: R.name, s: R.line }); S.page = { t: 'wall', wall: S.wall, say: T.hung(S) }; }
 function archive(S) {
   const R = S.R;
-  S.reigns.push({ g: R.g, n: R.n, name: R.name, heirKey: R.heirKey, line: R.line, end: R.end, yrs: R.yr, val: { ...R.val }, swaps: R.swaps, own: R.own, fails: R.fails, ledger: R.ledger, dead: R.dead, ev: R.ev && { id: R.ev.id, name: C.events[R.ev.id].name, res: R.ev.res }, heroes: Object.fromEntries(Object.entries(R.heroes).map(([k, h]) => [k, { ...h, name: heroData(S, k).name }])), trio: R.trio, best: R.log.filter((x) => x.ask).slice(-6).map((x) => ({ who: x.who, ask: x.ask, mem: x.mem })), log: R.log.slice(-40).map((x) => ({ id: x.id, brief: x.brief, mem: x.fmem || x.mem, ok: x.ok, sw: x.sw, yr: x.yr })), flags: R.flags });
+  S.reigns.push({ g: R.g, n: R.n, name: R.name, heirKey: R.heirKey, she: R.she, line: R.line, end: R.end, yrs: R.yr, val: { ...R.val }, swaps: R.swaps, own: R.own, fails: R.fails, ledger: R.ledger, dead: R.dead, ev: R.ev && { id: R.ev.id, name: C.events[R.ev.id].name, res: R.ev.res }, heroes: Object.fromEntries(Object.entries(R.heroes).map(([k, h]) => [k, { ...h, name: heroData(S, k).name }])), trio: R.trio, best: R.log.filter((x) => x.ask).slice(-6).map((x) => ({ who: x.who, ask: x.ask, mem: x.mem })), log: R.log.slice(-40).map((x) => ({ id: x.id, brief: x.brief, mem: x.fmem || x.mem, ok: x.ok, sw: x.sw, yr: x.yr })), flags: R.flags });
 }
 // 没有批语可点的那些页：点一下往下走
 export function go(S, named) {
@@ -307,11 +312,17 @@ export function view(S) {
   const card = cardOf(S), m = ctx(S), ref = S.cur.ref, R = S.R, r = S.res;
   const tag = ref.k === 'debt' ? (ref.c === 'a' ? '小事' : '旧账') : card.tag || TAG[ref.k];
   return {
+    fresh: news(S, card, m),
     t: 'card', step: S.step, id: refId(ref), k: ref.k, c: ref.c || '', tag, yl: S.yl, year: R.yr, who: fill(card.who, m), role: fill(card.role, m), face: S.cur.face ?? card.face ?? '', hero: ref.k === 'hero' ? heroData(S, ref.key).name : '', art: card.art, brief: fill(card.brief, m), text: fill(card.text, m), big: ref.k === 'ev' && /^r|win|mid|lose|start/.test(ref.c) || ref.k === 'low',
     heart: S.cur.sense ? fill(card.heart, m) : '', canSense: !!card.heart && !S.cur.sense && R.sense > 0 && S.step === 'pick', sensed: S.cur.sense, held: S.cur.held,
     past: ref.k === 'low' || (ref.k === 'debt' && ref.c !== 'a' && ref.from) ? T.past(S, ref) : '',
-    opts: card.opts.map((o, i) => ({ i, label: fill(o.label, m), p: o.odds != null ? chance(S, o) : null, by: o.fixed ? '' : o.by, no: o.no || '', touch: touch(S, o), far: o.far || 0, note: o.note || '', free: ref.k === 'ev' && /^r/.test(ref.c) && !!R.ev.free[+ref.c[1] - 1] && o.odds != null })),
-    res: r && { ...r, label: fill(card.opts[r.i].label, m) }, strip: S.step === 'fail' ? T.offer(S, r, swapCost(S)) : null, hud: hud(S),
+    opts: card.opts.map((o, i) => ({ i, label: fill(o.label, m), p: o.odds != null ? chance(S, o) : null, by: o.fixed ? '' : o.by, no: o.no || '', touch: touch(S, o), far: o.far || 0, note: o.note || '', free: ref.k === 'ev' && /^r/.test(ref.c) && !!R.ev.free[+ref.c[1] - 1] && o.odds != null, prep: preps(S, o), doom: ref.k === 'low' || /^jie/.test(ref.id || '') ? null : doom(S, o) })),
+    res: r && { ...r, prep: r.ok || !card.opts[r.i].odds ? preps(S, card.opts[r.i]) : preps(S, card.opts[r.i].fail), label: fill(card.opts[r.i].label, m) }, strip: S.step === 'fail' ? T.offer(S, r, swapCost(S)) : null, hud: hud(S),
   };
 }
+// 头一回露面的小弟子，在他名字出来的那一屏底下注一句
+const news = (S, card, m) => { const at = S.step === 'pick' ? 0 : 1, pick = fill(card.text, m), r = S.res, res = r ? (r.after || '') + (r.more || []).join('') : ''; return (S.cur.fresh || []).filter((n) => (at ? !pick.includes(n) && res.includes(n) : pick.includes(n))).map((n) => minor(S, n)).filter((q) => q.age).map((q) => `${q.n}，${cn(q.age)}岁，${q.do}`); };
+const preps = (S, o) => (o?.prep && S.R.ev ? Object.entries(o.prep).map(([k, n]) => ({ n: S.R.ev.names[+k], up: n > 0 })) : []);
+// 这一句批下去，哪样会见底：办成了也见底的、砸了才见底的
+const doom = (S, o) => { const hit = (fx) => ['l', 'p', 'm', 'd'].find((k) => (fx?.[k] || 0) < 0 && S.R.val[k] + fx[k] <= 0) || ''; const a = hit(bold(S, o, o) || o.fx), b = o.odds != null ? hit(o.fail?.fx) : ''; return a || b ? { sure: a, fail: a ? '' : b, last: S.R.lows >= K.lowMax } : null; };
 const touch = (S, o) => { const s = {}; for (const [k, n] of Object.entries(bold(S, o, o) || o.fx || {})) if (n) s[k] = Math.sign(n) * (Math.abs(n) >= K.much ? 2 : 1); return s; }; // 2 是大涨大跌
