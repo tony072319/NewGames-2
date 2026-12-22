@@ -14,6 +14,9 @@ export const scrolls = [
  ['药谷 · 两难','p10_w_yw0 p10_w_yw1b p10_w_yw2b p11_wm_gate p11_wpu_two p11_wg_spring','药田分界 紫参劫 百草另立 山门问剑 一副药引 称泥'],
  ['盟会 · 风波','w1_dabi0 w1_dabi1a w1_dabi1b w1_dabi2a w1_dabi2b w1_zhengmo0','朱红名帖 夜半薄礼 台上哄笑 第四十招 榜尾 北上征令'],
  ['山海 · 奇遇','w1_mijing0 w1_mijing1a w1_mijing1b w1_mijing2a w1_mijing2b w1_lingmai0','双玉牌 石殿封门 怀简夜奔 闭门密议 雾中来客 鹰嘴涧'],
+ ['钱伯 · 交账','st_qian_1 st_qian_2 st_qian_3 st_qian_4 st_qian_5 st_zhou_1','字小 错账 病榻 引荐 旧印 新算盘'],
+ ['山门 · 来客','xc_d_sword xc_d_match xc_d_statue xc_d_seed xc_d_brawl xc_d_herb','三把剑 红帖 金身 春借 一剑两主 紫灵芝'],
+ ['人间 · 冷暖','xc_d_cold xc_d_scholar xc_d_filial xc_d_mirror xc_d_fair xc_d_pilgrim','旧棉袍 借宿 家书 西来铜镜 三月庙会 功德箱'],
 ].flatMap(([series,ids,names])=>ids.split(' ').map((id,i)=>({series,id,title:names.split(' ')[i],src:'art/scroll/'+id+'.webp'})));
 const byID = new Map(scrolls.map(x=>[x.id,x]));
 export const special = c => c?.old && c.again?.text ? undefined : byID.get(c?.id);
