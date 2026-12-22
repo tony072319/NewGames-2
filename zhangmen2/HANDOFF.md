@@ -53,7 +53,7 @@ node zhangmen2/pack.mjs <一个空文件夹>       # 旁边会多一份 <文件�
 
 ## 发布
 新版是单独一页，跟旧版那页不相干：
-- 新版：<<链接>>
+- 新版：`https://claude.ai/artifact/5rU8dNgyKmuTqb1duS6gTz`（slug `274cb841-b0e7-4335-a070-45a5b2399f71`，2026-12-22 第一版 `1797940472-8869`，只有作者看得见）
 - 旧版：`https://claude.ai/artifact/6i7r59YxjZ5dREhZMD4agx`（别动）
 
 更新新版：先 `build.mjs`、`smoke.mjs`，再 `pack.mjs` 到一个新文件夹，把清单交给 `publish_files`，带上 `slug` 和当前的 `base_version`。存档用自己的钥匙 `zm2.save`、`zm2.meta`，不碰旧版的。页面更新时，正在玩的人会接着玩（`main.js` 末尾的 `hot`）。
