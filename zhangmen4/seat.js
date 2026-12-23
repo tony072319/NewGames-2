@@ -81,7 +81,7 @@ export function guestView(s, meta) {
 export function foePow(s, meta, j) {
   const S = meta.seat, me = mySeat(meta), seat = me > 1 ? me - 1 : 2;
   const defend = me === 1 ? 10 + 5 * Math.min(4, S.crown || 0) : 0; // 坐上头一把椅子，来抢的一回比一回狠
-  return Math.max(8, Math.round(SEAT_POW[seat] + defend + Math.min(DRIFT_MAX, absYear(s) * DRIFT) + S.foes[j].d - baoSum(s, 'rival')));
+  return Math.max(8, Math.round(SEAT_POW[seat] + defend + Math.min(DRIFT_MAX, absYear(s) * DRIFT) + S.foes[j].d + (S.foeMod || 0) - baoSum(s, 'rival')));
 }
 export function foeView(s, meta) {
   const S = meta.seat, r = SECTS[S.rival];
@@ -169,9 +169,10 @@ export function fight(s, meta, heirs, line, rng) {
   const lineOf = (k) => pickNew(SEAT_LINE[k], (S.said['seat' + k] ||= []), rng);
   const out = { n: S.n + 1, rival: r.name, rivalId: S.rival, bouts, wins, ok, from, to, step, gain, move: lineOf(to < from ? 'up' : to > from ? 'down' : 'stay'), tail: ok ? r.win : r.lose, news, strike: S.lose, dead: S.lose >= STRIKES, wait: WAIT_SECT };
   S.n += 1;
-  S.hist.push({ y: absYear(s), g: s.gen, rival: r.name, wins, from, to });
+  S.hist.push({ y: absYear(s), g: s.gen, rival: r.name, rid: S.rival, wins, from, to });
   if (S.hist.length > 40) S.hist.shift();
   S.buff = 0;
+  S.foeMod = 0;
   S.next = absYear(s) + SEAT_GAP;
   s.seatN = to;
   setup(s, meta, rng);

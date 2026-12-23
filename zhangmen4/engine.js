@@ -18,7 +18,9 @@ import { HEIRS_G4 } from '../zhangmen/dis/g4.js';
 import { ARCS, arcInfo, arcOf, arcState, arcTag, dieText, sanText, dressQuest, fixHeart, goneText, heartAfter, heartReign, hiddenSet, isHeart, legacyNow, nextArc, nextQuest, questCut, questDue, questOdds, questOf, questSkip, questSnap, questWants, arcStage, waitsBye, worldBlocked } from './heart.js';
 import { BAO, baoAny, baoMul, baoSum, rollBao } from './bao.js';
 import { WORKS } from './works.js';
-import { fight, firstLine, fixSeat, guestView, KIND_OF_BLD, mySeat, SEATS, seatDue, setup as seatSetup, shareOf } from './seat.js';
+import { fight, firstLine, fixSeat, guestView, KIND_OF_BLD, mySeat, SEATS, seatDue, seatLeft, setup as seatSetup, shareOf } from './seat.js';
+import { SECTS } from './sects.js';
+import { NIAN } from './nian.js';
 import { JING, rollJing, yishiCard, yishiMore } from './yishi.js';
 export { ARCS, PILLARS, PREP_PT, QUESTS, pillarNow, arcInfo, arcOf, arcTag, isHeart, legacyNow, passText, questCut, questName, questOdds, questOf, questView, sanText, takeText } from './heart.js';
 
@@ -809,7 +811,7 @@ const DECK_MEMO = new WeakMap();
 function deckOf(cards) {
   let d = DECK_MEMO.get(cards);
   if (!d || d.n !== cards.length) {
-    d = { n: cards.length, main: cards.filter((c) => !c.act && !c.world && !c.newyear && !c.part && !isHeart(c.id)),
+    d = { n: cards.length, main: cards.filter((c) => !c.act && !c.world && !c.newyear && !c.part && !c.rs && !isHeart(c.id)), rival: cards.filter((c) => c.rs),
       daily: cards.filter((c) => c.act && c.act !== 'trial' && !c.world && !c.part), trial: {} };
     d.endTeach = new Set(d.daily.filter((c) => c.arcEnd).map((c) => c.npc));
     DECK_MEMO.set(cards, d);
@@ -1368,6 +1370,27 @@ function openNext(s) {
   return true;
 }
 
+// 对头帖（rivals.js）：rs 'pre' 争座以前对家先找上门，'won' 赢了以后的下文，'lost' 输了以后的下文；
+// rv 是哪一家，不写就是哪家都行（正文里的 {rival} 换成那家的名字）。一回论剑会前头一张、后头一张
+export function rivalCard(s, meta, cards) {
+  const S = meta.seat;
+  if (!S || s.season < 1 || s.season > 2) return null;
+  const list = (rs, id) => { const all = deckOf(cards).rival.filter((c) => c.rs === rs && (!c.rv || c.rv === id) && eligible(c, s, meta) && !cooled(c, s)); const own = all.filter((c) => c.rv); return own.length ? own : all; };
+  const put = (rs, id, cause) => { const L = list(rs, id); if (!L.length) return null; const c = L.slice().sort((a, b) => (s.lastAt?.[a.id] ?? -99) - (s.lastAt?.[b.id] ?? -99))[0]; return { c: JSON.parse(JSON.stringify(c).replaceAll('{rival}', SECTS[id].name)), cause }; };
+  const H = S.hist[S.hist.length - 1], now = absYear(s);
+  if (H?.rid && S.tailN !== S.n && now - H.y === 1) {
+    const ok = H.wins >= 2, r = put(ok ? 'won' : 'lost', H.rid, `去年冬天论剑会，${ok ? `赢了${H.rival}` : `输给了${H.rival}`}`);
+    if (r) return { ...r, done: () => { S.tailN = S.n; } };
+    S.tailN = S.n;
+  }
+  const left = seatLeft(s, meta);
+  if (S.preN !== S.n && (left === 0 || (left === 1 && s.season === 2))) {
+    const me = mySeat(meta), r = put('pre', S.rival, `${left ? '明年' : '今年'}冬天论剑会，${me === 1 ? `${SECTS[S.rival].name}要来争你的头一席` : `要跟${SECTS[S.rival].name}争第${cnNum(me - 1)}席`}`);
+    if (r) return { ...r, done: () => { S.preN = S.n; } };
+  }
+  return null;
+}
+
 // 夏、秋：案头两件事，亲自批一件，另一件归执事
 export const CHORE_P = 0.5; // 第二件是庶务的机会
 export const DAILY_P = 0.2; // 第二件是带弟子、下山这类日常的机会
@@ -1384,6 +1407,7 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
     const k = ZERO_KEYS.find((z) => s.zero?.[z] && s.v[z] <= 0 && absYear(s) - (s.lowAt?.[z] ?? -99) > LOW_GAP);
     if (k && add(lowCard(s, cards, meta, k))) (s.lowAt ||= {})[k] = absYear(s);
   }
+  if (!full()) { const r = rivalCard(s, meta, cards); if (r && add(r.c, { cause: r.cause, rival: true })) { r.done(); s.lastBig = absYear(s); } }
   if (!full() && !(q && questOf(q.id)?.step === 'start')) {
     const a = nextArc(s, meta, heirs, cards);
     if (a) { s.lastBig = absYear(s); add(a.c, { arc: arcTag(s, a.id, a.step, heirs) }); }
@@ -2101,6 +2125,10 @@ export function growDis(meta, heirs, id, n) {
   d.x = clamp(Math.round(d.x * 10) / 10, 0, 100);
   return d.realm > r0 ? `${h.name}成了${REALMS[d.realm].name}` : Math.round(d.x - x0) ? `${h.name}修为${d.x > x0 ? '+' : '−'}${Math.abs(Math.round(d.x - x0))}` : '';
 }
+// 这句批语会不会动下回论剑会：写在批语底下，批之前就看得见
+export const BUFF_MAX = 16;
+const sg = (n) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
+export const doNote = (D) => [D?.buff ? `下回论剑会，上场的人战力各${sg(D.buff)}` : '', D?.foe ? `下回论剑会，对面三人战力各${sg(D.foe)}` : '', D?.guest ? '客卿白来助拳，不收钱' : ''].filter(Boolean).join('，');
 // 开年议事批完另外办的事（yishi.js 的 do）。返回几句说明
 function doOffer(s, meta, heirs, D, rng) {
   const out = [];
@@ -2108,7 +2136,10 @@ function doOffer(s, meta, heirs, D, rng) {
   if (D.all) for (const d of roster(s, meta, heirs)) out.push(growDis(meta, heirs, d.id, Math.round(D.all * d.gift * DIS_RATE[d.realm] / DIS_RATE[0])));
   if (D.tie) { for (const d of roster(s, meta, heirs)) s.aff[d.id] = clamp((s.aff[d.id] || 0) + D.tie, -4, 4); out.push('内门弟子都跟你近了一层'); }
   if (D.pill) { s.pills = Math.min(PILL_MAX, (s.pills || 0) + D.pill); out.push('破境丹+1'); }
-  if (D.buff) { meta.seat.buff = Math.max(meta.seat.buff || 0, D.buff); out.push(`下回论剑会，战力各+${D.buff}`); }
+  // 论剑会前头的铺垫：自己这边涨多少、对面压下去多少，累着算，打完清零
+  if (D.buff && meta.seat) { meta.seat.buff = clamp((meta.seat.buff || 0) + D.buff, -BUFF_MAX, BUFF_MAX); out.push(doNote({ buff: D.buff })); }
+  if (D.foe && meta.seat) { meta.seat.foeMod = clamp((meta.seat.foeMod || 0) + D.foe, -BUFF_MAX, BUFF_MAX); out.push(doNote({ foe: D.foe })); }
+  if (D.guest && meta.seat?.guest) { meta.seat.guest.hired = true; out.push(`${guestView(s, meta).n}答应来助拳，不收钱`); }
   if (D.shop) { meta.shop = (meta.shop || 0) + D.shop; out.push(`往后每季+${SHOP_IN * 10}灵石`); }
   if (D.tutor) { meta.tutor = absYear(s) + D.tutor; out.push(`${cnP(D.tutor)}年里弟子修为涨得快六成`); }
   if (D.work) { (s.works ||= []).push(D.work); meta.works = [...s.works]; s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `建成了${WORKS[D.work].name}`, label: '', w: 2.2 }); out.push(`${WORKS[D.work].name}：${WORKS[D.work].desc}`); }
@@ -2236,6 +2267,7 @@ function delegate(s, c, rng, meta, heirs, cards = null, depth = 0) {
   setFlags(s, opt, 'steward');
   notePick(s, meta, c, side, opt, 'steward');
   aftermath(s, c, opt, meta, heirs);
+  { const D = failed ? opt.fail.do : opt.do; if (D && meta) doOffer(s, meta, heirs, D, rng); }
   addFeng(meta, opt.dao, 1);
   addLater(s, meta, c, opt, failed, 'steward');
   const out = { label: opt.label, after: afterText(failed ? opt.fail.after : opt.after), failed, moved, was };
@@ -2783,6 +2815,19 @@ export const MISHAPS = [
 // 这一年过完：拜师、下山、年景、岔子、弟子长进、欠账，然后长一岁。返回结局键或 null。
 // 给“这一年”那页用的账都记在 s.yearView
 export const DIS_RATE = [8, 5, 3.2]; // 弟子一年长的修为（再乘资质）：炼气、筑基、金丹
+// 年终小景（nian.js）：过年那一页最后一句，照门里现在的样子挑。条件越具体越先挑；十五年里不重样
+export function nianLine(s, meta, rng) {
+  const seen = (meta.nianSeen ||= []);
+  const fit = (n) => eligible(n, s, meta) && (!n.bao || (s.bao || []).includes(n.bao)) && (!n.work || (s.works || []).includes(n.work)) && (!n.jing || s.jing === n.jing)
+    && (n.shop == null || (meta.shop || 0) >= n.shop) && (!n.seat || cmp(s.seatN || SEATS, n.seat)) && (n.bi == null || (!!s.contest && !!s.contest.ok === n.bi)) && (!n.first || (s.gen === 1 && s.turn === 0));
+  const pool = NIAN.map((n, i) => ({ n, i })).filter((x) => !seen.includes(x.i) && fit(x.n));
+  if (!pool.length) return '';
+  const w = ({ n }) => (n.first ? 90 : n.bi != null ? 4 : n.jing ? 3 : n.bao || n.work || n.shop != null ? 1.6 : n.req || n.seat ? 1.4 : 0.6);
+  let x = rng() * pool.reduce((a, p) => a + w(p), 0), got = pool[pool.length - 1];
+  for (const p of pool) { x -= w(p); if (x < 0) { got = p; break; } }
+  seen.push(got.i); if (seen.length > 15) seen.shift();
+  return got.n.t;
+}
 export const disGrow = (s, meta, d) => DIS_RATE[d.realm] * d.gift * (jingOf(s).xMul ?? 1) * baoMul(s, 'disMul') * ((meta.tutor || 0) > absYear(s) ? 1.6 : 1);
 export function endYear(s, meta, heirs, rng = Math.random) {
   const log = (s.log ||= { before: snap(s), lines: [], notes: [], why: {} });
@@ -2845,6 +2890,7 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   peopleWarn(s, log, why, false, meta);
   settleBook(s, meta, log);
   settleLater(s, meta, log);
+  Y.nian = nianLine(s, meta, rng);
   s.turn += 1;
   s.age += 1;
   log.after = snap(s);

@@ -201,7 +201,7 @@ export function yishiCard(s, meta, heirs, rng) {
   const J = JING[s.jing] || JING.ping;
   return {
     id: 'yishi', raw: true, who: `${stewName(s)} · 开年议事`, newyear: true, hook: '今年办哪一样', brief: '开年议事',
-    text: `${pickOf(OPEN, rng)(stewName(s))}${J.line}`,
+    text: `${pickOf(OPEN, rng)(stewName(s))}${Array.isArray(J.line) ? pickOf(J.line, rng) : J.line}`,
     left: os[0], right: os[1], more: os.slice(2),
   };
 }

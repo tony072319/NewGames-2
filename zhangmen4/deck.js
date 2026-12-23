@@ -3,6 +3,7 @@ import { CARDS } from '../zhangmen/cards.js';
 import { AFTER, EXTRA } from '../zhangmen/content.js';
 import { CHORES as ALL } from '../zhangmen/chores.js';
 import { MORE } from './cards.js';
+import { RIVALS } from './rivals.js';
 import { cnNum, isHeart, optKeys, optOf, REALMS, START, withAfter } from './engine.js';
 
 export const TEXT_MAX = 150; // 正文最多这么多字
@@ -53,6 +54,6 @@ const fix = (c0) => {
   if (!FIX[c.id]) return c;
   return JSON.parse(FIX[c.id].reduce((t, [a, b]) => { if (!t.includes(a)) throw new Error(`${c.id} 里没有“${a}”`); return t.replaceAll(a, b); }, JSON.stringify(c)));
 };
-export const DECK = [...withAfter([...CARDS, ...EXTRA], AFTER).filter(keep).map(fix), ...MORE];
+export const DECK = [...withAfter([...CARDS, ...EXTRA], AFTER).filter(keep).map(fix), ...MORE, ...RIVALS];
 // 庶务：修屋子的（开年议事里修）、开春拜师的不要
 export const CHORES = ALL.filter((t) => !t.lv && !CARD_OUT.has(t.id) && !t.id.startsWith('recruit') && !(t.opts || []).some((o) => o.up)).map(fix);

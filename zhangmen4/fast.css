@@ -128,6 +128,7 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 /* 过年一页 */
 .year .yl { margin: 6px 0 0; font: 16px/1.7 var(--f-say); color: var(--ink); }
 .year .yl.bad { color: #8a2f24; }
+.year .yl .nw { white-space: nowrap; }
 .year .yl.good { color: #2f6b3c; }
 .year .yl .p { color: #2f6b3c; } .year .yl .n { color: #a23a2e; }
 .year .flow { margin: 8px 0 0; font-size: 13.5px; padding-top: 6px; border-top: 1px dashed var(--paper-edge); }
@@ -158,3 +159,14 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 #end.win { background-image: linear-gradient(rgba(12, 22, 25, .5), rgba(12, 22, 25, .68)), url(../zhangmen/art/cover-49.webp); }
 #end > * .sub, #end h3, #end .note, #end .after-sum, #end .hist-h, #end .history { text-shadow: 0 1px 3px #000; }
 #end .sub, #end .note, #end .history { color: #d8cfb8; }
+.year .nian { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--paper-edge); font: 15.5px/1.75 var(--f-say); color: var(--ink-soft); }
+/* 矮屏读帖子：季节那一行、修为的横条让开，字多的帖子签条放平，正文少滚 */
+@media (max-height: 760px) {
+  #play #view .sub2.pl { display: none; }
+  #play.on-card .xline { display: none; }
+  #play.on-card .xbox { min-height: 30px; }
+  #app .card.tight .who .tg { writing-mode: horizontal-tb; padding: 1px 7px; letter-spacing: .08em; font-size: 13.5px; line-height: 1.6; }
+  #app .card.tight .who { min-height: 0; }
+  #play.on-card .foot { gap: 6px; }
+}
+#play.on-card .view.underfold { -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), rgba(0, 0, 0, .12)); mask-image: linear-gradient(#000 calc(100% - 30px), rgba(0, 0, 0, .12)); }
