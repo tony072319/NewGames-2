@@ -33,6 +33,7 @@ function keep(c) {
 const N0 = cnNum(START.p);
 // 寿元改短了（engine.js 的 REALMS）：写着岁数的跟着改
 const FIX = {
+  g2_enemy: [['"label":"问他另一半要多少"', '"label":"另一半，花钱买下"']], // 批的时候就写明要花钱
   open: [['三十七个弟子', `${N0}个弟子`]],
   xa_d_life1: [['筑基寿七十五', `筑基寿${cnNum(REALMS[1].life)}`]],
   n13_lifespan: [['再过二三十年', '再过十来年'], ['寿元多了十几年', `寿元多了${cnNum(REALMS[1].life - REALMS[0].life)}年`], ['寿元又长了十几年', `寿元又长了${cnNum(REALMS[1].life - REALMS[0].life)}年`]],
@@ -54,6 +55,11 @@ const fix = (c0) => {
   if (!FIX[c.id]) return c;
   return JSON.parse(FIX[c.id].reduce((t, [a, b]) => { if (!t.includes(a)) throw new Error(`${c.id} 里没有“${a}”`); return t.replaceAll(a, b); }, JSON.stringify(c)));
 };
-export const DECK = [...withAfter([...CARDS, ...EXTRA], AFTER).filter(keep).map(fix), ...MORE, ...RIVALS];
+// 快：后果分两页的，合起来不长就并成一页；开头三页的帖子抽掉当中那页
+const JOIN_MAX = 165;
+const join = (x) => (Array.isArray(x) && len(x) <= JOIN_MAX ? x.join('\n') : x);
+const flatOpt = (o) => (o ? { ...o, after: join(o.after), ...(o.fail ? { fail: { ...o.fail, after: join(o.fail.after) } } : {}) } : o);
+const flat = (c) => ({ ...c, left: flatOpt(c.left), right: flatOpt(c.right), ...(c.more ? { more: c.more.map(flatOpt) } : {}), ...(c.first && c.pages?.length > 1 ? { pages: c.pages.slice(1) } : {}) });
+export const DECK = [...withAfter([...CARDS, ...EXTRA], AFTER).filter(keep).map(fix).map(flat), ...MORE, ...RIVALS];
 // 庶务：修屋子的（开年议事里修）、开春拜师的不要
 export const CHORES = ALL.filter((t) => !t.lv && !CARD_OUT.has(t.id) && !t.id.startsWith('recruit') && !(t.opts || []).some((o) => o.up)).map(fix);

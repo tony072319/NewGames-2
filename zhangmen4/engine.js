@@ -15,7 +15,7 @@ import { HANDOVER_K, PREV_END_K, ZHUAN_END_K } from './words.js';
 import { HEIRS_G2 } from '../zhangmen/dis/g2.js';
 import { HEIRS_G3 } from '../zhangmen/dis/g3.js';
 import { HEIRS_G4 } from '../zhangmen/dis/g4.js';
-import { ARCS, earlyYear, arcInfo, arcOf, arcState, arcTag, dieText, sanText, dressQuest, fixHeart, goneText, heartAfter, heartReign, hiddenSet, isHeart, legacyNow, nextArc, nextQuest, questCut, questDue, questOdds, questOf, questSkip, questSnap, questWants, arcStage, waitsBye, worldBlocked } from './heart.js';
+import { ARCS, deskNo, earlyYear, arcInfo, arcOf, arcState, arcTag, dieText, sanText, dressQuest, fixHeart, goneText, heartAfter, heartReign, hiddenSet, isHeart, legacyNow, nextArc, nextQuest, questCut, questDue, questOdds, questOf, questSkip, questSnap, questWants, arcStage, waitsBye, worldBlocked } from './heart.js';
 import { BAO, baoAny, baoMul, baoSum, rollBao } from './bao.js';
 import { WORKS } from './works.js';
 import { fight, firstLine, fixSeat, guestView, KIND_OF_BLD, mySeat, SEATS, seatDue, seatLeft, setup as seatSetup, shareOf } from './seat.js';
@@ -968,15 +968,18 @@ function oddsTrial(s, opt) {
 }
 // 这句批语的底数：写手写了 fail.odds 的减 OWN_SHIFT；没写的 BASE_ODDS，收益点过 GAIN_FREE 再往下扣
 export const baseOdds = (opt) => (opt.fail.odds !== undefined ? opt.fail.odds - OWN_SHIFT : BASE_ODDS - Math.min(GAIN_ODDS_MAX, GAIN_ODDS * Math.max(0, gainPts(opt.fx) - GAIN_FREE)));
+// 长记性：砸了一回，下一件有把握数的事多一成；连砸两回多两成；办成一件就清。写在批语上的数已经加过
+export const SORE = 0.1, SORE_MAX = 2;
+const soreUp = (s) => SORE * Math.min(SORE_MAX, s.sore || 0);
 export function odds(s, opt) {
   if (!opt.fail) return 1;
   if (s.trial) return oddsTrial(s, opt);
   if (opt.qk) return questOdds(s, opt.qk, opt.bold);
   const gift = baoSum(s, 'odds', opt.kind) + (isRisky(opt) ? baoSum(s, 'risk') : 0);
   // 开年议事：写着几成就是几成，家底厚薄只动一点
-  if (opt.p != null) return Math.round(clamp(opt.p + 0.4 * kindLean(s, opt.kind) + gift, 0.25, 0.95) * 100) / 100;
+  if (opt.p != null) return Math.round(clamp(opt.p + 0.4 * kindLean(s, opt.kind) + gift + soreUp(s), 0.25, 0.95) * 100) / 100;
   const b = baseOdds(opt);
-  const p = b + kindLean(s, opt.kind) - (opt.kind === 'talk' && relicCost(s, 'jian') ? JIAN_TALK : 0) + (opt.kind === 'fight' && hasRelic(s, 'jian') ? 0.1 : 0) - (s.v.d < D_LOW ? D_LOW_ODDS : 0) + gift;
+  const p = b + kindLean(s, opt.kind) - (opt.kind === 'talk' && relicCost(s, 'jian') ? JIAN_TALK : 0) + (opt.kind === 'fight' && hasRelic(s, 'jian') ? 0.1 : 0) - (s.v.d < D_LOW ? D_LOW_ODDS : 0) + gift + soreUp(s);
   return Math.round(clamp(p, Math.min(ODDS_FLOOR, b), 0.95) * 100) / 100; // 下限：不低于五成（底数本来就低于五成的，不低于底数）
 }
 // 标“险”：写手写了低把握的（原底数 0.88 下低于 RISKY_BELOW）；默认底数的批语不算险
@@ -1194,11 +1197,24 @@ const ASK_MORE = [
   { text: '执事把石室的铜钥匙放在你案上，系钥匙的红绳褪得发白。“进去从里头锁上，我在外头只管送水送饭。”', heart: '他已经想好了，有人上门，就说掌门在后山，别的一个字不提。' },
   { text: '开春头一场雨下了三天，执事打着伞上来，袖口湿了半截。“掌门，修为满了。石室我去看过，墙不返潮，炭盆也备下了。”', heart: '他袖子里揣着一张单子，列着您一闭关就得压下的几件事，您不问，他就不拿出来。' },
 ];
-function askCard(s) {
+// 掌门说过“备齐了再来问”：有一样变好了、温养满了、过了三年，或者寿元只剩三年，才再来
+export const ASK_GAP = 3;
+function askNow(s, meta, heirs) {
+  if (s.x < 100 || founderLocked(s)) return false;
+  const h = s.askHold;
+  if (!h) return true;
+  const p = prepState(s, meta, heirs);
+  if (s.turn - h.y < ASK_GAP && lifeLeft(s) > ASK_GAP && !((s.warm || 0) >= WARM_MAX && !h.warm) && !['heart', 'pill', 'guard'].some((k) => p[k] && !h[k])) return false;
+  s.askHold = null;
+  return true;
+}
+function askCard(s, meta, heirs) {
   const n = (s.reN ||= {}).__ask || 0;
   s.reN.__ask = n + 1;
   const c = { ...ASK, ...(n ? ASK_MORE[(n - 1) % ASK_MORE.length] : {}) };
   if (s.realm === REALMS.length - 1) c.text += `\n${skyLine(s)}飞升那道劫，要看这一年的天。`;
+  const p = prepState(s, meta, heirs);
+  if (!(p.heart && p.pill && p.guard) && lifeLeft(s) > ASK_GAP) c.more = [{ label: '备齐了再来问', hold: 1, dao: 'jing', fx: {}, raw: true, note: '缺的有一样补上了，或过了三年，再来问', after: '执事在账本背面画了三个圈，写上“心”“丹”“人”：“哪个圈涂满了，我再来敲您的门。”' }];
   return c;
 }
 export const retreatBonus = () => 0;
@@ -1357,7 +1373,7 @@ function openSpring(s, cards, meta, heirs, rng) {
   if (first) { const c = draw(s, cards, rng, meta); if (c?.first) add(c); }
   add(worldNow(s, cards, meta, rng));
   if (!first) add(yishiCard(s, meta, heirs, rng));
-  if (s.x >= 100 && !founderLocked(s)) add(askCard(s));
+  if (askNow(s, meta, heirs)) add(askCard(s, meta, heirs));
   openNext(s);
   return s;
 }
@@ -2025,6 +2041,8 @@ export function goOn(s, cards, meta, heirs, rng = Math.random, chores = CHORES) 
   if (s.retreatPending) return shutYear(s, cards, meta, heirs, rng, chores);
   // 开年议事：库里还有钱，能加价再办一样
   if (s.season === 0 && s.yiRest) { const c = yishiMore(s); if (c) s.desk.splice(s.desk.findIndex((it) => !it.done) < 0 ? s.desk.length : s.desk.findIndex((it) => !it.done), 0, { k: 'story', card: c, done: null }); }
+  // 开年刚炼成了丹、养好了道心：说过“备齐了再来问”的，当场就来问
+  if (s.season === 0 && s.askHold && !s.start && !s.desk.some((it) => it.card?.id === 'ask') && askNow(s, meta, heirs)) deskAdd(s, meta, s.desk)(askCard(s, meta, heirs));
   if (s.season === 0 && openNext(s)) return null;
   // 接位那天：枕头底下三样东西里挑一样
   if (s.start) { s.start = false; askBao(s, 'start', rng, true); s.phase = 'bao'; return null; }
@@ -2167,7 +2185,8 @@ export function endSeason(s, cards, meta, heirs, rng = Math.random) {
       it.done = { by: 'steward', label: o.label, res: o.res, moved: runChore(s, it.ch, o, meta, heirs) };
       note(it, short(it.ch.who) || it.ch.text);
     } else if (isHeart(it.card.id) || it.card.raw) {
-      // 主线帖、大目标帖：执事不替你拿主意，下一季再摆上来（没记作出过）
+      // 主线帖、大目标帖：执事不替你拿主意，以后再摆上来（没记作出过）。弟子的帖子隔一季再来，别两季接着摆同一张
+      { const who = arcOf(it.card.id); if (who) (s.arcSkip ||= {})[who] = deskNo(s) + 2; }
       it.done = { by: 'steward', label: '压着', res: '这件事执事不敢替你拿主意，先压着，等你有空。', moved: {}, held: true };
       note(it, it.card.brief || it.card.hook || short(it.card.who));
       continue;
@@ -2179,11 +2198,12 @@ export function endSeason(s, cards, meta, heirs, rng = Math.random) {
     }
     s.steward.xp += 1.5;
   }
-  const shut = !!s.shut;
+  const shut = !!s.shut, warm = shut && s.x >= 100 && !founderLocked(s) && (s.warm || 0) < WARM_MAX;
+  if (warm) s.warm = (s.warm || 0) + 1;
   s.seasonX = apply(s, { x: deskGain(s, meta) }).x || 0;
   const l0 = s.v.l;
   settleSeason(s, meta);
-  s.recap = { q: s.season, rec, x: s.seasonX, l: s.v.l - l0, shut, short: s.flowShort || 0 };
+  s.recap = { q: s.season, rec, x: s.seasonX, l: s.v.l - l0, shut, warm, short: s.flowShort || 0 };
   s.shut = false;
   return s.over || checkOver(s);
 }
@@ -2191,6 +2211,7 @@ export function endSeason(s, cards, meta, heirs, rng = Math.random) {
 // 闭关：夏秋两季不管事，入冬前出来渡劫。门里的事归执事，拿不了主意的压着
 function shutYear(s, cards, meta, heirs, rng, chores) {
   s.retreatPending = null;
+  s.askHold = null;
   const R = { years: 1, from: s.age, before: snap(s), count: 0, lines: [], notes: [], later: [] };
   if (endSeason(s, cards, meta, heirs, rng)) return s.over;
   s.retreating = true;
@@ -2342,6 +2363,8 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   s.news = null;
   const p0 = opt.fail ? odds(s, opt) : 1;
   const failed = !!opt.fail && rng() >= p0;
+  if (opt.fail && c.trial === undefined && !opt.qk) s.sore = failed ? Math.min(SORE_MAX, (s.sore || 0) + 1) : 0;
+  if (opt.hold) s.askHold = { y: s.turn, warm: (s.warm || 0) >= WARM_MAX, ...prepState(s, meta, heirs) };
   const moved = apply(s, failed ? failFx(s, opt) : okFx(s, c, opt));
   pEvAdd(s, opt.label, moved.p, 'you', meta);
   if (!failed && c.trial === undefined) stingy(s, opt, moved, true);
@@ -2359,7 +2382,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   const npc0 = npcOf(c);
   if (npc0 && s.seen) s.seen[npc0] = true;
   s.card = null;
-  s.last = { who: c.who, text: c.text, label: opt.label, after: afterText(failed ? opt.fail.after : opt.after), risky: isRisky(opt), failed, rolled: !!opt.fail, moved, trial: c.trial !== undefined, ...(failed && c.trial === undefined ? { odds: p0, kind: opt.qk ? null : opt.kind || null } : {}), act: c.act || null, go: !!opt.go, next: sideOf(opt, failed, 'next') || null, ...(c.letter ? { letter: c.letter } : {}), ...(c.pages ? { pages: c.pages } : {}) };
+  s.last = { who: c.who, text: c.text, label: opt.label, after: afterText(failed ? opt.fail.after : opt.after), risky: isRisky(opt), failed, rolled: !!opt.fail, moved, trial: c.trial !== undefined, ...(failed && c.trial === undefined ? { odds: p0, kind: opt.qk ? null : opt.kind || null, ...(opt.qk ? {} : { sore: s.sore }) } : {}), act: c.act || null, go: !!opt.go, next: sideOf(opt, failed, 'next') || null, ...(c.letter ? { letter: c.letter } : {}), ...(c.pages ? { pages: c.pages } : {}) };
   s.lpg = 0;
   if (s.bio && !c.raw) remember(s, c, opt, failed);
   aftermath(s, c, opt, meta, heirs);
@@ -2411,6 +2434,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
     if (s.trial.step < 3 && !skip) return null;
     const safe = s.trial.safe;
     s.trial = null;
+    s.warm = 0;
     delete s.flags.xa_guard;
     delete s.flags.xa_eyed;
     if (safe >= 2) {
@@ -2424,8 +2448,8 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
       s.sense += SENSE_PER_REALM;
       s.flags['rose' + s.realm] = true;
       delete s.flags.jie_hurt;
-      s.news = { type: 'rise', realm: realm(s).name, life: realm(s).life };
-      s.last.after = `${s.last.after}\n\n${skip ? '头两道劫都过了，第三道不必再渡。' : `三道劫过了${safe === 3 ? '三' : '两'}道。`}你成了${realm(s).name}，寿元到了${realm(s).life}。${RISE_NOTE[s.realm] || ''}${founderLocked(s) ? '\n\n' + FOUNDER_NOTE : ''}`;
+      s.news = { type: 'rise', realm: realm(s).name, life: lifeOf(s) };
+      s.last.after = `${s.last.after}\n\n${skip ? '头两道劫都过了，第三道不必再渡。' : `三道劫过了${safe === 3 ? '三' : '两'}道。`}你成了${realm(s).name}，寿元到了${lifeOf(s)}。${RISE_NOTE[s.realm] || ''}${founderLocked(s) ? '\n\n' + FOUNDER_NOTE : ''}`;
       s.log?.lines.push(['渡劫', `三道劫过了${safe === 3 ? '三' : '两'}道，你成了${realm(s).name}。`]);
       s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `渡劫成了${realm(s).name}`, label: '', w: 3, rise: true });
     } else if (safe === 1) {
@@ -2433,7 +2457,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
       const again = !!s.flags.jie_hurt;
       const yrs = baoAny(s, 'noHurt') ? 0 : HURT_YEARS[again ? 1 : 0];
       s.x = again ? 25 : 40;
-      s.age += yrs;
+      s.lifePlus = (s.lifePlus || 0) - yrs;
       apply(s, { d: again ? -15 : -10 });
       s.news = { type: 'hurt', yrs };
       s.flags.jie_hurt = true;
@@ -2485,10 +2509,12 @@ export function prepFor(s, meta, heirs, eat = true) {
 export const eatOdds = (s, meta, heirs, eat, bonus = 0, deck = null) => { const { p, t } = prepFor(s, meta, heirs, eat); return trialChance(t, p, bonus, deck, meta); };
 // 现在去渡劫，三关过两关的把握（按稳妥的批语、一般的底数估）
 // 每一关选了稳妥的批语，过关的把握
+export const WARM = 0.02, WARM_MAX = 5; // 修为圆满还没闭关的，闭门一季温养一回：渡劫每关多两分把握，最多五回
 export function stepOdds(s, prep, i, bonus = 0) {
   const ok = [prep.heart, prep.pill, prep.guard][i];
-  const base = TRIAL_BASE - TRIAL_HARD * s.realm - (s.realm === REALMS.length - 1 ? ASCEND_HARD : 0) + baoSum(s, 'trial') + bonus + (ok ? PREP_BONUS : -0.06);
+  const base = TRIAL_BASE - TRIAL_HARD * s.realm - (s.realm === REALMS.length - 1 ? ASCEND_HARD : 0) + baoSum(s, 'trial') + bonus + WARM * (s.warm || 0) + (ok ? PREP_BONUS : -0.06);
   const lean2 = i === 0 ? HEART_LEAN * lean(s.v.d, HEART_MID, 100 - HEART_MID) : i === 2 ? GUARD_LEAN * lean(s.v.p, 40) : 0.08 * lean(s.x, 50);
+  // 温养过几季，每关把握各多一点
   // 飞升劫的底线压低：天时不好硬渡，真的过不去（2026-12-18：原底线 0.3，常人赶上雷厚也有两成，拉不开会算和不会算的人）
   return clamp(base + lean2, s.realm === REALMS.length - 1 ? ASCEND_FLOOR : 0.3, 0.96);
 }
@@ -2836,6 +2862,7 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   const J = jingOf(s);
   const Y = (s.yearView = { year: s.turn + 1, abs: absYear(s), age: s.age, jing: s.jing, flow: {}, did: s.did || [], pin: 0, pout: 0, fame: 0, grow: [], bad: [], good: [], contest: s.contest ? { ok: s.contest.ok, from: s.contest.from, to: s.contest.to, rival: s.contest.rival } : null });
   Y.flow = Object.fromEntries(Object.entries(log.flow || {}).filter(([, v]) => Math.abs(v) >= 0.05).map(([k, v]) => [k, Math.round(v * 10)]));
+  const odd = (k, l) => { if (l) Y.flow[k] = (Y.flow[k] || 0) + Math.round(l * 10); };
   // 拜师的人
   { const r = recruitRate(s); const n = Math.floor(r) + (rng() < r % 1 ? 1 : 0); if (n) { const e = apply(s, { p: n }).p || 0; pTag(s, 'rec', e); Y.pin = e; } }
   // 人总会走：学成下山的、老了回乡的
@@ -2848,17 +2875,18 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   if (J.end) {
     if (bldLv(meta, J.no) > 0) Y.good.push(J.end === 'yi' ? '时疫传到山门口，丹房连熬了一个月的药，门里一个也没病倒。' : '贼摸到山门口，看见石门和守夜的灯，绕着走了。');
     else if (J.end === 'yi') { const n = Math.max(1, Math.round(s.v.p * 0.12)); const e = apply(s, { p: -n }).p || 0; pTag(s, 'mis', e); Y.bad.push(`时疫上了山，没有丹房，药要去镇上排队买。${cnP(-e)}个弟子没熬过冬天。`); }
-    else { const n = Math.round(s.v.l * 0.18); if (n) apply(s, { l: -n }); Y.bad.push(n ? `腊月里进了贼，没有山门拦着，库里丢了${n * 10}灵石。` : '腊月里进了贼，库里空空，贼走的时候把门带上了。'); }
+    else { const n = Math.round(s.v.l * 0.18); if (n) { apply(s, { l: -n }); odd('失窃', -n); } Y.bad.push(n ? `腊月里进了贼，没有山门拦着，库里丢了${n * 10}灵石。` : '腊月里进了贼，库里空空，贼走的时候把门带上了。'); }
   }
   // 岔子：执事越熟、山门越高越少
   if (!s.trialYear && !s.steady && rng() < mishapRisk(s, meta)) {
     const m = R(rng, MISHAPS);
     const e = apply(s, { ...m.fx, ...(m.fx.l ? { l: Math.round(m.fx.l * wealthMul(s)) } : {}) });
     pTag(s, 'mis', e.p);
+    odd('岔子', e.l);
     Y.bad.push({ t: m.text, moved: e });
   }
   // 借出去的钱到期
-  for (const d of (meta.debts || []).filter((x) => x.due <= absYear(s))) { apply(s, { l: d.l }); Y.good.push(`药铺掌柜上山还钱，连本带利${d.l * 10}灵石，一文不少。`); }
+  for (const d of (meta.debts || []).filter((x) => x.due <= absYear(s))) { odd('药铺还钱', apply(s, { l: d.l }).l); Y.good.push(`药铺掌柜上山还钱，连本带利${d.l * 10}灵石，一文不少。`); }
   meta.debts = (meta.debts || []).filter((x) => x.due > absYear(s));
   const dn = bldLv(meta, 'dan');
   if (dn && (s.pills || 0) < PILL_MAX && rng() < DAN_DROP * dn) { s.pills = (s.pills || 0) + 1; Y.good.push('丹房今年出了一颗破境丹。'); }
@@ -2887,7 +2915,7 @@ export function endYear(s, meta, heirs, rng = Math.random) {
     else if ((s.aff[d.id] || 0) <= -3) { D.gone = true; D.goneGen = s.gen; log.notes.push(goneText(d.id) || `${d.name}心寒了，留了封信，下山去了。`); }
   }
   // 余泽：弟子主线、大目标留下来的，每年给一点（heart.js）
-  { const L = legacyNow(s, meta); if (L.length) { const fx = {}; for (const e of L) fx[e.k] = (fx[e.k] || 0) + e.v; const e = apply(s, fx); if (e.p) pTag(s, 'yu', e.p); log.legacy = { list: L.map((x) => ({ name: x.name, k: x.k, v: x.v, line: x.line })), moved: e }; Y.legacy = log.legacy.list; } }
+  { const L = legacyNow(s, meta); if (L.length) { const fx = {}; for (const e of L) fx[e.k] = (fx[e.k] || 0) + e.v; const e = apply(s, fx); if (e.p) pTag(s, 'yu', e.p); odd('余泽', e.l); log.legacy = { list: L.map((x) => ({ name: x.name, k: x.k, v: x.v, line: x.line })), moved: e }; Y.legacy = log.legacy.list; } }
   peopleWarn(s, log, why, false, meta);
   settleBook(s, meta, log);
   settleLater(s, meta, log);
@@ -2897,6 +2925,8 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   log.after = snap(s);
   Y.before = log.before;
   Y.after = log.after;
+  // 剩下的就是这一年批事进出的（盖房、开铺、请客卿都算），全写上，合计才对得上
+  { const rest = (log.after.l - log.before.l) * 10 - Object.values(Y.flow).reduce((a, b) => a + b, 0); if (Math.round(rest)) Y.flow['批事'] = Math.round(rest); }
   s.card = null;
   if (checkOver(s, s.turn - 1)) {
     if (s.over !== 'san') {
@@ -2919,7 +2949,7 @@ export function goalOptions(s, meta, heirs) {
   const l = Math.ceil((s.v.l + 50) / 10) * 10;
   const m = Math.min(95, Math.ceil((s.v.m + 20) / 5) * 5);
   const list = [];
-  if (R2) list.push({ id: 'realm', name: `寿尽前修成${R2.name}`, desc: `你现在是${realm(s).name}，寿元${realm(s).life}`, target: s.realm + 1 });
+  if (R2) list.push({ id: 'realm', name: `寿尽前修成${R2.name}`, desc: `你现在是${realm(s).name}，寿元${lifeOf(s)}`, target: s.realm + 1 });
   else if (!founderLocked(s)) list.push({ id: 'realm', name: '飞升', desc: '青崖派要出一位真仙', target: 4 });
   list.push({ id: 'p', name: `弟子到${p}人`, desc: `现在${s.v.p}人`, target: p });
   list.push({ id: 'l', name: `库里攒到${l * 10}灵石`, desc: `现在${s.v.l * 10}`, target: l });

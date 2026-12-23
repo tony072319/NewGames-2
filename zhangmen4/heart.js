@@ -132,6 +132,8 @@ function nextBeat(s, meta, id, cards) {
   return !s.used[a.ends.a] && !s.used[a.ends.b] && arcOk(c, id, s, meta) ? { c, i: a.beats.length, end: true } : null;
 }
 // 这一季该出谁的主线帖：离开 > 反目 > 往下走的一张（这一代的人在前，谁拖得久先出谁）
+// 从开山算起第几回摆案头（一年夏、秋两回）
+export const deskNo = (s) => absYear(s) * 2 + (s.season === 2 ? 1 : 0);
 export function nextArc(s, meta, heirs, cards) {
   fixHeart(s, meta);
   const now = absYear(s);
@@ -146,6 +148,7 @@ export function nextArc(s, meta, heirs, cards) {
     const st = arcState(meta, id, cards), ys = arcAt(meta, id);
     const own = g === g0 ? 1 : 0;
     if (st.foeAt != null && now >= st.foeAt && s.flags[`c_${id}_foe`] && !s.used[a.foe] && arcOk(C.get(a.foe), id, s, meta)) list.push({ id, c: C.get(a.foe), kind: 2, own, late: now - st.foeAt, step: 'foe' });
+    if ((s.arcSkip?.[id] ?? 0) > deskNo(s) && (s.aff[id] || 0) > -3) continue; // 上一季刚摆过、没批
     const base = meta.arcBase[g] ?? meta.arcBase[s.gen] ?? 0;
     if (!here.has(id)) {
       // 还没进门：只有这一代的三个人会来；没收下的、走了的不再来
