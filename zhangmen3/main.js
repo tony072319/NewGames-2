@@ -7,7 +7,7 @@ import { audio } from '../zhangmen/audio.js';
 const ART = '../zhangmen/art/', SAVE = 'zm3.save', META = 'zm3.meta';
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const cn = E.cn, lg = E.lg, pic = (n) => `${ART}${n}.webp`;
+const cn = E.cn, lg = E.lg, pic = (n) => `${ART}${n.split('@')[0]}.webp`;
 const ls = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 存不了就算了 */ } } };
 
 let S = null, armed = -1, prevVals = null, sum = false; // sum：结局的字看完了，翻到了收场那一页
@@ -31,19 +31,19 @@ function lines(p) { // 拆成叙述和对白；说话人跟话放一行
     flush(); let end = e + 1;
     if (/[，、：:]$/.test(body)) { let j = end, inq = false; while (j < p.length) { const ch = p[j]; if (ch === '“') inq = true; else if (ch === '”') { inq = false; if (END.test(p[j - 1])) { j++; break; } } else if (!inq && END.test(ch)) { j++; break; } j++; } end = Math.min(j, p.length); }
     while (end < p.length && END.test(p[end])) end++;
-    const tail = p.slice(end).match(/^[^。！？!?…“，,｜\n]{1,10}(说|道|问|喊|骂|答|念|笑|叫|嚷)[^。！？!?…“，,｜\n]{0,4}[。！？!?]/); if (tail) end += tail[0].length; // “你批吧。”沈砚说。 跟在一行
+    const tail = p.slice(end).match(/^(?![^。！？!?]*(?:没有|等着|笑你))[^。！？!?…“，,｜\n]{1,10}(说|道|问|喊|骂|答|念|笑|叫|嚷)[^。！？!?…“，,｜\n]{0,4}[。！？!?]/); if (tail) end += tail[0].length; // “你批吧。”沈砚说。 跟在一行
     out.push({ say: 1, lead: lead.trimStart(), t: p.slice(q, end) }); i = end;
   }
   flush(); return out;
 }
 const sentences = (t) => t.match(/[^。！？!?…]+(?:[。！？!?]+|…+)[”’）]*|[^。！？!?…]+$/g) || [t];
-// 人名头一回出现加粗
+// 人名头一回出现加粗；哪一回出现，都不从当中断开
 const RE = new RegExp([...new Set([...Object.values(CAST).flatMap((c) => [c.name, c.short, c.lost.n]), '师父', '铁三刀', '丁五', '蔡掌柜', '赵财主', '老冯', '壁虎', '吴掌柜', '郑大娘', '老孙头', '王二', '王三', '血河宗', '天衍宗', '凌云派', '李家村'].filter(Boolean))].sort((a, b) => b.length - a.length).join('|'), 'g');
+const nums = (s) => esc(s).replace(/(?:第[一二三四五六七八九十百两几]+|[一二三四五六七八九十百两几]{2,})[个盏块条件张把回步天夜年月岁斤两车户遍排页行道趟]?/g, '<span class="nb">$&</span>'); // 十二盏、第十盏，也不断开
 function mark(s, seen) {
-  if (!RE) return esc(s);
   let out = '', i = 0;
-  for (const m of s.matchAll(RE)) { out += esc(s.slice(i, m.index)); out += seen.has(m[0]) ? esc(m[0]) : (seen.add(m[0]), `<b>${esc(m[0])}</b>`); i = m.index + m[0].length; }
-  return out + esc(s.slice(i));
+  for (const m of s.matchAll(RE)) { out += nums(s.slice(i, m.index)); out += seen.has(m[0]) ? `<span class="nb">${esc(m[0])}</span>` : (seen.add(m[0]), `<b>${esc(m[0])}</b>`); i = m.index + m[0].length; }
+  return out + nums(s.slice(i));
 }
 // 一段字拆成一句一句：叙述一句算一样，一整句对白算一样。分页的时候就从这中间断开
 const unitsOf = (text) => String(text || '').split(/[｜\n]+/).map((p) => p.trim()).filter(Boolean).flatMap((p, i) => lines(p).flatMap((l) => (l.say ? [{ ...l, p: i }] : sentences(l.t).map((t) => ({ t, p: i })))));
@@ -88,8 +88,8 @@ function tipOf(v) { // 一句话的提醒，各说一回
 }
 
 // ── 卡 ──
-const TOP = { 'title-1': 84, 'hall-3': 46, 'atlas/l3': 20, 'memory-42': 56, 'memory-40': 78, 'world-6': 19, 'seasons-1': 34, scorn: 8, market: 27, 'story-1': 30, storyteller: 30, 'legacy-2': 52, 'legacy-5': 62, 'legacy-6': 34, 'gate/6': 48, 'drama/15': 46, 'town-2': 56, 'scenery/l4': 64, 'secret-32': 30, 'dream-48': 54, 'dream-43': 36, 'hall-1': 78, 'hall-4': 38, 'hall-07': 40, 'hall-08': 60, 'memory-39': 46, 'hall/2': 50, 'hall/4': 46, 'home-05': 50, 'fate-26': 56, 'books/5': 40, 'books/2': 46, 'legacy-3': 44, 'hall/6': 44, 'home-02': 50, 'seasons-4': 44, 'season-4': 62, 'hall-2': 74, poor: 34, tianyan: 40, 'trial-4': 40, 'memory-41': 46, rain: 40, council: 22, lamp: 26, mutiny_hint: 40, 'drama/2': 44, 'fate-29': 50, 'fate-28': 50, jie_heart: 46, 'scenery/l6': 40, 'home-03': 60, 'gate/2': 40, 'gate/1': 40, 'gate/3': 44, 'gate/4': 44, harvest: 40, 'town-4': 60, 'scenery/l5': 50, 'drama/1': 60, 'secret-31': 50, 'seasons-2': 40, 'ty_war': 40, 'home-06': 60, 'home-04': 46, 'wild-15': 50, 'town-1': 74, 'books/4': 42, runaway: 42 };
-const picHTML = (n) => `<img class="pic" src="${pic(n)}" alt=""${TOP[n] == null ? '' : ` style="object-position:center ${TOP[n]}%"`}>`;
+const TOP = { 'hall-3': 46, 'memory-42': 56, 'memory-40': 78, 'world-6': 19, 'seasons-1': 34, scorn: 8, market: 27, 'story-1': 30, storyteller: 30, 'legacy-2': 52, 'legacy-5': 62, 'legacy-6': 34, 'gate/6': 48, 'drama/15': 46, 'town-2': 56, 'scenery/l4': 64, 'secret-32': 30, 'dream-48': 54, 'dream-43': 36, 'hall-1': 78, 'hall-4': 38, 'hall-07': 40, 'hall-08': 60, 'memory-39': 46, 'hall/2': 50, 'hall/4': 46, 'home-05': 50, 'fate-26': 56, 'books/5': 40, 'books/2': 46, 'legacy-3': 44, 'hall/6': 44, 'home-02': 50, 'seasons-4': 44, 'season-4': 62, 'hall-2': 74, poor: 34, tianyan: 40, 'trial-4': 40, 'memory-41': 46, rain: 40, council: 22, lamp: 26, mutiny_hint: 40, 'drama/2': 44, 'fate-29': 50, 'fate-28': 50, jie_heart: 46, 'scenery/l6': 40, 'home-03': 60, 'gate/2': 40, 'gate/1': 40, 'gate/3': 44, 'gate/4': 44, harvest: 40, 'town-4': 60, 'scenery/l5': 50, 'drama/1': 60, 'secret-31': 50, 'seasons-2': 40, 'ty_war': 40, 'home-06': 60, 'home-04': 46, 'wild-15': 50, 'town-1': 74, 'books/4': 42, runaway: 42 };
+const picHTML = (n) => { const [x, y, z, c] = n.includes('@') ? n.split('@')[1].split(',') : [50, TOP[n]]; return `<img class="pic" src="${pic(n)}" alt=""${y == null ? '' : ` style="object-position:center ${y}%${z ? `;transform:scale(${z});transform-origin:${x}% ${y}%` : ''}"`}>${c ? `<i class="dim" style="background:${c}"></i>` : ''}`; }; // 图名后头写“@左,上,倍”，就对着那一点放大了裁；再写一个颜色，就拿那个颜色压暗（夜里、天快黑、火光底下）
 const imgFace = (src) => `<img class="face" src="${pic(src)}" alt="">`;
 const sgn = (n) => (n > 0 ? '+' + n : '−' + Math.abs(n));
 const moved = (mv) => Object.entries(mv || {}).filter(([, n]) => n).map(([k, n]) => `<span class="${n > 0 ? 'u' : 'n'}">${E.VN[k]}${sgn(n)}</span>`).join('');
@@ -122,7 +122,7 @@ function cardHTML(v, fx, P = null) { // P：分了页的，这是第几页 { i, 
   if (!r) {
     h += `<div class="tx">${hl(set(v.tx, seen, v.t === 'tell', cut), v.cl)}</div>${last ? nine : ''}${dots}`;
     if (!last) return h + '</article>';
-    if (v.gp != null) h += v.gp >= 1 ? '<p class="gn">这一回，一定跟得住</p>' : `<p class="gn">跟得住的${od(v.gp)}<small>凭功力</small></p>`;
+    if (v.gp != null) h += v.gp >= 1 ? '<p class="gn">这一回，一定跟得住</p>' : `<p class="gn">${v.gpT === '' ? '个个都跟过了，把握写在名字底下' : (v.gpT || '凭功力，跟得住的把握') + od(v.gp, '')}</p>`;
     if (v.mark || v.mark2 || v.gain || v.near) h += `<div class="tally t2">${v.gain ? `<p class="mv">${moved(v.gain)}</p>` : ''}${v.near ? `<p class="nte"><i>人心</i><span class="u">${near(...v.near)}</span></p>` : ''}${v.mark ? note1(v.mark) : ''}${v.mark2 ? note1(v.mark2) : ''}</div>`;
     if (v.moved) h += `<div class="tally t2"><p class="nte"><i>从今年起</i>每年开头都扣：${moved(v.moved).replaceAll('</span><span', '</span> <span')}<span class="nb">（${esc(v.movedT)}）。</span>今年的已经扣过了</p></div>`;
     return h + '</article>' + (v.opts && !one(v) ? optsHTML(v) : '');
@@ -193,8 +193,8 @@ function endHTML(v) {
 // 这一局会用到的图，提前取
 let warmKey = '';
 function warm() {
-  if (warmKey === S.seed) return; warmKey = S.seed; const list = new Set(['seasons-4', 'legacy-5', 'legacy-2', 'story-1', 'fate-26', 'secret-32', 'dream-48', 'dream-43', 'storyteller', 'hall/6']);
-  for (const k of IDS) { const c = CAST[k]; list.add(E.faceOf(k)).add(E.faceOf(k, '1')).add(c.S.art).add(c.D.art).add(c.place); }
+  if (warmKey === S.seed) return; warmKey = S.seed; const list = new Set(['seasons-4', 'legacy-5', 'legacy-2', 'story-1', 'secret-32', 'dream-48', 'dream-43', 'storyteller', 'hall/6']);
+  for (const k of IDS) { const c = CAST[k]; list.add(E.faceOf(k)).add(E.faceOf(k, '1')).add(c.S.art).add(c.D.art).add(c.place).add(c.patchArt); }
   for (const e of S.ev) for (const a of E.evArt(e.id)) list.add(a); for (const h of S.hz) list.add(T.HZ[h].art); if (S.vars[0]) list.add(T.VAR[S.vars[0]].art);
   const a = [...list].filter(Boolean); let i = 0; const step = () => { if (warmKey !== S.seed || i >= a.length) return; const im = new Image(); im.onload = im.onerror = () => setTimeout(step, 60); im.src = pic(a[i++]); }; setTimeout(step, 1200);
 }
@@ -213,7 +213,7 @@ function footHTML(v) {
   if (one(v)) return `<button type="button" class="go say" data-act="only">${esc(v.opts[0].t)}</button>`;
   if (v.opts && !v.res) return '<div class="bar"><button type="button" class="hint" data-act="more"></button><button type="button" class="tool stampb" data-act="stamp"' + (armed < 0 ? ' disabled' : '') + '>落印</button></div>';
   if (v.t === 'call') return `<button type="button" class="go say" data-act="next">${esc(v.go)}</button>`;
-  return `<button type="button" class="go" data-act="next">${v.end || v.res?.die ? '……' : '接着'}</button>${skipLink()}`;
+  return `<button type="button" class="go" data-act="next">${v.end || v.res?.die ? '眼前一黑' : '接着'}</button>${skipLink()}`;
 }
 // ── 分页：一屏放不下的，从两句中间断开，点“往下看”接着读 ──
 let pg = { card: '', key: '', orig: false }, job = null; // now 是眼下这一面，was 是翻回去看的前情，各记各的页

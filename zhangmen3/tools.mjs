@@ -78,7 +78,7 @@ const ABS = Object.values(T.ABS).flat(); // 夜里想起少了的人，是有意
 function check(n) {
   const bad = new Map(), say = (k, t) => { const q = bad.get(k) || { n: 0, t }; q.n++; bad.set(k, q); };
   const arts = new Set(), ART = new URL('../zhangmen/art/', import.meta.url), seen = {};
-  const one = (S, where, text, max) => { if (text == null || text === '') return; const s = String(text); if (/[{}]|undefined|NaN|null|\[object/.test(s)) say(`${where} 有没填上的字`, s.slice(0, 80)); if (/[，。！？]{2}|“”|[，、]。|。，/.test(s.replace(/……/g, ''))) say(`${where} 标点叠了`, s.slice(0, 90)); if ((s.match(/“/g) || []).length !== (s.match(/”/g) || []).length) say(`${where} 引号不成对`, s.slice(0, 90)); if (max && s.length > max) say(`${where} 太长 ${s.length}`, s.slice(0, 60)); return s; };
+  const one = (S, where, text, max) => { if (text == null || text === '') return; const s = String(text); if (/[{}]|undefined|NaN|null|\[object/.test(s)) say(`${where} 有没填上的字`, s.slice(0, 80)); if (/[，。！？]{2}|“”|[，、]。|。，/.test(s.replace(/……/g, ''))) say(`${where} 标点叠了`, s.slice(0, 90)); if ((s.match(/“/g) || []).length !== (s.match(/”/g) || []).length) say(`${where} 引号不成对`, s.slice(0, 90)); if (/(^|[^第十百零一二三四五六七八九])二[个盏块样件张条间只位口碗声步家处句]/.test(s)) say(`${where} 该说“两”，写成了“二”`, s.slice(0, 90)); if (max && s.length > max) say(`${where} 太长 ${s.length}`, s.slice(0, 60)); return s; };
   const look = (S) => {
     const c = S.card, k = S.at.k, w = k + (S.at.id ? '.' + S.at.id : '') + (S.at.c || ''); seen[k + (S.at.e || '')] = 1; if (c.art) arts.add(c.art); if (c.face) arts.add(c.face);
     one(S, w, c.tx, k === 'door' ? 310 : LEN.tx); one(S, w + ' 题', c.who, LEN.who); one(S, w + ' 小题', c.h, 14); one(S, w + ' 记一笔', c.mark, 22); for (const o of c.opts || []) { one(S, w + ' 选项', o.t, LEN.t); one(S, w + ' 小字', o.note, LEN.note); } for (const y of c.yl || []) one(S, w + ' 一行', y.line, 28);
@@ -114,7 +114,7 @@ function check(n) {
   // 除夕的帮手：帮上了、没帮上、抓住以后，各得有一句；八个人认罪，各有各的话
   for (const k of Object.keys(E.Q.atkIt)) { if (!T.ATK.help[k] || !T.ATK.miss[k]) say('帮手动了手，没有写', k); if (!T.CAUGHT.it[k] && !['er', 'ling'].includes(k)) say('抓住以后，帮手没有写', k); }
   for (const f of ['own', 'pap', 'wh']) { const w = IDS.map((k) => CAST[k][f]); if (w.some((x) => !x) || new Set(w).size !== IDS.length) say('认罪的话缺了或者重了', f); }
-  for (const a of arts) if (!fs.existsSync(new URL(a + '.webp', ART))) say('没有这张图', a);
+  for (const a of arts) { const [f, c0] = a.split('@'), c = c0?.replace(/,#[0-9a-f]{6}$/, ''), q = c?.split(',').map(Number); if (!fs.existsSync(new URL(f + '.webp', ART))) say('没有这张图', a); if (c != null && !(q.length === 3 && q[0] >= 0 && q[0] <= 100 && q[1] >= 0 && q[1] <= 100 && q[2] > 1 && q[2] <= 3)) say('放大裁图的数写错了', a); }
   const miss = T.ENDS.filter((e) => !seen['end' + e]); console.log(`走了 ${n * 5} 局，图 ${arts.size} 张，见过 ${Object.keys(seen).length} 种页面${miss.length ? '，没走到的结局 ' + miss.join() : '，结局都走到了'}`);
   for (const [k, q] of [...bad].sort((a, b) => b[1].n - a[1].n)) console.log(`✗ ${k} ×${q.n}  ${q.t}`); console.log(bad.size ? `有 ${bad.size} 处不对` : '都对'); process.exitCode = bad.size ? 1 : 0;
 }

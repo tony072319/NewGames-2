@@ -7,7 +7,7 @@ const walk = (d, p = '') => fs.readdirSync(d, { withFileTypes: true }).flatMap((
 const put = (f, d) => { fs.mkdirSync(path.dirname(path.join(OUT, f)), { recursive: true }); fs.writeFileSync(path.join(OUT, f), d); };
 // 图：代码里写到名字的；'heng-*' 这样按心情取的人脸，四张都带上
 const use = new Set(), all = walk(path.join(OLD, 'art')).filter((f) => /\.(webp|svg|png)$/.test(f));
-for (const f of all) { const n = f.replace(/\.\w+$/, ''); if (text.includes(`'${n}'`) || text.includes(`art/${f}`)) use.add(f); }
+for (const f of all) { const n = f.replace(/\.\w+$/, ''); if (text.includes(`'${n}'`) || text.includes(`'${n}@`) || text.includes(`art/${f}`)) use.add(f); }
 for (const [, b] of text.matchAll(/'([\w/]+-)\*'/g)) for (const m of [0, 1, 2, 3]) if (all.includes(`${b}${m}.webp`)) use.add(`${b}${m}.webp`);
 for (const f of code) put(f, src[f].replaceAll('../zhangmen/audio.js', './audio.js').replaceAll('../zhangmen/art/', 'art/'));
 for (const f of use) put('art/' + f, fs.readFileSync(path.join(OLD, 'art', f)));
