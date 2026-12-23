@@ -26,7 +26,7 @@ const optWorth = (s, side, how, meta, heirs) => {
   const P = O.odds;
   if (o.up) w += 12 + ({ dan: 4, cang: 5, gate: 4, field: 6 }[o.up] || 0);
   if (D.work) w += 70; if (D.dis) w += D.x * 0.55; if (D.all) w += D.all * 1.5; if (D.bao) w += 22 * P; if (D.pill) w += (s.x > 50 ? 14 : 5) * P;
-  if (D.shop) w += 20; if (D.tutor) w += 14; if (D.buff) w += seatLeft(s, meta) <= 1 ? 12 : 3; if (D.debt) w += D.debt.l * 0.35; if (D.tie) w += 3;
+  if (D.shop) w += 20; if (D.tutor) w += 14; { const k = seatLeft(s, meta) <= 1 ? 1.6 : 0.4, F = o.fail?.do || {}, g = (d) => (d.buff || 0) - (d.foe || 0) + (d.guest ? 6 : 0); w += k * (O.bad ? P * g(D) + (1 - P) * g(F) : g(D)); } if (D.debt) w += D.debt.l * 0.35; if (D.tie) w += 3;
   if (o.aff) w += Object.values(o.aff).reduce((a, b) => a + b, 0) * 1.2;
   if (o.win) w += 25 * P; if (o.prep) w += 6; if (o.wish) w += o.wish * 3; if (o.tx) w += o.tx * 0.6; if (o.legacy) w += 5;
   if (o.end) w -= 60;

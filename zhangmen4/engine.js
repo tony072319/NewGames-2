@@ -1375,13 +1375,12 @@ function openNext(s) {
 export function rivalCard(s, meta, cards) {
   const S = meta.seat;
   if (!S || s.season < 1 || s.season > 2) return null;
-  const list = (rs, id) => { const all = deckOf(cards).rival.filter((c) => c.rs === rs && (!c.rv || c.rv === id) && eligible(c, s, meta) && !cooled(c, s)); const own = all.filter((c) => c.rv); return own.length ? own : all; };
+  const list = (rs, id) => { const all = deckOf(cards).rival.filter((c) => c.rs === rs && (!c.rv || c.rv === id) && eligible(c, s, meta) && !cooled(c, s)); const own = all.filter((c) => c.rv); return (own.length ? own : all).filter((c) => !c.sea || c.sea.includes(s.season)); }; // 配图是荷塘、红叶的，等到那一季再来
   const put = (rs, id, cause) => { const L = list(rs, id); if (!L.length) return null; const c = L.slice().sort((a, b) => (s.lastAt?.[a.id] ?? -99) - (s.lastAt?.[b.id] ?? -99))[0]; return { c: JSON.parse(JSON.stringify(c).replaceAll('{rival}', SECTS[id].name)), cause }; };
   const H = S.hist[S.hist.length - 1], now = absYear(s);
   if (H?.rid && S.tailN !== S.n && now - H.y === 1) {
     const ok = H.wins >= 2, r = put(ok ? 'won' : 'lost', H.rid, `去年冬天论剑会，${ok ? `赢了${H.rival}` : `输给了${H.rival}`}`);
     if (r) return { ...r, done: () => { S.tailN = S.n; } };
-    S.tailN = S.n;
   }
   const left = seatLeft(s, meta);
   if (S.preN !== S.n && (left === 0 || (left === 1 && s.season === 2))) {
@@ -2153,7 +2152,7 @@ function doOffer(s, meta, heirs, D, rng) {
 export function endSeason(s, cards, meta, heirs, rng = Math.random) {
   s.choreIdx = null;
   const rec = [];
-  const note = (it, title) => rec.push({ title, label: it.done.label, moved: it.done.moved || {}, held: !!it.done.held, failed: !!it.done.failed });
+  const note = (it, title) => rec.push({ title, label: it.done.label, moved: it.done.moved || {}, held: !!it.done.held, failed: !!it.done.failed, seat: it.done.seat });
   for (const it of [...(s.desk || [])]) {
     if (it.done) continue;
     if (it.k === 'chore' && it.ch.due && it.ch.esc) {
@@ -2174,7 +2173,7 @@ export function endSeason(s, cards, meta, heirs, rng = Math.random) {
       continue;
     } else {
       const d = delegate(s, it.card, rng, meta, heirs, cards);
-      it.done = { by: 'steward', label: d.label || '挡下了', res: d.after, moved: d.moved, failed: d.failed };
+      it.done = { by: 'steward', label: d.label || '挡下了', res: d.after, moved: d.moved, failed: d.failed, seat: d.seat };
       note(it, it.card.brief || it.card.hook || short(it.card.who));
       for (const e of d.chain || []) { rec.push({ title: e.card.brief || short(e.card.who), label: e.label || '挡下了', moved: e.moved || {}, failed: !!e.failed }); s.steward.xp += 1; }
     }
@@ -2267,10 +2266,12 @@ function delegate(s, c, rng, meta, heirs, cards = null, depth = 0) {
   setFlags(s, opt, 'steward');
   notePick(s, meta, c, side, opt, 'steward');
   aftermath(s, c, opt, meta, heirs);
-  { const D = failed ? opt.fail.do : opt.do; if (D && meta) doOffer(s, meta, heirs, D, rng); }
+  const D = failed ? opt.fail.do : opt.do;
+  if (D && meta) doOffer(s, meta, heirs, D, rng);
   addFeng(meta, opt.dao, 1);
   addLater(s, meta, c, opt, failed, 'steward');
   const out = { label: opt.label, after: afterText(failed ? opt.fail.after : opt.after), failed, moved, was };
+  if (D && (D.foe || D.buff || D.guest)) out.seat = { foe: D.foe, buff: D.buff, guest: D.guest };
   const nx = cards && depth < CHAIN_MAX - 1 && !s.over ? findNext(sideOf(opt, failed, 'next'), s, cards, meta) : null;
   if (nx) {
     const d2 = delegate(s, nx, rng, meta, heirs, cards, depth + 1);
@@ -2818,7 +2819,7 @@ export const DIS_RATE = [8, 5, 3.2]; // 弟子一年长的修为（再乘资质�
 // 年终小景（nian.js）：过年那一页最后一句，照门里现在的样子挑。条件越具体越先挑；十五年里不重样
 export function nianLine(s, meta, rng) {
   const seen = (meta.nianSeen ||= []);
-  const fit = (n) => eligible(n, s, meta) && (!n.bao || (s.bao || []).includes(n.bao)) && (!n.work || (s.works || []).includes(n.work)) && (!n.jing || s.jing === n.jing)
+  const fit = (n) => eligible(n, s, meta) && (!n.bao || (s.bao || []).includes(n.bao)) && (!n.work || (s.works || []).includes(n.work)) && (!n.jing || (s.jing === n.jing && jingOf(s) === JING[n.jing]))
     && (n.shop == null || (meta.shop || 0) >= n.shop) && (!n.seat || cmp(s.seatN || SEATS, n.seat)) && (n.bi == null || (!!s.contest && !!s.contest.ok === n.bi)) && (!n.first || (s.gen === 1 && s.turn === 0));
   const pool = NIAN.map((n, i) => ({ n, i })).filter((x) => !seen.includes(x.i) && fit(x.n));
   if (!pool.length) return '';
@@ -2897,8 +2898,13 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   Y.before = log.before;
   Y.after = log.after;
   s.card = null;
-  if (checkOver(s, s.turn - 1)) { if (s.over !== 'san') log.notes.push(SAN_NOTE[s.over](s)); }
-  else if (s.age >= lifeOf(s)) s.over = 'old';
+  if (checkOver(s, s.turn - 1)) {
+    if (s.over !== 'san') {
+      const w = s.zero?.[ZERO_KEYS.find((k) => SAN_OF[k] === s.over)]?.text; // 门已经散了，那句“今年年底前补回来”就不用再念
+      log.notes = log.notes.filter((t) => t !== w);
+      log.notes.push(SAN_NOTE[s.over](s));
+    }
+  } else if (s.age >= lifeOf(s)) s.over = 'old';
   Y.notes = log.notes.slice();
   Y.later = (log.later || []).slice();
   s.did = [];

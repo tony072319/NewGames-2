@@ -4,4 +4,5 @@
 import { RV1 } from './rv1.js';
 import { RV2 } from './rv2.js';
 import { RV3 } from './rv3.js';
-export const RIVALS = [...RV1, ...RV2, ...RV3];
+import { SEASONAL } from '../zhangmen/art.js';
+export const RIVALS = [...RV1, ...RV2, ...RV3].map((c) => (SEASONAL[c.pic] ? { ...c, sea: SEASONAL[c.pic] } : c));
