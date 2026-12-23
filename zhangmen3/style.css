@@ -119,6 +119,7 @@ h1 { position: relative; font: 700 clamp(64px, 18vw, 96px)/1.1 var(--f-title); l
 .dots { display: flex; justify-content: center; gap: 7px; height: 6px; margin: 18px 0 0; }
 .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-soft); opacity: .3; } .dots .on { background: var(--seal); opacity: .95; }
 .dots.st { height: 66px; margin: 0; align-items: flex-end; } /* 给印章留出地方 */
+.cl { font-style: normal; background: linear-gradient(transparent 62%, rgba(178, 57, 42, .2) 62%, rgba(178, 57, 42, .2) 92%, transparent 92%); } /* 看见那人的那一句 */
 .gn { margin-top: 12px; padding-top: 9px; border-top: 1px dashed var(--paper-edge); font: 15px/1.6 var(--f-body); color: var(--ink-soft); }
 .gn .od { margin: 0 8px; } .gn small { font-size: 14px; }
 
@@ -136,7 +137,8 @@ h1 { position: relative; font: 700 clamp(64px, 18vw, 96px)/1.1 var(--f-title); l
 .opt.on { border-image-source: url(art/opt-on.webp); }
 .opt.on .lb { color: var(--seal-ink); }
 .opt .dm { grid-column: 1 / -1; font: 700 14px/1.5 var(--f-body); color: var(--down-ink); }
-.opt.off { opacity: .5; } .opt .nt i { font-style: normal; }
+.opt.off { opacity: .65; } .opt.off .nt { color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; } .opt .nt i { font-style: normal; } /* 灰的也得看得清还差什么 */
+.opt:not(.tile) .lb:not(:has(+ .od)) { grid-column: 1 / -1; }
 /* 挑人：两人一排 */
 .opts.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .opts.grid .wide { grid-column: 1 / -1; }
@@ -291,6 +293,7 @@ h1 { position: relative; font: 700 clamp(64px, 18vw, 96px)/1.1 var(--f-title); l
 .row.dead .face { filter: grayscale(1); opacity: .6; }
 .box .kt { padding: 7px 12px; background: rgba(178, 57, 42, .1); border-left: 3px solid var(--seal); font: 16px/1.65 var(--f-body); }
 .box .kt b { color: var(--seal-ink); }
+.box .kt p { margin: 2px 0 0; padding-left: 12px; font: 17px/1.6 var(--f-say); } /* 那人的样子，记的是原话 */
 .box .rows { margin-top: 10px; }
 .rows .pr { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; }
 .rows .pr p + p { margin-top: 0; }
@@ -322,7 +325,7 @@ h1 { position: relative; font: 700 clamp(64px, 18vw, 96px)/1.1 var(--f-title); l
   #foot:empty { display: block; }
   #foot:has(.opts) { align-content: space-between; overflow-y: auto; }
   #play.cut #foot::before { display: none; }
-  #foot .opts { width: 100%; margin: 0; gap: 4px; } #foot .opt { min-height: 40px; padding: 2px 14px; scroll-margin-bottom: 62px; } #foot .opt .lb { font-size: 16px; line-height: 1.35; } #foot .opt .nt, #foot .opt .dm { font-size: 13px; line-height: 1.3; } #foot .opts.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; } #foot .tile { padding: 2px 7px; grid-template-columns: minmax(0, 1fr); text-align: center; } #foot .tile .face { display: none; } #foot .tile .lb { font-size: 15px; line-height: 1.35; } #foot .tile .lb:last-child { grid-row: auto; } #foot .tile .nt { grid-column: 1; line-height: 1.25; } #foot .opts.grid .wide { grid-column: 1 / -1; padding: 3px 11px 3px 9px; } #foot .opts.grid:has(> .tile:nth-child(7)):not(:has(> .tile:nth-child(8))) .wide { grid-column: 2 / -1; } /* 七个人：念完那一条接在第七个后头 */ #foot .opts.grid .pay { grid-template-columns: auto minmax(0, 1fr); min-height: 32px; } #foot .opts.grid .pay .nt { grid-column: 2; } #foot .opts.grid .pay.off .nt i { display: none; } #foot .opts.grid:has(> .pay):has(> .tile:nth-child(8)) { gap: 3px 4px; } #foot .opts.grid:has(> .pay):has(> .tile:nth-child(8)) .tile { min-height: 0; padding-top: 1px; padding-bottom: 1px; } #foot .opts.grid:has(> .pay):has(> .tile:nth-child(8)) .lb { line-height: 1.25; } #foot .opts.grid:has(> .pay):has(> .tile:nth-child(8)) .nt { line-height: 1.15; } /* 八个人都在，底下还多一条“吃顿夜宵”的 */ #foot .opts.many { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; } #foot .opts.many .opt { padding: 2px 8px; } #foot .opts.many .lb { font-size: 15px; line-height: 1.35; } #foot .opts.many .nt { font-size: 13px; line-height: 1.3; } #foot .opts.many .off .nt i { display: none; }
+  #foot .opts { width: 100%; margin: 0; gap: 4px; } #foot .opt { min-height: 40px; padding: 2px 14px; scroll-margin-bottom: 62px; } #foot .opt .lb { font-size: 16px; line-height: 1.35; } #foot .opt .nt, #foot .opt .dm { font-size: 13px; line-height: 1.3; } #foot .opts.grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; } #foot .tile { padding: 2px 7px; grid-template-columns: minmax(0, 1fr); text-align: center; } #foot .tile .face { display: none; } #foot .tile .lb { font-size: 15px; line-height: 1.35; } #foot .tile .lb:last-child { grid-row: auto; } #foot .tile .nt { grid-column: 1; line-height: 1.25; } #foot .opts.grid .wide { grid-column: 1 / -1; padding: 3px 11px 3px 9px; } #foot .opts.grid:has(> .tile:nth-child(7)):not(:has(> .tile:nth-child(8))) .wide { grid-column: 2 / -1; } /* 七个人：念完那一条接在第七个后头 */ #foot .opts.grid .pay { grid-template-columns: auto minmax(0, 1fr); min-height: 32px; } #foot .opts.grid .pay .lb { grid-column: 1; } #foot .opts.grid .pay .nt { grid-column: 2; } #foot .opts.grid:has(> .tile:nth-child(7)):not(:has(> .tile:nth-child(8))) .pay { grid-template-columns: minmax(0, 1fr); } #foot .opts.grid:has(> .tile:nth-child(7)):not(:has(> .tile:nth-child(8))) .pay .nt { grid-column: 1; } #foot .opts.grid .pay.off .nt i { display: none; } #foot .opts.grid:has(> .pay):has(> .tile:nth-child(8)) { gap: 3px 4px; } #foot .opts.grid:has(> .pay):has(> .tile:nth-child(8)) .tile { min-height: 0; padding-top: 1px; padding-bottom: 1px; } #foot .opts.grid:has(> .pay):has(> .tile:nth-child(8)) .lb { line-height: 1.25; } #foot .opts.grid:has(> .pay):has(> .tile:nth-child(8)) .nt { line-height: 1.15; } /* 八个人都在，底下还多一条“吃顿夜宵”的 */ #foot .opts.many { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; } #foot .opts.many .opt { padding: 2px 8px; } #foot .opts.many .lb { font-size: 15px; line-height: 1.35; } #foot .opts.many .nt { font-size: 13px; line-height: 1.3; } #foot .opts.many .off .nt i { display: none; }
   .bar { position: sticky; bottom: calc(-8px - env(safe-area-inset-bottom, 0px)); padding: 4px 0 8px; margin-bottom: -8px; z-index: 2; background: linear-gradient(transparent, #17191a 10px); }
   .two button { padding: 6px 3px; font-size: 17px; }
   #view, #view[data-fit] { grid-column: 2; grid-row: 1 / 3; --ph: 0px; padding: 10px calc(14px + env(safe-area-inset-right, 0px)) 10px 14px; }
@@ -332,3 +335,4 @@ h1 { position: relative; font: 700 clamp(64px, 18vw, 96px)/1.1 var(--f-title); l
   .bl { padding-top: 40px; } #black::before { height: 100%; opacity: .3; }
   .lp { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 14px; padding-top: 10px; } .lamp { min-height: 0; } .lamp svg { width: 56px; height: 90px; } .lamp .face { display: none; }
 }
+@media (max-height: 378px) and (orientation: landscape) { #foot .opts.grid:has(> .pay):has(> .tile:nth-child(8)) { gap: 2px 4px; } #foot .opts.grid:has(> .pay):has(> .tile:nth-child(8)) .lb { line-height: 1.17; } } /* 最矮的横屏，八个人再收一点 */

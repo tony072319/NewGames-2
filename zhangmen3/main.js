@@ -1,6 +1,6 @@
 // 《掌门 点名》界面。规则全在 engine.js，这里只画、只收点击。排版和分页照第二版的做法（zhangmen2/main.js）。
 import * as E from './engine.js';
-import { CAST, IDS, TR } from './cast.js';
+import { CAST, IDS } from './cast.js';
 import * as T from './story.js';
 import { audio } from '../zhangmen/audio.js';
 
@@ -73,13 +73,14 @@ function hudHTML(v) {
 }
 function tipOf(v) { // 一句话的提醒，各说一回
   if (S.res || S.life === 0 || v.t !== 'card') return '';
-  const w = S.val, lo = S.fin || S.m > 12 ? '' : ['l', 'p', 'm', 'd'].find((q) => w[q] <= 6); // 到了除夕，家底就不要紧了
+  const w = S.val, lo = S.fin || S.m > 12 ? '' : ['l', 'p', 'm', 'd'].find((q) => w[q] <= 6 && !(q === 'l' && S.m > 11)); // 到了除夕，家底就不要紧了
   if (S.m && S.m < 11 && w.l <= 10) return `<b>灵石剩${w.l}块，吃光了就熬不到除夕</b>`;
   if (lo) return `<b>${E.VN[lo]}快见底了，见了底就熬不到除夕</b>`;
   const t = ls.get('zm3.tip') || {};
   if (S.m && !S.fin && S.m < 13 && !t.low) return '上头前四样，哪一样见了底，你都熬不到除夕';
-  if (S.m > 1 && S.m < 12 && !t.big) return `灵石攒过${cn(T.BIG.l)}，名声攒到${cn(T.BIG.m)}，腊月里各有一样大用处`;
-  const by = S.at.by; if (by?.mk && !t.mk && S.kn[by.t] != null) return `要杀你的人${TR[by.t][S.kn[by.t]]}，${esc(CAST[by.k].short || CAST[by.k].name)}${CAST[by.k][by.t] === S.kn[by.t] ? '也是' : S.cross[by.k] ? '不是' : '不是，名册上可以划掉'}`;
+  if (S.m > 1 && S.m < 12 && !t.big && E.living(S).length > 1) return `灵石攒够${cn(T.BIG.l)}，名声攒到${cn(T.BIG.m)}，腊月里各有一样大用处`;
+  const by = S.at.by; if (by?.mk && !t.mk && S.kn[by.t] != null && !S.cross[by.k]) return `看清了${esc(CAST[by.k].short || CAST[by.k].name)}的${E.TK[by.t]}，跟那人对一对，对不上就划掉`;
+  if (S.at.k === 'hz' && T.HZ[S.hz[S.at.i]].tr && S.log?.some((x) => x.t) && !t.rg) return '那人什么样，名册上记着原话，翻开看看';
   if (v.know && S.at.k === 'E' && !t.two) return '这件事你经过一回了，后果都写在底下';
   if (S.at.k === 'night' && !t.val) return '上头那五个数都点得开，看得见各管什么';
   if (S.at.k === 'P' && !t.ros) return '顶上那一排是名册，点开能翻，能划人';
@@ -107,7 +108,7 @@ const tileHTML = (o, i) => `<button type="button" class="opt tile${o.face ? '' :
 const optsHTML = (v) => `<nav class="opts${v.grid ? ' grid' : v.opts.length > 4 ? ' many' : ''}">${v.opts.map((o, i) => (v.grid && !o.wide ? tileHTML(o, i) : optHTML(o, i, v))).join('')}</nav>`;
 const ylHTML = (a) => `<div class="yls">${a.map((y) => `<p class="yl"><b>${E.MON[y.m]}</b>${esc(y.line)}${Object.entries(y.moved || {}).filter(([, n]) => n).map(([k, n]) => ` <span class="${n > 0 ? 'u' : 'n'}">${E.VN[k]}${sgn(n)}</span>`).join('')}</p>`).join('')}</div>`;
 const dotsHTML = (P, st) => (P && P.n > 1 ? `<p class="dots${st ? ' st' : ''}" aria-hidden="true">${Array.from({ length: P.n }, (_, i) => `<i${i === P.i ? ' class="on"' : ''}></i>`).join('')}</p>` : '');
-const TRT = { h: ['个子矮', '个子高'], s: ['手是软的', '手是糙的'], f: ['脚步轻', '脚步重'] };
+const hl = (h, cl) => (cl || []).flatMap(sentences).reduce((s, p) => s.replace(esc(p), `<em class="cl">${esc(p)}</em>`), h); // 看见那人的那一句，在正文里点出来
 const nameOf = (k) => CAST[k].short || CAST[k].name;
 const near = (k, n) => `${esc(nameOf(k))}${n > 1 ? '跟你亲近了，动手的时候会护着你' : '跟你近了一些'}`;
 const note1 = (t) => `<p class="nte"><i>记下了</i>${esc(t)}</p>`; // 谁的手、谁的脚，头一回留意到，记在名册上
@@ -119,7 +120,7 @@ function cardHTML(v, fx, P = null) { // P：分了页的，这是第几页 { i, 
     <header class="who"><i class="tg ${TK[v.tag] || ''}${[...v.tag].length > 3 ? ' t4' : ''}">${esc(v.tag)}</i>${v.face ? imgFace(v.face) : ''}<div><h2${turn && [...v.who].length > 6 ? ' class="l8"' : ''}>${esc(v.who)}${v.sub ? `<small>${esc(v.sub)}</small>` : ''}</h2>${turn || !v.h ? '' : `<p>${esc(v.h)}</p>`}</div>${turn}</header>`;
   if (old) return h + `<div class="tx">${set(v.tx, seen, false, cut)}</div>${dots}</article>`;
   if (!r) {
-    h += `<div class="tx">${set(v.tx, seen, v.t === 'tell', cut)}</div>${last ? nine : ''}${dots}`;
+    h += `<div class="tx">${hl(set(v.tx, seen, v.t === 'tell', cut), v.cl)}</div>${last ? nine : ''}${dots}`;
     if (!last) return h + '</article>';
     if (v.gp != null) h += v.gp >= 1 ? '<p class="gn">这一回，一定跟得住</p>' : `<p class="gn">跟得住的${od(v.gp)}<small>凭功力</small></p>`;
     if (v.mark || v.mark2 || v.gain || v.near) h += `<div class="tally t2">${v.gain ? `<p class="mv">${moved(v.gain)}</p>` : ''}${v.near ? `<p class="nte"><i>人心</i><span class="u">${near(...v.near)}</span></p>` : ''}${v.mark ? note1(v.mark) : ''}${v.mark2 ? note1(v.mark2) : ''}</div>`;
@@ -127,12 +128,12 @@ function cardHTML(v, fx, P = null) { // P：分了页的，这是第几页 { i, 
     return h + '</article>' + (v.opts && !one(v) ? optsHTML(v) : '');
   }
   const x = [], nt = (k, t, up) => x.push(`<p class="nte"><i>${k}</i><span class="${up === 1 ? 'u' : up === 0 ? 'n' : ''}">${t}</span></p>`);
-  if (r.know?.length) nt('记下了', `要杀你的人，${[...new Set(r.know)].map((t) => TRT[t][S.kn[t]]).join('，')}`); if (r.mark) x.push(note1(r.mark));
+  if (r.know?.length) nt('记下了', esc(r.know)); if (r.mark) x.push(note1(r.mark));
   if (r.st) nt('记下了', '要杀你的人，身上带着一块小石头，算一样凭据'); if (r.rum) nt('有人捎话', esc(r.rum));
   if (r.tr?.[1]) nt('人心', r.tr[1] > 0 ? near(r.tr[0], S.ppl[r.tr[0]].tr) : `${esc(nameOf(r.tr[0]))}跟你远了一些`, r.tr[1] > 0 ? 1 : 0);
   if (r.all) nt('人心', '每个人都跟你近了一些', 1);
   for (const g of r.got || []) nt('备下了', `${esc(E.item(g).n)}，${esc(E.item(g).d)}`);
-  h += `<div class="res">${first ? `<p class="pi">${esc(r.label.replace(/^[“]|[”]$/g, ''))}</p>${r.p == null || r.p >= 1 ? '' : `<p class="vd">${E.odds(r.p)}把握，<b class="${r.ok ? 'ok' : 'no'}">${r.ok ? '成了' : '没成'}</b></p>`}` : ''}<div class="tx">${set(r.tx, seen, true, cut)}</div>`;
+  h += `<div class="res">${first ? `<p class="pi">${esc(r.label.replace(/^[“]|[”]$/g, ''))}</p>${r.p == null || r.p >= 1 ? '' : `<p class="vd">${E.odds(r.p)}把握，<b class="${r.ok ? 'ok' : 'no'}">${r.ok ? '成了' : '没成'}</b></p>`}` : ''}<div class="tx">${hl(set(r.tx, seen, true, cut), r.cl)}</div>`;
   if (!last) return h + `${dots}<i class="seal"></i></div></article>`;
   const mv = moved(r.moved);
   return h + `${nine}<div class="tally">${mv ? `<p class="mv">${mv}</p>` : ''}${x.join('')}</div><i class="seal"></i></div></article>`;
@@ -225,7 +226,7 @@ function paged(j, fx = '') {
   const q = side();
   if (!q.at) { // 头一回画，或者露了心事、转了屏：量一量，再定从哪儿断。原来翻到了最后一页的，还停在最后一页；本来只有一页、转了屏变成两页的，从头看
     q.at = j.only || cutAt(); const n = q.at.length - 1, o = q.old;
-    if (o) q.i = (o.length > 2 ? q.i >= o.length - 2 : q.end || !turned) ? n - 1 : Math.max(0, q.at.findLastIndex((c, i) => i < n && c <= o[q.i]));
+    if (o) q.i = (armed !== -1 || (o.length > 2 ? q.i >= o.length - 2 : q.end || !turned)) ? n - 1 : Math.max(0, q.at.findLastIndex((c, i) => i < n && c <= o[q.i]));
   }
   const n = q.at.length - 1; q.i = Math.max(0, Math.min(q.i, n - 1)); if (n > 1) q.end = q.i === n - 1; put(n > 1 || j.only ? { i: q.i, n, cut: [q.at[q.i], q.at[q.i + 1]] } : null, fx);
 }
@@ -286,7 +287,7 @@ const place = () => { const o = document.querySelector('.opts'); if (!o) return;
 const below = (w) => w.scrollHeight - w.clientHeight - w.scrollTop;
 // 底下还有没露出来的，说一声：挑批语的时候写在那一条的当中，别的时候自己占一条
 const atEnd = () => {
-  const cut = below($('view')) >= 18, h = $('foot').querySelector('.hint'), side = flat.matches && below($('foot')) > 12; $('mr').classList.toggle('end', !cut); $('foot').classList.toggle('cut', side); $('play').classList.toggle('cut', cut);
+  const h = $('foot').querySelector('.hint'), cut = below($('view')) >= (h ? 6 : 18), side = flat.matches && below($('foot')) > 2; $('mr').classList.toggle('end', !cut); $('foot').classList.toggle('cut', side); $('play').classList.toggle('cut', cut);
   if (h) { const on = armed !== -1; h.textContent = on ? '再点一下，落印' : cut || side ? '往下还有' : '选一句'; h.className = 'hint' + (on ? ' on' : cut || side ? ' dn' : ''); }
 };
 let fitted = false; // 眼下这一面摆得下
@@ -309,7 +310,7 @@ const VT = {
   x: ['跟人、憋气、动手，都凭它。', '死过一回，能留下一半。'] };
 function rosHTML() {
   const b = E.book(S), li = (t, a) => (a.length ? `<h3>${t}</h3><ul>${a.map((x) => `<li>${x}</li>`).join('')}</ul>` : '');
-  const top = S.life ? `<p class="kt">要杀你的人：<b>${b.looks.length ? b.looks.map(esc).join('，') : '还不知道什么样'}${b.st ? '，身上有块小石头' : ''}</b></p>${b.pair ? `<p class="kt">不是${esc(b.pair[0])}，就是${esc(b.pair[1])}。</p>` : ''}<p class="kt">${b.pf.length ? `凭据：<b>${b.pf.map(esc).join('，')}</b>${b.weak ? '。光有一块石头，那人赖得掉。样子三样都记齐了，把握大些。再跟上一回，听见那个名字，才是稳的。' : ''}` : `光认出样子，绑不了人，还得有凭据。夜里把同一个人跟上两回，听得见那人喊谁的名字。${b.looks.length > 2 ? '样子三样都记齐了，除夕将计就计，看得见那人身上掉下来什么。' : ''}`}</p>` : '';
+  const top = S.life ? `${b.said.length ? `<div class="kt">要杀你的人，你记着的是：${[...b.said, ...(b.st ? ['身上带着一块小石头'] : [])].map((q) => `<p>${esc(q.replace(/。$/, ''))}</p>`).join('')}</div>` : '<p class="kt">要杀你的人什么样，还不知道。</p>'}${b.pair ? `<p class="kt">不是${esc(b.pair[0])}，就是${esc(b.pair[1])}。</p>` : ''}<p class="kt">${b.pf.length ? `凭据：<b>${b.pf.map(esc).join('，')}</b>${b.weak ? '。光有一块石头，那人赖得掉。样子三样都记齐了，把握大些。再跟上一回，听见那个名字，才是稳的。' : ''}` : `光认出样子，绑不了人，还得有凭据。夜里把同一个人跟上两回，听得见那人喊谁的名字。${b.looks.length > 2 ? '样子三样都记齐了，除夕将计就计，看得见那人身上掉下来什么。' : ''}`}</p>` : '';
   const rows = b.rows.map((r) => (r.blank ? '<li class="bk0"><span>这一行是空的</span></li>' : `<li class="pr${r.x ? ' crs' : ''}">${imgFace(r.face)}<div><p><b>${esc(r.n)}</b> <small>${esc(r.job)}</small></p><p class="tr">${r.tr.map(([t, on]) => `<span${on ? '' : ' class="un"'}>${t}</span>`).join('')}</p>${r.notes.length ? `<p class="no2">${r.notes.map(esc).join('。')}。</p>` : ''}</div>${S.life && !S.fin ? `<button type="button" class="cx" data-cross="${r.id}" aria-label="${r.x ? '不划了' : '划掉'}${esc(r.n)}">${r.x ? '不划了' : '划掉'}</button>` : ''}</li>`)).join('');
   return `${top}<ul class="rows">${rows}</ul>${S.life && !S.fin ? '<p class="kt">心里放下了谁，就划掉谁。只有你自己看得见。</p>' : ''}${li('除夕用得上的', b.items.map(([n, d]) => `${esc(n)} <small>${esc(d)}</small>`))}${li('山下听来的', b.rum.map(esc))}${li('除夕那天要防的', b.hz.map(([w, n]) => `${esc(n)} <small>${w}</small>`))}${li('今年还会出的事', b.ev.map(([m, t]) => `<small>${m}</small> ${esc(t)}`))}${li('师父说过', b.asked.map(esc))}${li('你翻出来的旧事', b.lore.map(esc))}`;
 }
@@ -336,9 +337,9 @@ function record(v) { // 走到一个结局，记进册子
 }
 const begin = () => { prevVals = null; armed = -1; sum = false; pg = { card: '', key: '', orig: false }; };
 const knocks = () => [250, 620, 990].forEach((t) => setTimeout(() => audio.sfx('tap'), t)); // 敲了三下
-function fresh() { const m = ls.get(META) || {}; begin(); S = E.create((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0, { lastK: m.lastK, ev: m.ev, hz: m.hz, pp: m.pp }); act(); knocks(); }
+function fresh() { const m = ls.get(META) || {}; begin(); S = E.create((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0, { lastK: m.lastK, ev: m.ev, hz: m.hz, pp: m.pp, ms: m.ms }); act(); knocks(); }
 function commit(i) {
-  armed = -1; const t = ls.get('zm3.tip') || {}; if (S.card.know) t.two = 1; if (S.m > 1 && S.m < 12 && t.low) t.big = 1; if (S.m) t.low = 1; if (S.at.k === 'night') t.val = 1; if (S.at.by?.mk && S.kn[S.at.by.t] != null) t.mk = 1; ls.set('zm3.tip', t);
+  armed = -1; const t = ls.get('zm3.tip') || {}; if (S.card.know) t.two = 1; if (S.m > 1 && S.m < 12 && t.low) t.big = 1; if (S.m) t.low = 1; if (S.at.k === 'night') t.val = 1; if (S.at.k === 'hz' && T.HZ[S.hz[S.at.i]].tr) t.rg = 1; if (S.at.by?.mk && S.kn[S.at.by.t] != null) t.mk = 1; ls.set('zm3.tip', t);
   E.pick(S, i); save(); const r = S.res; audio.sfx('seal'); if (!r) return render();
   setTimeout(() => audio.sfx(r.die ? 'death' : r.saved ? 'thunder' : r.bad || !r.ok ? 'fail' : r.risky || r.good ? 'good' : 'plain'), 180);
   render(r.ok && !r.die ? 'stamp' : 'bad stamp');
