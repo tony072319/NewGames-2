@@ -52,6 +52,20 @@ const MAPS = new WeakMap();
 const byId = (cards) => { let m = MAPS.get(cards); if (!m || m.size !== cards.length) { m = new Map(cards.map((c) => [c.id, c])); MAPS.set(cards, m); } return m; };
 const num = (id) => [...String(id || '')].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
 
+// 重开的局（meta.mix 是这一局的号码）：谁先找上门按号码排，不再局局一样。头一局照原来的
+const mixRnd = (meta, key) => { let t = (Math.imul(Number(meta.mix), 0x9E3779B1) ^ num(key)) + 0x6D2B79F5 | 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const mixTo = (meta, ids, vals, id) => vals.slice().sort((a, b) => a - b)[ids.slice().sort((a, b) => mixRnd(meta, a) - mixRnd(meta, b)).indexOf(id)];
+// 弟子主线：同一代三个人，谁打头换着来
+export function arcAt(meta, id) {
+  const a = ARCS[id].at, g = meta?.mix ? COHORT.find((x) => x.includes(id)) : null;
+  if (!g) return a;
+  const d = mixTo(meta, g, g.map((x) => ARCS[x].at[0]), id) - a[0];
+  return a.map((y) => Math.max(1, y + d));
+}
+// 头几年的江湖熟人（纪长川、滕七、文先生、常顺）：哪一年露头换着来
+const EARLY = { lg_ji1: 1, lg_teng1: 2, lg_wen1: 4, lg_chang1: 5 };
+export const earlyYear = (meta, id) => (EARLY[id] && meta?.mix ? mixTo(meta, Object.keys(EARLY), Object.values(EARLY), id) : null);
+
 // 旧存档：补上新字段
 export function fixHeart(s, meta) {
   if (!meta) return;
@@ -129,7 +143,7 @@ export function nextArc(s, meta, heirs, cards) {
     const g = cohortOf(id);
     const d = meta.dis?.[id];
     if (!a.beats || g > g0 || id === s.heir.id || (meta.served || []).includes(id) || d?.dead) continue;
-    const st = arcState(meta, id, cards);
+    const st = arcState(meta, id, cards), ys = arcAt(meta, id);
     const own = g === g0 ? 1 : 0;
     if (st.foeAt != null && now >= st.foeAt && s.flags[`c_${id}_foe`] && !s.used[a.foe] && arcOk(C.get(a.foe), id, s, meta)) list.push({ id, c: C.get(a.foe), kind: 2, own, late: now - st.foeAt, step: 'foe' });
     const base = meta.arcBase[g] ?? meta.arcBase[s.gen] ?? 0;
@@ -137,7 +151,7 @@ export function nextArc(s, meta, heirs, cards) {
       // 还没进门：只有这一代的三个人会来；没收下的、走了的不再来
       const c = C.get([].concat(a.beats[0])[0]);
       if (!own || d?.gone || !heirs[id]?.need || s.flags[heirs[id].need] || !c || s.used[c.id]) continue;
-      const due = base + a.at[0] - 1;
+      const due = base + ys[0] - 1;
       if (now >= due && arcOk(c, id, s, meta)) list.push({ id, c, kind: 1, own, late: now - due, step: 'beat', i: 0 });
       continue;
     }
@@ -145,7 +159,7 @@ export function nextArc(s, meta, heirs, cards) {
     if (st.end) continue;
     const nb = nextBeat(s, meta, id, cards);
     if (!nb) continue;
-    const at = nb.end ? a.at[a.at.length - 1] + ARC_END_AFTER : a.at[nb.i];
+    const at = nb.end ? ys[ys.length - 1] + ARC_END_AFTER : ys[nb.i];
     const due = Math.max(base + at - 1, arcLast(s, id) + ARC_GAP);
     if (now >= due) list.push({ id, c: nb.c, kind: 1, own, late: now - due, step: nb.end ? 'end' : 'beat', i: nb.i });
   }

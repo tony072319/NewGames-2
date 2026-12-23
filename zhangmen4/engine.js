@@ -15,7 +15,7 @@ import { HANDOVER_K, PREV_END_K, ZHUAN_END_K } from './words.js';
 import { HEIRS_G2 } from '../zhangmen/dis/g2.js';
 import { HEIRS_G3 } from '../zhangmen/dis/g3.js';
 import { HEIRS_G4 } from '../zhangmen/dis/g4.js';
-import { ARCS, arcInfo, arcOf, arcState, arcTag, dieText, sanText, dressQuest, fixHeart, goneText, heartAfter, heartReign, hiddenSet, isHeart, legacyNow, nextArc, nextQuest, questCut, questDue, questOdds, questOf, questSkip, questSnap, questWants, arcStage, waitsBye, worldBlocked } from './heart.js';
+import { ARCS, earlyYear, arcInfo, arcOf, arcState, arcTag, dieText, sanText, dressQuest, fixHeart, goneText, heartAfter, heartReign, hiddenSet, isHeart, legacyNow, nextArc, nextQuest, questCut, questDue, questOdds, questOf, questSkip, questSnap, questWants, arcStage, waitsBye, worldBlocked } from './heart.js';
 import { BAO, baoAny, baoMul, baoSum, rollBao } from './bao.js';
 import { WORKS } from './works.js';
 import { fight, firstLine, fixSeat, guestView, KIND_OF_BLD, mySeat, SEATS, seatDue, seatLeft, setup as seatSetup, shareOf } from './seat.js';
@@ -743,7 +743,7 @@ export function eligible(card, s, meta = {}, inTrial = false) {
   if (q.ago && !(q.has || []).every((f) => absYear(s) - (s.seeds?.['@' + f]?.at ?? -1e9) >= q.ago)) return false;
   if (q.not && q.not.some((f) => s.flags[f])) return false;
   // year：在位满第几年才出；写成 [起, 止] 是只在在位第几到第几年出（交接期的事，2026-12-18）
-  if (Array.isArray(q.year) ? year(s) < (q.year[0] || 1) || year(s) > q.year[1] : q.year && year(s) < q.year) return false;
+  if (Array.isArray(q.year) ? year(s) < (q.year[0] || 1) || year(s) > q.year[1] : q.year && year(s) < (earlyYear(meta, card.id) ?? q.year)) return false;
   if (q.realm && s.realm < q.realm) return false;
   if (q.act && !q.act.includes(s.act)) return false;
   if (q.npc && s.npc !== q.npc) return false;
@@ -1372,11 +1372,11 @@ function openNext(s) {
 
 // 对头帖（rivals.js）：rs 'pre' 争座以前对家先找上门，'won' 赢了以后的下文，'lost' 输了以后的下文；
 // rv 是哪一家，不写就是哪家都行（正文里的 {rival} 换成那家的名字）。一回论剑会前头一张、后头一张
-export function rivalCard(s, meta, cards) {
+export function rivalCard(s, meta, cards, rng = Math.random) {
   const S = meta.seat;
   if (!S || s.season < 1 || s.season > 2) return null;
   const list = (rs, id) => { const all = deckOf(cards).rival.filter((c) => c.rs === rs && (!c.rv || c.rv === id) && eligible(c, s, meta) && !cooled(c, s)); const own = all.filter((c) => c.rv); return (own.length ? own : all).filter((c) => !c.sea || c.sea.includes(s.season)); }; // 配图是荷塘、红叶的，等到那一季再来
-  const put = (rs, id, cause) => { const L = list(rs, id); if (!L.length) return null; const c = L.slice().sort((a, b) => (s.lastAt?.[a.id] ?? -99) - (s.lastAt?.[b.id] ?? -99))[0]; return { c: JSON.parse(JSON.stringify(c).replaceAll('{rival}', SECTS[id].name)), cause }; };
+  const put = (rs, id, cause) => { const L = list(rs, id); if (!L.length) return null; const at = (c) => s.lastAt?.[c.id] ?? -99, lo = Math.min(...L.map(at)), T = L.filter((c) => at(c) === lo), c = T[Math.floor(rng() * T.length)]; return { c: JSON.parse(JSON.stringify(c).replaceAll('{rival}', SECTS[id].name)), cause }; };
   const H = S.hist[S.hist.length - 1], now = absYear(s);
   if (H?.rid && S.tailN !== S.n && now - H.y === 1) {
     const ok = H.wins >= 2, r = put(ok ? 'won' : 'lost', H.rid, `去年冬天论剑会，${ok ? `赢了${H.rival}` : `输给了${H.rival}`}`);
@@ -1406,7 +1406,7 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
     const k = ZERO_KEYS.find((z) => s.zero?.[z] && s.v[z] <= 0 && absYear(s) - (s.lowAt?.[z] ?? -99) > LOW_GAP);
     if (k && add(lowCard(s, cards, meta, k))) (s.lowAt ||= {})[k] = absYear(s);
   }
-  if (!full()) { const r = rivalCard(s, meta, cards); if (r && add(r.c, { cause: r.cause, rival: true })) { r.done(); s.lastBig = absYear(s); } }
+  if (!full()) { const r = rivalCard(s, meta, cards, rng); if (r && add(r.c, { cause: r.cause, rival: true })) { r.done(); s.lastBig = absYear(s); } }
   if (!full() && !(q && questOf(q.id)?.step === 'start')) {
     const a = nextArc(s, meta, heirs, cards);
     if (a) { s.lastBig = absYear(s); add(a.c, { arc: arcTag(s, a.id, a.step, heirs) }); }

@@ -41,8 +41,9 @@ export const rivalName = (meta) => (meta?.seat ? SECTS[rivalId(meta)].name : '')
 export const seatLeft = (s, meta) => (meta?.seat ? Math.max(0, meta.seat.next - absYear(s)) : 0);
 export const seatDue = (s, meta) => !!meta?.seat && absYear(s) >= meta.seat.next;
 
-// 重开的局（meta.mix）：头一席还是天衍宗，前半截、后半截各自打乱，头一个对手不一定是谁
-const mixOrder = (rng) => [ORDER0[0], ...shuffle(ORDER0.slice(1, 6), rng), ...shuffle(ORDER0.slice(6, 11), rng), ORDER0[11]];
+// 重开的局（meta.mix）：头一席还是天衍宗，前半截、后半截各自打乱，头一个对手不一定是谁。
+// 后半截六家里抽五家（平时轮不到的铁剑门也在里头），剩下一家在席外候着
+const mixOrder = (rng) => [ORDER0[0], ...shuffle(ORDER0.slice(1, 6), rng), ...shuffle([...ORDER0.slice(6, 11), 'tiejian'], rng).slice(0, 5), ORDER0[11]];
 // 头一回：排好座，抽好第一届比哪三样
 export function fixSeat(s, meta, rng = Math.random) {
   if (!meta.seat) {
@@ -55,8 +56,8 @@ export function fixSeat(s, meta, rng = Math.random) {
 // 下一届：比哪三样、对面谁上哪一场，三年前就定下，看得见
 export function setup(s, meta, rng, keepFoes = false) {
   const S = meta.seat;
-  // 青松观并进青崖以后，席上换成铁剑门
-  for (const [id, r] of Object.entries(SWAP_OUT)) if (S.order.includes(id) && (s?.flags?.[r.flag] || meta.flags?.[r.flag])) S.order[S.order.indexOf(id)] = r.by;
+  // 青松观并进青崖以后，席上换成铁剑门；铁剑门已经在席上，就换候着的那家
+  for (const [id, r] of Object.entries(SWAP_OUT)) if (S.order.includes(id) && (s?.flags?.[r.flag] || meta.flags?.[r.flag])) { const by = S.order.includes(r.by) ? Object.keys(SECTS).find((k) => k !== id && !S.order.includes(k)) : r.by; if (by) S.order[S.order.indexOf(id)] = by; }
   S.kinds = shuffle(KIND_KEYS, rng).slice(0, 3);
   const r = SECTS[rivalId(meta)];
   const left = r.who.map((_, i) => i);

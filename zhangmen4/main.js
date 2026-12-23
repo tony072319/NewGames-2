@@ -35,8 +35,8 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
 
 {
   const KEY = 'qykuai.v1'; // 和原版的存档分开
-  // 开过几局（重新开始也不清）：头一局照原来的座次，再开就打乱
-  const again = () => { try { const n = Number(localStorage.getItem('qykuai.n')) || 0; localStorage.setItem('qykuai.n', n + 1); return n > 0; } catch (e) { return false; } };
+  // 开过几局（重新开始也不清）：头一局照原来的，再开给一个号码，座次、谁先找上门都按号码打乱
+  const again = () => { try { const n = Number(localStorage.getItem('qykuai.n')) || 0; localStorage.setItem('qykuai.n', n + 1); return n > 0 ? 1 + Math.floor(Math.random() * 1e6) : 0; } catch (e) { return 0; } };
   const cardArt = (c) => (c?.pic ? art(c.pic) : cardArt0(c)); // 快版自己的帖子（cards.js）写了配图就用那张
   const $ = (id) => document.getElementById(id);
   const NAME = Object.fromEntries(METERS.map((m) => [m.key, m.name]));

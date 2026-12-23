@@ -63,7 +63,7 @@ town-2 水乡晨渡；town-3 长街灯市；town-4 古道茶亭；hall-1 晨光�
 world-1 集市；world-3 两拨人对坐谈判；world-6 远行；road-19 大漠驼队；road-20 山驿黄昏；road-21 芦岸渔村；road-22 洪水断道；road-24 远望大门派；
 story-1 老人交出一样东西；story-3 一群人在山门石阶下；story-6 炼丹；wild-13 竹林小径；wild-15 荷塘；wild-18 红枫索桥（秋）；
 home-02 灶上晨炊；home-03 斋堂吃饭；home-04 晒衣小院；home-05 药庐养伤；home-06 粮仓盘点；memory-37 来信；memory-39 算盘余钱；memory-40 门前布鞋；memory-41 一碗汤药；memory-42 旧匣子；
-rich 廊下灵石；poor 见底的米缸；market 山门外的集市；mine 矿脉；scorn 有人在山门前羞辱；storyteller 茶楼说书；loan_due 债主带人上门；mutiny_hint 半夜叩门；ty_peace 两派和解；tianyan 大派使者；monk 云游僧；rain 雨中；lu_sword 少年递剑；council 五位长老；fate-30 山村；secret-33 老树祈愿；gate/1 到 gate/6 青崖的山门（1 最破，6 最气派）；scenery/l1 比武台；scenery/l5 台下看客。
+rich 廊下灵石；poor 见底的米缸；market 山门外的集市；mine 矿脉；scorn 有人在山门前羞辱；storyteller 茶楼说书；loan_due 债主带人上门；mutiny_hint 半夜叩门；ty_peace 两派和解；tianyan 大派使者；monk 云游僧；rain 雨中；lu_sword 少年递剑；council 五位长老；fate-30 山村；secret-33 老树祈愿；gate/1 到 gate/3 青崖的山门（1 最破，3 修好了）；gate/4 山门塌了半边；gate/5 夜里起火打仗；gate/6 雪天挂白布；scenery/l1 比武台；scenery/l5 台下看客。
 
 ## 写完
 

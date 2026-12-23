@@ -44,7 +44,7 @@ const baoWorth = (id, s) => { const b = BAO[id]; return (b.l ? 9 : 0) + (b.pow ?
 // see(s, meta)：每走一步看一眼（截图存档、检查脚本用），返回 true 就停
 export function play(seed, how = 'plain', maxGen = 30, log = null, tap = null, see = null) {
   const rng = RNG(seed), meta = E.newMeta(), T = { gens: 0, years: 0, screens: 0, taps: 0, chars: 0, ends: [], seats: [], reign: [], best: 12, wins: 0, fights: 0, fOdds: 0, rise: [], up: false, first: null, zero: {}, l: [], n: 0 };
-  meta.mix = seed % 2 === 1; // 一半的局当成重开的，座次打乱
+  meta.mix = seed % 2 === 1 ? seed : 0; // 一半的局当成重开的，座次、谁先找上门打乱
   let s = E.newReign(E.FIRST_HEIR, meta, rng);
   E.startYear(s, DECK, meta, HEIRS, rng, CHORES);
   let guard = 0;
