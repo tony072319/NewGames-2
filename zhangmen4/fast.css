@@ -71,6 +71,11 @@
 }
 .opt .risk.mild { background: #6f7f7a; }
 .opt.on .risk.mild { color: #4f5f5a; background: #eef0ea; }
+/* 花钱的批语写明价钱 */
+.opt .tags { display: inline-block; }
+.opt .pay { font: 400 14px/1.5 var(--f-body); color: #a23a2e; margin-left: 8px; white-space: nowrap; }
+.opt.on .pay { color: inherit; }
+.opts:not(.many) .opt .pay { margin-left: 5px; }
 .risk .up { font-style: normal; margin-left: 1px; }
 .lj { font-weight: 400; color: #fff8e8; background: #47703f; border-radius: 3px; padding: 0 5px; margin-right: 6px; }
 .mark-note.did { border-top: 0; padding-top: 0; margin-top: 4px; }

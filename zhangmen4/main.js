@@ -588,8 +588,10 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
       if (!trial && (o.raw || c.raw)) return rawOpt(o, k);
       const tl = trial ? trialLine(o, k) : null;
       const tag = trial ? `<span class="${o.safe ? 'risk risk-safe' : 'risk'}">${o.safe ? '稳' : '险'} · ${cheng(tl.p)}</span>` : (o.end && o.end !== 'up') || drains(run, okFx(run, c, o)).includes('p') ? '<span class="risk risk-end">绝路</span>' : o.fail || o.qk ? riskTag(o, o.qk ? questOdds(run, o.qk, o.bold) : outcomes(run, k).odds, k) : '';
+      // 花钱办的事写明价钱（别的后果还是批了才知道，或者用神识看）
+      const price = !trial && !run.revealed && o.kind === 'money' ? outcomes(run, k).ok.l || 0 : 0;
       const fx = trial ? `<span class="fx">${tl.more}</span>` : run.revealed ? `<span class="fx">${senseHtml(k)}</span>` : '';
-      return `<button id="opt-${k}" class="opt" data-act="opt" data-side="${k}"><span class="lab">${esc(T(o.label))}${tag}</span>${fx}${trial ? '' : optNote(o)}</button>`;
+      return `<button id="opt-${k}" class="opt" data-act="opt" data-side="${k}"><span class="lab">${esc(T(o.label))}${price < 0 ? `<span class="tags"><span class="pay">灵石−${-price * 10}</span>${tag}</span>` : tag}</span>${fx}${trial ? '' : optNote(o)}</button>`;
     };
     setView(`${top}
       <article class="card enter${trial ? ' trial' : ''}${c.letter ? ' is-letter' : ''}${pages.length > 1 ? ' paged' : ''}" id="card">

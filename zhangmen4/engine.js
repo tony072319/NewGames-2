@@ -1214,7 +1214,7 @@ function askCard(s, meta, heirs) {
   const c = { ...ASK, ...(n ? ASK_MORE[(n - 1) % ASK_MORE.length] : {}) };
   if (s.realm === REALMS.length - 1) c.text += `\n${skyLine(s)}飞升那道劫，要看这一年的天。`;
   const p = prepState(s, meta, heirs);
-  if (!(p.heart && p.pill && p.guard) && lifeLeft(s) > ASK_GAP) c.more = [{ label: '备齐了再来问', hold: 1, dao: 'jing', fx: {}, raw: true, note: '缺的有一样补上了，或过了三年，再来问', after: '执事在账本背面画了三个圈，写上“心”“丹”“人”：“哪个圈涂满了，我再来敲您的门。”' }];
+  if (!(p.heart && p.pill && p.guard) && lifeLeft(s) > ASK_GAP) c.more = [{ label: '备齐了再来问', hold: 1, dao: 'jing', fx: {}, raw: true, note: '缺的有一样补上了，或过了三年，再来问', after: '执事在账本背面画了三个圈，底下写上字：一个心，一个丹，一个人。“哪个圈涂满了，我再来敲您的门。”' }];
   return c;
 }
 export const retreatBonus = () => 0;

@@ -56,7 +56,7 @@ const fix = (c0) => {
   return JSON.parse(FIX[c.id].reduce((t, [a, b]) => { if (!t.includes(a)) throw new Error(`${c.id} 里没有“${a}”`); return t.replaceAll(a, b); }, JSON.stringify(c)));
 };
 // 快：后果分两页的，合起来不长就并成一页；开头三页的帖子抽掉当中那页
-const JOIN_MAX = 165;
+const JOIN_MAX = 100; // 再长就要滚了，还是分两页
 const join = (x) => (Array.isArray(x) && len(x) <= JOIN_MAX ? x.join('\n') : x);
 const flatOpt = (o) => (o ? { ...o, after: join(o.after), ...(o.fail ? { fail: { ...o.fail, after: join(o.fail.after) } } : {}) } : o);
 const flat = (c) => ({ ...c, left: flatOpt(c.left), right: flatOpt(c.right), ...(c.more ? { more: c.more.map(flatOpt) } : {}), ...(c.first && c.pages?.length > 1 ? { pages: c.pages.slice(1) } : {}) });
