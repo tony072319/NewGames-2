@@ -1,0 +1,43 @@
+// 快版用的牌：全从原版来，只挑读得快的（一页、正文和后果都不长）。弟子主线、大目标、江湖大事整套留着。
+import { CARDS } from '../zhangmen/cards.js';
+import { AFTER, EXTRA } from '../zhangmen/content.js';
+import { CHORES as ALL } from '../zhangmen/chores.js';
+import { cnNum, isHeart, optKeys, optOf, REALMS, START, withAfter } from './engine.js';
+
+export const TEXT_MAX = 150; // 正文最多这么多字
+export const AFTER_MAX = 150; // 后果最多这么多字
+// 不出的：论剑大会、评山门（州城论剑会代替了）；比武大会那件江湖大事；别的帖子里写论剑排座的
+const OUT = /^q_(lunjian|yipin)/;
+const WORLD_OUT = new Set(['dabi']);
+const CARD_OUT = new Set(['tournament', 'g2_seat', 'g3_council_seat', 'g4_name_seat', 'n5_zm_seat', 'n5_zm_shirk', 'd3_down_debate',
+  's1_mara1', 's1_mara2', 's1_mara3', // 镜子里的人：作者说过不要
+  // 写着“就在此刻”的春景、雪景：快版只有夏、秋两季摆案头
+  'grave', 'peach', 'n5_tz_mend', 'n6_spring_flood', 'p1_song_grave_sword', 'p5_grain_queue', 'xc_d_seed',
+  'e1_sold_child_late', 'f1_xie_back', 'g2_charcoal', 'g3_cold_winter', 'g4_merge2', 'n6_winter_thief', 'n6_winter_rite', 'n6_new_year', 'mo_wine']);
+// 只在这一季出（1 夏，2 秋）。成串的故事里写着入冬、冬至、雪夜的，放在秋天
+const SEA = { harvest: 2, d3_down_well: 2, f1_shen_cough: 2, g2_guayue: 2, lt_zhixian_yao: 2, n6_hot_crack: 2, n6_autumn_exec: 2, n6_autumn_levy: 2, n12_fj_haggle: 2, lg_chang3b: 2, n4_tab_3a: 2, xc_yao3: 2, st_qian_3: 2, xb_heng5: 2, heng_cake: 2,
+  g3_south_tea: 1, n6_cattle_plague: 1, n6_summer_corpse: 1, n6_dragon_boat: 1, p3_fu_order: 1, p5_teller_old: 1 };
+const len = (x) => (Array.isArray(x) ? x.join('') : x || '').length;
+const longest = (c) => Math.max(0, ...optKeys(c).map((k) => optOf(c, k)).filter(Boolean).flatMap((o) => [len(o.after), len(o.fail?.after)]));
+function keep(c) {
+  if (OUT.test(c.id) || CARD_OUT.has(c.id) || c.newyear || WORLD_OUT.has(c.world)) return false;
+  if (c.act && !['teach', 'down', 'manage', 'trial'].includes(c.act)) return false; // 闭关、炼丹在开年议事里
+  if (isHeart(c.id) || c.world !== undefined || c.trial !== undefined || c.first || c.part) return true;
+  return !c.pages && len(c.text) <= TEXT_MAX && longest(c) <= AFTER_MAX;
+}
+// 开局写着“三十七个弟子”，快版从二十四个起
+const N0 = cnNum(START.p);
+// 寿元改短了（engine.js 的 REALMS）：写着岁数的跟着改
+const FIX = {
+  open: [['三十七个弟子', `${N0}个弟子`]],
+  xa_d_life1: [['筑基寿七十五', `筑基寿${cnNum(REALMS[1].life)}`]],
+  n13_lifespan: [['寿元多了十几年', '寿元多了十来年'], ['寿元又长了十几年', '寿元又长了十来年']],
+};
+const fix = (c0) => {
+  const c = SEA[c0.id] ? { ...c0, sea: SEA[c0.id] } : c0;
+  if (!FIX[c.id]) return c;
+  return JSON.parse(FIX[c.id].reduce((t, [a, b]) => t.replaceAll(a, b), JSON.stringify(c)));
+};
+export const DECK = withAfter([...CARDS, ...EXTRA], AFTER).filter(keep).map(fix);
+// 庶务：修屋子的（开年议事里修）、开春拜师的不要
+export const CHORES = ALL.filter((t) => !t.lv && !CARD_OUT.has(t.id) && !t.id.startsWith('recruit') && !(t.opts || []).some((o) => o.up)).map(fix);

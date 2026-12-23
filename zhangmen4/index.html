@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>掌门</title>
+<!-- 画、样式、图鉴、声音都借原版的 -->
+<base href="../zhangmen/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=ZCOOL+XiaoWei&display=swap">
+<!-- 楷体用简体字形的霞鹜文楷（TC 版会把“没、即”显示成“沒、卽”） -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="art.css">
+<link rel="stylesheet" href="rich.css">
+<link rel="stylesheet" href="viewer.css">
+<link rel="stylesheet" href="mountain.css">
+<link rel="stylesheet" href="qfx.css">
+<link rel="stylesheet" href="theatre.css">
+<link rel="stylesheet" href="vault.css">
+<link rel="stylesheet" href="shrine.css">
+<link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="people.css">
+<link rel="stylesheet" href="../zhangmen4/fast.css">
+</head>
+<body>
+<main id="app">
+  <button id="snd" class="snd" type="button" aria-label="声音">乐</button>
+
+  <section id="title" class="screen">
+    <div class="title-box">
+      <img class="ling" src="art/base-8.webp" alt="">
+      <h1>掌门</h1>
+      <p class="sub">青崖派 · <span id="t-gen">第一代</span></p>
+      <div class="how">
+        <p>老掌门昨夜坐化，青崖派交到你手上。</p>
+        <p>一季两件事，你亲手批<b>一件</b>，另一件归执事。</p>
+        <p>三年一回<b>论剑会</b>，十二家排座，青崖坐末席。</p>
+      </div>
+      <button id="start" class="go">接掌门令</button>
+      <button type="button" class="qy-book" hidden>青崖画录</button>
+      <div class="qv-links"><button type="button" class="qy-people">人物志</button><button type="button" class="qy-atlas">山河志</button><button type="button" class="qy-vault">百物志</button><button type="button" class="qy-shrine">祖师堂</button></div>
+      <button type="button" class="qy-restart" hidden>重新开始</button>
+      <ol id="t-history" class="history"></ol>
+      <p class="credit" style="margin:18px 0 0;font-size:11px;color:var(--dim);opacity:.8"><a href="sound/listen.html" target="_blank" rel="noopener" style="color:inherit">音乐致谢</a>：Kevin MacLeod (incompetech.com)，CC BY 4.0；音效来自 freesound.org（CC0）</p>
+    </div>
+  </section>
+
+  <section id="play" class="screen" hidden>
+    <header class="top">
+      <div class="headline"><img class="logo" src="art/act-16.webp" alt=""><span id="reign"></span><span id="when"></span></div>
+      <div class="panel">
+        <button type="button" class="xbox" id="xbox" data-act="stat" data-stat="x"><span class="cult"><img class="ri" id="ricon" alt=""><span class="realm" id="realm"></span><span class="age" id="age"></span></span>
+        <span class="xline"><span class="bar"><i id="xbar"></i></span><small id="xrate"></small></span></button>
+        <p class="fore" id="fore"></p>
+        <div class="vals" id="vals"></div>
+        <div class="more" id="more"></div>
+      </div>
+    </header>
+    <div class="view" id="view"></div>
+    <div class="foot" id="foot"></div>
+  </section>
+
+  <section id="end" class="screen" hidden>
+    <div class="end-box">
+      <div id="e-step"></div>
+      <h3 class="hist-h">历代掌门</h3>
+      <ol id="e-history" class="history"></ol>
+    </div>
+  </section>
+
+  <div id="chron" class="sheet" hidden role="dialog" aria-label="门史">
+    <div class="sheet-box">
+      <div class="headline"><span class="h">青崖门史</span><button type="button" class="qy-book" hidden>青崖画录</button></div>
+      <div class="qv-links"><button type="button" class="qy-people">人物志</button><button type="button" class="qy-atlas">山河志</button><button type="button" class="qy-vault">百物志</button><button type="button" class="qy-shrine">祖师堂</button></div>
+      <div id="c-body" class="chron"></div>
+      <button id="c-close" class="ghost">合上</button>
+    </div>
+  </div>
+  <div id="steward" class="sheet" hidden role="dialog" aria-label="换执事">
+    <div class="sheet-box">
+      <div class="headline"><span class="h">换执事</span></div>
+      <p class="note">你没批的那件，执事照他的脾气去办，办得多了手就熟。换了人，得从生手做起。</p>
+      <div id="s-list" class="dlist"></div>
+      <button id="s-close" class="ghost">不换了</button>
+    </div>
+  </div>
+  <div id="stat" class="sheet" hidden role="dialog" aria-label="说明">
+    <div class="sheet-box">
+      <div class="headline"><span class="h" id="st-h"></span></div>
+      <div id="st-body" class="stat"></div>
+      <button id="st-close" class="ghost">合上</button>
+    </div>
+  </div>
+  <div id="roster" class="sheet" hidden role="dialog" aria-label="弟子名册">
+    <div class="sheet-box">
+      <div class="headline"><span class="h">弟子名册</span><span id="r-count"></span></div>
+      <p class="note">论剑会从这里挑人上场，你走后也从这里挑人接班。</p>
+      <div id="r-list" class="dlist"></div>
+      <div id="r-book" class="book"></div>
+      <button id="r-close" class="ghost">合上名册</button>
+    </div>
+  </div>
+
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="mts">
+      <path class="m1" d="M0 120 C40 90 60 70 95 96 C120 60 150 40 185 82 C210 58 240 30 270 74 C300 50 340 64 400 92 L400 220 L0 220Z"/>
+      <path class="m2" d="M0 150 C30 128 55 110 80 132 C110 100 135 108 160 136 C190 104 225 92 255 128 C285 110 330 118 400 140 L400 220 L0 220Z"/>
+      <path class="m3" d="M0 182 C50 162 90 170 130 178 C170 160 210 156 250 174 C300 162 350 166 400 178 L400 220 L0 220Z"/>
+      <path class="pine" d="M58 170 l6 -22 l6 22 z M66 172 l5 -16 l5 16 z M332 168 l6 -24 l6 24 z"/>
+    </g>
+  </defs>
+</svg>
+
+<script type="module" src="../zhangmen4/main.js"></script>
+<script type="module" src="viewer.js"></script>
+<script type="module" src="../zhangmen4/restart.js"></script>
+</body>
+</html>

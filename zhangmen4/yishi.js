@@ -1,0 +1,227 @@
+// 年景和开年议事：每年开春只有这一张帖子，挑一样办。数目就是写着的数目，不再折算。
+// 规则函数从 engine.js 拿（互相引用，顶层不碰）。
+import { BLD, BUILD_COST, bldCap, bldLv, BUILD_AFTER, cnNum, cnP, DIS_RATE, PILL_MAX, pillCost, realm, REALMS, roster, stewName, wealthMul } from './engine.js';
+import { baoMul, baoSum } from './bao.js';
+import { rivalName, mySeat, KIND_OF_BLD } from './seat.js';
+import { WORK_KEYS, WORK_NEAR, WORK_UP, WORKS } from './works.js';
+
+// ---------- 年景 ----------
+// xMul 修为，inc 香火，field 灵田，rec 拜师，share 份例，pill 丹价，mis 出岔子；end 年底那一下（no 是修了哪处屋子就躲得过）
+export const JING = {
+  ping: { name: '平年', w: 5, line: '黄历上写着“诸事平平”。', note: '' },
+  lingchao: { name: '灵潮', w: 1.4, good: 1, line: '后山的岩壁一夜返了潮，草叶上的露水夜里发亮。是灵气涨上来了。', note: '今年你和弟子的修为都涨得快一半', xMul: 1.5 },
+  feng: { name: '丰年', w: 1.2, good: 1, line: '去年冬天雪厚，山下的麦子已经没过脚脖子。', note: '今年香火多五成，灵田收成翻倍', inc: 1.5, field: 2 },
+  shuo: { name: '拜师的多', w: 1, good: 1, line: '州城的说书先生把青崖编进了书里，天天有孩子在山门口张望。', note: '今年来拜师的多两倍', rec: 3 },
+  mengfu: { name: '盟里宽裕', w: 0.9, good: 1, line: '正道盟新开了一处矿，今年给各家的份例都加了。', note: '今年份例翻倍', share: 2 },
+  mijing: { name: '秘境开了', w: 1.2, good: 1, line: '望霞岭裂开一道缝，夜里往外冒光。各派都派了人去看。', note: '今年能去秘境，把握多一成半', mijing: 0.15 },
+  ji: { name: '坊市大集', w: 1, good: 1, line: '州城的坊市十年一回大集，从初十开到二月底。', note: '今年去坊市淘宝贝，便宜一半', ji: 0.5 },
+  han: { name: '大旱', w: 1.1, bad: 1, line: '开春到现在没落一滴雨，山下的井打上来是泥。', note: '今年香火少一半，灵田没有收成', inc: 0.5, field: 0 },
+  bing: { name: '兵乱', w: 0.9, bad: 1, line: '北边在打仗，官道上全是往南走的人。', note: '今年来拜师的多一倍，门里也容易出岔子', rec: 2, mis: 0.2 },
+  yi: { name: '时疫', w: 0.9, bad: 1, line: '山下几个村子的门上都挂了艾草，郎中的马一天没停过。', note: '年底要病倒一成多弟子，修了丹房就没事', end: 'yi', no: 'dan' },
+  zei: { name: '贼多', w: 0.9, bad: 1, line: '黑风寨换了寨主，山道上一个月劫了七回。', note: '年底库里要丢近两成灵石，修了山门就没事', end: 'zei', no: 'gate' },
+  kui: { name: '盟里亏空', w: 0.8, bad: 1, line: '正道盟的账房卷了钱跑了，各家的份例都要打折。', note: '今年份例减半', share: 0.5 },
+};
+export function rollJing(s, meta, rng) {
+  const ids = Object.keys(JING).filter((k) => k === 'ping' || (k !== meta.jingLast && k !== meta.jingLast2));
+  let x = rng() * ids.reduce((a, k) => a + JING[k].w, 0);
+  let id = 'ping';
+  for (const k of ids) { x -= JING[k].w; if (x < 0) { id = k; break; } }
+  meta.jingLast2 = meta.jingLast; meta.jingLast = id;
+  return id;
+}
+
+// ---------- 开年议事 ----------
+const pickOf = (a, rng) => a[Math.floor(rng() * a.length)];
+const LV = ['', '一', '二', '三'];
+const cost = (s, n) => Math.max(1, Math.round(n * wealthMul(s))); // 门派大了，办什么都贵，也都赚得多
+const xAt = (s, n) => Math.max(1, Math.round((n * realm(s).rate) / REALMS[0].rate)); // 掌门的修为：境界越高涨得越慢
+const disX = (d, n) => Math.round((n * d.gift * DIS_RATE[d.realm]) / DIS_RATE[0]);
+const bldNote = (k, lv) => ({
+  dan: `丹房${LV[lv]}层：斗丹战力加六，炼丹便宜，每年有机会白得一颗丹`,
+  cang: `藏经阁${LV[lv]}层：斗法战力加六，修为涨得快一成二`,
+  gate: `山门${LV[lv]}层：破阵战力加六，少走人，少出岔子`,
+  field: `灵田${LV[lv]}层：每季多收十五灵石`,
+}[k]);
+// 大工程现在什么价
+export const workCost = (s, k) => Math.round(WORKS[k].cost * WORK_UP ** (s.works || []).length * baoMul(s, 'bldMul'));
+export const worksLeft = (s) => WORK_KEYS.filter((k) => !(s.works || []).includes(k));
+const workNear = (s) => worksLeft(s).filter((k) => s.v.l >= workCost(s, k) * WORK_NEAR);
+// 每样：w 轻重，when 能不能来，make 做成一句批语。do 是批完另外办的事（engine.js 的 doOffer）
+const OFFERS = [
+  ...['dan', 'cang', 'gate', 'field'].map((k) => ({
+    id: 'b_' + k, bld: true,
+    w: (s, m) => (m.seat?.kinds || []).includes(KIND_OF_BLD[k]) ? 2.4 : 1.4,
+    when: (s, m) => bldLv(m, k) < bldCap(s),
+    make: (s, m) => { const lv = bldLv(m, k), c = Math.round(BUILD_COST[lv] * baoMul(s, 'bldMul')); return { label: `修${BLD[k].name}`, kind: 'money', dao: 'ren', up: k, fx: { l: -c }, note: bldNote(k, lv + 1), after: BUILD_AFTER[k][lv] }; },
+  })),
+  {
+    id: 'work', w: (s) => (worksLeft(s).some((k) => s.v.l >= workCost(s, k)) ? 6 : 3), when: (s) => workNear(s).length > 0,
+    make: (s, m, H, rng) => { const k = pickOf(workNear(s), rng), W = WORKS[k]; return { label: `大工程：建${W.name}`, kind: 'money', dao: 'ren', work: k, fx: { l: -workCost(s, k) }, do: { work: k }, note: W.desc, pic: W.pic, after: W.after }; },
+  },
+  {
+    id: 'shoutu', w: () => 2.2,
+    make: (s, m, H, rng) => { const n = 5 + Math.floor(rng() * 3); return { label: '开山门，收一批徒弟', kind: 'people', dao: 'ren', fx: { l: -cost(s, 6), p: n }, after: pickOf([
+      `山门开了三天，收下${cnP(n)}个。有个孩子把家里的鸡也抱了来，说是束脩。`,
+      `教习挨个摸根骨，摸到第${cnNum(n + 9)}个手就酸了。留下${cnP(n)}个，当晚饭堂多摆了一张桌子。`,
+      `${cnP(n)}个新来的站成一排，草鞋都是新编的。最小的那个站着站着睡着了。`], rng) }; },
+  },
+  {
+    id: 'xiaozao', w: () => 2.4, when: (s, m, H) => H.length > 0,
+    make: (s, m, H, rng) => { const d = pickOf(H.filter((x) => x.realm < 2 || x.x < 100).slice(0, 5), rng) || H[0]; return { label: `给${d.name}开小灶`, kind: 'people', dao: 'ren', fx: { l: -cost(s, 5) }, do: { dis: d.id, x: disX(d, 24) }, note: `${d.name}修为+${disX(d, 24)}`, after: pickOf([
+      `你把${d.name}叫到后院，关上门教了一个月。出来的时候，${d.she ? '她' : '他'}瘦了一圈，眼睛亮得很。`,
+      `药浴、灵石、独一份的荤菜。同门看着眼热，${d.name}也不躲，端着碗坐到了他们中间。`], rng) }; },
+  },
+  {
+    id: 'yanwu', w: () => 1.8, when: (s, m, H) => H.length >= 2,
+    make: (s, m, H, rng) => ({ label: '全门演武，练一个月', kind: 'people', dao: 'ying', fx: { l: -cost(s, 5) }, do: { all: 9 }, note: '内门弟子个个长修为', after: pickOf([
+      '一个月里演武场的地皮踩下去两寸。伙房说，米缸也下去了两寸。',
+      '天不亮就敲锣。头三天骂声一片，到了月底，没等锣响人就齐了。'], rng) }),
+  },
+  {
+    id: 'biao', w: () => 1.8,
+    make: (s, m, H, rng) => ({ label: '接一趟远镖', kind: 'fight', dao: 'ying', bold: true, p: 0.72, fx: { l: cost(s, 14) }, fail: { fx: { p: -3 }, after: pickOf([
+      '镖在黑松岭丢了。回来的人说，对面有四十多个，三个弟子没走出林子。',
+      '车翻在河滩上，货叫水冲走了。三个弟子觉得没脸回来，托人捎了句话，就散了。'], rng) }, after: pickOf([
+      '二十天的路走了十五天。货主点完箱子，多给了一封，说下回还找青崖。',
+      '路上遇了两拨人，头一拨看见旗子就让开了，第二拨打了一架。货一件没少。'], rng) }),
+  },
+  {
+    id: 'jiangdao', w: () => 1.6,
+    make: (s, m, H, rng) => ({ label: '开坛讲道，请四邻来听', kind: 'talk', dao: 'jing', fx: { l: -cost(s, 5), m: 9 }, after: pickOf([
+      '讲道那天山门口停满了车马。你讲得不算好，来的人回去都说青崖气派。',
+      '下了半日雨，听的人没走，一人顶一张荷叶。你索性把下半日的也讲了。'], rng) }),
+  },
+  {
+    id: 'yizhen', w: () => 1.4,
+    make: (s, m, H, rng) => ({ label: '下山修桥，看病不收钱', kind: 'people', dao: 'ren', fx: { l: -cost(s, 8), m: 6, d: 7 }, after: pickOf([
+      '桥修在老渡口，桥头刻了“青崖”两个小字。过桥的人走着走着就记住了。',
+      '看病的队排到了镇口。有个老太太看完病不走，坐在边上，帮你们把药一包一包系好。'], rng) }),
+  },
+  {
+    id: 'jingzuo', w: () => 1.4,
+    make: (s, m, H, rng) => ({ label: '掌门闭门静坐一个月', kind: 'mind', dao: 'yin', fx: { x: xAt(s, 14), d: 5, m: -3 }, after: pickOf([
+      '一个月没见人。出来那天院子里的梅花已经谢了，你在石阶上站了一会儿，听见自己心跳得很慢。',
+      '石室里只有一盏灯。灯油添了七回，第八回你没有添，坐在黑里，反倒看得清楚。'], rng) }),
+  },
+  {
+    id: 'dan', w: (s) => (s.x > 55 ? 2.6 : 1), when: (s) => (s.pills || 0) < PILL_MAX,
+    make: (s, m, H, rng) => ({ label: '开炉炼一颗破境丹', kind: 'money', dao: 'jing', bold: true, p: 0.75, fx: { l: -Math.round(pillCost(m, s) * 0.7) }, do: { pill: 1 }, note: '破境丹一颗，渡劫用', fail: { fx: { l: -Math.round(pillCost(m, s) * 0.7) }, after: '守到第九天，炉底响了一声。揭开盖子，里头一层黑灰。看炉的弟子拿手指蘸了蘸，尝了一口，说是火大了。' }, after: '第九天夜里开的炉，满院子药香。丹只成了一颗，指甲盖大小，搁在掌心里是热的。' }),
+  },
+  {
+    id: 'fangshi', w: (s) => (s.jing === 'ji' ? 9 : 1.7),
+    make: (s, m, H, rng) => ({ label: '去坊市，淘一件宝贝', kind: 'money', dao: 'jing', fx: { l: -Math.round(cost(s, 26) * (s.jing === 'ji' ? 0.5 : 1)) }, do: { bao: 'shi' }, note: '三样里挑一样', after: pickOf([
+      '坊市从东街摆到西街。你走了三个来回，在三个摊子跟前停过脚。',
+      '摊主把布一掀，底下压着三样东西：“识货的才给看。”'], rng) }),
+  },
+  {
+    id: 'mijing', w: (s) => (s.jing === 'mijing' ? 9 : 1.1),
+    make: (s, m, H, rng) => ({ label: '带人进秘境', kind: 'fight', dao: 'ying', bold: true, p: Math.min(0.92, 0.55 + 0.06 * s.realm + baoSum(s, 'mijing') + (s.jing === 'mijing' ? 0.15 : 0)), fx: { x: xAt(s, 8) }, do: { bao: 'mijing' }, note: '找着了，宝贝三样里挑一样', fail: { fx: { p: -4, d: -3, x: -xAt(s, 10) }, after: pickOf([
+      '里头的路会动。进去二十个人，出来十六个。你在洞口等到天亮，等到露水把鞋打湿，没有再出来的。',
+      '石门关得比说好的早。你最后一个挤出来，袖子夹在门缝里，扯断了。'], rng) }, after: pickOf([
+      '走了三天三夜，走到一间石室。灯还亮着，案上摆着三样东西，像是有人刚走。',
+      '秘境里没有风。你们在一棵枯树底下挖出一只匣子，里头分三格，锁一碰就开了。'], rng) }),
+  },
+  {
+    id: 'kanlian', w: (s, m) => (m.seat && m.seat.next - ((s.clock0 || 0) + s.turn) <= 1 ? 2.6 : 0.8), when: (s, m) => !(m.seat?.buff > 0),
+    make: (s, m, H, rng) => { const r = rivalName(m); return pickOf([
+      { label: `派人去看${r}练功`, kind: 'people', dao: 'jing', fx: { l: -cost(s, 5) }, do: { buff: 7 }, note: '下回论剑会，上场的人战力各加七', after: `扮成卖炭的，在${r}山门外蹲了半个月。回来把看见的招式比划了一遍，比划到第三遍，大伙儿都看明白了。` },
+      { label: '请老拳师来喂招', kind: 'people', dao: 'ying', fx: { l: -cost(s, 6) }, do: { buff: 7 }, note: '下回论剑会，上场的人战力各加七', after: '老拳师七十了，站着都打晃。跟他对过招的没有一个站着下来。他临走说，论剑会上照着今天挨打的样子打回去就行。' }], rng); },
+  },
+  {
+    id: 'puzi', w: () => 1.5, when: (s, m) => (m.shop || 0) < 3,
+    make: (s, m, H, rng) => ({ label: `在山下开${['一间铺子', '第二间铺子', '第三间铺子'][m.shop || 0]}`, kind: 'money', dao: 'jing', fx: { l: -cost(s, 20 + 8 * (m.shop || 0)) }, do: { shop: 1 }, note: '往后每季多进二十灵石', after: ['铺子开在镇口，卖伤药和草鞋。头一个月，草鞋卖得比伤药好。', '第二间铺子卖豆腐。磨豆腐的是个外门弟子，说推磨也算练功。', '第三间铺子开到了州城，门脸只有一扇窗那么宽。开张那天，隔壁送了一挂鞭炮。'][m.shop || 0] }),
+  },
+  {
+    id: 'xiansheng', w: () => 1.3, when: (s, m, H) => H.length > 0 && !(m.tutor > (s.clock0 || 0) + s.turn),
+    make: (s, m, H, rng) => ({ label: '请一位教习常住三年', kind: 'money', dao: 'ren', fx: { l: -cost(s, 16) }, do: { tutor: 3 }, note: '三年里，弟子修为涨得快六成', after: '教习姓古，六十岁，一条胳膊。他把弟子叫到院里站成一排，走过去，挨个把肩膀往下按了一寸。' }),
+  },
+  {
+    id: 'fangzhang', w: () => 1.2, when: (s, m) => !(m.debts || []).length,
+    make: (s, m, H, rng) => { const c = cost(s, 15), g = Math.round(c * 1.9); return { label: '借一笔钱给药铺', kind: 'money', dao: 'jing', fx: { l: -c }, do: { debt: { y: 3, l: g } }, note: `三年后连本带利还${cnNum(g * 10)}灵石`, after: '药铺掌柜写了借据，按了手印，又多按了一个，说头一个按浅了。' }; },
+  },
+  {
+    id: 'jianli', w: (s) => (s.v.l < 20 ? 3 : 0.8), when: (s) => s.v.p > 18,
+    make: (s, m, H, rng) => ({ label: '月例减两成', kind: 'money', dao: 'jing', fx: { l: cost(s, 10), p: -2 }, after: '告示贴在饭堂门口。没有人闹，过了十五，有两个铺盖卷不见了。' }),
+  },
+  {
+    id: 'dang', w: (s) => (s.v.l < 20 ? 3 : 0.8),
+    make: (s, m, H, rng) => ({ label: '当掉几件旧法器', kind: 'money', dao: 'yin', fx: { l: cost(s, 13), d: -5 }, after: '朝奉拿着放大镜看了半天，给的价不高。东西是祖上传下来的，你签字的时候手停了一下。' }),
+  },
+  {
+    id: 'baijiu', w: () => 1.1, when: (s, m, H) => H.length >= 2,
+    make: (s, m, H, rng) => ({ label: '摆几桌酒，跟弟子坐坐', kind: 'people', dao: 'ren', fx: { l: -cost(s, 4), d: 3 }, do: { tie: 1 }, note: '内门弟子都跟你近一层', after: `酒过三巡，${H[0]?.name || '有人'}站起来敬你，话到嘴边忘了，端着碗站了半天，自己先笑了。` }),
+  },
+  {
+    id: 'liumin', w: (s) => (s.jing === 'bing' || s.jing === 'han' ? 4 : 0.5),
+    make: (s, m, H, rng) => ({ label: '收留一村逃荒的人', kind: 'people', dao: 'ren', fx: { l: -cost(s, 9), p: 8, m: 4 }, after: '一村人住进了柴房和马棚。开春以后走了一半，留下八个，说这山上的粥是稠的。' }),
+  },
+  {
+    id: 'taojiao', w: (s, m) => (mySeat(m) > 1 ? 1 : 0),
+    make: (s, m, H, rng) => { const r = rivalName(m); return { label: `去${r}门口讨教一场`, kind: 'fight', dao: 'ying', bold: true, p: 0.55, fx: { m: 9, x: xAt(s, 6) }, fail: { fx: { m: -8 }, after: `${r}开了侧门，出来一个扫地的。你输给了扫地的。这话第二天就传到了州城。` }, after: `${r}的人排成两行看着。打完了，没有一个人说话，开门的那个把两扇门都推开了。` }; },
+  },
+  {
+    id: 'huanqian', w: (s, m) => (m.seat ? 0.7 : 0),
+    make: (s, m, H, rng) => ({ label: '给盟里送份礼，换个比法', kind: 'talk', dao: 'jing', fx: { l: -cost(s, 5) }, do: { rekind: 1 }, note: '下回论剑会比哪三样，重新抽', after: '管签筒的老执事收了礼，把签筒重新摇了一遍。他说手滑了。' }),
+  },
+];
+const SAVE = [
+  { label: '今年省着过', after: '钱留在库里。钱伯那天吃了两碗饭。' },
+  { label: '今年省着过', after: '过年的灯笼收起来，明年还挂。库里的钱，数起来有了响声。' },
+  { label: '今年省着过', after: '一年没有动土，也没有出远门。账本翻到年底，红字少了一行。' },
+];
+const OPEN = [
+  (st) => `正月初五，${st}把账本和黄历一起抱进来。`,
+  (st) => `年过完了。${st}把炭盆往你脚边推了推，翻开新账本的头一页。`,
+  (st) => `开春头一天理事，${st}先把去年的账本锁进柜子，又拿出一本新的。`,
+  (st) => `灯笼还没摘，${st}已经在案前站了一会儿。`,
+  (st) => `化雪了，屋檐滴了一夜水。一早${st}就抱着账本来了。`,
+  (st) => `${st}把算盘搁在案上，珠子拨得一颗不剩。`,
+];
+export function yishiCard(s, meta, heirs, rng) {
+  const H = roster(s, meta, heirs).sort((a, b) => b.realm - a.realm || b.x - a.x);
+  const now = (s.clock0 || 0) + s.turn;
+  const last = new Set(meta.yiLast || []);
+  const pool = OFFERS.filter((o) => !o.when || o.when(s, meta, H)).map((o) => ({ o, w: o.w(s, meta) * (last.has(o.id) ? 0.25 : 1) })).filter((x) => x.w > 0);
+  const n = 3 + baoSum(s, 'offer');
+  const got = [];
+  while (got.length < n && pool.length) {
+    let x = rng() * pool.reduce((a, b) => a + b.w, 0), i = 0;
+    for (; i < pool.length - 1; i++) { x -= pool[i].w; if (x < 0) break; }
+    const { o } = pool.splice(i, 1)[0];
+    if (o.bld && got.filter((g) => g.o.bld).length >= 2) continue;
+    const made = o.make(s, meta, H, rng);
+    // 一样也办不起的年份少摆贵的：头两样里至少有一样付得起
+    if (got.length === n - 1 && !got.some((g) => (g.opt.fx?.l || 0) + s.v.l >= 0) && (made.fx?.l || 0) + s.v.l < 0 && pool.length) continue;
+    got.push({ o, opt: { ...made, raw: true, yi: o.id } });
+  }
+  meta.yiLast = got.map((g) => g.o.id);
+  const sv = pickOf(SAVE, rng);
+  const save = { ...sv, kind: 'money', dao: 'jing', fx: { l: cost(s, 5) }, raw: true, yi: 'save' };
+  const os = [...got.map((g) => g.opt), save];
+  const J = JING[s.jing] || JING.ping;
+  const left = meta.seat ? meta.seat.next - now : 9;
+  const lun = left <= 0 ? '今年冬天就是论剑会。' : left === 1 ? '明年冬天是论剑会。' : '';
+  return {
+    id: 'yishi', raw: true, who: `${stewName(s)} · 开年议事`, newyear: true, hook: '今年办哪一样', brief: '开年议事',
+    text: `${pickOf(OPEN, rng)(stewName(s))}${J.line}${lun}“今年先办哪一样？”`,
+    left: os[0], right: os[1], more: os.slice(2),
+  };
+}
+
+// 库里还有钱：剩下几样里再办一样，价钱加一半，第三样加一倍。最多添两回
+export const YI_UP = [1, 1.5, 2];
+export const YI_MORE = [
+  '算盘又拨了一遍：“库里还有余钱，能再办一样。只是要临时调人手，价钱得',
+  '他没有合上账本：“还能再办一样。工匠和车马都排满了，要插队，价钱得',
+];
+export function yishiMore(s) {
+  const n = s.yiN || 1, rest = s.yiRest || [];
+  s.yiRest = null;
+  if (n >= YI_UP.length) return null;
+  const k = YI_UP[n] / YI_UP[n - 1];
+  const list = rest.filter((o) => (o.fx?.l || 0) < 0).map((o) => ({ ...o, fx: { ...o.fx, l: Math.round(o.fx.l * k) }, ...(o.fail ? { fail: { ...o.fail, fx: o.fail.fx?.l < 0 ? { ...o.fail.fx, l: Math.round(o.fail.fx.l * k) } : o.fail.fx } } : {}) })).filter((o) => o.fx.l + s.v.l > 0);
+  if (!list.length) return null;
+  const no = { label: '就办这些', kind: 'money', dao: 'yin', fx: {}, raw: true, yi: 'save', after: '账本合上了。' };
+  const os = [...list, no];
+  return { id: 'yishi', raw: true, extra: n, who: `${stewName(s)} · 开年议事`, newyear: true, hook: '还能再办一样', brief: '开年议事', text: `${stewName(s)}${YI_MORE[n - 1]}${n === 1 ? '加一半' : '加一倍'}。”`, left: os[0], right: os[1], more: os.slice(2) };
+}

@@ -1,0 +1,9 @@
+// 新页面用的图，都是原版现成的。键：年景、开年议事的各样、挑宝贝的几种来路
+export const JING_PIC = { ping: 'gate/1', lingchao: 'dream-48', feng: 'harvest', shuo: 'storyteller', mengfu: 'rich', mijing: 'dream-46', ji: 'market', han: 'drought', bing: 'road-23', yi: 'plague', zei: 'gate/5', kui: 'poor' };
+export const YI_PIC = {
+  b_dan: 'hall/2', b_cang: 'hall/3', b_gate: 'gate/3', b_field: 'harvest', shoutu: 'gate/2', xiaozao: 'hall-08', yanwu: 'hall-08', biao: 'road-20', jiangdao: 'gate/3', yizhen: 'dream-47',
+  jingzuo: 'meditate', dan: 'pill_big', fangshi: 'market', mijing: 'dream-46', kanlian: 'scenery/l1', puzi: 'market', xiansheng: 'hall-08', fangzhang: 'rich', jianli: 'poor', dang: 'poor',
+  baijiu: 'scenery/l6', liumin: 'road-22', taojiao: 'scenery/l1', huanqian: 'council', save: 'hall/1',
+};
+export const BAO_PIC = { start: 'hall/4', win: 'scenery/l5', shi: 'market', mijing: 'dream-46' };
+export const BI_PIC = { before: 'scenery/l5', win: 'scenery/l1', lose: 'rain' };
