@@ -225,3 +225,6 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 
 /* 门史列传：每一代的标题，原版是浅金字压在米色纸上，看不清 */
 #chron .zhuan-d summary { color: var(--seal); }
+
+/* 渡劫伤了的第二页没有顶图，标题别贴着上边 */
+#app .card.result.bare.failed { padding-top: 16px; }

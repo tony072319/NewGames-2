@@ -67,7 +67,7 @@ export const RISKY_BELOW = 0.8;
 export const FAIL_SCALE = 0.8;
 // 门派开销：弟子要吃饭（每 UPKEEP 个弟子一年一份灵石），山下香火看名声。灵石一份显示成十块。
 export const UPKEEP = 15;
-export const RISE_NOTE = ['', '\n\n往后门里的屋子能修到二层；山下的人、别的门派，看青崖的眼光也要变了，会有新的人上门。', '\n\n屋子能修到三层了。如今青崖出了一方宗师，找上门来的事，比从前大得多。', '\n\n元婴的寿数长得看不到头。认得你小时候的人，一个个都没了。'];
+export const RISE_NOTE = ['', '\n\n往后门里的屋子能修到二层；山下的人、别的门派，看青崖的眼光也要变了，会有新的人上门。', '\n\n屋子能修到三层了。如今青崖出了一方宗师，找上门来的事，比从前大得多。', '\n\n一州的元婴，一只手数得过来。来拜山的人，磕完头才敢开口。'];
 // 好心的后账：亲手批了仁厚的批语、却一样都没付（只加不扣），记一笔；过几年有人找上门
 export const KIND_DELAY = [3, 6]; // 几年后到期
 export const KIND_BASE = 2; // 每笔先扣这么多（二十灵石）
@@ -2481,6 +2481,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
     const skip = s.trial.step === 2 && s.trial.safe >= 2;
     if (s.trial.step < 3 && !skip) return null;
     const safe = s.trial.safe;
+    const was = { realm: s.realm, x: s.x, sense: s.sense, lifePlus: s.lifePlus || 0, d: s.v.d }; // 结果写在第二页，翻到以前顶栏照这个画
     s.trial = null;
     s.warm = 0;
     delete s.flags.xa_guard;
@@ -2491,6 +2492,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
         s.last.after = `${s.last.after || ''}\n\n${skip ? '两道劫都过了，第三道雷没再落下来。' : `三道劫过了${safe === 3 ? '三' : '两'}道。`}飞升已成。`;
         return (s.over = 'up');
       }
+      s.last.was = was;
       s.realm += 1;
       s.x = 0;
       s.sense += SENSE_PER_REALM;
@@ -2504,6 +2506,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
       // 同一境界第二次失败：不死，伤得更重（作者 2026-12-16 拍板）
       const again = !!s.flags.jie_hurt;
       const yrs = baoAny(s, 'noHurt') ? 0 : HURT_YEARS[again ? 1 : 0];
+      s.last.was = was;
       s.x = again ? 25 : 40;
       s.lifePlus = (s.lifePlus || 0) - yrs;
       apply(s, { d: again ? -15 : -10 });

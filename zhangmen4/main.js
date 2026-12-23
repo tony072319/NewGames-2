@@ -91,6 +91,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
   sndBtn?.addEventListener('click', (e) => { e.stopPropagation(); audio.cycle(); sndShow(); audio.sfx('tap'); });
   const seasonTrack = () => (run.phase === 'trial' || run.trial ? 'trial' : run.phase === 'out' ? 'retreat' : ['spring', 'summer', 'autumn', 'winter'][run.season] || 'spring');
   let soundedLast = null;
+  let soundedEnd = null; // 渡劫结果那一声，翻到第二页才响
   let busy = false;
 
   const cn = (n) => {
@@ -121,7 +122,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
   const rich = (t, kind = 'text', seen, more = {}) => typeset(T(t), TS_KIND[kind] || 'card', { seen, ...more });
   // 前几页已经加粗过的名字，这一页不再加粗
   // 列传分三段排：开头（谁、几岁接任）、生平几件大事、结尾（怎么走的、传给谁）
-  const zhuanParas = (z) => [z.open, (z.mid || []).join(''), zhuanText({ ...z, open: '', mid: [] })].filter(Boolean).join('\n');
+  const zhuanParas = (z) => [z.open, (z.mid || []).join(''), zhuanText({ ...z, open: '', mid: [] })].filter(Boolean).join('\n').replace(/\d+/g, (n) => cn(+n)); // 旧存档里写的是阿拉伯数字
   const seenUpTo = (list, i, kind, more) => { const seen = new Set(); for (let k = 0; k < i; k++) rich(list[k], kind, seen, more); return seen; };
   // 对头帖来人的名字：“州城 · 挨打的胡经打”取“胡经打”。原版的名单里没有这些人，加粗要另外告诉它
   const rvNames = (who) => { const y = RV_WHO.has(who) ? who.split(' · ')[1]?.replace(/^(.*的|石匠)/, '') : ''; return { names: y && y.length > 1 && !/孩子|扣子/.test(y) ? [y] : [] }; };
@@ -174,7 +175,15 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
   });
 
   // ---------- 顶上：掌门自己和门派家底 ----------
+  // 渡劫成了还是伤了，写在后果的第二页：翻到以前，顶栏照渡劫前的画，不先漏底
+  const veiled = () => !!run.last?.was && (run.lpg || 0) < pagesOf(run.last.after || ' ').length - 1;
+  let topBefore = null; // 落印前的家底：翻到第二页重画顶栏时，得失照样标出来
   function drawTop(before) {
+    const real = run;
+    if (veiled()) { const { d, ...was } = run.last.was; run = { ...run, ...was, v: { ...run.v, d } }; }
+    try { paintTop(before); } finally { run = real; }
+  }
+  function paintTop(before) {
     setArtSeason(run.season);
     setScrollSeason(run.season);
     setScrollMeta(meta);
@@ -648,7 +657,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     $('stamp').className = 'stamp on';
     $('seal').disabled = true;
     setTimeout(() => {
-      const before = { ...run.v };
+      const before = topBefore = { ...run.v };
       const illustrated = special(run.card), pic0 = cardArt(run.card), o0 = optOf(run.card, side), yp = run.card.id === 'yishi' && (o0.pic || YI_PIC[o0.yi]);
       choose(run, side, rng, meta, HEIRS);
       if (run.last && yp) run.last.pic = art(yp);
@@ -680,10 +689,11 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     const mood = moodOf(last.moved, last.failed);
     const txt = rich(ap[i], 'after', seenUpTo(ap, i, 'after', rvNames(last.who)), { tail: end, ...rvNames(last.who) }); // 末句单独成段只在最后一页
     const nTs = (txt.match(/ts-s/g) || []).length; // 逐句淡入几句：数值变化等字出完再出
-    return `<article class="card result enter${last.failed ? ' failed' : ''}${last.trial ? ' trial' : ''}" id="card">
-        ${illHtml(last.pic, faceOf(T(last.who), mood), true)}
-        <p class="who" data-verdict="${verdict}">${esc(T(last.who))}${orig ? '<button class="flip" data-act="flip" aria-label="翻回去看前情">前情 ↺</button>' : ''}</p>${orig}
-        <p class="pi">${esc(T(last.label))}</p>
+    const bare = !!last.was && i > 0, rose = bare && run.realm > last.was.realm; // 渡劫结果的第二页：标题写“渡劫”，盖“成”或“伤”；图、批语、前情头一页看过了
+    return `<article class="card result enter${(bare ? !rose : last.failed) ? ' failed' : ''}${last.trial ? ' trial' : ''}${bare ? ' bare' : ''}" id="card">
+        ${bare ? (run.realm > last.was.realm ? illHtml(art('realm-4'), null, true) : '') : illHtml(last.pic, faceOf(T(last.who), mood), true)}
+        ${bare ? `<p class="who" data-verdict="${rose ? '成' : '伤'}">渡劫</p>` : `<p class="who" data-verdict="${verdict}">${esc(T(last.who))}${orig ? '<button class="flip" data-act="flip" aria-label="翻回去看前情">前情 ↺</button>' : ''}</p>${orig}
+        <p class="pi">${esc(T(last.label))}</p>`}
         <div class="text">${txt}</div>
         ${pageDots(i, ap.length)}
         ${end ? `<p class="moved" style="--d:${Math.min(6, nTs * 0.6 + 0.2).toFixed(1)}s">${fxHtml(last.moved)}${t ? ` <span class="p">${esc(t.name)}修为 ${Math.floor(t.x0)} → ${Math.floor(t.x1)}</span>` : ''}${wishNear(last.heart)}</p>
@@ -722,7 +732,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     const last = run.last;
     if (soundedLast !== last) {
       soundedLast = last;
-      if (last.trial && !run.trial && run.news?.type === 'rise') audio.sfx('rise');
+      if (last.trial && !run.trial && run.news?.type === 'rise' && !last.was) audio.sfx('rise');
       else if (last.trial) audio.sfx(last.failed ? 'thunder' : 'good');
       else audio.sfx(last.failed ? 'fail' : last.risky ? 'good' : 'plain');
     }
@@ -730,13 +740,14 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     const ap = pagesOf(last.after || ' ');
     const lpg = Math.min(run.lpg || 0, ap.length - 1);
     const endPg = lpg >= ap.length - 1;
+    if (last.was && endPg && soundedEnd !== last) { soundedEnd = last; audio.sfx(run.news?.type === 'rise' ? 'rise' : 'fail'); }
     // 渡劫三关只过一关：人活着，但重伤折寿，说清楚掉了什么
-    const hurt = last.trial && !run.trial && run.news?.type === 'hurt' && !run.over;
+    const hurt = last.trial && !run.trial && run.news?.type === 'hurt' && !run.over && (!last.was || endPg);
     const again = hurt && run.x <= 25, hurtY = hurt ? run.news.yrs ?? HURT_YEARS[again ? 1 : 0] : 0;
     const hurtBox = hurt ? `<div class="prep"><p><b class="no">伤</b>你活下来了，可伤得${again ? '比上回更重' : '不轻'}。</p>
         <p class="dim">寿元 <b class="no">−${hurtY}年</b>（${lifeLeft(run) > 0 ? `还剩${cnQ(lifeLeft(run))}年` : '折过了寿限，撑不过今年'}） · 修为跌回 ${run.x} · 道心 −${again ? 15 : 10}</p>
         <p class="dim">养好了还能再闭关渡劫。${again ? '' : '同一境界再败一回，伤得更重。'}</p></div>` : '';
-    setView(`<p class="sub2${hurt ? '' : ' pl'}">${last.trial ? '渡劫' : SEASONS[run.season]}${hurt ? ` · <b class="hurt">没成，人还活着${hurtY ? `，折寿${cnQ(hurtY)}年` : ''}</b>` : ''}</p>${backHtml({ ...last, pic: last.pic || picFor(last) }, (last.did || []).map((x) => { const bad = /上场的人战力各−|对面三人战力各\+/.test(x); return `<p class="mark-note mk-${bad ? '怨' : '恩'} nob"><b>${bad ? '失' : '得'}</b>${esc(T(x)).replace(/[+−]\d+/g, (m) => `<span class="${bad ? 'n' : 'p'}">${m}</span>`)}</p>`; }).join('') + hurtBox + heartHtml(last.heart), lpg)}`,
+    setView(`<p class="sub2${hurt && !last.was ? '' : ' pl'}">${last.trial ? '渡劫' : SEASONS[run.season]}${hurt && !last.was ? ` · <b class="hurt">没成，人还活着${hurtY ? `，折寿${cnQ(hurtY)}年` : ''}</b>` : ''}</p>${backHtml({ ...last, pic: last.pic || picFor(last) }, (last.did || []).map((x) => { const bad = /上场的人战力各−|对面三人战力各\+/.test(x); return `<p class="mark-note mk-${bad ? '怨' : '恩'} nob"><b>${bad ? '失' : '得'}</b>${esc(T(x)).replace(/[+−]\d+/g, (m) => `<span class="${bad ? 'n' : 'p'}">${m}</span>`)}</p>`; }).join('') + hurtBox + heartHtml(last.heart), lpg)}`,
       endPg ? `<button class="go wide${nx ? ' chain' : ''}" id="goon" data-act="goon">${btn}</button>` : `<button class="go wide" id="lpgnext" data-act="lpgnext">往下看 <small>${lpg + 1}/${ap.length}</small></button>`);
     enter();
     ($('goon') || $('lpgnext')).focus({ preventScroll: true });
@@ -1107,7 +1118,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     if (a === 'outpill') { if (buyPill(run, meta)) { save(); drawTop(); return viewOut(); } return; }
     if (a === 'leaveout') { if (run.over) return finish(); leaveRetreat(run, DECK, meta, HEIRS, rng, CHORES); save(); return render(); }
     if (a === 'pgnext') { if (run.card) { run.pg = (run.pg || 0) + 1; save(); viewCard(); still(); } return; }
-    if (a === 'lpgnext') { if (run.last) { run.lpg = (run.lpg || 0) + 1; save(); viewResult(); still(); } return; }
+    if (a === 'lpgnext') { if (run.last) { run.lpg = (run.lpg || 0) + 1; save(); if (run.last.was) drawTop(topBefore); viewResult(); still(); } return; }
     if (a === 'opt') { const s = b.dataset.side; return armed === s ? commit() : arm(s); }
     if (a === 'seal') return commit();
     if (a === 'sense') { if (useSense(run)) { save(); const s = armed; viewCard(); still(); if (s) arm(s); } return; }
