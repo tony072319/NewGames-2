@@ -208,17 +208,18 @@ function music(v) {
   if (v.tag === '夜里' || v.tag === '变数') return audio.music('retreat');
   audio.music(['winter', 'spring', 'summer', 'autumn', 'winter'][S.m ? Math.ceil(S.m / 3) : 0]);
 }
+const SKIP = '那一晚上看过了，直接去看灯', seenPro = () => /^(dead|pro[ABD])$/.test(S.at.k) && !S.life && !S.me && ls.get(META)?.games, skipLink = () => (seenPro() ? `<button type="button" class="link" data-act="skip">${SKIP}</button>` : ''); // 从前走完过一局的，头一晚可以跳过去
 function footHTML(v) {
   if (one(v)) return `<button type="button" class="go say" data-act="only">${esc(v.opts[0].t)}</button>`;
   if (v.opts && !v.res) return '<div class="bar"><button type="button" class="hint" data-act="more"></button><button type="button" class="tool stampb" data-act="stamp"' + (armed < 0 ? ' disabled' : '') + '>落印</button></div>';
   if (v.t === 'call') return `<button type="button" class="go say" data-act="next">${esc(v.go)}</button>`;
-  return `<button type="button" class="go" data-act="next">${v.end || v.res?.die ? '……' : '接着'}</button>`;
+  return `<button type="button" class="go" data-act="next">${v.end || v.res?.die ? '……' : '接着'}</button>${skipLink()}`;
 }
 // ── 分页：一屏放不下的，从两句中间断开，点“往下看”接着读 ──
 let pg = { card: '', key: '', orig: false }, job = null; // now 是眼下这一面，was 是翻回去看的前情，各记各的页
 const NEXT = (i, n) => `<button type="button" class="go" data-act="pgdn">往下看<small>${i + 1}/${n}</small></button>`;
 const side = () => (pg.orig ? pg.was : pg.now);
-function put(P, fx) { $('view').innerHTML = job.html(P, fx); $('foot').innerHTML = P && P.i < P.n - 1 ? NEXT(P.i, P.n) : job.foot(); place(); }
+function put(P, fx) { $('view').innerHTML = job.html(P, fx); $('foot').innerHTML = P && P.i < P.n - 1 ? NEXT(P.i, P.n) + skipLink() : job.foot(); place(); }
 // j：{ card 哪一张, key 变了就得重量, text 要分的字, html(P, fx), foot(), one 收到哪几档疏密还能一页摆完就一页, fits 分页时先试哪几档, only 只留哪几句 }
 function paged(j, fx = '') {
   job = j; if (pg.card !== j.card) pg = { card: j.card, key: '', orig: false, now: { i: 0 }, was: { i: 0 } };
@@ -266,7 +267,7 @@ function cutAt() {
 const act = () => { save(); render(); };
 function render(fx = 'in') {
   born = performance.now(); const v = view(); music(v); warm();
-  if (v.t === 'black') return black({ lines: [v.big || v.tx], big: !!v.big, go: v.go, art: v.art, link: S.at.k === 'dead' && !S.me && ls.get(META)?.games ? '那一晚上看过了，直接去看灯' : '', done: () => { E.go(S); audio.sfx('page'); act(); } });
+  if (v.t === 'black') return black({ lines: [v.big || v.tx], big: !!v.big, go: v.go, art: v.art, link: seenPro() ? SKIP : '', done: () => { E.go(S); audio.sfx('page'); act(); } });
   if (v.t === 'lamps') return lampsView(v);
   if (v.t === 'end') { record(v); if (!sum) return black({ title: v.who, lines: [v.tx], art: v.art, go: '接着', done: () => { sum = true; render(); } }); }
   show('play'); $('play').className = 'scr' + (['夜里', '变数'].includes(v.tag) || TK[v.tag] === 'k-xi' || S.fin || S.m >= 13 ? ' ye' : '');
@@ -310,7 +311,7 @@ const VT = {
   x: ['跟人、憋气、动手，都凭它。', '死过一回，能留下一半。'] };
 function rosHTML() {
   const b = E.book(S), li = (t, a) => (a.length ? `<h3>${t}</h3><ul>${a.map((x) => `<li>${x}</li>`).join('')}</ul>` : '');
-  const top = S.life ? `${b.said.length ? `<div class="kt">要杀你的人，你记着的是：${[...b.said, ...(b.st ? ['身上带着一块小石头'] : [])].map((q) => `<p>${esc(q.replace(/。$/, ''))}</p>`).join('')}</div>` : '<p class="kt">要杀你的人什么样，还不知道。</p>'}${b.pair ? `<p class="kt">不是${esc(b.pair[0])}，就是${esc(b.pair[1])}。</p>` : ''}<p class="kt">${b.pf.length ? `凭据：<b>${b.pf.map(esc).join('，')}</b>${b.weak ? '。光有一块石头，那人赖得掉。样子三样都记齐了，把握大些。再跟上一回，听见那个名字，才是稳的。' : ''}` : `光认出样子，绑不了人，还得有凭据。夜里把同一个人跟上两回，听得见那人喊谁的名字。${b.looks.length > 2 ? '样子三样都记齐了，除夕将计就计，看得见那人身上掉下来什么。' : ''}`}</p>` : '';
+  const top = S.life ? `${b.said.length ? `<div class="kt">要杀你的人，你记着的是：${[...b.said, ...(b.st ? ['身上带着一块小石头'] : [])].map((q) => `<p>${esc(q.replace(/。$/, ''))}</p>`).join('')}</div>` : '<p class="kt">要杀你的人什么样，还不知道。</p>'}${b.pair ? `<p class="kt">不是${esc(b.pair[0])}，就是${esc(b.pair[1])}。</p>` : ''}<p class="kt">${b.pf.length ? `凭据：<b>${b.pf.map(esc).join('，')}</b>${b.weak ? '。光有一块石头，那人赖得掉。那人的样子三样都记齐了，把握大些。再跟上一回，听见那个名字，才是稳的。' : ''}` : `光认出样子，绑不了人，还得有凭据。夜里把同一个人跟上两回，听得见那人喊谁的名字。${b.looks.length > 2 ? '那人的样子三样都记齐了，除夕将计就计，看得见身上掉下来什么。' : ''}`}</p>` : '';
   const rows = b.rows.map((r) => (r.blank ? '<li class="bk0"><span>这一行是空的</span></li>' : `<li class="pr${r.x ? ' crs' : ''}">${imgFace(r.face)}<div><p><b>${esc(r.n)}</b> <small>${esc(r.job)}</small></p><p class="tr">${r.tr.map(([t, on]) => `<span${on ? '' : ' class="un"'}>${t}</span>`).join('')}</p>${r.notes.length ? `<p class="no2">${r.notes.map(esc).join('。')}。</p>` : ''}</div>${S.life && !S.fin ? `<button type="button" class="cx" data-cross="${r.id}" aria-label="${r.x ? '不划了' : '划掉'}${esc(r.n)}">${r.x ? '不划了' : '划掉'}</button>` : ''}</li>`)).join('');
   return `${top}<ul class="rows">${rows}</ul>${S.life && !S.fin ? '<p class="kt">心里放下了谁，就划掉谁。只有你自己看得见。</p>' : ''}${li('除夕用得上的', b.items.map(([n, d]) => `${esc(n)} <small>${esc(d)}</small>`))}${li('山下听来的', b.rum.map(esc))}${li('除夕那天要防的', b.hz.map(([w, n]) => `${esc(n)} <small>${w}</small>`))}${li('今年还会出的事', b.ev.map(([m, t]) => `<small>${m}</small> ${esc(t)}`))}${li('师父说过', b.asked.map(esc))}${li('你翻出来的旧事', b.lore.map(esc))}`;
 }
@@ -337,7 +338,7 @@ function record(v) { // 走到一个结局，记进册子
 }
 const begin = () => { prevVals = null; armed = -1; sum = false; pg = { card: '', key: '', orig: false }; };
 const knocks = () => [250, 620, 990].forEach((t) => setTimeout(() => audio.sfx('tap'), t)); // 敲了三下
-function fresh() { const m = ls.get(META) || {}; begin(); S = E.create((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0, { lastK: m.lastK, ev: m.ev, hz: m.hz, pp: m.pp, ms: m.ms }); act(); knocks(); }
+function fresh() { const m = ls.get(META) || {}; begin(); S = E.create((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0, { lastK: m.lastK, fw: m.fw, ev: m.ev, hz: m.hz, pp: m.pp, ms: m.ms }); ls.set(META, { ...m, fw: S.fw }); act(); knocks(); } // fw：这一局谁走路轻谁走路重，记下来，下一局派得跟它不一样
 function commit(i) {
   armed = -1; const t = ls.get('zm3.tip') || {}; if (S.card.know) t.two = 1; if (S.m > 1 && S.m < 12 && t.low) t.big = 1; if (S.m) t.low = 1; if (S.at.k === 'night') t.val = 1; if (S.at.k === 'hz' && T.HZ[S.hz[S.at.i]].tr) t.rg = 1; if (S.at.by?.mk && S.kn[S.at.by.t] != null) t.mk = 1; ls.set('zm3.tip', t);
   E.pick(S, i); save(); const r = S.res; audio.sfx('seal'); if (!r) return render();

@@ -12,7 +12,7 @@ const spot = (S, skill) => ((S.seed * 2654435761) >>> 0) / 4294967296 < (skill =
 function suspects(S, skill) { // 只用玩家看得到的东西推
   let s = E.living(S);
   const p = S.ppl; if (skill >= 2) s = s.filter((k) => !p[k].n.includes('ask'));
-  s = s.filter((k) => ['h', 's', 'f'].every((t) => S.kn[t] == null || !p[k].see[t] || CAST[k][t] === S.kn[t]));
+  s = s.filter((k) => ['h', 's', 'f'].every((t) => S.kn[t] == null || !p[k].see[t] || E.tv(S, k, t) === S.kn[t]));
   s = s.filter((k) => !p[k].w && !(p[k].k1 && !p[k].k2 && !spot(S, skill))); const got = s.find((k) => p[k].k1 || p[k].n.includes('still')); if (got) return [got];
   return s.length ? s : E.living(S);
 }
@@ -29,7 +29,7 @@ export function choose(S, skill, r) {
   if (k === 'hz') { // 要命的那一条，会玩的看得出破绽，听过闲话的又多几分；普通的一半靠蒙
     if (c.know) return r() < ((E.looks(S).length < 3 || !(S.st || S.ppl[S.K].k1)) && c.opts[1].p >= .75 ? .5 : .15) ? 1 : 0;
     const at = (n) => S.at.ord.indexOf(n), t = S.hzt[S.hz[S.at.i]];
-    if (t) { const s = suspects(S, skill), v = S.kn[t] ?? (s.every((k) => CAST[k][t] === CAST[s[0]][t]) ? CAST[s[0]][t] : null); if (v != null && r() < (skill === 1 ? .85 : .97)) return at(v === CAST[S.K][t] ? 1 : 0); return c.opts[at(2)].p >= .5 ? at(2) : at(r() < .5 ? 0 : 1); } // 认人的关：记得那人什么样，或者疑心的人都是那个样，就选得准；不然只能蒙
+    if (t) { const s = suspects(S, skill), v = S.kn[t] ?? (s.every((k) => E.tv(S, k, t) === E.tv(S, s[0], t)) ? E.tv(S, s[0], t) : null); if (v != null && r() < (skill === 1 ? .85 : .97)) return at(v === E.tv(S, S.K, t) ? 1 : 0); return c.opts[at(2)].p >= .5 ? at(2) : at(r() < .5 ? 0 : 1); } // 认人的关：记得那人什么样，或者疑心的人都是那个样，就选得准；不然只能蒙
     const see = (skill === 1 ? .5 : .75) + (S.rum.includes(S.hz[S.at.i]) ? .12 : 0) + (c.opts.some((o) => o.bad) ? .3 : 0); if (r() > see) return at(0); return c.opts[at(2)].p >= .7 ? at(2) : at(1);
   }
   if (k === 'night') { const s = suspects(S, skill), f = (t) => c.opts.findIndex((o) => o.t.startsWith(t)); if (S.val.d < 14) return c.opts.length - 1; if (!S.ppl[S.K].k2 && f('悄悄') === 0 && (skill === 2 ? r() < .85 : r() < .5)) return 0; if (S.lore < 4 && r() < .5) return c.opts.findIndex((o) => o.note === '看看从前出过什么事'); if (r() < .3) return f('找一个'); return r() < .5 ? c.opts.length - 2 : c.opts.length - 1; }
@@ -87,8 +87,8 @@ function check(n) {
     if (c.t === 'lamps' && c.lamps.length < 2) say('只有一盏灯，没得护', `第${S.life}回`);
     if (c.t === 'lamps' && S.at.lamps.some((l) => l.k === S.K) && (!S.life || S.ppl[S.K].n.includes('still'))) say('不该有要杀你的人的灯', `${S.K} 第${S.life}回`); if (S.ppl[S.K].n.includes('ask')) say('要杀你的人问了“谁”', w); if (S.ppl[S.K].n.includes('not') || IDS.some((q) => q !== S.K && S.ppl[q].n.includes('yes'))) say('认没认错记反了', w);
     if (k === 'say' && !S.res) { const o = c.opts.map((x) => x.t + (x.p ?? '') + (x.note || '').replace(/[他她]/g, '')).join(); const own = S.ppl[S.at.id].k2 || (S.knife && S.at.id === S.K); if (!own && S.sayWas?.m === S.life + E.looks(S).join() + S.items.join() && S.sayWas.o !== o) say('停在不同的人名字上，看见的不一样', `${S.sayWas.o}｜${o}`); if (!own) S.sayWas = { m: S.life + E.looks(S).join() + S.items.join(), o }; } if (IDS.some((q) => q !== S.K && S.ppl[q].n.includes('still'))) say('别人的灯吹不灭', w);
-    if (S.pair && Object.keys(S.kn).length && k === 'V' && S.pair.every((q) => S.res?.tx.includes(CAST[q].name)) && !S.pair.some((q) => q !== S.K && ['h', 's', 'f'].every((t) => S.kn[t] == null || CAST[q][t] === S.kn[t])) && E.living(S).some((q) => q !== S.K && ['h', 's', 'f'].every((t) => S.kn[t] == null || CAST[q][t] === S.kn[t]))) say('二选一里头，另一个对不上', w);
-    for (const t of ['h', 's', 'f']) if (S.kn[t] != null && S.kn[t] !== CAST[S.K][t]) say('记下的样子不对', t);
+    if (S.pair && Object.keys(S.kn).length && k === 'V' && S.pair.every((q) => S.res?.tx.includes(CAST[q].name)) && !S.pair.some((q) => q !== S.K && ['h', 's', 'f'].every((t) => S.kn[t] == null || E.tv(S, q, t) === S.kn[t])) && E.living(S).some((q) => q !== S.K && ['h', 's', 'f'].every((t) => S.kn[t] == null || E.tv(S, q, t) === S.kn[t]))) say('二选一里头，另一个对不上', w);
+    for (const t of ['h', 's', 'f']) if (S.kn[t] != null && S.kn[t] !== E.tv(S, S.K, t)) say('记下的样子不对', t);
     if (Object.values(S.val).some((v) => v < 0 || !Number.isInteger(v))) say('家底不是整数', JSON.stringify(S.val));
     if (c.opts && !c.opts.some((o) => !o.dis)) say(w + ' 一个能选的也没有', '');
   };
@@ -106,6 +106,11 @@ function check(n) {
     if (h.o.length !== 3 || !h.o[0].die || h.o[1].die || h.o[1].odds || !h.o[2].odds || !h.o[2].n?.die) say('除夕的关，三条的样子不对', k); if (['h', 's', 'f'].some((t) => h.c[t]?.length !== 2 || (h.tr && h.who[t]?.length !== 2))) say('除夕的关，样子没有写全', k);
     if (/弟子/.test([h.tx, h.two, T.HZ2.pass.a[k], ...h.o.map((o) => o.t + o.a + (o.n?.a || ''))].join())) say('除夕外门的弟子都回家了，关里头还有弟子', k); // 山上只剩管事的
   }
+  // 脚步每开一局重新派：怎么派都是八种搭配；写到脚步的话，轻的重的都得有；跟上一局比，至少两对不一样
+  for (let m = 0; m < 16; m++) { const S = { fw: [0, 1, 2, 3].map((i) => (m >> i) & 1) }; if (new Set(IDS.map((k) => ['h', 's', 'f'].map((t) => E.tv(S, k, t)).join(''))).size !== 8) say('脚步重新派过，有两个人撞了样子', S.fw.join()); }
+  for (const k of IDS) { const c = CAST[k]; if (c.say.f.length !== 2 || c.by.f.length !== 2 || c.by.f.some((a) => a.length !== c.by.s.length)) say('脚步的话，轻的重的没有写全', k); }
+  for (const [w, x] of Object.entries({ 人: CAST, 事: EV, 剧情: { ...T } })) for (const q of JSON.stringify(x).match(/\{~[^}]*\}?/g) || []) if (!/^\{~(\w+)\|[^|{}]+\|[^|{}]+\}$/.test(q) || !CAST[q.match(/\w+/)[0]]) say(w + '里头脚步的两种说法没有写对', q.slice(0, 60));
+  { let fw = null; for (let i = 0; i < 400; i++) { const S = E.create(i * 31 + 7, { fw }); if (fw && S.fw.filter((x, j) => x !== fw[j]).length < 2) say('脚步派得跟上一局差不多', S.fw.join() + '｜' + fw.join()); if (fw && !S.vt) say('玩过一局的，没有认出来', ''); fw = S.fw; } }
   // 除夕的帮手：帮上了、没帮上、抓住以后，各得有一句；八个人认罪，各有各的话
   for (const k of Object.keys(E.Q.atkIt)) { if (!T.ATK.help[k] || !T.ATK.miss[k]) say('帮手动了手，没有写', k); if (!T.CAUGHT.it[k] && !['er', 'ling'].includes(k)) say('抓住以后，帮手没有写', k); }
   for (const f of ['own', 'pap', 'wh']) { const w = IDS.map((k) => CAST[k][f]); if (w.some((x) => !x) || new Set(w).size !== IDS.length) say('认罪的话缺了或者重了', f); }
