@@ -20,13 +20,14 @@ async function game(g) {
         const m = t.match(LEAK); if (m) bad.push(`${at}：漏了 ${m[0]}：…${t.slice(Math.max(0, m.index - 20), m.index + 20).replace(/\n/g, ' ')}`);
         if (document.documentElement.scrollWidth > W + 1) bad.push(`${at}：页面比屏幕宽`);
         for (const e of box.querySelectorAll('*')) { const q = e.getBoundingClientRect(); if (q.width && !e.closest('svg, .ill, .bk') && (q.right > W + 2 || q.left < -2)) { bad.push(`${at}：${e.className || e.tagName} 伸出屏幕`); break; } }
+        if (!blk && ['card', 'tell'].includes(S.card.t) && !box.querySelector('[data-act="pgup"]')) { const z0 = (x) => String(x || '').replace(/[\s｜]/g, ''), want = z0(S.res ? S.res.tx : S.card.tx).slice(0, 6), see = [...box.querySelectorAll('.tx')].map((e) => z0(e.textContent)).join(''); if (want && !see.includes(want)) bad.push(`${at}：正文没摆出来，该是“${want}”，看见的是“${see.slice(0, 12)}”`); }
         if (S.card.t === 'lamps') { const l = Q('.lamp'), go = $('black').querySelector('.go'); if (!go.disabled) bad.push(`${at}：没护灯就能按`); l.slice(0, l.length - 1).forEach((x) => x.click()); if (go.disabled) bad.push(`${at}：护满了还按不动`); go.click(); await new Promise((ok) => setTimeout(ok, 270)); continue; }
         if (blk) { Q('#black .go')[0].click(); continue; }
         if (S.card.t === 'end') return { over: S.at.e, n, bad, kinds };
         if ($('name')) { $('name').value = rnd() < .5 ? '' : '沈砚'; Q('#foot .go')[0].click(); if ($('name') && z.S.at.k === 'roll') { $('name').value = '测试掌门'; Q('#foot .go')[0].click(); } continue; }
         if (rnd() < .05) { const x = any(Q('[data-sheet]')); if (x) { x.click(); const s = $('sheet'), mm = s.innerText.match(LEAK); if (s.hidden) bad.push(`${at}：${x.dataset.sheet} 点不开`); if (mm) bad.push(`${at}：小窗 ${x.dataset.sheet} 漏了 ${mm[0]}`); const c = any(Q('.cx')); if (c) c.click(); $('sheet').querySelector('[data-act="shut"]').click(); } }
         if (S.card.t === 'plan') { const l = Q('.pl'); if (l.length) any(l).click(); Q('#foot .go')[0].click(); continue; }
-        const o = any(Q('.opt')); if (o && !S.res) { const j = o.dataset.opt; o.click(); if (z.S.res || z.S.at !== S.at) bad.push(`${at}：点一下就落印了`); (rnd() < .5 ? document.querySelector(`.opt[data-opt="${j}"]`) : Q('.stampb')[0]).click(); if (!z.S.res && z.S.at.k === k && z.S.card.opts && z.S.at === S.at) bad.push(`${at}：落印没反应`); continue; }
+        const o = any(Q('.opt')); if (o && !S.res) { const j = o.dataset.opt, was = S.at, card = S.card; o.click(); if (S.res || S.at !== was || S.card !== card) bad.push(`${at}：点一下就落印了`); (rnd() < .5 ? document.querySelector(`.opt[data-opt="${j}"]`) : Q('.stampb')[0]).click(); if (!S.res && S.at === was && S.card === card) bad.push(`${at}：落印没反应`); continue; }
         const go = Q('#foot .go')[0]; if (!go) { bad.push(`${at}：没有按钮可点`); return { over: 'stuck', n, bad, kinds }; } go.click();
       }
       return { n, bad, kinds };

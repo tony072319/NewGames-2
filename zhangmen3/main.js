@@ -87,21 +87,21 @@ function tipOf(v) { // 一句话的提醒，各说一回
 }
 
 // ── 卡 ──
-const TOP = { 'drama/9': 4, pill_big: 50, 'memory-42': 56, 'memory-40': 78, 'world-6': 19, 'seasons-1': 34, scorn: 8, market: 27, 'story-1': 30, storyteller: 30, 'legacy-2': 52, 'legacy-5': 62, 'legacy-6': 34, 'drama/6': 40, 'gate/6': 48, 'drama/15': 46, 'town-2': 56, 'scenery/l4': 64, 'secret-32': 30, 'dream-48': 54, 'dream-43': 36, 'hall-1': 78, 'hall-4': 38, 'hall-07': 40, 'hall-08': 60, 'memory-39': 46, 'hall/2': 50, 'hall/4': 46, 'home-05': 50, 'fate-26': 56, 'books/5': 40, 'books/2': 46, 'legacy-3': 44, 'hall/6': 44, 'home-02': 50, 'seasons-4': 44, 'home-01': 60, 'hall-2': 74, poor: 34, tianyan: 40, 'trial-4': 40, 'memory-41': 46, rain: 40, council: 22, lamp: 26, mutiny_hint: 40, 'drama/2': 44, 'fate-29': 50, 'fate-28': 50, jie_heart: 46, 'scenery/l6': 40, 'home-03': 60, 'gate/2': 40, 'gate/1': 40, 'gate/3': 44, 'gate/4': 44, harvest: 40, 'town-4': 60, 'scenery/l5': 50, 'drama/1': 60, 'secret-34': 40, 'secret-31': 50, 'seasons-2': 40, 'ty_war': 40, 'home-06': 60, 'home-04': 46, 'wild-15': 50, 'town-1': 74, 'books/4': 42, runaway: 42 };
+const TOP = { 'drama/9': 4, pill_big: 50, 'memory-42': 56, 'memory-40': 78, 'world-6': 19, 'seasons-1': 34, scorn: 8, market: 27, 'story-1': 30, storyteller: 30, 'legacy-2': 52, 'legacy-5': 62, 'legacy-6': 34, 'drama/6': 40, 'gate/6': 48, 'drama/15': 46, 'town-2': 56, 'scenery/l4': 64, 'secret-32': 30, 'dream-48': 54, 'dream-43': 36, 'hall-1': 78, 'hall-4': 38, 'hall-07': 40, 'hall-08': 60, 'memory-39': 46, 'hall/2': 50, 'hall/4': 46, 'home-05': 50, 'fate-26': 56, 'books/5': 40, 'books/2': 46, 'legacy-3': 44, 'hall/6': 44, 'home-02': 50, 'seasons-4': 44, 'season-4': 62, 'home-01': 60, 'hall-2': 74, poor: 34, tianyan: 40, 'trial-4': 40, 'memory-41': 46, rain: 40, council: 22, lamp: 26, mutiny_hint: 40, 'drama/2': 44, 'fate-29': 50, 'fate-28': 50, jie_heart: 46, 'scenery/l6': 40, 'home-03': 60, 'gate/2': 40, 'gate/1': 40, 'gate/3': 44, 'gate/4': 44, harvest: 40, 'town-4': 60, 'scenery/l5': 50, 'drama/1': 60, 'secret-34': 40, 'secret-31': 50, 'seasons-2': 40, 'ty_war': 40, 'home-06': 60, 'home-04': 46, 'wild-15': 50, 'town-1': 74, 'books/4': 42, runaway: 42 };
 const picHTML = (n) => `<img class="pic" src="${pic(n)}" alt=""${TOP[n] == null ? '' : ` style="object-position:center ${TOP[n]}%"`}>`;
 const imgFace = (src) => `<img class="face" src="${pic(src)}" alt="">`;
 const sgn = (n) => (n > 0 ? '+' + n : '−' + Math.abs(n));
 const moved = (mv) => Object.entries(mv || {}).filter(([, n]) => n).map(([k, n]) => `<span class="${n > 0 ? 'u' : 'n'}">${E.VN[k]}${sgn(n)}</span>`).join('');
 const arrows = (fx) => Object.entries(fx || {}).filter(([, n]) => n).map(([k, n]) => { const a = Math.abs(n), c = k === 'x' ? a : a >= 12 ? 3 : a >= 6 ? 2 : 1; return `<span class="${n > 0 ? 'u' : 'n'}">${E.VN[k]}${(n > 0 ? '↑' : '↓').repeat(Math.min(3, c))}</span>`; }).join('');
 const od = (p, t = '把握') => `<span class="od${p >= .65 ? ' hi' : p >= .5 ? ' md' : ''}">${E.odds(p)}${t}</span>`;
-const TK = { 前世: 'k-know', 似曾相识: 'k-know', 夜里: 'k-ye', 除夕: 'k-xi', 子时: 'k-xi', 席上: 'k-xi', 天黑以前: 'k-xi', 子时以前: 'k-xi', 三更: 'k-xi', 二更: 'k-xi', 变数: 'k-var', 点名: 'k-var' };
+const TK = { 前世: 'k-know', 似曾相识: 'k-know', 夜里: 'k-ye', 除夕: 'k-xi', 子时: 'k-xi', 席上: 'k-xi', 开席以前: 'k-xi', 天黑以前: 'k-xi', 子时以前: 'k-xi', 三更: 'k-xi', 二更: 'k-xi', 变数: 'k-var', 点名: 'k-var' };
 
 const one = (v) => v.opts?.length === 1 && !v.res && v.opts[0].p == null; // 只有一句可说的，不用挑
 // 一句一条纸。点一下露出会动到什么；会输的，右边写着几成把握
 function optHTML(o, i, v) {
   const ft = v.show === 'num' ? moved(o.fx) + (o.item ? `<span class="u">得${esc(E.item(o.item).n)}</span>` : '') : v.show === 'arr' ? arrows(o.fx) : v.show === 'new' ? `<span>${S.at.k === 'hz' ? '走哪一步，自己拿主意' : '头一回遇着，不知道会怎样'}</span>` : arrows(o.fx);
   const sure = o.p >= 1, by = o.p != null && !sure ? `<span>${o.by ? '凭' + E.VN[o.by] : '看运气'}</span>` : '', dm = o.low ? `<span class="dm">这么办，${E.VN[o.low]}就见底，你熬不到除夕</span>` : o.n?.die ? `<span class="dm">要是没成，${o.hz && S.items.includes('jian') && !S.flags.lao ? '剑客就得捞你一回' : S.items.includes('fu') ? '护身符就用掉了' : '你就没命了'}</span>` : '';
-  return `<button type="button" class="opt${armed === i ? ' on' : ''}${o.dis ? ' off' : ''}${o.wide ? ' wide' : ''}" data-opt="${i}"${o.dis ? ' disabled' : ''}><span class="lb">${esc(o.t)}</span>${o.p != null && !sure ? od(o.p) : o.bad ? `<span class="od">${o.bad}</span>` : ''}${o.dis || o.note ? `<span class="nt">${esc(o.dis || o.note)}</span>` : ''}${by || ft ? `<span class="ft">${by}${ft}</span>` : ''}${dm}</button>`;
+  return `<button type="button" class="opt${armed === i ? ' on' : ''}${o.dis ? ' off' : ''}${o.wide ? ' wide' : ''}${o.pay ? ' pay' : ''}" data-opt="${i}"${o.dis ? ' disabled' : ''}><span class="lb">${esc(o.t)}</span>${o.p != null && !sure ? od(o.p) : o.bad ? `<span class="od">${o.bad}</span>` : ''}${o.dis || o.note ? `<span class="nt">${o.dis && o.note ? `<i>${esc(o.note)}，</i>` : ''}${esc(o.dis || o.note)}</span>` : ''}${by || ft ? `<span class="ft">${by}${ft}</span>` : ''}${dm}</button>`;
 }
 const tileHTML = (o, i) => `<button type="button" class="opt tile${o.face ? '' : ' nm'}${armed === i ? ' on' : ''}${o.dis ? ' off' : ''}${o.x ? ' x' : ''}" data-opt="${i}"${o.dis ? ' disabled' : ''}>${o.face ? imgFace(o.face) : ''}<span class="lb">${esc(o.t)}</span>${o.dis || o.note ? `<span class="nt">${esc(o.dis || o.note)}</span>` : ''}</button>`;
 const optsHTML = (v) => `<nav class="opts${v.grid ? ' grid' : v.opts.length > 4 ? ' many' : ''}">${v.opts.map((o, i) => (v.grid && !o.wide ? tileHTML(o, i) : optHTML(o, i, v))).join('')}</nav>`;
@@ -122,7 +122,7 @@ function cardHTML(v, fx, P = null) { // P：分了页的，这是第几页 { i, 
     h += `<div class="tx">${set(v.tx, seen, v.t === 'tell', cut)}</div>${last ? nine : ''}${dots}`;
     if (!last) return h + '</article>';
     if (v.gp != null) h += v.gp >= 1 ? '<p class="gn">这一回，一定跟得住</p>' : `<p class="gn">跟得住的${od(v.gp)}<small>凭功力</small></p>`;
-    if (v.mark || v.gain || v.near) h += `<div class="tally t2">${v.gain ? `<p class="mv">${moved(v.gain)}</p>` : ''}${v.near ? `<p class="nte"><i>人心</i><span class="u">${near(...v.near)}</span></p>` : ''}${v.mark ? note1(v.mark) : ''}</div>`;
+    if (v.mark || v.mark2 || v.gain || v.near) h += `<div class="tally t2">${v.gain ? `<p class="mv">${moved(v.gain)}</p>` : ''}${v.near ? `<p class="nte"><i>人心</i><span class="u">${near(...v.near)}</span></p>` : ''}${v.mark ? note1(v.mark) : ''}${v.mark2 ? note1(v.mark2) : ''}</div>`;
     if (v.moved) h += `<div class="tally t2"><p class="nte"><i>从今往后</i>每年开头：${esc(v.movedT)}，${moved(v.moved)}</p></div>`;
     return h + '</article>' + (v.opts && !one(v) ? optsHTML(v) : '');
   }
@@ -231,7 +231,7 @@ function paged(j, fx = '') {
 }
 function drawCard(v, fx) {
   const text = pg.orig || !v.res ? v.tx : v.res.tx;
-  paged({ card: [S.seed, S.life, S.m, S.at.k, S.at.i, S.at.id, S.at.w, S.back.length, v.who, !!v.res].join(), key: '', text, one: v.res && !pg.orig ? [1, 2, 3, 4] : [1, 2], fits: [1, 2, 3, 4], only: null,
+  paged({ card: [S.seed, S.life, S.m, S.at.k, S.at.i, S.at.id, S.at.w, S.back.length, v.who, !!v.res, v.tx].join(), key: '', text, one: v.res && !pg.orig ? [1, 2, 3, 4] : [1, 2], fits: [1, 2, 3, 4], only: null,
     html: (P, f) => cardHTML(v, f, P), foot: () => (pg.orig ? '<button type="button" class="go" data-act="orig">翻回来</button>' : footHTML(v)) }, fx);
 }
 // 从哪几句中间断：页数越少越好；几页厚薄差不多；能断在一段话的头上就断在那儿；翻过来不能只剩一句。先照平常的疏密量，要断成三页以上，再收了画量一遍
@@ -278,7 +278,7 @@ function render(fx = 'in') {
 }
 const glide = (n = 1e5) => $('view').scrollBy({ top: n, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 // 一屏放得下就放下：先收画，再收空当；字号不动。怎么收也放不下，才往下滑着看。量的时候别让纸动（still）
-const fit = () => { const w = $('view'), over = () => w.scrollHeight - w.clientHeight; let i = 0; w.classList.add('still'); while (i < 5) { w.dataset.fit = i++; if (over() < 2) break; } w.classList.remove('still'); };
+const fit = () => { const w = $('view'), over = () => w.scrollHeight - w.clientHeight; let i = 0; w.classList.add('still'); while (i < 5) { w.dataset.fit = i++; if (over() < 2) break; } const ok = over() < 3; w.classList.remove('still'); return ok; }; // 摆不摆得下，也得趁纸没动的时候看
 // 手机横过来：批语挪到左边那一栏，右边整屏留给字；竖回去再挪回来
 const flat = matchMedia('(max-height: 480px) and (orientation: landscape)');
 $('view').addEventListener('animationend', (e) => { const c = { in: 'in', hit: 'stamp', shake: 'bad', draw: 'draw' }[e.animationName]; if (c) e.target.closest('.' + c)?.classList.remove(c); }); // 动过一回就把那个类摘了，回头再量的时候不会重来一遍
@@ -290,7 +290,7 @@ const atEnd = () => {
   if (h) { const on = armed !== -1; h.textContent = on ? '再点一下，落印' : cut || side ? '往下还有' : '选一句'; h.className = 'hint' + (on ? ' on' : cut || side ? ' dn' : ''); }
 };
 let fitted = false; // 眼下这一面摆得下
-const more = () => { const w = $('view'), t = w.scrollTop; $('mr').hidden = true; place(); fit(); fitted = w.scrollHeight - w.clientHeight < 3; $('mr').hidden = !!$('foot').querySelector('.bar') || w.scrollHeight - w.clientHeight < 18; w.scrollTop = t; $('foot').scrollTop = 0; atEnd(); };
+const more = () => { const w = $('view'), t = w.scrollTop; $('mr').hidden = true; place(); fitted = fit(); $('mr').hidden = !!$('foot').querySelector('.bar') || w.scrollHeight - w.clientHeight < 18; w.scrollTop = t; $('foot').scrollTop = 0; atEnd(); };
 for (const k of ['view', 'foot']) $(k).addEventListener('scroll', atEnd, { passive: true });
 const redraw = () => { const v = view(); if (['card', 'tell', 'call'].includes(v.t)) drawCard(v); };
 const again = () => { if (S && !$('black').hidden && bk && S.card.t !== 'lamps') { bk.at = null; drawBlack(); } if (!S || $('play').hidden) return; const k = pg.key; pg.key = ''; redraw(); if (pg.key !== k) $('view').scrollTop = 0; more(); }; // 转了屏、字体到了，重新量一遍从哪儿断
@@ -302,14 +302,14 @@ $('sheet').addEventListener('scroll', tail, { passive: true, capture: true });
 
 // ── 抽屉 ──
 const VT = {
-  l: [`买米、打发人、办腊月里的事，都要灵石。一季要吃掉${cn(E.Q.eat)}块。`, `攒过${cn(T.BIG.l)}，腊月里能请天衍宗派个剑客来，除夕夜里捞你一回。`, '见了底，山上断粮，你也活不成。'],
-  p: ['外门有多少人。人越多，秋粮收得越多。', '见了底，山上就没有人了。'],
-  m: ['山下的人怎么说青崖派。有几件事凭它。', `到了${cn(T.BIG.m)}，腊月里能请山下的人上来过年，天黑以前没人敢动手。`, '见了底，人家就上来摘匾。'],
+  l: [`买米、打发人、办腊月里的事，都要灵石。一季要吃掉${cn(E.Q.eat)}块。`, `攒够${cn(T.BIG.l)}，腊月里能请天衍宗派个剑客来，除夕夜里捞你一回。`, '见了底，山上断粮，你也活不成。'],
+  p: [`外门有多少人。九月收秋粮，过了${cn(E.Q.crop)}个，多一个人就多卖一块灵石。`, '见了底，山上就没有人了。'],
+  m: ['山下的人怎么说青崖派。有几件事凭它。', `到了${cn(T.BIG.m)}，腊月里能请山下的人上来过年，开席以前没人敢动手。`, '见了底，人家就上来摘匾。'],
   d: ['你夜里睡不睡得着。有几件事凭它。', '见了底，你就醒不过来了。'],
   x: ['跟人、憋气、动手，都凭它。', '死过一回，能留下一半。'] };
 function rosHTML() {
   const b = E.book(S), li = (t, a) => (a.length ? `<h3>${t}</h3><ul>${a.map((x) => `<li>${x}</li>`).join('')}</ul>` : '');
-  const top = S.life ? `<p class="kt">要杀你的人：<b>${b.looks.length ? b.looks.map(esc).join('，') : '还不知道什么样'}${b.st ? '，身上有块小石头' : ''}</b></p>${b.pair ? `<p class="kt">不是${esc(b.pair[0])}，就是${esc(b.pair[1])}。</p>` : ''}<p class="kt">${b.pf.length ? `凭据：<b>${b.pf.map(esc).join('，')}</b>` : '光认出样子，绑不了人，还得有凭据。夜里把同一个人跟上两回，听得见他喊谁的名字。除夕将计就计，看得见那人身上掉下来什么。'}</p>` : '';
+  const top = S.life ? `<p class="kt">要杀你的人：<b>${b.looks.length ? b.looks.map(esc).join('，') : '还不知道什么样'}${b.st ? '，身上有块小石头' : ''}</b></p>${b.pair ? `<p class="kt">不是${esc(b.pair[0])}，就是${esc(b.pair[1])}。</p>` : ''}<p class="kt">${b.pf.length ? `凭据：<b>${b.pf.map(esc).join('，')}</b>${b.weak ? '。光有一块石头，那人赖得掉。样子三样都记齐了，把握大些。再跟上一回，听见那个名字，才是稳的。' : ''}` : `光认出样子，绑不了人，还得有凭据。夜里把同一个人跟上两回，听得见那人喊谁的名字。${b.looks.length > 2 ? '样子三样都记齐了，除夕将计就计，看得见那人身上掉下来什么。' : ''}`}</p>` : '';
   const rows = b.rows.map((r) => (r.blank ? '<li class="bk0"><span>这一行是空的</span></li>' : `<li class="pr${r.x ? ' crs' : ''}">${imgFace(r.face)}<div><p><b>${esc(r.n)}</b> <small>${esc(r.job)}</small></p><p class="tr">${r.tr.map(([t, on]) => `<span${on ? '' : ' class="un"'}>${t}</span>`).join('')}</p>${r.notes.length ? `<p class="no2">${r.notes.map(esc).join('。')}。</p>` : ''}</div>${S.life && !S.fin ? `<button type="button" class="cx" data-cross="${r.id}" aria-label="${r.x ? '不划了' : '划掉'}${esc(r.n)}">${r.x ? '不划了' : '划掉'}</button>` : ''}</li>`)).join('');
   return `${top}<ul class="rows">${rows}</ul>${S.life && !S.fin ? '<p class="kt">心里放下了谁，就划掉谁。只有你自己看得见。</p>' : ''}${li('除夕用得上的', b.items.map(([n, d]) => `${esc(n)} <small>${esc(d)}</small>`))}${li('山下听来的', b.rum.map(esc))}${li('除夕那天要防的', b.hz.map(([w, n]) => `${esc(n)} <small>${w}</small>`))}${li('今年还会出的事', b.ev.map(([m, t]) => `<small>${m}</small> ${esc(t)}`))}${li('师父说过', b.asked.map(esc))}${li('你翻出来的旧事', b.lore.map(esc))}`;
 }
@@ -323,7 +323,7 @@ function sheet(k) {
   if (k.startsWith('v-')) { const q = k[2]; t = `${E.VN[q]} ${S.val[q]}`; b = VT[q].map((x) => `<p>${x}</p>`).join(''); }
   if (k === 'ros') { t = '名册'; b = rosHTML(); }
   if (k === 'album') { t = '看过的结局'; b = albumHTML(); }
-  if (k === 'look') { const K = CAST[S.K]; t = `${K.short || K.name}露过的马脚`; b = `<ul class="look">${E.trace(S).map(([w, x]) => `<li><small>${esc(w)}</small>${esc(x)}</li>`).join('')}</ul>`; }
+  if (k === 'look') { const K = CAST[S.K]; t = `${K.short || K.name}露过的马脚`; b = `<ul class="look">${E.trace(S).map(([w, x]) => `<li><small>${esc(w)}</small>${esc(x)}</li>`).join('')}</ul>${E.loose(S).length ? `<h3>别人那些可疑的事</h3><ul class="look">${E.loose(S).map(([w, x]) => `<li><small>${esc(w)}</small>${esc(x)}</li>`).join('')}</ul>` : ''}`; }
   if (k === 'menu') { const m = audio.mode; t = '声音和封面'; b = `<div class="two"><button type="button" class="b-own" data-act="sound">声音<small>${{ all: '音乐和音效', sfx: '只有音效', off: '关了' }[m] || '开着'}</small></button><button type="button" class="b-swap" data-act="home">回到封面<small>下回接着玩</small></button></div>`; }
   el.innerHTML = `<div class="box" role="dialog" aria-label="${esc(t)}"><header><h2>${esc(t)}</h2><button type="button" class="x" data-act="shut" aria-label="关上">✕</button></header>${b}</div>`; el.hidden = false; el.querySelector('.x').focus({ preventScroll: true }); tail();
 }
@@ -332,11 +332,11 @@ const shut = () => { const was = sheetAt; for (const q of ['title', 'play', 'bla
 // ── 动作 ──
 function record(v) { // 走到一个结局，记进册子
   if (S.done) return; S.done = 1; const m = ls.get(META) || {}; m.ends = { ...m.ends, [v.e]: (m.ends?.[v.e] || 0) + 1 }; m.games = (m.games || 0) + 1; m.name = S.me; m.lastK = S.K;
-  if (S.true) m.truths = [...new Set([...(m.truths || []), S.K])]; m.ev = [...new Set([...(m.ev || []), ...Object.keys(S.evs)])]; ls.set(META, m); save();
+  if (S.true) m.truths = [...new Set([...(m.truths || []), S.K])]; for (const [k, a] of Object.entries(E.seenOf(S))) m[k] = [...new Set([...(m[k] || []), ...a])]; ls.set(META, m); save();
 }
 const begin = () => { prevVals = null; armed = -1; sum = false; pg = { card: '', key: '', orig: false }; };
 const knocks = () => [250, 620, 990].forEach((t) => setTimeout(() => audio.sfx('tap'), t)); // 敲了三下
-function fresh() { const m = ls.get(META) || {}; begin(); S = E.create((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0, { lastK: m.lastK, ev: m.ev }); act(); knocks(); }
+function fresh() { const m = ls.get(META) || {}; begin(); S = E.create((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0, { lastK: m.lastK, ev: m.ev, hz: m.hz, pp: m.pp }); act(); knocks(); }
 function commit(i) {
   armed = -1; const t = ls.get('zm3.tip') || {}; if (S.card.know) t.two = 1; if (S.m > 1 && S.m < 12 && t.low) t.big = 1; if (S.m) t.low = 1; if (S.at.k === 'night') t.val = 1; if (S.at.by?.mk && S.kn[S.at.by.t] != null) t.mk = 1; ls.set('zm3.tip', t);
   E.pick(S, i); save(); const r = S.res; audio.sfx('seal'); if (!r) return render();
