@@ -1,6 +1,6 @@
 // 《掌门 点名》界面。规则全在 engine.js，这里只画、只收点击。排版和分页照第二版的做法（zhangmen2/main.js）。
 import * as E from './engine.js';
-import { CAST, IDS } from './cast.js';
+import { CAST, IDS, TR } from './cast.js';
 import * as T from './story.js';
 import { audio } from '../zhangmen/audio.js';
 
@@ -63,7 +63,7 @@ function set(text, seen = new Set(), tail = false, cut = null) { // cut：只出
 const VI = { l: 'base-1', p: 'base-2', m: 'base-3', d: 'base-4' };
 function hudHTML(v) {
   const h = E.hud(S), k = S.at.k, pro = S.life === 0, called = k === 'roll' ? S.at.n || 0 : 9;
-  const when = pro ? (k === 'knock' ? '你当掌门的头一夜' : '你接掌门印的这一天') : S.fin || ['hall', 'say', 'caught', 'nameq'].includes(k) ? '子时' : S.m === 0 ? (['dawn', 'patch', 'plan'].includes(k) ? '正月初一' : '又回到了那天夜里') : S.m >= 13 ? '就是今晚' : S.m === 12 ? '腊月，离除夕没有几天了' : `${h.mon}，离除夕还有${lg(h.left)}个月`;
+  const when = pro ? (k === 'knock' ? '你当掌门的头一夜' : '你接掌门印的这一天') : S.fin || ['hall', 'say', 'caught', 'nameq'].includes(k) ? '子时' : S.m === 0 ? (['dawn', 'patch', 'plan'].includes(k) ? '正月初一' : '又回到了那天夜里') : S.m >= 13 ? '就是今晚' : `${h.mon}，离除夕还有${lg(h.left)}个月`;
   const row = /^(pro|knock)/.test(k) ? '' : `<${pro ? 'div' : 'button type="button" data-sheet="ros" aria-label="翻名册"'} class="ros">${h.row.map((q, i) => (q && i < called ? `<i class="${S.cross[q] && !S.fin ? 'x' : ''}">${E.nick[q]}</i>` : '<i class="no"></i>')).join('')}<i class="me${h.me ? '' : ' no'}">${h.me ? esc([...S.me].at(-1)) : ''}</i></${pro ? 'div' : 'button'}>`; // 头一夜还在点名，点不开，不然八个名字先露完了
   let vals = '';
   if (!pro && !S.fin && v.t !== 'end') { const w = h.val, d = prevVals || w; vals = `<div class="vals">${E.VK.map((q) => `<button type="button" class="val${q !== 'x' && w[q] <= 10 ? ' low' : ''}${w[q] > d[q] ? ' u' : w[q] < d[q] ? ' n' : ''}" data-sheet="v-${q}"><img src="${pic(q === 'x' ? 'dao-1' : VI[q])}" alt=""><b>${w[q]}</b><small>${E.VN[q]}</small></button>`).join('')}</div>`; prevVals = { ...w }; }
@@ -74,10 +74,11 @@ function hudHTML(v) {
 function tipOf(v) { // 一句话的提醒，各说一回
   if (S.res || S.life === 0 || v.t !== 'card') return '';
   const w = S.val, lo = S.fin || S.m > 12 ? '' : ['l', 'p', 'm', 'd'].find((q) => w[q] <= 6); // 到了除夕，家底就不要紧了
-  if (S.m && S.m < 11 && w.l <= 10) return `<b>灵石剩${w.l}块，一季要吃${cn(E.Q.eat)}块。吃光了，你熬不到除夕</b>`;
-  if (lo) return `<b>${E.VN[lo]}快见底了。见了底，你熬不到除夕</b>`;
+  if (S.m && S.m < 11 && w.l <= 10) return `<b>灵石剩${w.l}块，吃光了就熬不到除夕</b>`;
+  if (lo) return `<b>${E.VN[lo]}快见底了，见了底就熬不到除夕</b>`;
   const t = ls.get('zm3.tip') || {};
   if (S.m && !S.fin && S.m < 13 && !t.low) return '上头前四样，哪一样见了底，你都熬不到除夕';
+  const by = S.at.by; if (by?.mk && !t.mk && S.kn[by.t] != null) return `要杀你的人${TR[by.t][S.kn[by.t]]}，${esc(CAST[by.k].short || CAST[by.k].name)}${CAST[by.k][by.t] === S.kn[by.t] ? '也是' : '不是，名册上可以划掉'}`;
   if (v.know && S.at.k === 'E' && !t.two) return '这件事你经过一回了，后果都写在底下';
   if (S.at.k === 'night' && !t.val) return '上头那五个数都点得开，看得见各管什么';
   if (S.at.k === 'P' && !t.ros) return '顶上那一排是名册，点开能翻，能划人';
@@ -150,9 +151,10 @@ function drawBlack() {
     const split = (a, z) => { let was = [a]; for (let n = 1; n < 6; n++) { let best = null; const go = (at) => { if (at.length === n) { const m = Math.max(...at.map((x, i) => h(x, at[i + 1] ?? z))), c = m + at.slice(1).reduce((x, i) => x + bad(i), 0) + (m > room ? 999 : 0); if (!best || c < best.c) best = { m, c, at }; return; } for (let c = at.at(-1) + 1; c < z; c++) go([...at, c]); }; go([a]); if (!best) return was; was = best.at; if (best.m <= room) break; } return was; };
     bk.at = [...(must > 0 ? [...split(0, must), ...split(must, N)] : split(0, N)), N]; bk.ok = box > 0; if (bk.u != null) bk.i = Math.max(0, bk.at.findLastIndex((c, i) => c <= bk.u && i < bk.at.length - 1));
   }
-  const n = bk.at.length - 1; put(bk.i, n, [bk.at[bk.i], bk.at[bk.i + 1]]); bk.u = bk.at[bk.i]; el.querySelector('.bl').scrollTop = 0;
-  el.querySelector('.go').onclick = () => { audio.sfx('page'); if (bk.i < n - 1) { bk.i++; drawBlack(); } else o.done(); };
+  const n = bk.at.length - 1; put(bk.i, n, [bk.at[bk.i], bk.at[bk.i + 1]]); bk.u = bk.at[bk.i]; el.querySelector('.bl').scrollTop = 0; born = performance.now();
+  el.querySelector('.go').onclick = (e) => { if (baby(e)) return; audio.sfx('page'); if (bk.i < n - 1) { bk.i++; drawBlack(); } else o.done(); };
 }
+let born = 0; const baby = (e) => e.isTrusted && performance.now() - born < 350; // 刚换上来的一屏，先不收点击：连点两下的，第二下别把这一屏跳过去
 const show = (id) => { for (const s of ['title', 'play', 'black']) $(s).hidden = s !== id; };
 
 // ── 灯和手 ──
@@ -260,7 +262,7 @@ function cutAt() {
 }
 const act = () => { save(); render(); };
 function render(fx = 'in') {
-  const v = view(); music(v); warm();
+  born = performance.now(); const v = view(); music(v); warm();
   if (v.t === 'black') return black({ lines: [v.big || v.tx], big: !!v.big, go: v.go, art: v.art, link: S.at.k === 'dead' && !S.me && ls.get(META)?.games ? '那一晚上看过了，直接去看灯' : '', done: () => { E.go(S); audio.sfx('page'); act(); } });
   if (v.t === 'lamps') return lampsView(v);
   if (v.t === 'end') { record(v); if (!sum) return black({ title: v.who, lines: [v.tx], art: v.art, go: '接着', done: () => { sum = true; render(); } }); }
@@ -269,7 +271,7 @@ function render(fx = 'in') {
   if (v.t === 'card' || v.t === 'tell' || v.t === 'call') drawCard(v, v.res ? (fx === 'in' ? '' : fx) : fx);
   else if (v.t === 'roll') { $('view').innerHTML = rollHTML(v); const n = S.at.n || 0; $('foot').innerHTML = S.at.ask ? '<button type="button" class="go" data-act="name">写上去</button>' : `<button type="button" class="go" data-act="calln">${n < v.rows.length ? `念：${esc(v.rows[n].n)}` : '八个都应了'}</button>${n < v.rows.length ? '<button type="button" class="link" data-act="callall">一口气念完</button>' : ''}`; }
   else if (v.t === 'plan') { $('view').innerHTML = planHTML(v); $('foot').innerHTML = '<button type="button" class="go" data-act="next">就这么办</button>'; }
-  else if (v.t === 'end') { $('view').innerHTML = endHTML(v); $('foot').innerHTML = (v.again ? `<div class="two"><button type="button" class="b-swap" data-act="${v.late ? 'late' : 'back'}">${{ bi: '退回落笔以前<small>名册还摊在那儿</small>', la: '退回今年腊月<small>把除夕再过一遍</small>' }[v.late] || '退回今年正月<small>把这一年重过一遍</small>'}</button><button type="button" class="b-own" data-act="anew">再来一局<small>换一个人要杀你</small></button></div>` : '<button type="button" class="go" data-act="anew">再来一局</button>') + `<div class="links">${v.again && v.late ? '<button type="button" class="link" data-act="back">退回今年正月</button>' : ''}<button type="button" class="link" data-sheet="album">看过的结局</button></div>`; }
+  else if (v.t === 'end') { $('view').innerHTML = endHTML(v); $('foot').innerHTML = (v.again ? `<div class="two"><button type="button" class="b-swap" data-act="${v.late ? 'late' : 'back'}">${{ bi: '退回落笔以前<small>名册还摊在那儿</small>', la: '退回今年腊月<small>把除夕再过一遍</small>' }[v.late] || '退回今年正月<small>把这一年重过一遍</small>'}</button><button type="button" class="b-own" data-act="anew">再来一局<small>换一个人要杀你</small></button></div>` : '<button type="button" class="go" data-act="anew">再来一局</button>') + `<div class="links">${v.again && v.late ? '<button type="button" class="link" data-act="back">退回今年正月</button>' : ''}${v.e === 'hei' && !S.true ? '' : '<button type="button" class="link" data-sheet="look">回头看</button>'}<button type="button" class="link" data-sheet="album">看过的结局</button></div>`; }
   $('view').scrollTop = 0; $('view').focus({ preventScroll: true }); more();
 }
 const glide = (n = 1e5) => $('view').scrollBy({ top: n, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -302,7 +304,7 @@ const VT = {
   x: ['跟人、憋气、动手，都凭它。', '死过一回，能留下一半。'] };
 function rosHTML() {
   const b = E.book(S), li = (t, a) => (a.length ? `<h3>${t}</h3><ul>${a.map((x) => `<li>${x}</li>`).join('')}</ul>` : '');
-  const top = S.life ? `<p class="kt">要杀你的人：<b>${b.looks.length ? b.looks.map(esc).join('，') : '还不知道什么样'}${b.st ? '，身上有块小石头' : ''}</b></p>${b.pair ? `<p class="kt">不是${esc(b.pair[0])}，就是${esc(b.pair[1])}。</p>` : ''}` : '';
+  const top = S.life ? `<p class="kt">要杀你的人：<b>${b.looks.length ? b.looks.map(esc).join('，') : '还不知道什么样'}${b.st ? '，身上有块小石头' : ''}</b></p>${b.pair ? `<p class="kt">不是${esc(b.pair[0])}，就是${esc(b.pair[1])}。</p>` : ''}<p class="kt">${b.pf.length ? `凭据：<b>${b.pf.map(esc).join('，')}</b>` : '光认出样子，绑不了人。夜里跟对了人，跟上两回，就有凭据。'}</p>` : '';
   const rows = b.rows.map((r) => (r.blank ? '<li class="bk0"><span>这一行是空的</span></li>' : `<li class="pr${r.x ? ' crs' : ''}">${imgFace(r.face)}<div><p><b>${esc(r.n)}</b> <small>${esc(r.job)}</small></p><p class="tr">${r.tr.map(([t, on]) => `<span${on ? '' : ' class="un"'}>${t}</span>`).join('')}</p>${r.notes.length ? `<p class="no2">${r.notes.map(esc).join('。')}。</p>` : ''}</div>${S.life && !S.fin ? `<button type="button" class="cx" data-cross="${r.id}" aria-label="${r.x ? '不划了' : '划掉'}${esc(r.n)}">${r.x ? '不划了' : '划掉'}</button>` : ''}</li>`)).join('');
   return `${top}<ul class="rows">${rows}</ul>${S.life && !S.fin ? '<p class="kt">心里放下了谁，就划掉谁。只有你自己看得见。</p>' : ''}${li('身上带的', b.items.map(([n, d]) => `${esc(n)} <small>${esc(d)}</small>`))}${li('山下听来的', b.rum.map(esc))}${li('除夕那天要防的', b.hz.map(([w, n]) => `${esc(n)} <small>${w}</small>`))}${li('今年还会出的事', b.ev.map(([m, t]) => `<small>${m}</small> ${esc(t)}`))}${li('师父说过', b.asked.map(esc))}${li('你翻出来的旧事', b.lore.map(esc))}`;
 }
@@ -312,14 +314,15 @@ function albumHTML() {
 }
 let sheetAt = '';
 function sheet(k) {
-  const el = $('sheet'); let t = '', b = ''; sheetAt = k;
+  const el = $('sheet'); let t = '', b = ''; sheetAt = k; for (const q of ['title', 'play', 'black']) $(q).inert = true;
   if (k.startsWith('v-')) { const q = k[2]; t = `${E.VN[q]} ${S.val[q]}`; b = VT[q].map((x) => `<p>${x}</p>`).join(''); }
   if (k === 'ros') { t = '名册'; b = rosHTML(); }
   if (k === 'album') { t = '看过的结局'; b = albumHTML(); }
+  if (k === 'look') { const K = CAST[S.K]; t = `${K.short || K.name}露过的马脚`; b = `<ul class="look">${E.trace(S).map(([w, x]) => `<li><small>${esc(w)}</small>${esc(x)}</li>`).join('')}</ul>`; }
   if (k === 'menu') { const m = audio.mode; t = '声音和封面'; b = `<div class="two"><button type="button" class="b-own" data-act="sound">声音<small>${{ all: '音乐和音效', sfx: '只有音效', off: '关了' }[m] || '开着'}</small></button><button type="button" class="b-swap" data-act="home">回到封面<small>下回接着玩</small></button></div>`; }
   el.innerHTML = `<div class="box" role="dialog" aria-label="${esc(t)}"><header><h2>${esc(t)}</h2><button type="button" class="x" data-act="shut" aria-label="关上">✕</button></header>${b}</div>`; el.hidden = false; el.querySelector('.x').focus({ preventScroll: true }); tail();
 }
-const shut = () => { $('sheet').hidden = true; $('sheet').innerHTML = ''; if (S && sheetAt === 'ros' && !$('play').hidden) { $('hud').innerHTML = hudHTML(view()); } sheetAt = ''; };
+const shut = () => { const was = sheetAt; for (const q of ['title', 'play', 'black']) $(q).inert = false; $('sheet').hidden = true; $('sheet').innerHTML = ''; if (S && sheetAt === 'ros' && !$('play').hidden) { $('hud').innerHTML = hudHTML(view()); } sheetAt = ''; if (was) [...document.querySelectorAll(`[data-sheet="${was}"]`)].find((x) => !x.closest('[hidden]'))?.focus({ preventScroll: true }); };
 
 // ── 动作 ──
 function record(v) { // 走到一个结局，记进册子
@@ -330,12 +333,12 @@ const begin = () => { prevVals = null; armed = -1; sum = false; pg = { card: '',
 const knocks = () => [250, 620, 990].forEach((t) => setTimeout(() => audio.sfx('tap'), t)); // 敲了三下
 function fresh() { const m = ls.get(META) || {}; begin(); S = E.create((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0, { lastK: m.lastK, ev: m.ev }); act(); knocks(); }
 function commit(i) {
-  armed = -1; const t = ls.get('zm3.tip') || {}; if (S.card.know) t.two = 1; if (S.m) t.low = 1; if (S.at.k === 'night') t.val = 1; ls.set('zm3.tip', t);
+  armed = -1; const t = ls.get('zm3.tip') || {}; if (S.card.know) t.two = 1; if (S.m) t.low = 1; if (S.at.k === 'night') t.val = 1; if (S.at.by?.mk && S.kn[S.at.by.t] != null) t.mk = 1; ls.set('zm3.tip', t);
   E.pick(S, i); save(); const r = S.res; audio.sfx('seal'); if (!r) return render();
   setTimeout(() => audio.sfx(r.die ? 'death' : r.saved ? 'thunder' : r.bad || !r.ok ? 'fail' : r.risky || r.good ? 'good' : 'plain'), 180);
   render(r.ok && !r.die ? 'stamp' : 'bad stamp');
 }
-const turnTo = (i) => { side().i = i; audio.sfx('page'); armed = -1; redraw(); $('view').scrollTop = 0; more(); $('view').focus({ preventScroll: true }); };
+const turnTo = (i) => { born = performance.now(); side().i = i; audio.sfx('page'); armed = -1; redraw(); $('view').scrollTop = 0; more(); $('view').focus({ preventScroll: true }); };
 const ACT = {
   more() { if (flat.matches && below($('foot')) > 12) $('foot').scrollTop = 1e5; glide($('view').clientHeight * .8); },
   stamp() { if (armed !== -1) commit(armed); }, only() { commit(0); },
@@ -350,28 +353,32 @@ const ACT = {
     setTimeout(() => { bye = 0; E.save(S, k); begin(); act(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 1300);
   },
   back() { E.again(S); begin(); audio.sfx('year'); act(); }, late() { E.again(S, 1); begin(); audio.sfx('page'); act(); },
-  callall() { S.at.n = S.card.rows.length; S.at.ask = 1; audio.sfx('page'); act(); }, anew() { audio.sfx('seal'); fresh(); },
+  callall() { S.at.n = S.card.rows.length; S.at.ask = 1; audio.sfx('page'); act(); }, 
+  anew(b) { if (S.card.again && !b.dataset.sure) { b.dataset.sure = '1'; b.innerHTML = '再点一下<small>这一局就翻过去了</small>'; return audio.sfx('arm'); } audio.sfx('seal'); fresh(); },
   shut, sound() { audio.cycle(); sheet('menu'); }, home() { shut(); titleShow(); },
 };
 document.addEventListener('click', (e) => {
-  audio.unlock?.(); const b = e.target.closest('button'); if (e.target.id === 'sheet') return shut(); if (!b || b.disabled) return; const d = b.dataset;
+  audio.unlock?.(); if (baby(e) && e.target.closest('#foot, .tap')) return; const b = e.target.closest('button'); if (e.target.id === 'sheet') return shut(); if (!b || b.disabled) return; const d = b.dataset;
   if (d.sheet) { const tk = d.sheet === 'ros' ? 'ros' : d.sheet.startsWith('v-') ? 'val' : ''; if (tk) ls.set('zm3.tip', { ...ls.get('zm3.tip'), [tk]: 1 }); audio.sfx('open'); return sheet(d.sheet); }
   if (d.cross) { E.cross(S, d.cross); audio.sfx('arm'); save(); const w = $('sheet').querySelector('.box'), y = w.scrollTop; sheet('ros'); const x = $('sheet').querySelector('.box'); x.style.animation = 'none'; x.scrollTop = y; $('sheet').querySelector(`[data-cross="${d.cross}"]`)?.focus({ preventScroll: true }); return; }
-  if (d.act) return ACT[d.act]?.();
+  if (d.act) return ACT[d.act]?.(b);
   if (d.lamp) return hold(+d.lamp);
   if (d.plan) { const w = S.card.rows.find((r) => r.id === d.plan); E.setPlan(S, d.plan, (w.pick + 1) % w.opts.length); audio.sfx('tap'); save(); const y = $('view').scrollTop; $('view').innerHTML = planHTML(view()).replace('card in', 'card'); more(); $('view').scrollTop = y; return; }
   if (d.opt != null) { const i = +d.opt; if (armed === i) return commit(i); armed = i; audio.sfx('arm'); for (const x of document.querySelectorAll('.opt')) x.classList.toggle('on', +x.dataset.opt === i); const st = document.querySelector('.stampb'); if (st) st.disabled = false; b.scrollIntoView({ block: 'nearest' }); atEnd(); return; } // 点开的那一条多出一行字，别叫底下那条遮住
   if (d.sug) { $('name').value = d.sug; $('nmw').hidden = true; audio.sfx('tap'); }
 });
 document.addEventListener('keydown', (e) => {
+  if (e.isComposing || e.keyCode === 229) return; // 拼音还没有上屏
+  const go = e.key === 'Enter' || e.key === ' ', on = document.activeElement?.tagName === 'BUTTON'; if (e.repeat && (go || /^[1-9]$/.test(e.key))) return e.preventDefault(); // 按住不放，只算一下
   if (e.key === 'Escape') return shut(); if (/INPUT/.test(document.activeElement?.tagName)) { if (e.key === 'Enter') document.querySelector('#foot .go')?.click(); return; }
-  if (!$('black').hidden && S?.card.t !== 'lamps' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return $('black').querySelector('.go')?.click(); }
+  if ($('sheet').hidden && !$('black').hidden && S?.card.t !== 'lamps' && go && !on) { e.preventDefault(); return $('black').querySelector('.go')?.click(); }
   if (!$('sheet').hidden) return; if (!$('black').hidden && /^[1-3]$/.test(e.key)) return document.querySelector(`.lamp[data-lamp="${e.key - 1}"]`)?.click();
+  if (e.key === 'Enter' && !on && !$('black').hidden && S?.card.t === 'lamps') return document.querySelector('[data-act="keep"]:not(:disabled)')?.click();
   if ($('play').hidden) return;
   if (/^[1-9]$/.test(e.key)) return document.querySelector(`.opt[data-opt="${e.key - 1}"]:not(:disabled)`)?.click();
-  if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') (document.querySelector('.opt.on') || document.querySelector('#foot .go'))?.click();
+  if (e.key === 'Enter' && !on) (document.querySelector('.opt.on') || document.querySelector('#foot .go'))?.click();
 });
-const saved = () => { const s = ls.get(SAVE); return s?.v === 1 && s.at ? E.renew(s) : null; }; // 上一回没玩完的
+const saved = () => { try { const s = ls.get(SAVE); return s?.v === 1 && s.at?.k && s.card ? E.renew(s) : null; } catch { return null; } }; // 上一回没玩完的
 function titleShow() {
   show('title'); const old = saved(), over = old?.card?.t === 'end', m = ls.get(META) || {}; audio.music('title');
   const st = $('start'), ag = $('again'); st.disabled = false; st.textContent = !old ? '开始' : over ? '再来一局' : '接着玩'; ag.hidden = !old; ag.textContent = over ? '回到上一局的结局' : '从头来过'; ag.dataset.sure = '';

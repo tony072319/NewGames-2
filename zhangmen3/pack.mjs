@@ -13,7 +13,8 @@ for (const f of code) put(f, src[f].replaceAll('../zhangmen/audio.js', './audio.
 for (const f of use) put('art/' + f, fs.readFileSync(path.join(OLD, 'art', f)));
 for (const f of walk(path.join(H, 'art'))) put('art/' + f, fs.readFileSync(path.join(H, 'art', f)));
 // 声音：曲子和音效都只带 main.js 里用到的
-const au = fs.readFileSync(path.join(OLD, 'audio.js'), 'utf8'), list = au.match(/const SFX = \[([^\]]*)\]/)[1], has = (n) => src['main.js'].includes(`'${n}'`), SF = [...list.matchAll(/'(\w+)'/g)].map((m) => m[1]).filter(has);
+const AM = "let mode = (typeof localStorage !== 'undefined' && localStorage.getItem(KEY)) || 'all';", au0 = fs.readFileSync(path.join(OLD, 'audio.js'), 'utf8'); if (!au0.includes(AM)) throw new Error('audio.js 里那一句变了，看看还要不要包一层 try');
+const au = au0.replace(AM, "let mode = 'all'; try { mode = localStorage.getItem(KEY) || 'all'; } catch (_) {}"), list = au.match(/const SFX = \[([^\]]*)\]/)[1], has = (n) => src['main.js'].includes(`'${n}'`), SF = [...list.matchAll(/'(\w+)'/g)].map((m) => m[1]).filter(has);
 put('audio.js', au.replace(list, SF.map((n) => `'${n}'`).join(', ')));
 for (const k of ['music', 'sfx']) for (const f of fs.readdirSync(path.join(OLD, 'sound', k))) if (has(f.replace(/\.\w+$/, ''))) put(`sound/${k}/${f}`, fs.readFileSync(path.join(OLD, 'sound', k, f)));
 const out = walk(OUT), size = out.reduce((a, f) => a + fs.statSync(path.join(OUT, f)).size, 0);
