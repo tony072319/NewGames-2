@@ -45,7 +45,7 @@
 - `yishi.js`（年景和开年议事）、`bao.js`（宝贝）、`works.js`（大工程）
 - `deck.js`：从原版一千多张帖子里挑哪些、改了哪几句（`CARD_OUT`、`FIX`、`SEA`）
 - `rivals.js` ← `rv1.js`（前六家）`rv2.js`（后五家）`rv3.js`（竹坪派和哪家都用的）：对头帖
-- `typeset.js`：套在原版排版外头，句子当中的引文不拆成两行
+- `typeset.js`：套在原版排版外头，句子当中的引文不拆成两行；一段话里有好几句的，也不从当中断开（`check.mjs` 会查）
 - `cards.js`（新开头）、`nian.js`（过年小景）、`heart.js`（补的神识）、`words.js`、`look.js`（新页配图）、`fast.css`、`main.js`（界面）、`restart.js`
 - `design/writer.md`：写帖子的格式和文风，给写手看
 

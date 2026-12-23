@@ -69,5 +69,16 @@ if (want('bout')) { for (const [id, b] of Object.entries(BOUT_WHO)) { if (!FORTE
 if (want('jing')) for (const [k, J] of Object.entries(JING)) for (const t of [].concat(J.line)) { range('JING.' + k, t, 8, 26); words('JING.' + k, t); }
 if (want('nian')) { NIAN.forEach((n, i) => { const w = `NIAN[${i}] ${String(n.t).slice(0, 10)}`; range(w, n.t, 14, 52); words(w, n.t); if (n.bao && !BAO[n.bao]) err(w, `没有宝贝 ${n.bao}`); if (n.work && !WORKS[n.work]) err(w, `没有大工程 ${n.work}`); if (n.jing && !JING[n.jing]) err(w, `没有年景 ${n.jing}`); for (const k of Object.keys(n)) if (!['who', 't', 'req', 'bao', 'work', 'jing', 'shop', 'seat', 'bi', 'first', 'also'].includes(k)) err(w, `不认识的字段 ${k}`);
   for (const [nm, id] of Object.entries({ 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song', 阮迟: 'g2ruan', 甘有余: 'g2gan', 骆檀: 'g2luo', 殷穗: 'g3sui', 龚亮: 'g3liang', 邬念: 'g3nian', 晏铮: 'g4zheng', 俞小鹊: 'g4que', 裴若水: 'g4ruo' })) if (n.t.includes(nm) && !n.req?.dis?.[id]) err(w, `写了${nm}，要加 req.dis.${id}（人在门里才出）`); }); if (only) console.log(`nian：${NIAN.length} 句`); }
+// 排出来的字：一段引文不从当中拆成两行，也没有以标点开头的行
+if (!only) {
+  const { typeset } = await get('typeset.js');
+  const rows = (h) => h.replace(/<\/p>|<\/span>(?=<span class="ts-ln">|<\/p>)/g, '\n').replace(/<[^>]+>/g, '').split('\n').map((x) => x.trim()).filter(Boolean);
+  const see = (o, k, id) => {
+    if (typeof o === 'string') { if (['text', 'after', 'pages', 'again'].includes(k)) for (const r of rows(typeset(o, k === 'after' ? 'after' : 'card'))) { const n = (c) => r.split(c).length - 1; if (n('“') !== n('”')) err(id, `引文拆成了两行：${r.slice(0, 30)}`); else if (/^[，、；。：]/.test(r)) err(id, `有一行以标点开头：${r.slice(0, 30)}`); } }
+    else if (Array.isArray(o)) o.forEach((x) => see(x, k, id));
+    else if (o && typeof o === 'object') for (const [kk, v] of Object.entries(o)) see(v, kk, o.id || id);
+  };
+  see(DECK, '', ''); see(CHORES, '', '');
+}
 if (!only) { const pics = [...DECK].filter((c) => c.pic && !fs.existsSync(new URL(`art/${c.pic}.webp`, Z))); for (const c of pics) err(c.id, '没有图 ' + c.pic); const seen = new Set(); for (const c of DECK) { if (seen.has(c.id)) err(c.id, '牌堆里 id 重复'); seen.add(c.id); } console.log(`牌堆 ${DECK.length} 张，庶务 ${CHORES.length} 件，对头帖 ${Object.values(RV).flat().length} 张，小景 ${NIAN.length} 句，客卿 ${GUESTS.length} 位，开山掌门 ${FIRST_HEIR.age} 岁`); }
 console.log(bad ? `有 ${bad} 处错，${warns} 处要看看` : `没有错，${warns} 处要看看`); process.exit(bad ? 1 : 0);
