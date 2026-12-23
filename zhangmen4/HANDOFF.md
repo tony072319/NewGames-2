@@ -54,14 +54,15 @@
 - `yishi.js`（年景和开年议事）、`bao.js`（宝贝）、`works.js`（大工程）
 - `deck.js`：从原版一千多张帖子里挑哪些、改了哪几句（`CARD_OUT`、`FIX`、`SEA`）
 - `rivals.js` ← `rv1.js`（前六家）`rv2.js`（后五家）`rv3.js`（竹坪派和哪家都用的）：对头帖
-- `typeset.js`：套在原版排版外头，句子当中的引文不拆成两行；一段话里有好几句的，也不从当中断开（`check.mjs` 会查）
+- `typeset.js`：套在原版排版外头，句子当中的引文不拆成两行；一段话里有好几句的，也不从当中断开（`check.mjs` 会查）。人名加粗认错的词（“石头”“走正门”）写在 `WRONG` 里，认不全的名字（“胡老七”）写在 `WHOLE` 里
+- 批语上写 `skip: true` 的（现在只有开年议事的“就办这些”），点完直接往下走，不翻后果那一页
 - `cards.js`（新开头）、`nian.js`（过年小景）、`heart.js`（补的神识）、`words.js`、`look.js`（新页配图）、`fast.css`、`main.js`（界面）、`restart.js`
 - `design/writer.md`：写帖子的格式和文风，给写手看
 
 ## 常用命令
 
 ```
-node zhangmen4/tools/check.mjs             # 内容格式、字数、套话、配图、数值范围
+node zhangmen4/tools/check.mjs             # 脚本语法、内容格式、字数、套话、配图、数值范围
 node zhangmen4/tools/smoke.mjs 40          # 真浏览器，四种屏幕，各走八九年：报错、缺图、横向滚动、存档
 node zhangmen4/tools/sim.mjs 60 plain      # 自动玩：rand 乱点、plain 普通、good 会玩
 node zhangmen4/tools/honest.mjs 40        # 批语上写几成，真办成的是不是几成（渡劫也算）

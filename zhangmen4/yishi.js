@@ -228,7 +228,7 @@ export function yishiMore(s) {
   const k = YI_UP[n] / YI_UP[n - 1];
   const list = rest.filter((o) => (o.fx?.l || 0) < 0).map((o) => ({ ...o, fx: { ...o.fx, l: Math.round(o.fx.l * k) }, ...(o.fail ? { fail: { ...o.fail, fx: o.fail.fx?.l < 0 ? { ...o.fail.fx, l: Math.round(o.fail.fx.l * k) } : o.fail.fx } } : {}) })).filter((o) => o.fx.l + s.v.l > 0);
   if (!list.length) return null;
-  const no = { label: '就办这些', kind: 'money', dao: 'yin', fx: {}, raw: true, yi: 'save', after: '账本合上了。' };
+  const no = { label: '就办这些', kind: 'money', dao: 'yin', fx: {}, raw: true, yi: 'save', skip: true, after: '账本合上了。' };
   const os = [...list, no];
   return { id: 'yishi', raw: true, extra: n, who: `${stewName(s)} · 开年议事`, newyear: true, hook: '还能再办一样', brief: '开年议事', text: `${stewName(s)}${YI_MORE[n - 1]}${n === 1 ? '加一半' : '加一倍'}。”`, left: os[0], right: os[1], more: os.slice(2) };
 }

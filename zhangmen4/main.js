@@ -116,12 +116,15 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
   // 排版交给 typeset.js：转义、名字第一次出现加粗、对白另起一行、后果末句单独成段、后果逐句淡入。
   // 块级的（text/after/chore/later/zhuan/letter 正文）出来是 <div class="ts">，外面不能再套 <p>；行内的（xianbi/heart/抬头落款）只转义加粗。
   // seen：同一个 Set 传给几页，名字只在第一次出现时加粗。
+  const RV_WHO = new Set(DECK.filter((c) => c.rs).map((c) => c.who));
   const TS_KIND = { text: 'card', after: 'after', chore: 'chore', later: 'book', zhuan: 'book', letter: 'plain', body: 'letter', xianbi: 'plain', heart: 'plain' };
   const rich = (t, kind = 'text', seen, more = {}) => typeset(T(t), TS_KIND[kind] || 'card', { seen, ...more });
   // 前几页已经加粗过的名字，这一页不再加粗
   // 列传分三段排：开头（谁、几岁接任）、生平几件大事、结尾（怎么走的、传给谁）
   const zhuanParas = (z) => [z.open, (z.mid || []).join(''), zhuanText({ ...z, open: '', mid: [] })].filter(Boolean).join('\n');
-  const seenUpTo = (list, i, kind) => { const seen = new Set(); for (let k = 0; k < i; k++) rich(list[k], kind, seen); return seen; };
+  const seenUpTo = (list, i, kind, more) => { const seen = new Set(); for (let k = 0; k < i; k++) rich(list[k], kind, seen, more); return seen; };
+  // 对头帖来人的名字：“州城 · 挨打的胡经打”取“胡经打”。原版的名单里没有这些人，加粗要另外告诉它
+  const rvNames = (who) => { const y = RV_WHO.has(who) ? who.split(' · ')[1]?.replace(/^(.*的|石匠)/, '') : ''; return { names: y && y.length > 1 && !/孩子|扣子/.test(y) ? [y] : [] }; };
   const fxHtml = (fx) => Object.entries(fx || {}).filter(([k, v]) => v && NAME[k] && SHOW(k, v) !== 0).map(([k, v]) =>
     `<span class="${v > 0 ? 'p' : 'n'}">${NAME[k]}${v > 0 ? '+' : '−'}${Math.abs(k === 'x' ? Math.max(1, Math.round(Math.abs(v))) : SHOW(k, v))}</span>`).join(' ');
   const word = (k, v) => (k === 'm' ? fameWord(v) : k === 'd' ? heartWord(v) : '');
@@ -575,7 +578,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     const pg = Math.min(run.pg || 0, pages.length - 1);
     const lastPg = pg >= pages.length - 1;
     const canBack = !trial && !c.part && run.season > 0; // 夏秋案头两件里挑一件，看过了能放回
-    const body = `<div class="text">${rich(pages[pg], c.letter ? 'body' : 'text', seenUpTo(pages, pg, c.letter ? 'body' : 'text'))}</div>`;
+    const body = `<div class="text">${rich(pages[pg], c.letter ? 'body' : 'text', seenUpTo(pages, pg, c.letter ? 'body' : 'text', rvNames(c.who)), rvNames(c.who))}</div>`;
     const top = trial
       ? `<p class="sub2">渡劫 · 第${cn(c.trial + 1)}道劫 · ${trialHead(c.trial, run.trial.safe)}${['', run.trial.prep?.pill ? ' · 你服下了破境丹' : run.trial.prep?.kept ? ' · 破境丹留着没服' : ' · 身上没有破境丹', run.trial.prep?.guard ? ' · 有弟子护法' : ''][c.trial] || ''}</p>`
       : c.quest ? `<p class="sub2">${SEASONS[run.season]} · ${esc(c.quest.name)}${c.quest.step === 'round' ? ` · 第${cn(c.quest.i + 1)}场看${esc(c.quest.pillar)} · ${c.quest.i === 0 ? '三场过两场算赢' : meta.quest?.wins ? `已过${cnQ(meta.quest.wins)}场` : '一场还没过'}` : ''}</p>`
@@ -653,7 +656,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
       else if (run.last && !run.last.trial && pic0) run.last.pic = pic0; // 后果页用同一张画（旧事重提的字换过，按字找不回来）
       save();
       $('card').classList.add('gone');
-      setTimeout(() => { busy = false; drawTop(before); viewResult(); }, 200);
+      setTimeout(() => { busy = false; if (o0?.skip && !run.over) { step(); return render(before); } drawTop(before); viewResult(); }, 200); // skip：没有下文的批语，不单独翻一页
     }, 300);
   }
 
@@ -675,7 +678,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     const i = Math.min(page, ap.length - 1);
     const end = i >= ap.length - 1;
     const mood = moodOf(last.moved, last.failed);
-    const txt = rich(ap[i], 'after', seenUpTo(ap, i, 'after'), { tail: end }); // 末句单独成段只在最后一页
+    const txt = rich(ap[i], 'after', seenUpTo(ap, i, 'after', rvNames(last.who)), { tail: end, ...rvNames(last.who) }); // 末句单独成段只在最后一页
     const nTs = (txt.match(/ts-s/g) || []).length; // 逐句淡入几句：数值变化等字出完再出
     return `<article class="card result enter${last.failed ? ' failed' : ''}${last.trial ? ' trial' : ''}" id="card">
         ${illHtml(last.pic, faceOf(T(last.who), mood), true)}
@@ -683,16 +686,17 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
         <p class="pi">${esc(T(last.label))}</p>
         <div class="text">${txt}</div>
         ${pageDots(i, ap.length)}
-        ${end ? `<p class="moved" style="--d:${Math.min(6, nTs * 0.6 + 0.2).toFixed(1)}s">${fxHtml(last.moved)}${t ? ` <span class="p">${esc(t.name)}修为 ${Math.floor(t.x0)} → ${Math.floor(t.x1)}</span>` : ''}</p>
+        ${end ? `<p class="moved" style="--d:${Math.min(6, nTs * 0.6 + 0.2).toFixed(1)}s">${fxHtml(last.moved)}${t ? ` <span class="p">${esc(t.name)}修为 ${Math.floor(t.x0)} → ${Math.floor(t.x1)}</span>` : ''}${wishNear(last.heart)}</p>
         ${last.failed && last.odds ? `<p class="dim">原有${cheng(last.odds)}把握。${KIND_SEE[last.kind] ? `${KIND_SEE[last.kind]}，这种事越容易成。` : ''}</p>${last.sore ? `<p class="mark-note mk-恩 nob"><b>长记性</b>下一件事的把握多${last.sore > 1 ? '两' : '一'}成。</p>` : ''}` : ''}${extra}` : ''}
       </article>`;
   }
+  // 弟子的心愿近了还是远了，跟得失的数写在一行，不用滚就看得见
+  const wishNear = (h) => (h?.wish ? ` <span class="wish${h.wish > 0 ? '' : ' far'}"><b>${esc(h.name)}</b>离心愿${h.wish > 0 ? '近' : '远'}了一步</span>` : '');
   // 弟子主线、大目标批完以后多写一条（样子同庶务的“记下了”）
   function heartHtml(h) {
     if (!h) return '';
     const row = (b, x, cls = '') => `<p class="mark-note${cls}"><b>${b}</b>${x}</p>`;
     const out = [];
-    if (h.wish) out.push(row(esc(h.name), `离心愿${h.wish > 0 ? '近' : '远'}了一步。`, h.wish > 0 ? ' mk-恩' : ' mk-怨'));
     if (h.end) out.push(row('结局', `${esc(h.name)}：${esc(h.end)}`));
     if (h.prep) out.push(row('准备', prepTxt(h.prep)));
     if (h.round) out.push(row(`第${cn(h.round)}场`, `${h.ok ? '过了' : '没过'}。${h.last ? { win: `三场过了${cnQ(h.wins)}场，赢了。`, mid: '三场只过了一场，险胜。', lose: '三场都没过，输了。' }[h.r] : ''}`, h.ok ? ' mk-恩' : ' mk-怨'));

@@ -67,7 +67,7 @@ export const RISKY_BELOW = 0.8;
 export const FAIL_SCALE = 0.8;
 // 门派开销：弟子要吃饭（每 UPKEEP 个弟子一年一份灵石），山下香火看名声。灵石一份显示成十块。
 export const UPKEEP = 15;
-export const RISE_NOTE = ['', '\n\n往后门里的屋子能修到二层；山下的人、别的门派，看青崖的眼光也要变了，会有新的人上门。', '\n\n屋子能修到三层了。你成了一方宗师，找上门来的事，比从前大得多。', '\n\n元婴的寿数长得看不到头。认得你小时候的人，一个个都没了。'];
+export const RISE_NOTE = ['', '\n\n往后门里的屋子能修到二层；山下的人、别的门派，看青崖的眼光也要变了，会有新的人上门。', '\n\n屋子能修到三层了。如今青崖出了一方宗师，找上门来的事，比从前大得多。', '\n\n元婴的寿数长得看不到头。认得你小时候的人，一个个都没了。'];
 // 好心的后账：亲手批了仁厚的批语、却一样都没付（只加不扣），记一笔；过几年有人找上门
 export const KIND_DELAY = [3, 6]; // 几年后到期
 export const KIND_BASE = 2; // 每笔先扣这么多（二十灵石）
@@ -490,9 +490,9 @@ function buildZhuan(s, meta, prev, prevEnd) {
   const Z = ZHUAN || {};
   const founder = s.gen === 1 && !s.heir.name;
   const name = s.heir.name || `第${cnNum(s.gen)}代掌门`;
-  // {age}{years}{p} 用阿拉伯数字，{m} 是名声词（写手 2026-12-16 定）
+  // {age}{years}{p} 原版用阿拉伯数字，快版跟别处一样写成中文数字；{m} 是名声词
   // 传是第三人称：前任没有名字时（显示成“师父”）写“前任掌门”
-  const V = { name, age: String(s.age0 ?? s.age - s.turn), years: String(s.turn), prev: !prev || prev === '师父' ? '前任掌门' : prev, prevEnd, p: String(meta.sect?.p ?? s.v.p), m: fameWord(s.v.m), realm: REALMS[s.realm].name };
+  const V = { name, age: cnNum(s.age0 ?? s.age - s.turn), years: cnNum(s.turn), prev: !prev || prev === '师父' ? '前任掌门' : prev, prevEnd, p: cnNum(Math.round(meta.sect?.p ?? s.v.p)), m: fameWord(s.v.m), realm: REALMS[s.realm].name };
   const n0 = s.gen * 7 + s.turn;
   // 第一代没有名字：开头写全称，正文和结尾改称“掌门”，免得一篇里七八个“第一代掌门”
   const Vm = founder ? { ...V, name: '掌门' } : V;
@@ -1018,7 +1018,16 @@ const failFx = (s, opt) => {
 export const drains = (s, fx) => ['l', 'p', 'm', 'd'].filter((k) => (fx?.[k] || 0) < 0 && s.v[k] > 0 && s.v[k] + fx[k] <= 0);
 export function outcomes(s, side) {
   const opt = optOf(s.card, side);
-  return { ok: okFx(s, s.card, opt), bad: opt.fail ? failFx(s, opt) : null, odds: odds(s, opt) };
+  return { ok: capUp(s, okFx(s, s.card, opt)), bad: opt.fail ? capUp(s, failFx(s, opt)) : null, odds: odds(s, opt) };
+}
+// 快涨到顶的，写实际能涨多少：修为圆满以后，批语上不再写修为加几
+function capUp(s, fx) {
+  const out = { ...fx };
+  for (const k of Object.keys(out)) {
+    const room = k === 'x' ? 100 - s.x : k in s.v ? CAP[k] - s.v[k] : Infinity;
+    if (out[k] > room) { if (room > 0) out[k] = room; else delete out[k]; }
+  }
+  return out;
 }
 
 // 把变化加到身上，返回实际动了多少
@@ -2488,7 +2497,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
       s.flags['rose' + s.realm] = true;
       delete s.flags.jie_hurt;
       s.news = { type: 'rise', realm: realm(s).name, life: lifeOf(s) };
-      s.last.after = `${s.last.after}\n\n${skip ? '头两道劫都过了，第三道不必再渡。' : `三道劫过了${safe === 3 ? '三' : '两'}道。`}你成了${realm(s).name}，寿元到了${lifeOf(s)}。${RISE_NOTE[s.realm] || ''}${founderLocked(s) ? '\n\n' + FOUNDER_NOTE : ''}`;
+      s.last.after = `${s.last.after}${PAGE}${skip ? '头两道劫都过了，第三道不必再渡。' : `三道劫过了${safe === 3 ? '三' : '两'}道。`}你成了${realm(s).name}，寿元到了${cnNum(lifeOf(s))}。${RISE_NOTE[s.realm] || ''}${founderLocked(s) ? '\n\n' + FOUNDER_NOTE : ''}`;
       s.log?.lines.push(['渡劫', `三道劫过了${safe === 3 ? '三' : '两'}道，你成了${realm(s).name}。`]);
       s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `渡劫成了${realm(s).name}`, label: '', w: 3, rise: true });
     } else if (safe === 1) {
@@ -2500,7 +2509,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
       apply(s, { d: again ? -15 : -10 });
       s.news = { type: 'hurt', yrs };
       s.flags.jie_hurt = true;
-      s.last.after = `${s.last.after}\n\n三道劫只过了一道。${again ? `又一次。旧伤叠新伤，根基裂得更深，${yrs ? `折了${cnP(yrs)}年寿，` : '好在有回春丹，寿数没伤着，'}修为跌回两成半。` : `你没死，可伤了根基，${yrs ? `折了${cnP(yrs)}年寿，` : '好在有回春丹，寿数没伤着，'}修为跌回了四成。`}`;
+      s.last.after = `${s.last.after}${PAGE}三道劫只过了一道。${again ? `又一次。旧伤叠新伤，根基裂得更深，${yrs ? `折了${cnP(yrs)}年寿，` : '好在有回春丹，寿数没伤着，'}修为跌回两成半。` : `你没死，可伤了根基，${yrs ? `折了${cnP(yrs)}年寿，` : '好在有回春丹，寿数没伤着，'}修为跌回了四成。`}`;
       s.log?.lines.push(['渡劫', `三道劫只过了一道，重伤${yrs ? `，折寿${cnP(yrs)}年` : ''}。`]);
       s.bio?.push({ t: s.turn, age: s.age, who: '', brief: '渡劫失败，重伤折寿', label: '', w: 2.5 });
     } else return (s.over = 'jie');

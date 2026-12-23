@@ -85,6 +85,9 @@
 /* 后果页：得失紧跟正文，注解往后排，不用滚就看得到数 */
 #app .card.result > .moved { order: 0; }
 #app .card.result > .dim { margin: 8px 0 0; }
+.moved .wish { white-space: nowrap; }
+.moved .wish b { font-weight: 400; color: #fff8e6; background: #47703f; border-radius: 2px; padding: 0 5px; margin: 0 5px 0 4px; }
+.moved .wish.far b { background: #a5483c; }
 
 /* 宝贝 */
 .bao-list { display: grid; gap: 8px; margin: 10px 0 0; }
@@ -219,3 +222,6 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
   #roster .sheet-box > .headline .h { letter-spacing: .06em; }
   #r-count { font-size: 13.5px; }
 }
+
+/* 门史列传：每一代的标题，原版是浅金字压在米色纸上，看不清 */
+#chron .zhuan-d summary { color: var(--seal); }

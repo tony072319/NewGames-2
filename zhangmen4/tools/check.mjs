@@ -1,5 +1,6 @@
 // 快版内容检查：node zhangmen4/tools/check.mjs [rv1|rv2|rv3|cards|nian|bout|jing]（不写就全查）。有 ERROR 就要改到 0。
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 const T = new URL('../', import.meta.url), Z = new URL('../../zhangmen/', import.meta.url);
 const get = (f) => import(new URL(f, T));
 const only = process.argv[2] || '';
@@ -69,6 +70,11 @@ if (want('bout')) { for (const [id, b] of Object.entries(BOUT_WHO)) { if (!FORTE
 if (want('jing')) for (const [k, J] of Object.entries(JING)) for (const t of [].concat(J.line)) { range('JING.' + k, t, 8, 26); words('JING.' + k, t); }
 if (want('nian')) { NIAN.forEach((n, i) => { const w = `NIAN[${i}] ${String(n.t).slice(0, 10)}`; range(w, n.t, 14, 52); words(w, n.t); if (n.bao && !BAO[n.bao]) err(w, `没有宝贝 ${n.bao}`); if (n.work && !WORKS[n.work]) err(w, `没有大工程 ${n.work}`); if (n.jing && !JING[n.jing]) err(w, `没有年景 ${n.jing}`); for (const k of Object.keys(n)) if (!['who', 't', 'req', 'bao', 'work', 'jing', 'shop', 'seat', 'bi', 'first', 'also'].includes(k)) err(w, `不认识的字段 ${k}`);
   for (const [nm, id] of Object.entries({ 沈砚: 'shen', 阿蘅: 'heng', 陆青: 'lu', 小满: 'man', 谢孤: 'xie', 松月: 'song', 阮迟: 'g2ruan', 甘有余: 'g2gan', 骆檀: 'g2luo', 殷穗: 'g3sui', 龚亮: 'g3liang', 邬念: 'g3nian', 晏铮: 'g4zheng', 俞小鹊: 'g4que', 裴若水: 'g4ruo' })) if (n.t.includes(nm) && !n.req?.dis?.[id]) err(w, `写了${nm}，要加 req.dis.${id}（人在门里才出）`); }); if (only) console.log(`nian：${NIAN.length} 句`); }
+// 每个脚本的语法：main.js 只在浏览器里跑，重名、漏括号这种错别处查不出来
+if (!only) for (const f of fs.readdirSync(T).filter((x) => x.endsWith('.js'))) {
+  const r = spawnSync(process.execPath, ['--input-type=module', '--check', '-'], { input: fs.readFileSync(new URL(f, T)), encoding: 'utf8' });
+  if (r.status !== 0) err(f, (r.stderr || '').split('\n').find((x) => /Error/.test(x)) || '语法不对');
+}
 // 排出来的字：一段引文不从当中拆成两行，也没有以标点开头的行
 if (!only) {
   const { typeset } = await get('typeset.js');
