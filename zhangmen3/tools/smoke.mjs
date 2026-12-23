@@ -33,7 +33,7 @@ async function game(g) {
     }, { g, turn, W: w });
     screens += out.n; out.bad.forEach((x) => bad.add(`${w}×${h} ${x}`)); out.kinds.forEach((k) => kinds.add(k));
     if (out.over) { ends[out.over] = (ends[out.over] || 0) + 1; return cx.close(); }
-    if (turn % 5 === 3) { const mark = () => { const S = window.__zm.S; return JSON.stringify([S.life, S.m, S.at, S.val, !!S.res]); }, a = await p.evaluate(mark); await p.reload(); await p.click('#start'); const c = await p.evaluate(mark); if (a !== c) bad.add(`读档对不上：${a} → ${c}`); }
+    if (turn % 5 === 3) { const mark = () => { const S = window.__zm.S; return JSON.stringify([S.life, S.m, S.at, S.val, !!S.res]); }, a = await p.evaluate(mark); await p.reload(); await p.click(await p.evaluate(() => document.getElementById('again').textContent.includes('上一局') ? '#again' : '#start')); const c = await p.evaluate(mark); if (a !== c) bad.add(`读档对不上：${a} → ${c}`); }
   }
   bad.add(`${w}×${h} 第 ${g + 1} 局没走到结局`); await cx.close();
 }

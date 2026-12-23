@@ -79,6 +79,7 @@ function tipOf(v) { // 一句话的提醒，各说一回
   const t = ls.get('zm3.tip') || {};
   if (S.m && !S.fin && S.m < 13 && !t.low) return '上头前四样，哪一样见了底，你都熬不到除夕';
   if (v.know && S.at.k === 'E' && !t.two) return '这件事你经过一回了，后果都写在底下';
+  if (S.at.k === 'night' && !t.val) return '上头那五个数都点得开，看得见各管什么';
   if (S.at.k === 'P' && !t.ros) return '顶上那一排是名册，点开能翻，能划人';
   return '';
 }
@@ -329,7 +330,7 @@ const begin = () => { prevVals = null; armed = -1; sum = false; pg = { card: '',
 const knocks = () => [250, 620, 990].forEach((t) => setTimeout(() => audio.sfx('tap'), t)); // 敲了三下
 function fresh() { const m = ls.get(META) || {}; begin(); S = E.create((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0, { lastK: m.lastK, ev: m.ev }); act(); knocks(); }
 function commit(i) {
-  armed = -1; const t = ls.get('zm3.tip') || {}; if (S.card.know) t.two = 1; if (S.m) t.low = 1; ls.set('zm3.tip', t);
+  armed = -1; const t = ls.get('zm3.tip') || {}; if (S.card.know) t.two = 1; if (S.m) t.low = 1; if (S.at.k === 'night') t.val = 1; ls.set('zm3.tip', t);
   E.pick(S, i); save(); const r = S.res; audio.sfx('seal'); if (!r) return render();
   setTimeout(() => audio.sfx(r.die ? 'death' : r.saved ? 'thunder' : r.bad || !r.ok ? 'fail' : r.risky || r.good ? 'good' : 'plain'), 180);
   render(r.ok && !r.die ? 'stamp' : 'bad stamp');
@@ -354,7 +355,7 @@ const ACT = {
 };
 document.addEventListener('click', (e) => {
   audio.unlock?.(); const b = e.target.closest('button'); if (e.target.id === 'sheet') return shut(); if (!b || b.disabled) return; const d = b.dataset;
-  if (d.sheet) { if (d.sheet === 'ros') ls.set('zm3.tip', { ...ls.get('zm3.tip'), ros: 1 }); audio.sfx('open'); return sheet(d.sheet); }
+  if (d.sheet) { const tk = d.sheet === 'ros' ? 'ros' : d.sheet.startsWith('v-') ? 'val' : ''; if (tk) ls.set('zm3.tip', { ...ls.get('zm3.tip'), [tk]: 1 }); audio.sfx('open'); return sheet(d.sheet); }
   if (d.cross) { E.cross(S, d.cross); audio.sfx('arm'); save(); const w = $('sheet').querySelector('.box'), y = w.scrollTop; sheet('ros'); const x = $('sheet').querySelector('.box'); x.style.animation = 'none'; x.scrollTop = y; $('sheet').querySelector(`[data-cross="${d.cross}"]`)?.focus({ preventScroll: true }); return; }
   if (d.act) return ACT[d.act]?.();
   if (d.lamp) return hold(+d.lamp);
