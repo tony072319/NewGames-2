@@ -147,8 +147,8 @@ export function nextArc(s, meta, heirs, cards) {
     if (!a.beats || g > g0 || id === s.heir.id || (meta.served || []).includes(id) || d?.dead) continue;
     const st = arcState(meta, id, cards), ys = arcAt(meta, id);
     const own = g === g0 ? 1 : 0;
-    if (st.foeAt != null && now >= st.foeAt && s.flags[`c_${id}_foe`] && !s.used[a.foe] && arcOk(C.get(a.foe), id, s, meta)) list.push({ id, c: C.get(a.foe), kind: 2, own, late: now - st.foeAt, step: 'foe' });
-    if ((s.arcSkip?.[id] ?? 0) > deskNo(s) && (s.aff[id] || 0) > -3) continue; // 上一季刚摆过、没批
+    if (st.foeAt != null && now >= st.foeAt && s.flags[`c_${id}_foe`] && !s.used[a.foe] && arcOk(C.get(a.foe), id, s, meta) && !(s.heldN?.[a.foe] >= 2 && (s.arcSkip?.[id] ?? 0) > deskNo(s))) list.push({ id, c: C.get(a.foe), kind: 2, own, late: now - st.foeAt, step: 'foe' });
+    if ((s.arcSkip?.[id] ?? 0) > deskNo(s) && ((s.aff[id] || 0) > -3 || s.heldN?.[a.bye] >= 2)) continue; // 上一季刚摆过、没批
     const base = meta.arcBase[g] ?? meta.arcBase[s.gen] ?? 0;
     if (!here.has(id)) {
       // 还没进门：只有这一代的三个人会来；没收下的、走了的不再来

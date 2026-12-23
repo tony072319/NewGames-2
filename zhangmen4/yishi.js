@@ -55,7 +55,8 @@ const OFFERS = [
     make: (s, m) => { const lv = bldLv(m, k), c = Math.round(BUILD_COST[lv] * baoMul(s, 'bldMul')); return { label: `修${BLD[k].name}`, kind: 'money', dao: 'ren', up: k, fx: { l: -c }, note: bldNote(k, lv + 1), after: BUILD_AFTER[k][lv] }; },
   })),
   {
-    id: 'work', w: (s) => (worksLeft(s).some((k) => s.v.l >= workCost(s, k)) ? 6 : 3), when: (s) => workNear(s).length > 0,
+    id: 'work', w: (s) => (worksLeft(s).some((k) => s.v.l >= workCost(s, k)) ? 20 : 3), // 钱够盖一样大工程的年份，几乎一定摆上来：攒下的钱有去处
+    when: (s) => workNear(s).length > 0,
     make: (s, m, H, rng) => { const k = pickOf(workNear(s), rng), W = WORKS[k]; return { label: `大工程：建${W.name}`, kind: 'money', dao: 'ren', work: k, fx: { l: -workCost(s, k) }, do: { work: k }, note: W.desc, pic: W.pic, after: W.after }; },
   },
   {
@@ -164,17 +165,25 @@ const OFFERS = [
     make: (s, m, H, rng) => ({ label: '给盟里送份礼，换个比法', kind: 'talk', dao: 'jing', fx: { l: -cost(s, 5) }, do: { rekind: 1 }, note: '下回论剑会比哪三样，重新抽', after: '管签筒的老执事收了礼，把签筒重新摇了一遍。他说手滑了。' }),
   },
 ];
+// 省着过：多五十灵石，少三点名声（门里冷清，四邻少提青崖）
 const SAVE = [
-  { label: '今年省着过', after: '钱留在库里。钱伯那天吃了两碗饭。' },
-  { label: '今年省着过', after: '过年的灯笼收起来，明年还挂。库里的钱，数起来有了响声。' },
-  { label: '今年省着过', after: '一年没有动土，也没有出远门。账本翻到年底，红字少了一行。' },
+  (st) => `钱留在库里。${st}那天吃了两碗饭。`,
+  () => '过年的灯笼收起来，明年还挂。库里的钱，数起来有了响声。',
+  () => '一年没有动土，也没有出远门。账本翻到年底，红字少了一行。',
+  (st) => `库房换了两把锁。${st}收着一把钥匙，另一把放在你案上。`,
+  () => '新袍子没有做，旧的翻了个面接着穿。站在人堆里，倒也看不出来。',
+  () => '伙房的油灯熄得早了。弟子们摸黑洗碗，摔了两只，算下来还是省。',
+  () => '山门口的石狮子缺了半只耳朵。工匠报了价，你留他吃了顿饭，让他先回去。',
+  () => '添置的单子写了三页，你划掉两页半，剩下的半页买了盐。',
+  () => '漏雨的地方摆了一只木桶。天晴了去倒，够浇一畦菜。',
+  (st) => `今年化缘的来了七拨，每拨都给，每拨都给得少。${st}站在门口，一把一把地数铜钱。`,
 ];
 const OPEN = [
   (st) => `正月初五，${st}把账本和黄历一起抱进来。`,
   (st) => `年过完了，${st}翻开新账本的头一页。`,
   (st) => `开春头一天理事，${st}换了一本新账本。`,
   (st) => `灯笼还没摘，${st}已经在案前站了一会儿。`,
-  (st) => `屋檐滴了一夜水，${st}抱着账本来了。`,
+  (st) => `鸡叫头遍，${st}就抱着账本来了。`,
   (st) => `${st}把算盘搁在案上，珠子拨得一颗不剩。`,
 ];
 export function yishiCard(s, meta, heirs, rng) {
@@ -183,6 +192,7 @@ export function yishiCard(s, meta, heirs, rng) {
   const last = new Set(meta.yiLast || []);
   const pool = OFFERS.filter((o) => !o.when || o.when(s, meta, H)).map((o) => ({ o, w: o.w(s, meta) * (last.has(o.id) ? 0.25 : 1) })).filter((x) => x.w > 0);
   const n = 3 + baoSum(s, 'offer');
+  const can = (o) => (o.fx?.l || 0) + s.v.l >= 0;
   const got = [];
   while (got.length < n && pool.length) {
     let x = rng() * pool.reduce((a, b) => a + b.w, 0), i = 0;
@@ -190,13 +200,12 @@ export function yishiCard(s, meta, heirs, rng) {
     const { o } = pool.splice(i, 1)[0];
     if (o.bld && got.filter((g) => g.o.bld).length >= 2) continue;
     const made = o.make(s, meta, H, rng);
-    // 一样也办不起的年份少摆贵的：头两样里至少有一样付得起
-    if (got.length === n - 1 && !got.some((g) => (g.opt.fx?.l || 0) + s.v.l >= 0) && (made.fx?.l || 0) + s.v.l < 0 && pool.length) continue;
+    // 手头紧的年份少摆贵的：三样里最多一样办不起，留着当个念想
+    if (!can(made) && got.filter((g) => !can(g.opt)).length >= Math.max(1, n - 2) && pool.length) continue;
     got.push({ o, opt: { ...made, raw: true, yi: o.id } });
   }
   meta.yiLast = got.map((g) => g.o.id);
-  const sv = pickOf(SAVE, rng);
-  const save = { ...sv, kind: 'money', dao: 'jing', fx: { l: cost(s, 5) }, raw: true, yi: 'save' };
+  const save = { label: '今年省着过', after: pickOf(SAVE, rng)(stewName(s)), kind: 'money', dao: 'jing', fx: { l: cost(s, 5), m: -3 }, raw: true, yi: 'save' };
   const os = [...got.map((g) => g.opt), save];
   const J = JING[s.jing] || JING.ping;
   return {
@@ -210,7 +219,7 @@ export function yishiCard(s, meta, heirs, rng) {
 export const YI_UP = [1, 1.5, 2];
 export const YI_MORE = [
   '算盘又拨了一遍：“库里还有余钱，能再办一样。只是要临时调人手，价钱得',
-  '他没有合上账本：“还能再办一样。工匠和车马都排满了，要插队，价钱得',
+  '没有合上账本：“还能再办一样。工匠和车马都排满了，要插队，价钱得',
 ];
 export function yishiMore(s) {
   const n = s.yiN || 1, rest = s.yiRest || [];

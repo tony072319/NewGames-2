@@ -81,4 +81,16 @@ if (!only) {
   see(DECK, '', ''); see(CHORES, '', '');
 }
 if (!only) { const pics = [...DECK].filter((c) => c.pic && !fs.existsSync(new URL(`art/${c.pic}.webp`, Z))); for (const c of pics) err(c.id, '没有图 ' + c.pic); const seen = new Set(); for (const c of DECK) { if (seen.has(c.id)) err(c.id, '牌堆里 id 重复'); seen.add(c.id); } console.log(`牌堆 ${DECK.length} 张，庶务 ${CHORES.length} 件，对头帖 ${Object.values(RV).flat().length} 张，小景 ${NIAN.length} 句，客卿 ${GUESTS.length} 位，开山掌门 ${FIRST_HEIR.age} 岁`); }
+// 前任可能是自己传位下山的：PASS_TX 里要换的原文都还在；别的帖子没把他写成死了
+if (!only) {
+  const { PASS_TX } = await get('words.js');
+  for (const id of Object.keys(PASS_TX)) if (!DECK.some((c) => c.id === id)) err('PASS_TX.' + id, '牌堆里没有这张');
+  for (const c of DECK) {
+    if (PASS_TX[c.id] === null || c.req?.fresh || c.req?.prev || c.req?.gensMax === 0) continue;
+    let J = JSON.stringify(c);
+    for (const [a, b] of PASS_TX[c.id] || []) { if (!J.includes(a)) err('PASS_TX.' + c.id, `找不到“${a}”`); J = J.replaceAll(a, b); }
+    const m = J.match(/前任(掌门)?的?灵位|前任(故去|临终|新丧|尸骨)|\{prev\}的?(生前|在世|灵前|灵位|忌日|坟)|先师的?(灵位|忌日)/);
+    if (m) warn(c.id, `“${m[0]}”：前任自己传位的时候人还在，要在 words.js 的 PASS_TX 里换一句`);
+  }
+}
 console.log(bad ? `有 ${bad} 处错，${warns} 处要看看` : `没有错，${warns} 处要看看`); process.exit(bad ? 1 : 0);

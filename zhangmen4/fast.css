@@ -157,6 +157,9 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 .year .yl .p { color: #2f6b3c; } .year .yl .n { color: #a23a2e; }
 #app .year > .flow { margin: 8px 0 0; font-size: 13.5px; line-height: 1.65; padding-top: 6px; border-top: 1px dashed var(--paper-edge); }
 .year .flow b { font-weight: 400; }
+#app .year > .flow.say { display: block; }
+.flow.say .fh { margin-right: 10px; }
+.flow.say .nw { white-space: nowrap; }
 .year-later.rise { background: rgba(95, 138, 90, .16); }
 .year-later.rise .yb-h { color: #2f6b3c; }
 
@@ -207,3 +210,12 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 /* 再矮的屏：案头那句说明让出来，两件事才看得全 */
 @media (max-height: 650px) { #play.on-desk .desk-note { display: none; } }
 #play.on-card .view.underfold { -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), rgba(0, 0, 0, .12)); mask-image: linear-gradient(#000 calc(100% - 30px), rgba(0, 0, 0, .12)); }
+
+/* 名册：窄屏上标题和人数各占一段，不折行；传位的按钮离说明远一点 */
+#roster .sheet-box > .headline > span { white-space: nowrap; }
+.passon .go.small { margin-top: 12px; }
+@media (max-width: 379px) {
+  #roster .sheet-box > .headline { padding-left: 40px; padding-right: 40px; gap: 8px; }
+  #roster .sheet-box > .headline .h { letter-spacing: .06em; }
+  #r-count { font-size: 13.5px; }
+}

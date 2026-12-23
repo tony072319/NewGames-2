@@ -5,6 +5,7 @@ import { DECK, CHORES } from '../deck.js';
 import { bestLine, firstLine, guestView, lineOdds, mySeat, powLine, seatLeft } from '../seat.js';
 import { BAO } from '../bao.js';
 
+const PASS = +(process.env.PASS ?? 1); // 自己传位：0 从不；1 剩下的寿元够不着下一境就传；2 满十年就传
 const RNG = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 // 一句批语值多少：四样哪样低，哪样就更金贵
 const need = (v, lo, mid) => (v < lo ? 3 : v < mid ? 1.5 : 1);
@@ -76,6 +77,8 @@ export function play(seed, how = 'plain', maxGen = 30, log = null, tap = null, s
       const nx = E.nextCard(s, DECK, meta); if (nx) { E.chainNext(s, DECK, meta); continue; }
       E.goOn(s, DECK, meta, HEIRS, rng, CHORES); continue; }
     if (s.card) { T.screens++; T.taps += 2; T.n++; T.chars += (s.card.text || '').length; const side = pickSide(s, how, rng, meta, HEIRS); const o = E.optOf(s.card, side); E.choose(s, side, rng, meta, HEIRS); continue; }
+    // 自己传位（乱点的不传）
+    if (how !== 'rand' && PASS && E.canPass(s) && (PASS === 2 || E.lifeLeft(s) <= 2 || (s.x < 100 && (100 - s.x) / Math.max(0.5, 4 * E.deskGain({ ...s, shut: false }, meta)) + 1 > E.lifeLeft(s)))) { E.passOn(s); T.pass = (T.pass || 0) + 1; T.taps += 3; continue; }
     // 案头
     T.screens++; T.taps++;
     const idx = s.desk.map((_, i) => i).filter((i) => !s.desk[i].done);

@@ -33,8 +33,13 @@ function keep(c) {
 const N0 = cnNum(START.p);
 // 寿元改短了（engine.js 的 REALMS）：写着岁数的跟着改
 const FIX = {
+  mo_old_outer: [['逢{prev}忌日', '逢{prev}生辰']], // 前任也可能是自己传位下山的
+  n11_widow_yard: [['逢{prev}忌日', '逢{prev}生辰']],
   g2_enemy: [['"label":"问他另一半要多少"', '"label":"另一半，花钱买下"']], // 批的时候就写明要花钱
   open: [['三十七个弟子', `${N0}个弟子`]],
+  // 没人护法也会遇上这两道，不说“护法的弟子”
+  jie_heart: [['护法的弟子', '巡山的弟子']],
+  xa_j0_heart: [['护法的弟子', '巡山的弟子']],
   xa_d_life1: [['筑基寿七十五', `筑基寿${cnNum(REALMS[1].life)}`]],
   n13_lifespan: [['再过二三十年', '再过十来年'], ['寿元多了十几年', `寿元多了${cnNum(REALMS[1].life - REALMS[0].life)}年`], ['寿元又长了十几年', `寿元又长了${cnNum(REALMS[1].life - REALMS[0].life)}年`]],
   // 纪长川这条线原来在论剑会上开头：改成州城庙会的擂台，不跟三年一回的论剑会混
