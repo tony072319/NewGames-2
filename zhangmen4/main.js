@@ -342,7 +342,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     if (!R) return '';
     const rec = R.rec.filter((e) => !e.held);
     if (!rec.length && !R.shut && !R.short) return '';
-    const rows = rec.map((e) => `<p>${esc(T(e.title))}：${esc(stew())}批了“${esc(T(e.label))}”${e.failed ? '，没办好' : ''} <span class="moved-in">${fxHtml(e.moved)}</span>${e.seat ? ` <span class="${(e.seat.foe || 0) > 0 || (e.seat.buff || 0) < 0 ? 'n' : 'p'}">${seatNote(e.seat)}</span>` : ''}</p>`);
+    const rows = rec.map((e) => `<p>${esc(T(e.title))}：${esc(stew())}批了“${esc(T(e.label))}”${e.failed ? '，没办好' : ''} <span class="moved-in">${fxHtml(e.moved)}</span>${e.seat ? ` ${seatNote(e.seat)}` : ''}</p>`);
     if (R.short) rows.push(`<p class="n">库里发不出月例，走了${cnQ(R.short)}个弟子。</p>`);
     return `<div class="recap"><p class="rh">${SEASONS[R.q]}天那边${R.shut ? ` <span class="moved-in">· 你闭门练功 <span class="p">修为+${Math.max(1, Math.round(R.x))}</span></span>` : ''}</p>${rows.join('')}</div>`;
   }
@@ -388,7 +388,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     setView(`<p class="sub2${sub ? '' : ' pl'}">${SEASONS[run.season]} · ${CAT[ch.cat] || '庶务'}${sub ? ` · <span class="dueline">${sub}</span>` : ''}</p>
       <article class="card enter chorecard ${cls}" id="card">
         ${illHtml(choreArt(ch), faceOf(T(ch.who), moodOfText(ch.scene || ch.text)))}
-        <p class="who" id="who"><span class="tg">${CAT[ch.cat] || '庶务'}</span>${whoHtml(ch.who)}</p>
+        <p class="who" id="who"><span class="tg">${CAT[ch.cat] || '庶务'}</span><span class="whn">${whoHtml(ch.who)}</span></p>
         ${ch.origin ? `<span class="cause">缘起：${agoTxt(ch.origin.years)}，${esc(ch.origin.by)}批了“${esc(T(ch.origin.label))}”</span>` : ''}
         <p class="gist">${esc(T(ch.text))}</p>
         <div class="text">${rich(ch.scene || ch.text, 'chore')}</div>
@@ -517,7 +517,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
   // 批语底下常驻的一行说明（不用神识也看得到）：闭关的把握、见底、绝路
   // 批语动到下回论剑会的，一行写完：论剑会：对面战力各−7，砸了各+5
   function seatNote(a, z) {
-    const g = (n) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`, say = (D, bare) => [D?.buff ? `${bare?.buff ? '' : '自己人战力'}各${g(D.buff)}` : '', D?.foe ? `${bare?.foe ? '' : '对面战力'}各${g(D.foe)}` : '', D?.guest ? '客卿白来助拳' : ''].filter(Boolean).join('，');
+    const g = (n, good) => `<span class="${good ? 'p' : 'n'}">各${n > 0 ? '+' : '−'}${Math.abs(n)}</span>`, say = (D, bare) => [D?.buff ? `${bare?.buff ? '' : '自己人战力'}${g(D.buff, D.buff > 0)}` : '', D?.foe ? `${bare?.foe ? '' : '对面战力'}${g(D.foe, D.foe < 0)}` : '', D?.guest ? '客卿白来助拳' : ''].filter(Boolean).join('，');
     const x = say(a), y = say(z, a);
     return x || y ? `论剑会：${[x, y ? `砸了${y}` : ''].filter(Boolean).join('，')}` : '';
   }
@@ -591,7 +591,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     setView(`${top}
       <article class="card enter${trial ? ' trial' : ''}${c.letter ? ' is-letter' : ''}${pages.length > 1 ? ' paged' : ''}" id="card">
         ${illHtml(c.id === 'yishi' ? art(JING_PIC[run.jing] || JING_PIC.ping) : cardArt(c), trial ? null : faceOf(T(c.who), moodOfText(c.text)))}
-        <p class="who${trial ? '' : ` ${storyTag(c, c.newyear)[1]}`}" id="who"><span class="tg">${trial ? '渡劫' : c.letter ? '书信' : storyTag(c, c.newyear)[0]}</span>${whoHtml(c.who)}${actors(castCard(c)).length ? `<button type="button" class="rw-card" aria-haspopup="dialog">${faceFor(castCard(c)) ? `<img alt="" src="${faceFor(castCard(c))}">` : ''}人物志</button>` : ''}</p>
+        <p class="who${trial ? '' : ` ${storyTag(c, c.newyear)[1]}`}" id="who"><span class="tg">${trial ? '渡劫' : c.letter ? '书信' : storyTag(c, c.newyear)[0]}</span><span class="whn">${whoHtml(c.who)}</span>${actors(castCard(c)).length ? `<button type="button" class="rw-card" aria-haspopup="dialog">${faceFor(castCard(c)) ? `<img alt="" src="${faceFor(castCard(c))}">` : ''}人物志</button>` : ''}</p>
         ${pg === 0 ? causeHtml(c, true) : ''}
         ${c.letter ? letterHtml(c.letter, body, pg === 0, lastPg) : body}
         ${pageDots(pg, pages.length)}

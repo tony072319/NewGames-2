@@ -9,6 +9,7 @@
 #play.on-desk .view { padding-top: 14px; }
 /* “某某 · 什么人”放不下就从点那儿折；签条上的话折得匀 */
 .whr { display: inline-block; }
+.who .whn { min-width: 0; }
 .tie.big .tt, .opt .lab { text-wrap: balance; }
 /* 图不撑高签条 */
 .tie.big .thumb { height: 0; min-height: 100%; }
@@ -55,8 +56,10 @@
 .tie.big.chore-tie { width: 100%; text-align: left; color: var(--ink); font: inherit; }
 .tie.big.chore-tie .aicon { width: 64px; height: 64px; }
 .go small { display: block; font: 400 12.5px/1.25 var(--f-body); letter-spacing: .02em; color: #fbeccb; text-shadow: none; }
-.go.wide:has(small) { min-height: 54px; padding-top: 5px; padding-bottom: 7px; line-height: 1.2; }
+.go.wide:has(small) { min-height: 56px; padding-top: 5px; padding-bottom: 6px; font-size: 17px; line-height: 1.2; }
 
+/* 签条的纸铺满整块：两行字不压纸边（原版只给带注解的铺满） */
+#app .opts .opt { background-size: 100% 140%; }
 /* 批语：开年议事写明价钱和得失 */
 .opt.raw { padding-top: 7px; padding-bottom: 7px; }
 .opt:disabled { opacity: .62; }
@@ -132,16 +135,16 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 .srow small { font-size: 12px; color: var(--ink-soft); text-align: right; }
 
 /* 过年一页 */
-.year .yl { margin: 6px 0 0; font: 16px/1.7 var(--f-say); color: var(--ink); }
+#app .ledger > .yl { margin: 5px 0 0; font: 15.5px/1.6 var(--f-say); }
+.year .yl { color: var(--ink); }
 .year .yl.bad { color: #a23a2e; }
 .year .yl .nw { white-space: nowrap; }
 .year .yl.good { color: #2f6b3c; }
 .year .yl .p { color: #2f6b3c; } .year .yl .n { color: #a23a2e; }
-.year .flow { margin: 8px 0 0; font-size: 13.5px; padding-top: 6px; border-top: 1px dashed var(--paper-edge); }
+#app .year > .flow { margin: 8px 0 0; font-size: 13.5px; line-height: 1.65; padding-top: 6px; border-top: 1px dashed var(--paper-edge); }
 .year .flow b { font-weight: 400; }
 .year-later.rise { background: rgba(95, 138, 90, .16); }
 .year-later.rise .yb-h { color: #2f6b3c; }
-.ledger .yl { margin: 6px 0 0; font: 16px/1.7 var(--f-say); }
 
 /* 传位 */
 .heir.pick { text-align: left; }
@@ -165,18 +168,20 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 #end.win { background-image: linear-gradient(rgba(12, 22, 25, .5), rgba(12, 22, 25, .68)), url(../zhangmen/art/cover-49.webp); }
 #end > * .sub, #end h3, #end .note, #end .after-sum, #end .hist-h, #end .history { text-shadow: 0 1px 3px #000; }
 #end .sub, #end .note, #end .history { color: #d8cfb8; }
-.year .nian { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--paper-edge); font: 15.5px/1.75 var(--f-say); color: var(--ink-soft); }
+#app .year > .nian { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--paper-edge); font: 15.5px/1.7 var(--f-say); color: var(--ink-soft); }
 /* 矮屏读帖子：季节那一行、修为的横条让开，字多的帖子签条放平，正文少滚 */
 @media (max-height: 760px) {
   #play #view .sub2.pl { display: none; }
   #play.on-card .xline { display: none; }
   #play.on-card .xbox { min-height: 30px; }
-  #app .card.tight .who .tg, #app .card.bir .who .tg { writing-mode: horizontal-tb; padding: 1px 7px; letter-spacing: .08em; font-size: 13.5px; line-height: 1.6; }
-  #app .card.tight .who, #app .card.bir .who { min-height: 0; }
+  #app .card .who .tg { writing-mode: horizontal-tb; padding: 1px 7px; letter-spacing: .08em; font-size: 13.5px; line-height: 1.6; }
+  #app .card .who { min-height: 0; }
   #play.on-card .foot { gap: 6px; }
   /* 带一行注解的签条压矮些，省下的地方给正文 */
   #play.on-card .opts.many .opt:has(> .onote) { min-height: 43px; padding-top: 2px; padding-bottom: 3px; line-height: 1.3; }
   #play.on-card .opts.many .opt .fx.onote { font-size: 12.5px; line-height: 1.3; }
   #play.on-card .cause { margin-bottom: 4px; }
 }
+/* 再矮的屏：案头那句说明让出来，两件事才看得全 */
+@media (max-height: 650px) { #play.on-desk .desk-note { display: none; } }
 #play.on-card .view.underfold { -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), rgba(0, 0, 0, .12)); mask-image: linear-gradient(#000 calc(100% - 30px), rgba(0, 0, 0, .12)); }
