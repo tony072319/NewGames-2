@@ -148,6 +148,7 @@ h1 { position: relative; font: 700 clamp(64px, 18vw, 96px)/1.1 var(--f-title); l
 .tile.x .lb { text-decoration: line-through 2px var(--seal); color: var(--ink-soft); }
 #view:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .opts { gap: 6px; margin-top: 9px; } #view:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .opt { min-height: 44px; padding-top: 5px; padding-bottom: 5px; }
 @media (orientation: portrait) { #view[data-fit="4"] .opts.many { grid-template-columns: repeat(2, minmax(0, 1fr)); } #view[data-fit="4"] .opts.many .opt { padding-left: 11px; padding-right: 9px; } #view[data-fit="4"] .opts.many .lb { font-size: 16px; line-height: 1.35; } #view[data-fit="4"] .opts.many .nt { font-size: 13px; line-height: 1.4; } } /* 矮屏上六条批语实在放不下，两条一排 */
+@media (orientation: landscape) and (min-height: 481px) { #view[data-fit="4"] .opts.many { gap: 4px; margin-top: 7px; } #view[data-fit="4"] .opts.many .opt { min-height: 42px; padding-top: 3px; padding-bottom: 3px; } } /* 电脑上腊月有八条，收紧一点 */
 
 /* 后果：挑的那句写在右边，红的；底下一小行，记着动了多少 */
 .pi { font: 20px/1.5 var(--f-say); color: var(--seal); text-align: right; text-wrap: balance; }

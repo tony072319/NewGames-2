@@ -289,11 +289,14 @@ const atEnd = () => {
   const cut = below($('view')) >= 18, h = $('foot').querySelector('.hint'), side = flat.matches && below($('foot')) > 12; $('mr').classList.toggle('end', !cut); $('foot').classList.toggle('cut', side); $('play').classList.toggle('cut', cut);
   if (h) { const on = armed !== -1; h.textContent = on ? '再点一下，落印' : cut || side ? '往下还有' : '选一句'; h.className = 'hint' + (on ? ' on' : cut || side ? ' dn' : ''); }
 };
-const more = () => { const w = $('view'), t = w.scrollTop; $('mr').hidden = true; place(); fit(); $('mr').hidden = !!$('foot').querySelector('.bar') || w.scrollHeight - w.clientHeight < 18; w.scrollTop = t; $('foot').scrollTop = 0; atEnd(); };
+let fitted = false; // 眼下这一面摆得下
+const more = () => { const w = $('view'), t = w.scrollTop; $('mr').hidden = true; place(); fit(); fitted = w.scrollHeight - w.clientHeight < 3; $('mr').hidden = !!$('foot').querySelector('.bar') || w.scrollHeight - w.clientHeight < 18; w.scrollTop = t; $('foot').scrollTop = 0; atEnd(); };
 for (const k of ['view', 'foot']) $(k).addEventListener('scroll', atEnd, { passive: true });
 const redraw = () => { const v = view(); if (['card', 'tell', 'call'].includes(v.t)) drawCard(v); };
 const again = () => { if (S && !$('black').hidden && bk && S.card.t !== 'lamps') { bk.at = null; drawBlack(); } if (!S || $('play').hidden) return; const k = pg.key; pg.key = ''; redraw(); if (pg.key !== k) $('view').scrollTop = 0; more(); }; // 转了屏、字体到了，重新量一遍从哪儿断
 addEventListener('resize', again); document.fonts?.ready.then(again);
+document.fonts?.addEventListener?.('loadingdone', () => { // 字是分批下载的：头一回用到的字到了，标题会长高一点。原来摆得下、这会儿顶出去了的，才重量一遍
+  const w = $('view'); if (S && !$('play').hidden && fitted && w.scrollHeight - w.clientHeight > 2) again(); });
 const tail = () => { const w = document.querySelector('#sheet .box'); if (w) w.classList.toggle('long', below(w) > 12); };
 $('sheet').addEventListener('scroll', tail, { passive: true, capture: true });
 
