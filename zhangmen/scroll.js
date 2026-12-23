@@ -27,6 +27,12 @@ export const scrolls = [
  ['青崖 · 异兆','n6_comet n6_red_rain n6_hot_crack n6_bell n6_bones n6_rubbing','彗星过顶 红雨沉穗 悬绳入隙 河堤古钟 香案之下 北崖拓印'],
  ['山下 · 岁时','n6_spring_flood n6_spring_fire n6_dragon_boat n6_winter_thief n6_winter_rite n6_new_year','春汛断桥 南坡救火 端午争渡 半袋米 冬至祭祖 岁末归心'],
  ['盐路 · 青崖集','xc_shi1 xc_shi2 xc_shi3 xc_shi4 n6_salt_runner ny_market','马帮问路 岔路茶棚 镖局设卡 青崖成镇 月下私盐 坊市开张'],
+ ['铁笛 · 争泉','n4_foe_1 n4_foe_2a n4_foe_2b n4_foe_3a n4_foe_3b n6_duel_ground','一线泉 飞报 暗渠 锈笛 白衣托笛 廿年旧怨'],
+ ['茶楼 · 青崖传','n4_tale_1 n4_tale_2a n4_tale_2b n4_tale_3a n4_tale_3b xc_d_annals','满堂彩 牵杖上山 说书钱 遗稿 绸衫书商 三盏茶'],
+ ['何三 · 一纸借据','n4_loan_1 n4_loan_2a n4_loan_2b n4_loan_3a n4_loan_3b xc_d_broke','借本 四车还山 抵宅 药渣 故人难认 库底字画'],
+ ['冬至 · 无字牌','n4_tab_1 n4_tab_2a n4_tab_2b n4_tab_3a n4_tab_3b ny_g_tablet','三声轻响 炭点步谱 红线结发 裂痕 缺的那一步 祠堂排位'],
+ ['无相 · 灰袍客','xc_mo1 xc_mo2 xc_mo3 xc_mo4 xc_mo4b ny_hero','两箱丹药 无面木牌 秋后会师 带他们回家 洞中故人 英雄帖'],
+ ['山门 · 难断事','n6_widow n6_swap_exam n6_eloped n6_bounty n6_stolen_manual n6_last_wish','母子叩门 替考 月下同行 榜上人 漆盒剑谱 临终一愿'],
 ].flatMap(([series,ids,names])=>ids.split(' ').map((id,i)=>({series,id,title:names.split(' ')[i],src:'art/scroll/'+id+'.webp'})));
 const byID = new Map(scrolls.map(x=>[x.id,x]));
 export const special = c => c?.old && c.again?.text ? undefined : byID.get(c?.id);
