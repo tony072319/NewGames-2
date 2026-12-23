@@ -74,3 +74,21 @@
   @keyframes qy-gain { from { opacity: .4; transform: translateY(6px); } }
   @keyframes qy-loss { from { opacity: .4; transform: translateY(-6px); } }
 }
+
+/* 传承画与三劫：动效不改变交互时间。 */
+.dface[src*="art/legacy/"] { border-radius: 48% 48% 4px 4px; max-width: 31%; object-fit: contain; }
+#end .end-art[src*="art/legacy/"] { aspect-ratio: 2.3; }
+@media (prefers-reduced-motion: no-preference) {
+  .qy-fx .trial-0 .ill .sc { animation: qy-doubt 1.7s ease-out; }
+  .qy-fx .trial-1 .ill .sc { animation: qy-light 1.25s ease-out; }
+  .qy-fx .trial-2 .ill .sc { animation: qy-red 1.6s ease-out; }
+  .qy-fx .realm-rise .ill::before {
+    content:""; position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;
+    background:radial-gradient(ellipse, #fff9ce 0%,#ffd26baa 26%,transparent 68%);
+    mix-blend-mode:screen; opacity:0; animation:qy-gold 1.8s ease-out;
+  }
+}
+@keyframes qy-doubt { from { filter:grayscale(.9) blur(3px); } to { filter:none; } }
+@keyframes qy-light { 0% {filter:brightness(.65)} 33% {filter:brightness(1.38) saturate(.7)} 100% {filter:none} }
+@keyframes qy-red { from {filter:sepia(.9) contrast(1.25)} to {filter:none} }
+@keyframes qy-gold { 0% {opacity:0;transform:scale(.14)} 40% {opacity:.9} 100% {opacity:0;transform:scale(1)} }

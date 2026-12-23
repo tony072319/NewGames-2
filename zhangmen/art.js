@@ -97,7 +97,16 @@ const byWords = (t, id) => { for (const [re, ks] of KEYS) if (re.test(t)) { cons
 // 说话人的名字不参与配画
 const bare = (who) => { let w = String(who || ''); for (const n of Object.keys(FACE)) w = w.split(n).join(''); return w; };
 const textOf = (who, text) => `${bare(who)} ${text}`;
+const trialPlates = new Set(['jie_heart','jie_heart2','jie_thunder','jie_thunder2','jie_enemy','jie_enemy2']);
+export const legacyArt = key => A('legacy/' + key);
+const disciples = new Set(['shen','heng','lu','xie','song','man']);
+export function discipleArt(d) {
+  if (!disciples.has(d.id)) return faceOf(d.name, d.age >= 55 ? 3 : null);
+  return legacyArt(d.id + (d.age >= 55 ? 2 : d.age >= 35 ? 1 : 0));
+}
+export const departureArt = (fallen,lost) => legacyArt(fallen ? 'fallen' : lost > 0 ? 'exodus' : 'united');
 const trialArt = (c) => {
+  if (trialPlates.has(c.id)) return 'legacy/' + c.id;
   const t = String(c.text || '');
   if (c.trial === 0) {
     if (c.id === 'jie_heart2' || /血|灵位|碎丹/.test(t)) return 'jie_heart2';
@@ -162,7 +171,9 @@ export const SEASON_ART = ['seasons-1', 'seasons-2', 'seasons-3', 'seasons-4'].m
 export const CAT_ICON = { money: A('act-9'), build: A('act-10'), people: A('act-11'), outside: A('act-12'), rule: A('act-13') };
 export const VAL_ICON = { l: A('base-1'), p: A('base-2'), m: A('base-3'), d: A('base-4') };
 export const REALM_ICON = [A('dao-1'), A('dao-2'), A('dao-3'), A('dao-4'), A('dao-4')];
-export const END_ART = { up: A('end-4'), mo: A('end-3'), san: A('end-2'), jie: A('trial-3'), old: A('end-1') };
+export const END_ART = Object.fromEntries(
+  ['up','mo','san','jie','old','r-0','r-100','m-0','m-100','l-0','l-100'].map(k=>[k,legacyArt(k)])
+);
 export const endArt = (k) => END_ART[k] || A(k?.startsWith('r-') ? 'council' : k?.startsWith('l-0') ? 'poor' : k?.startsWith('l-') ? 'rich' : 'end-1');
 export const art = A;
 
@@ -172,4 +183,4 @@ export const DAO_ICON = { ren: A('dao-5'), ying: A('dao-6'), jing: A('dao-7'), y
 export const ACT_ICON = { close: A('act-1'), teach: A('act-2'), down: A('act-3'), manage: A('act-4'), pill: A('act-5'), trial: A('act-6') };
 export const BLD_ICON = { dan: A('base-9'), cang: A('base-10'), gate: A('build-7'), field: A('base-11') };
 // 门派的样子：弟子多少、屋子修了几层
-export const growthArt = (people, bldSum) => A('growth-' + Math.max(0, Math.min(5, Math.floor(people / 25 + bldSum / 2))));
+export const growthArt = (people, bldSum) => legacyArt('growth' + Math.max(0, Math.min(5, Math.floor(people / 25 + bldSum / 2))));

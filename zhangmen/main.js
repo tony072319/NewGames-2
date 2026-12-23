@@ -22,7 +22,7 @@ import * as CARDS_MOD from './cards.js';
 import { AFTER, EXTRA } from './content.js';
 import { audio } from './audio.js';
 import { typeset } from './typeset.js';
-import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VAL_ICON, REALM_ICON, endArt, art, SEASON_ICON, DAO_ICON, ACT_ICON, BLD_ICON, growthArt } from './art.js';
+import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART, CAT_ICON, VAL_ICON, REALM_ICON, endArt, art, SEASON_ICON, DAO_ICON, ACT_ICON, BLD_ICON, growthArt, discipleArt, departureArt, legacyArt } from './art.js';
 
 {
   const KEY = 'zhangmen.v7';
@@ -489,7 +489,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       return `<button id="opt-${k}" class="opt" data-act="opt" data-side="${k}"><span class="lab">${esc(T(o.label))}${tag}</span>${fx}</button>`;
     };
     setView(`${top}
-      <article class="card enter${trial ? ' trial' : ''}${c.letter ? ' is-letter' : ''}${pages.length > 1 ? ' paged' : ''}" id="card">
+      <article class="card enter${trial ? ' trial trial-' + c.trial : ''}${c.letter ? ' is-letter' : ''}${pages.length > 1 ? ' paged' : ''}" id="card">
         ${illHtml(cardArt(c), trial ? null : faceOf(T(c.who), moodOfText(c.text)))}
         <p class="who" id="who"><span class="tg">${trial ? '渡劫' : c.letter ? '书信' : c.world ? '江湖' : c.id === 'ask' ? '修为' : '要事'}</span>${esc(T(c.who))}${actors(castCard(c)).length ? `<button type="button" class="rw-card" aria-haspopup="dialog">${faceFor(castCard(c)) ? `<img alt="" src="${faceFor(castCard(c))}">` : ''}人物志</button>` : ''}</p>
         ${pg === 0 ? causeHtml(c) : ''}
@@ -554,7 +554,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     const mood = moodOf(last.moved, last.failed);
     const txt = rich(ap[i], 'after', seenUpTo(ap, i, 'after'), { tail: end }); // 末句单独成段只在最后一页
     const nTs = (txt.match(/ts-s/g) || []).length; // 逐句淡入几句：数值变化等字出完再出
-    return `<article class="card result enter${last.failed ? ' failed' : ''}${last.trial ? ' trial' : ''}" id="card">
+    return `<article class="card result enter${last.failed ? ' failed' : ''}${last.trial ? ' trial' : ''}${last.trial && !run.trial && run.news?.type === 'rise' && !page ? ' realm-rise' : ''}" id="card">
         ${illHtml(last.pic, faceOf(T(last.who), mood), true)}
         <p class="who" data-verdict="${verdict}">${esc(T(last.who))}${orig ? '<button class="flip" data-act="flip" aria-label="翻回去看前情">前情 ↺</button>' : ''}</p>${orig}
         <p class="pi">${esc(T(last.label))}</p>
@@ -666,7 +666,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
     $('r-list').innerHTML = ros.length ? ros.map((d) => {
       const tieCls = d.tie >= 2 ? 'p' : d.tie < 0 ? 'n' : '';
       const nl = run.neglect[d.id] || 0;
-      const fc = faceOf(d.name, d.age >= 55 ? 3 : null);
+      const fc = discipleArt(d);
       return `<div class="dis${fc ? ' has-face' : ''}">${fc ? `<img class="dface" src="${fc}" alt="" loading="lazy">` : ''}
         <div class="headline"><span class="nm">${esc(d.name)} <small>${esc(d.title)}</small></span><span class="dim">${cn(d.age)}岁</span></div>
         <div class="xrow"><span>${REALMS[d.realm].name} ${Math.floor(d.x)}</span><span class="bar"><i style="width:${Math.min(100, d.x)}%"></i></span><span class="dim">资质 ${GIFT(d.gift)}</span></div>
@@ -876,14 +876,14 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       const lostTxt = last.end === 'san' ? '最后一个弟子也下了山。' : meta.fallen
         ? `你走后，又有${cn(lost)}个弟子下了山。剩下的人撑不起门户，青崖派就这么散了。`
         : lost ? `你走后，有${cn(lost)}个弟子下了山。${S.p < 20 ? `青崖只剩${cn(S.p)}人，再走几个，门就散了。` : ''}新掌门若和你不亲，还要再走一些。` : '你走后，门里没有人走。';
-      html = `<img class="heirs-art" src="${art(meta.fallen ? 'fate-28' : 'legacy-2')}" alt="">
+      html = `<img class="heirs-art" src="${departureArt(meta.fallen, lost)}" alt="">
         <h3>你走后</h3>
         <p class="story">${esc(lostTxt)}</p>
         ${meta.fallen ? '' : `<div class="trio after-sum"><span>库里 <b>${S.l * 10}</b> 灵石</span><span>弟子 <b>${S.p}</b> 人</span><span>名声 <b>${S.m}</b> · ${fameWord(S.m)}</span></div>`}
         ${gone.length ? `<p class="note">早先下了山的：${esc(gone.join('、'))}。</p>` : ''}
         ${meta.fallen ? `<button class="heir" data-new="1"><span class="nm">重立山门</span><span class="ds">另起一座青崖派，从头再来。前面这些掌门，只留在这张名录里。</span></button>` : stepBtn(needRelic ? 2 : 3, needRelic ? '留一样东西' : '立遗命')}`;
     } else if (step === 2) {
-      html = `<h3>留给下一代</h3><p class="note">你这一辈子，能留下一样东西，一代代传下去。</p>
+      html = `<img class="heirs-art" src="${legacyArt('relics')}" alt=""><h3>留给下一代</h3><p class="note">你这一辈子，能留下一样东西，一代代传下去。</p>
         <div class="relics">${rc.map((r) => `<button class="relic" data-relic="${r}">${objectPic(r)}<span class="nm">${RELICS[r].name}</span><span class="ds">${RELICS[r].desc}</span></button>`).join('')}</div>
         ${stepBtn(3, '什么也不留', 'ghost')}`;
     } else if (step === 3) {
@@ -895,14 +895,14 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
           ...Object.entries(c.fx).filter(([k, v]) => WORD[k] && Math.abs(v) >= 4).map(([k, v]) => `<span class="${v > 0 ? 'p' : 'n'}">${NAME[k]}${WORD[k][v > 0 ? 0 : 1]}</span>`),
         ];
         if (c.title !== '外门弟子') tags.push(`<span>和你：${tieWord(c.aff)}${c.drop ? `（${esc(c.drop)}）` : ''}</span>`);
-        const fc = faceOf(c.name, c.age >= 55 ? 3 : null);
+        const fc = discipleArt(c);
         return `<button class="heir${fc ? ' has-face' : ''}" data-i="${i}">${fc ? `<img class="dface" src="${fc}" alt="" loading="lazy">` : ''}<span class="nm">${esc(c.name)}</span><span class="tt">${esc(c.title)}</span>${c.why ? `<span class="why">为什么是${['heng', 'song'].includes(c.id) ? '她' : '他'}：${esc(c.why)}</span>` : ''}<span class="ds">${esc(c.desc)}</span><span class="tg">${tags.join('')}</span></button>`;
       }).join('');
       const out = (p.out || []).length ? `<p class="yb-h">未入遗命</p>${p.out.map((o) => `<p class="out-row"><b>${esc(o.name)}</b>　${esc(o.why)}</p>`).join('')}` : '';
-      html = `<img class="heirs-art" src="${art('legacy-2')}" alt=""><h3>遗命 · 传位于</h3><p class="note">名册上的弟子都在这里。点一个人，再确认一次。</p><div class="heirs">${list}</div>${out}`;
+      html = `<img class="heirs-art" src="${legacyArt('heirs')}" alt=""><h3>遗命 · 传位于</h3><p class="note">名册上的弟子都在这里。点一个人，再确认一次。</p><div class="heirs">${list}</div>${out}`;
     } else if (step === 4) {
       const c = p.cands[p.pick];
-      html = `<h3>传位于${esc(c.name)}？</h3>
+      html = `<img class="heirs-art" src="${legacyArt('seal')}" alt=""><h3>传位于${esc(c.name)}？</h3>
         <p class="story">${esc(c.name)}，${esc(c.title)}。${esc(c.why || c.desc)}。${c.title !== '外门弟子' ? `和你${tieWord(c.aff)}。` : ''}落选的内门弟子，往后和新掌门会有心结。</p>
         <div class="two">${stepBtn(3, '再想想', 'ghost')}${stepBtn(5, '传位')}</div>`;
     } else {
@@ -910,7 +910,7 @@ import { setArtSeason, cardArt, choreArt, faceOf, moodOf, moodOfText, SEASON_ART
       const H = handoverInfo(meta, CARDS_MOD.CARRY_SAY || {}, c.id);
       const wills = p.wills || [];
       const KW = { 恩: '欠青崖的情', 怨: '记着青崖的仇', 诺: '青崖答应过的事' };
-      html = `<h3>交接</h3>
+      html = `<img class="heirs-art" src="${legacyArt('will')}" alt=""><h3>交接</h3>
         <p class="note top-note">${esc(prevName(meta))}走了。往后青崖的帖子，由${esc(c.name)}来批。</p>
         <p class="story">${lastWord(last)}</p>
         ${wills.length ? `<p class="yb-h">遗命</p><p class="note">挑一句。说出口的话，下一代要背着。</p><div class="heirs wills">${wills.map((w) => `<button class="heir will${p.will === w.id ? ' on' : ''}" data-will="${w.id}"><span class="nm">${esc(w.name)}</span><span class="ds">${esc(w.desc)}。做到了道心、名声都涨；没守住，老弟子不服，要走人。</span></button>`).join('')}</div>` : ''}
