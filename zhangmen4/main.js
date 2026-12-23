@@ -183,6 +183,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     $('realm').textContent = `${R.name} · 修为 ${Math.floor(run.x)}/100`;
     $('age').innerHTML = `<img class="mi" src="${art('dao-10')}" alt="">${cn(run.age)}岁 · 寿${cn(lifeOf(run))}`;
     $('age').classList.toggle('late', lifeLeft(run) <= 6);
+    $('play').classList.toggle('full', run.x >= 100);
     $('xbar').style.width = Math.min(100, run.x) + '%';
     const info = statInfo(run, meta, HEIRS);
     const X = info.x;
@@ -340,9 +341,12 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
   function recapHtml() {
     const R = run.recap;
     if (!R) return '';
-    const rec = R.rec;
-    if (!rec.length && !R.shut && !R.short) return '';
-    const rows = rec.map((e) => e.held ? `<p>${esc(T(e.title))}：先压着</p>` : `<p>${esc(T(e.title))}：${esc(stew())}批了“${esc(T(e.label))}”${e.failed ? '，没办好' : ''} <span class="moved-in">${fxHtml(e.moved)}</span>${e.seat ? ` ${seatNote(e.seat)}` : ''}</p>`);
+    const rec = R.rec.filter((e) => !e.held), held = R.rec.filter((e) => e.held).map((e) => esc(T(e.title)));
+    if (!R.rec.length && !R.shut && !R.short) return '';
+    // 弟子、大目标的帖子执事不拿主意，先压着；跟在后头写，不另占一行
+    const hold = held.length ? `先压着：${held.join('、')}` : '';
+    const rows = rec.map((e, i) => `<p>${esc(T(e.title))}：${esc(stew())}批了“${esc(T(e.label))}”${e.failed ? '，没办好' : ''} <span class="moved-in">${fxHtml(e.moved)}</span>${e.seat ? ` ${seatNote(e.seat)}` : ''}${hold && i === rec.length - 1 ? ` · ${hold}` : ''}</p>`);
+    if (hold && !rec.length) rows.push(`<p>${hold}</p>`);
     if (R.short) rows.push(`<p class="n">库里发不出月例，走了${cnQ(R.short)}个弟子。</p>`);
     return `<div class="recap"><p class="rh">${SEASONS[R.q]}天那边${R.shut ? ` <span class="moved-in">· 你闭门${R.warm ? `温养 <span class="p">渡劫每关把握+${Math.round(WARM * 100)}%</span>` : `练功${R.x >= 0.5 ? ` <span class="p">修为+${Math.max(1, Math.round(R.x))}</span>` : ''}`}</span>` : ''}</p>${rows.join('')}</div>`;
   }
@@ -352,7 +356,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
       const c = it.card;
       const [tag, cls] = storyTag(c, it.ny);
       const face = faceFor(castCard(c)) || (special(c) ? null : faceOf(T(c.who), moodOfText(c.text)));
-      const pic = face ? `<img class="face" src="${face}" alt="" loading="lazy">` : c.act && ACT_ICON[c.act] ? `<img class="aicon" src="${ACT_ICON[c.act]}" alt="">` : `<img class="thumb" src="${cardArt(c)}" alt="" loading="lazy">`;
+      const pic = face ? `<img class="face" src="${face}" alt="">` : c.act && ACT_ICON[c.act] ? `<img class="aicon" src="${ACT_ICON[c.act]}" alt="">` : `<img class="thumb" src="${cardArt(c)}" alt="">`;
       return `<button class="tie big ${cls}" data-act="story" data-i="${i}">
         <span class="tg">${tag}</span>
         <span class="bd"><span class="tt">${whoHtml(c.who)}</span>
@@ -527,7 +531,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
   function optNote(o, chore = false) {
     const t = [];
     if (!chore && !o.raw && (o.do || o.fail?.do)) { const x = seatNote(o.do, o.fail?.do); if (x) t.push(x); }
-    if (o.retreat) t.push(`照眼下的准备，渡劫${PCT(trialChance(run, prepState(run, meta, HEIRS), skyFx(run), DECK, meta))}。寿元还剩${cnQ(Math.max(0, lifeLeft(run)))}年`);
+    if (o.retreat) t.push(`照眼下的准备，${PCT(trialChance(run, prepState(run, meta, HEIRS), skyFx(run), DECK, meta))}。寿元还剩${cnQ(Math.max(0, lifeLeft(run)))}年`);
     // 批下去会见底的，直接说（门散、见底不该是闷声来的）
     if (!o.retreat && !(o.end && !chore)) for (const k of drains(run, chore ? choreFx(o) : okFx(run, run.card, o))) t.push(`<b class="n">${k === 'p' ? '门里就没人了，门派当场散' : `${NAME[k]}见底，${zeroDue(run) > run.turn ? '明年' : '今年'}年底前补不回来，门就散`}</b>`);
     if (!chore && o.end && o.end !== 'up') t.push('批了这句，这一代就到此为止');
@@ -606,7 +610,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
         <span class="stamp" id="stamp" aria-hidden="true"><b>青崖</b><b>掌门</b></span>
       </article>`,
     !lastPg ? `<button class="go wide" id="pgnext" data-act="pgnext">往下看 <small>${pg + 1}/${pages.length}</small></button>${canBack ? `<div class="tools"><button class="tool" data-act="back"><img class="ti" src="${art('dao-14')}" alt="">放回</button></div>` : ''}`
-    : `<nav class="opts${keys.length > 2 ? ' many' : ''}">${keys.map(opt).join('')}</nav>
+    : `<nav class="opts${c.id === 'ask' ? ' ask' : keys.length > 2 ? ' many' : ''}">${keys.map(opt).join('')}</nav>
      <div class="tools">${canBack ? `<button class="tool" data-act="back"><img class="ti" src="${art('dao-14')}" alt="">放回</button>` : ''}<button id="sense" class="tool" data-act="sense" ${run.sense <= 0 || run.revealed || (c.raw && !c.heart) ? 'disabled' : ''} ><img class="ti" src="${art('act-7')}" alt="">神识 <b>${run.sense}</b></button><span class="hint" id="hint">${trial ? '稳路花钱，险路把握低' : c.id === 'yishi' ? '挑一样办' : '选一句批语'}</span><button id="seal" class="tool seal-btn" data-act="seal" disabled>落印</button></div>${c.raw ? '' : senseTip()}`);
     armed = null;
     enter();
@@ -668,7 +672,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
         <div class="text">${txt}</div>
         ${pageDots(i, ap.length)}
         ${end ? `<p class="moved" style="--d:${Math.min(6, nTs * 0.6 + 0.2).toFixed(1)}s">${fxHtml(last.moved)}${t ? ` <span class="p">${esc(t.name)}修为 ${Math.floor(t.x0)} → ${Math.floor(t.x1)}</span>` : ''}</p>
-        ${last.failed && last.odds ? `<p class="dim">原有${cheng(last.odds)}把握${KIND_SEE[last.kind] ? `，这种事看${KIND_SEE[last.kind]}` : ''}。${last.sore ? `<br><b class="lj">长记性</b>下一件事的把握多${last.sore > 1 ? '两' : '一'}成。` : ''}</p>` : ''}${extra}` : ''}
+        ${last.failed && last.odds ? `<p class="dim">原有${cheng(last.odds)}把握${KIND_SEE[last.kind] ? `，这种事看${KIND_SEE[last.kind]}` : ''}。</p>${last.sore ? `<p class="mark-note mk-恩 nob"><b>长记性</b>下一件事的把握多${last.sore > 1 ? '两' : '一'}成。</p>` : ''}` : ''}${extra}` : ''}
       </article>`;
   }
   // 弟子主线、大目标批完以后多写一条（样子同庶务的“记下了”）
@@ -716,7 +720,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     const hurtBox = hurt ? `<div class="prep"><p><b class="no">伤</b>你活下来了，可伤得${again ? '比上回更重' : '不轻'}。</p>
         <p class="dim">寿元 <b class="no">−${hurtY}年</b>（${lifeLeft(run) > 0 ? `还剩${cnQ(lifeLeft(run))}年` : '折过了寿限，撑不过今年'}） · 修为跌回 ${run.x} · 道心 −${again ? 15 : 10}</p>
         <p class="dim">养好了还能再闭关渡劫。${again ? '' : '同一境界再败一回，伤得更重。'}</p></div>` : '';
-    setView(`<p class="sub2${hurt ? '' : ' pl'}">${last.trial ? '渡劫' : SEASONS[run.season]}${hurt ? ` · <b class="hurt">没成，人还活着${hurtY ? `，折寿${cnQ(hurtY)}年` : ''}</b>` : ''}</p>${backHtml({ ...last, pic: last.pic || picFor(last) }, (last.did || []).map((x) => { const bad = /上场的人战力各−|对面三人战力各\+/.test(x); return `<p class="mark-note mk-${bad ? '怨' : '恩'} did"><b>${bad ? '失' : '得'}</b>${esc(T(x))}</p>`; }).join('') + hurtBox + heartHtml(last.heart), lpg)}`,
+    setView(`<p class="sub2${hurt ? '' : ' pl'}">${last.trial ? '渡劫' : SEASONS[run.season]}${hurt ? ` · <b class="hurt">没成，人还活着${hurtY ? `，折寿${cnQ(hurtY)}年` : ''}</b>` : ''}</p>${backHtml({ ...last, pic: last.pic || picFor(last) }, (last.did || []).map((x) => { const bad = /上场的人战力各−|对面三人战力各\+/.test(x); return `<p class="mark-note mk-${bad ? '怨' : '恩'} nob"><b>${bad ? '失' : '得'}</b>${esc(T(x)).replace(/[+−]\d+/g, (m) => `<span class="${bad ? 'n' : 'p'}">${m}</span>`)}</p>`; }).join('') + hurtBox + heartHtml(last.heart), lpg)}`,
       endPg ? `<button class="go wide${nx ? ' chain' : ''}" id="goon" data-act="goon">${btn}</button>` : `<button class="go wide" id="lpgnext" data-act="lpgnext">往下看 <small>${lpg + 1}/${ap.length}</small></button>`);
     enter();
     ($('goon') || $('lpgnext')).focus({ preventScroll: true });
@@ -955,7 +959,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
       : k !== 'x' && lowOf(k, run.v[k]) ? `<div class="year-later zero-top"><p class="yb-h">将要见底</p><p class="zt-line">${k === 'p' ? '降至0：门派当场散' : '降至0且年底未补回：门派散'}</p></div>` : '';
     $('st-body').innerHTML = `${top}${k === 'p' ? soFar() : ''}<p class="yb-h">${k === 'p' ? '年底预计' : k === 'l' ? '每年收支' : '每年变化'}</p><div class="srows">${flow}</div>${more ? `<p class="note">${more}</p>` : ''}
       <p class="yb-h">当前影响</p><ul class="sfx">${I.effects.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
-      <p class="note"><b>来源：</b>${esc(I.how)}</p>`;
+      ${I.how ? `<p class="note"><b>来源：</b>${esc(I.how)}</p>` : ''}`;
     $('stat').hidden = false;
     $('st-close').focus({ preventScroll: true });
   }

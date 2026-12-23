@@ -57,7 +57,7 @@
 .tie.big.chore-tie { width: 100%; text-align: left; color: var(--ink); font: inherit; }
 .tie.big.chore-tie .aicon { width: 64px; height: 64px; }
 .go small { display: block; font: 400 12.5px/1.25 var(--f-body); letter-spacing: .02em; color: #fbeccb; text-shadow: none; }
-.go.wide:has(small) { min-height: 56px; padding-top: 5px; padding-bottom: 6px; font-size: 17px; line-height: 1.2; }
+.go.wide:has(small) { min-height: 56px; padding-top: 5px; padding-bottom: 6px; font-size: 18px; line-height: 1.2; }
 
 /* 签条的纸铺满整块：两行字不压纸边（原版只给带注解的铺满） */
 #app .opts .opt { background-size: 100% 140%; }
@@ -77,8 +77,10 @@
 .opt.on .pay { color: inherit; }
 .opts:not(.many) .opt .pay { margin-left: 5px; }
 .risk .up { font-style: normal; margin-left: 1px; }
-.lj { font-weight: 400; color: #fff8e8; background: #47703f; border-radius: 3px; padding: 0 5px; margin-right: 6px; }
-.mark-note.did { border-top: 0; padding-top: 0; margin-top: 4px; }
+.mark-note.nob { border-top: 0; padding-top: 0; margin-top: 4px; }
+/* 后果页：得失紧跟正文，注解往后排，不用滚就看得到数 */
+#app .card.result > .moved { order: 0; }
+#app .card.result > .dim { margin: 8px 0 0; }
 
 /* 宝贝 */
 .bao-list { display: grid; gap: 8px; margin: 10px 0 0; }
@@ -192,8 +194,12 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 }
 /* 矮屏上名字要紧：人物志只留头像 */
 @media (max-height: 760px) { #app .rw-card:has(img) { font-size: 0; gap: 0; padding: 2px; margin-left: 2px; border-radius: 50%; flex: none; } }
-/* 有“上一季那边”的时候，那句说明让出来 */
-@media (max-height: 700px) { #play.on-desk .recap ~ .stack .desk-note { display: none; } }
+/* 有“上一季那边”的时候，那句说明、山门图让出来，两件事都看得全 */
+@media (max-height: 860px) { #play.on-desk .recap ~ .stack .desk-note { display: none; } #play.on-desk .view:has(.recap) .mt-gate { display: none; } }
+/* 修为圆满：横条不用看了（底下那行写着） */
+@media (max-height: 760px) { #play.full .xline { display: none; } #play.full .xbox { min-height: 30px; } }
+/* 闭关这一问：头一句占一整行，后两句并排；只有两句就一行一句 */
+#app .opts.ask > .opt:first-child, #app .opts.ask > .opt:nth-child(2):last-child { grid-column: 1 / -1; }
 /* 再矮的屏：案头那句说明让出来，两件事才看得全 */
 @media (max-height: 650px) { #play.on-desk .desk-note { display: none; } }
 #play.on-card .view.underfold { -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), rgba(0, 0, 0, .12)); mask-image: linear-gradient(#000 calc(100% - 30px), rgba(0, 0, 0, .12)); }

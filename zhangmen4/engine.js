@@ -1186,7 +1186,7 @@ export const optOf = (c, k) => (/^m\d+$/.test(k) ? (c.more || [])[Number(k.slice
 // 修为满了：执事来问闭关几年
 const ASK = {
   id: 'ask', who: '执事 · 后山石室', hook: '修为满了', brief: '闭关渡劫', raw: true,
-  text: '修为满了，再往上就是破境的关口。石室扫过，灯油添足。“开春进去，入冬前出来。这大半年门里的事我照旧办，要紧的先压着。”',
+  text: '修为满了，再往上就是破境的关口。“开春进去，入冬前出来。这大半年门里的事我照旧办，要紧的先压着。”',
   heart: '执事心里也怕：万一出不来，这满山的人往哪儿去？',
   left: { label: '闭关渡劫', retreat: 1, dao: 'ying', fx: {}, raw: true, after: '你进了石室。门在身后合上，外头的鸟叫一下子远了。' },
   right: { label: '今年先不闭', dao: 'ren', fx: {}, raw: true, after: '你把这个念头压了下去。修为是满了，可寿数不等人。' },
@@ -1214,7 +1214,7 @@ function askCard(s, meta, heirs) {
   const c = { ...ASK, ...(n ? ASK_MORE[(n - 1) % ASK_MORE.length] : {}) };
   if (s.realm === REALMS.length - 1) c.text += `\n${skyLine(s)}飞升那道劫，要看这一年的天。`;
   const p = prepState(s, meta, heirs);
-  if (!(p.heart && p.pill && p.guard) && lifeLeft(s) > ASK_GAP) c.more = [{ label: '备齐了再来问', hold: 1, dao: 'jing', fx: {}, raw: true, note: '缺的有一样补上了，或过了三年，再来问', after: '执事在账本背面画了三个圈，底下写上字：一个心，一个丹，一个人。“哪个圈涂满了，我再来敲您的门。”' }];
+  if (!(p.heart && p.pill && p.guard) && lifeLeft(s) > ASK_GAP) c.more = [{ label: '备齐了再来问', hold: 1, dao: 'jing', fx: {}, raw: true, after: '执事在账本背面画了三个圈，底下写上字：一个心，一个丹，一个人。“哪个圈涂满了，我再来敲您的门。”' }];
   return c;
 }
 export const retreatBonus = () => 0;
@@ -2673,18 +2673,24 @@ export function statInfo(s, meta, heirs = null) {
     };
   }
   {
+    const full = s.x >= 100;
     const g = deskGain({ ...s, shut: false }, meta), g2 = deskGain({ ...s, shut: true }, meta), left = Math.max(0, 100 - s.x);
     out.x = {
-      now: Math.floor(s.x), perYear: g * 4, parts: [{ name: '平日修炼', perYear: g * 4 }],
+      now: Math.floor(s.x), perYear: full ? 0 : g * 4, parts: full ? [] : [{ name: '平日修炼', perYear: g * 4 }], none: full ? '已经圆满，不再往上涨' : '',
       years: s.x >= 100 ? 0 : g > 0 ? Math.ceil(left / (g * 4)) : null,
-      effects: [
+      effects: full ? [
+        founderLocked(s) ? '闭门练功不再涨修为' : `闭门那季改成温养：渡劫每关把握+${Math.round(WARM * 100)}%，最多${cnNum(WARM_MAX)}季${s.warm ? `，已经养了${cnP(s.warm)}季` : ''}`,
+        '修为、境界越高，论剑会上自己越能打',
+        ...(founderLocked(s) ? [] : ['修为已满：开春可以闭关渡劫']),
+        ...(s.realm >= 2 ? [skyLine(s)] : []),
+      ] : [
         `每季修为+${rec1(g)}；闭门练功那季+${rec1(g2)}`,
         `修炼速度：${realm(s).name}×${(realm(s).rate / REALMS[0].rate).toFixed(2)}；道心×${dMul(s).toFixed(2)}${bldLv(meta, 'cang') ? `；藏经阁×${(1 + 0.12 * bldLv(meta, 'cang')).toFixed(2)}` : ''}${baoMul(s, 'xMul') !== 1 ? `；宝贝×${baoMul(s, 'xMul').toFixed(2)}` : ''}${J.xMul ? `；年景×${J.xMul}` : ''}`,
         '修为、境界越高，论剑会上自己越能打',
-        s.x >= 100 ? '修为已满：开春可以闭关渡劫' : `修为满100，开春可以闭关渡劫。寿元余${Math.max(0, lifeLeft(s))}年`,
+        `修为满100，开春可以闭关渡劫。寿元余${Math.max(0, lifeLeft(s))}年`,
         ...(s.realm >= 2 ? [skyLine(s)] : []),
       ],
-      how: '每季自己会涨；闭门练功涨得快；部分帖子加修为。',
+      how: full ? '' : '每季自己会涨；闭门练功涨得快；部分帖子加修为。',
     };
   }
   return out;

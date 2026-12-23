@@ -13,7 +13,7 @@ const { chromium } = createRequire(path.join(ROOT, 'package.json'))('playwright'
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.woff2': 'font/woff2' };
 let p, shots = 0; const errs = [];
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => process.exit(0));
-const SEL = '#pgnext, #lpgnext, #goon, .opt, .tie.big[data-act], #shut, .bao[data-act], [data-act=baotake], [data-act=baodrop], .bme, .fpick, [data-act=hire], [data-act=fight], [data-act=birgo], [data-act=newyear], [data-act=leaveout], [data-act=outpill], [data-act=outeat], [data-act=back], [data-act=cback], [data-act=sense]:not([disabled]), [data-act=csense]:not([disabled]), .more .link, #end button, #start, #st-close, .heir.pick, #foot button, .stat-pop button, dialog[open] button, .rw-card';
+const SEL = '#pgnext, #lpgnext, #goon, .opt, .tie.big[data-act], #shut, .bao[data-act], [data-act=baotake], [data-act=baodrop], .bme, .fpick, [data-act=hire], [data-act=fight], [data-act=birgo], [data-act=newyear], [data-act=leaveout], [data-act=outpill], [data-act=outeat], [data-act=back], [data-act=cback], [data-act=sense]:not([disabled]), [data-act=csense]:not([disabled]), .more .link, #end button, #start, #st-close, .heir.pick, #foot button, .stat-pop button, dialog[open] button';
 async function screen(first) {
   await p.waitForTimeout(first ? 700 : 420);
   return p.evaluate((SEL) => {
