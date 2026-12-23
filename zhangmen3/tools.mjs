@@ -94,6 +94,7 @@ function check(n) {
     if (end === 'long') say('走不完', `种子 ${i} 玩家 ${skill}`);
     if (i % 5 === 0) { const r = replay(i * 17 + 3, skill, i % 3 ? {} : { ev: Object.keys(EV) }); if (r !== end + log.steps + JSON.stringify(S.val)) say('存了再读，走得不一样', `种子 ${i} 玩家 ${skill}`); }
   }
+  { const j = JSON.stringify(EV); for (const w of new Set(IDS.flatMap((k) => [CAST[k].lost.n, ...CAST[k].lost.like, ...LIKE[k]]))) if (w.length > 1 && j.includes(w)) say('外头的事里撞上了点名要认的名字，会叫人当成线索', w); }
   for (const a of arts) if (!fs.existsSync(new URL(a + '.webp', ART))) say('没有这张图', a);
   const miss = T.ENDS.filter((e) => !seen['end' + e]); console.log(`走了 ${n * 5} 局，图 ${arts.size} 张，见过 ${Object.keys(seen).length} 种页面${miss.length ? '，没走到的结局 ' + miss.join() : '，结局都走到了'}`);
   for (const [k, q] of [...bad].sort((a, b) => b[1].n - a[1].n)) console.log(`✗ ${k} ×${q.n}  ${q.t}`); console.log(bad.size ? `有 ${bad.size} 处不对` : '都对'); process.exitCode = bad.size ? 1 : 0;
