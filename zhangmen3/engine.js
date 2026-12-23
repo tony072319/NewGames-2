@@ -352,7 +352,7 @@ function attack(S, how, who, w) { // how：all 念完了 said 只说样子 stone
   S.flags.dark = who ? S.flags.dark || 2 : 1; if (who && !right) S.ppl[who].tr--; if (who) note(S, who, right ? 'yes' : 'not');
   if (!right && S.ppl[k].tr >= Q.leave) return { tx: pre, next: [{ k: 'end', e: 'zou' }] };
   if (rnd(S) < p) { S.knife = 1; const h = its.length ? A.help[its[0]] : fr.length ? A.help.fr : A.help.x; return { tx: pre + fill(S, A.live[pre ? 1 : 0], { help: h, wp: wpn(S) }), next: [{ k: 'caught' }] }; }
-  const t = nextTrait(S); learn(S, t); return { tx: pre + fill(S, A.die[right ? 2 : pre ? 1 : 0], { c: A.c[t][CAST[k][t]] }), know: [t], die: 'K', again: [{ k: 'hall', re: 1 }] };
+  const t = nextTrait(S); learn(S, t); return { tx: pre + fill(S, A.die[right ? 2 : pre ? 1 : 0], { c: A.c[t][CAST[k][t]], miss: its.length ? A.miss[its[0]] : fr.length ? A.miss.fr : '' }), know: [t], die: 'K', again: [{ k: 'hall', re: 1 }] };
 }
 export function skip(S, name) { if (S.life || S.at.k !== 'dead') return; S.me = String(name || '').trim().slice(0, 6) || '平安'; S.q = ['lamps']; next(S); } // 看过这一晚上的，直接到灯跟前
 export function setName(S, name) { if (S.card?.t !== 'roll') return; S.me = String(name || '').trim().slice(0, 6) || '平安'; next(S); }

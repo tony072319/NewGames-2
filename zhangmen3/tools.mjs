@@ -96,6 +96,11 @@ function check(n) {
     if (i % 5 === 0) { const r = replay(i * 17 + 3, skill, i % 3 ? {} : { ev: Object.keys(EV) }); if (r !== end + log.steps + JSON.stringify(S.val)) say('存了再读，走得不一样', `种子 ${i} 玩家 ${skill}`); }
   }
   { const j = JSON.stringify(EV); for (const w of new Set(IDS.flatMap((k) => [CAST[k].lost.n, ...CAST[k].lost.like, ...LIKE[k]]))) if (w.length > 1 && j.includes(w)) say('外头的事里撞上了点名要认的名字，会叫人当成线索', w); }
+  // 外头的事：头一回至少有一样想得通、不吃亏的，过来人的办法总要更划算
+  for (const [k, e] of Object.entries(EV)) { const net = (o) => Object.values(o.fx || {}).reduce((a, x) => a + x, 0), top = Math.max(...e.one.o.map(net)); if ([e.one.o, e.two.o, e.then].some((q) => q.length !== 3)) say('外头的事缺选法', k); if (top < 1) say('头一回怎么选都吃亏', k); if (!e.two.o.some((o) => o.item || net(o) > top)) say('过来人反倒不划算', k); }
+  // 除夕的帮手：帮上了、没帮上、抓住以后，各得有一句；八个人认罪，各有各的话
+  for (const k of Object.keys(E.Q.atkIt)) { if (!T.ATK.help[k] || !T.ATK.miss[k]) say('帮手动了手，没有写', k); if (!T.CAUGHT.it[k] && !['er', 'ling'].includes(k)) say('抓住以后，帮手没有写', k); }
+  for (const f of ['own', 'pap', 'wh']) { const w = IDS.map((k) => CAST[k][f]); if (w.some((x) => !x) || new Set(w).size !== IDS.length) say('认罪的话缺了或者重了', f); }
   for (const a of arts) if (!fs.existsSync(new URL(a + '.webp', ART))) say('没有这张图', a);
   const miss = T.ENDS.filter((e) => !seen['end' + e]); console.log(`走了 ${n * 5} 局，图 ${arts.size} 张，见过 ${Object.keys(seen).length} 种页面${miss.length ? '，没走到的结局 ' + miss.join() : '，结局都走到了'}`);
   for (const [k, q] of [...bad].sort((a, b) => b[1].n - a[1].n)) console.log(`✗ ${k} ×${q.n}  ${q.t}`); console.log(bad.size ? `有 ${bad.size} 处不对` : '都对'); process.exitCode = bad.size ? 1 : 0;

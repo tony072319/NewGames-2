@@ -100,7 +100,7 @@ const one = (v) => v.opts?.length === 1 && !v.res && v.opts[0].p == null; // 只
 // 一句一条纸。点一下露出会动到什么；会输的，右边写着几成把握
 function optHTML(o, i, v) {
   const ft = v.show === 'num' ? moved(o.fx) + (o.item ? `<span class="u">得${esc(E.item(o.item).n)}</span>` : '') : v.show === 'arr' ? arrows(o.fx) : v.show === 'new' ? `<span>${S.at.k === 'hz' ? '走哪一步，自己拿主意' : '头一回遇着，不知道会怎样'}</span>` : arrows(o.fx);
-  const sure = o.p >= 1, by = o.p != null && !sure ? `<span>${o.by ? '凭' + E.VN[o.by] : '看运气'}</span>` : '', dm = o.low ? `<span class="dm">这么办，${E.VN[o.low]}就见底，你熬不到除夕</span>` : o.n?.die ? '<span class="dm">要是没成，你就没命了</span>' : '';
+  const sure = o.p >= 1, by = o.p != null && !sure ? `<span>${o.by ? '凭' + E.VN[o.by] : '看运气'}</span>` : '', dm = o.low ? `<span class="dm">这么办，${E.VN[o.low]}就见底，你熬不到除夕</span>` : o.n?.die ? `<span class="dm">要是没成，${o.hz && S.items.includes('jian') && !S.flags.lao ? '剑客就得捞你一回' : S.items.includes('fu') ? '护身符就用掉了' : '你就没命了'}</span>` : '';
   return `<button type="button" class="opt${armed === i ? ' on' : ''}${o.dis ? ' off' : ''}${o.wide ? ' wide' : ''}" data-opt="${i}"${o.dis ? ' disabled' : ''}><span class="lb">${esc(o.t)}</span>${o.p != null && !sure ? od(o.p) : o.bad ? `<span class="od">${o.bad}</span>` : ''}${o.dis || o.note ? `<span class="nt">${esc(o.dis || o.note)}</span>` : ''}${by || ft ? `<span class="ft">${by}${ft}</span>` : ''}${dm}</button>`;
 }
 const tileHTML = (o, i) => `<button type="button" class="opt tile${o.face ? '' : ' nm'}${armed === i ? ' on' : ''}${o.dis ? ' off' : ''}${o.x ? ' x' : ''}" data-opt="${i}"${o.dis ? ' disabled' : ''}>${o.face ? imgFace(o.face) : ''}<span class="lb">${esc(o.t)}</span>${o.dis || o.note ? `<span class="nt">${esc(o.dis || o.note)}</span>` : ''}</button>`;
