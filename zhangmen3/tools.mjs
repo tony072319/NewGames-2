@@ -34,6 +34,7 @@ export function choose(S, skill, r) {
   if (k === 'who') { const s = suspects(S, skill), i = ok.filter((i) => s.includes(E.living(S)[i])); return i.length ? i[Math.floor(r() * i.length)] : any(); }
   if (k === 'hall') { const s = suspects(S, skill), n = E.living(S), p = S.ppl[S.K], sure = p.k2 || p.n.includes('still') || (p.k1 && spot(S, skill)); if (sure || s.length === 1 || (s.length === 2 && r() < .6) || (skill === 1 && r() < .4)) { const x = sure ? S.K : s[Math.floor(r() * s.length)] || n[0]; return n.indexOf(x); } return c.opts.length - 1; }
   if (k === 'say') { const f = (t) => c.opts.findIndex((o) => o.t.includes(t)), st = f('石头'); return st >= 0 ? st : c.opts.length - 2; } // 末一条是收回去
+  if (k === 'prep') { const W = { jian: 48, fu: 40, cun: 36, er: 24, gou: 16, lian: 14, li: 10, shui: 5 }, of = (t) => T.LA.o.find((o) => o.t === t)?.k; let b = ok[0], bv = -1e9; for (const i of ok) { const v = W[of(c.opts[i].t)] - (c.opts[i].low ? 99 : 0) + r() * (skill === 1 ? 40 : 14); if (v > bv) { bv = v; b = i; } } return b; } // 腊月：保命的先办
   if (k === 'caught') return 0;
   if (k === 'nameq') { const w = S.at.w === 'lamp' ? CAST[S.K].lost.l || CAST[S.K].lost.n : CAST[S.gone.at(-1)].name; return r() < (skill === 1 ? .7 : .9) ? c.opts.findIndex((o) => o.t === w) : any(); }
   if (k === 'knock') return any();
