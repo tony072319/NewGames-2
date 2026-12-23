@@ -30,6 +30,7 @@
   .tie.big .face { width: 78px; }
   .tie.big .tg { padding: 8px 5px 12px; font-size: 16px; }
   .recap { padding: 4px 9px; line-height: 1.5; margin-bottom: 6px; }
+  .card.year > .ill { height: 30px; min-height: 0; }
 }
 .more .link.seat { color: #f1d79a; font-weight: 700; }
 .jing { display: inline-block; font: 12px/1.6 var(--f-title); color: #fff3d6; background: #5a6f6a; border-radius: 3px; padding: 0 6px; }
@@ -149,3 +150,11 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 /* 落印快一点 */
 .stamp.on { transition: transform .12s ease-in, opacity .12s; }
 .card { transition-duration: .2s; }
+/* 画上的小字垫一条暗底，不靠运气看清 */
+#view .sub2 { width: fit-content; max-width: 100%; padding: 2px 8px; border-radius: 3px; background: rgba(13, 19, 21, .58); }
+.vs .yr { font-style: normal; }
+@media (max-width: 374px) { .vs .yr { display: none; } }
+/* 飞升那几页的底图亮，压暗一层，字才看得清 */
+#end.win { background-image: linear-gradient(rgba(12, 22, 25, .5), rgba(12, 22, 25, .68)), url(../zhangmen/art/cover-49.webp); }
+#end > * .sub, #end h3, #end .note, #end .after-sum, #end .hist-h, #end .history { text-shadow: 0 1px 3px #000; }
+#end .sub, #end .note, #end .history { color: #d8cfb8; }

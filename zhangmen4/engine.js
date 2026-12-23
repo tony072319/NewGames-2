@@ -11,6 +11,7 @@ import { CHORES, FOLK_M, FOLK_F } from '../zhangmen/chores.js';
 import { NAMED_OK } from '../zhangmen/chores-arc.js';
 import { ZHUAN } from '../zhangmen/story/zhuan.js';
 import { XIANBI } from '../zhangmen/story/xianbi.js';
+import { HANDOVER_K, PREV_END_K, ZHUAN_END_K } from './words.js';
 import { HEIRS_G2 } from '../zhangmen/dis/g2.js';
 import { HEIRS_G3 } from '../zhangmen/dis/g3.js';
 import { HEIRS_G4 } from '../zhangmen/dis/g4.js';
@@ -491,7 +492,7 @@ function buildZhuan(s, meta, prev, prevEnd) {
     if (e.z) return fillVars(e.z, Vm);
     return fillVars(pickT(Z.plain, n0 + i), { ...Vm, brief: e.brief, label: e.label });
   }).filter(Boolean);
-  const endT = pickT(Z.close?.[s.over] || ZHUAN_SAN[s.over] || Z.close?.default, n0);
+  const endT = pickT(ZHUAN_END_K[s.over] || Z.close?.[s.over] || ZHUAN_SAN[s.over] || Z.close?.default, n0);
   return {
     g: s.gen, name, end: s.over,
     open: fillVars(pickT(founder && Z.founder ? Z.founder : Z.open, n0), V),
@@ -2052,7 +2053,7 @@ export function fightNow(s, meta, heirs, rng = Math.random) {
 // 看完输赢：除名、挑宝贝，或者过年
 export function afterFight(s, cards, meta, heirs, rng = Math.random) {
   const C = s.contest;
-  if (C?.dead) { endYear(s, meta, heirs, rng); return (s.over = 'm-0'); }
+  if (C?.dead) { s.phase = 'over'; return (s.over = 'm-0'); } // 除名：这一任当场就完，不过年
   if (C?.ok && !C.bao) { C.bao = true; askBao(s, 'win', rng); s.phase = 'bao'; return null; }
   return wrapYear(s, cards, meta, heirs, rng);
 }
@@ -3045,8 +3046,8 @@ export const HANDOVER_TOOK = {
 };
 export function handoverScene(meta, heirName, heirId = null, took = false) {
   const stone = !!(meta.history || []).at(-1)?.stone;
-  const t = ((took && HANDOVER_TOOK[stone ? 'stone' : meta.lastEnd]) || (stone ? HANDOVER_STONE : HANDOVER[meta.lastEnd] || HANDOVER_ELSE)).replaceAll('钱伯', stewardAt(meta, heirId, heirName));
-  return t.replaceAll('{heir}', heirName).replaceAll('{prevEnd}', PREV_END[meta.lastEnd] || '走了').replaceAll('{prev}', prevName(meta));
+  const t = ((took && HANDOVER_TOOK[stone ? 'stone' : meta.lastEnd]) || (stone ? HANDOVER_STONE : HANDOVER_K[meta.lastEnd] || HANDOVER[meta.lastEnd] || HANDOVER_ELSE)).replaceAll('钱伯', stewardAt(meta, heirId, heirName));
+  return t.replaceAll('{heir}', heirName).replaceAll('{prevEnd}', PREV_END_K[meta.lastEnd] || PREV_END[meta.lastEnd] || '走了').replaceAll('{prev}', prevName(meta));
 }
 // 交接清单：人情账、还开着的故事线、执事、家底
 // 人情账的排法（2026-12-18 盲玩：清单只列了三笔怨，遗命说的恩和诺一笔没列）：等得回来的恩和诺在最前（按约莫哪年来排），

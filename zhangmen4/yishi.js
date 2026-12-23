@@ -9,17 +9,17 @@ import { WORK_KEYS, WORK_NEAR, WORK_UP, WORKS } from './works.js';
 // xMul 修为，inc 香火，field 灵田，rec 拜师，share 份例，pill 丹价，mis 出岔子；end 年底那一下（no 是修了哪处屋子就躲得过）
 export const JING = {
   ping: { name: '平年', w: 5, line: '黄历上写着“诸事平平”。', note: '' },
-  lingchao: { name: '灵潮', w: 1.4, good: 1, line: '后山的岩壁一夜返了潮，草叶上的露水夜里发亮。是灵气涨上来了。', note: '今年你和弟子的修为都涨得快一半', xMul: 1.5 },
+  lingchao: { name: '灵潮', w: 1.4, good: 1, line: '后山的石壁一夜返了潮，是灵气涨上来了。', note: '今年你和弟子的修为都涨得快一半', xMul: 1.5 },
   feng: { name: '丰年', w: 1.2, good: 1, line: '去年冬天雪厚，山下的麦子已经没过脚脖子。', note: '今年香火多五成，灵田收成翻倍', inc: 1.5, field: 2 },
-  shuo: { name: '拜师的多', w: 1, good: 1, line: '州城的说书先生把青崖编进了书里，天天有孩子在山门口张望。', note: '今年来拜师的多两倍', rec: 3 },
-  mengfu: { name: '盟里宽裕', w: 0.9, good: 1, line: '正道盟新开了一处矿，今年给各家的份例都加了。', note: '今年份例翻倍', share: 2 },
-  mijing: { name: '秘境开了', w: 1.2, good: 1, line: '望霞岭裂开一道缝，夜里往外冒光。各派都派了人去看。', note: '今年能去秘境，把握多一成半', mijing: 0.15 },
-  ji: { name: '坊市大集', w: 1, good: 1, line: '州城的坊市十年一回大集，从初十开到二月底。', note: '今年去坊市淘宝贝，便宜一半', ji: 0.5 },
-  han: { name: '大旱', w: 1.1, bad: 1, line: '开春到现在没落一滴雨，山下的井打上来是泥。', note: '今年香火少一半，灵田没有收成', inc: 0.5, field: 0 },
+  shuo: { name: '拜师的多', w: 1, good: 1, line: '说书的把青崖编进了书，天天有孩子来张望。', note: '今年来拜师的多两倍', rec: 3 },
+  mengfu: { name: '盟里宽裕', w: 0.9, good: 1, line: '正道盟新开了一处矿，各家的份例都加了。', note: '今年份例翻倍', share: 2 },
+  mijing: { name: '秘境开了', w: 1.2, good: 1, line: '望霞岭裂开一道缝，夜里往外冒光。', note: '今年能去秘境，把握多一成半', mijing: 0.15 },
+  ji: { name: '坊市大集', w: 1, good: 1, line: '州城坊市十年一回的大集，初十就开。', note: '今年去坊市淘宝贝，便宜一半', ji: 0.5 },
+  han: { name: '大旱', w: 1.1, bad: 1, line: '开春没落一滴雨，山下的井打上来是泥。', note: '今年香火少一半，灵田没有收成', inc: 0.5, field: 0 },
   bing: { name: '兵乱', w: 0.9, bad: 1, line: '北边在打仗，官道上全是往南走的人。', note: '今年来拜师的多一倍，门里也容易出岔子', rec: 2, mis: 0.2 },
-  yi: { name: '时疫', w: 0.9, bad: 1, line: '山下几个村子的门上都挂了艾草，郎中的马一天没停过。', note: '年底要病倒一成多弟子，修了丹房就没事', end: 'yi', no: 'dan' },
+  yi: { name: '时疫', w: 0.9, bad: 1, line: '几个村子挂了艾草，郎中的马一天没停过。', note: '年底要病倒一成多弟子，修了丹房就没事', end: 'yi', no: 'dan' },
   zei: { name: '贼多', w: 0.9, bad: 1, line: '黑风寨换了寨主，山道上一个月劫了七回。', note: '年底库里要丢近两成灵石，修了山门就没事', end: 'zei', no: 'gate' },
-  kui: { name: '盟里亏空', w: 0.8, bad: 1, line: '正道盟的账房卷了钱跑了，各家的份例都要打折。', note: '今年份例减半', share: 0.5 },
+  kui: { name: '盟里亏空', w: 0.8, bad: 1, line: '盟里的账房卷了钱跑了，各家份例都打折。', note: '今年份例减半', share: 0.5 },
 };
 export function rollJing(s, meta, rng) {
   const ids = Object.keys(JING).filter((k) => k === 'ping' || (k !== meta.jingLast && k !== meta.jingLast2));
@@ -171,10 +171,10 @@ const SAVE = [
 ];
 const OPEN = [
   (st) => `正月初五，${st}把账本和黄历一起抱进来。`,
-  (st) => `年过完了。${st}把炭盆往你脚边推了推，翻开新账本的头一页。`,
-  (st) => `开春头一天理事，${st}先把去年的账本锁进柜子，又拿出一本新的。`,
+  (st) => `年过完了，${st}翻开新账本的头一页。`,
+  (st) => `开春头一天理事，${st}换了一本新账本。`,
   (st) => `灯笼还没摘，${st}已经在案前站了一会儿。`,
-  (st) => `化雪了，屋檐滴了一夜水。一早${st}就抱着账本来了。`,
+  (st) => `屋檐滴了一夜水，${st}抱着账本来了。`,
   (st) => `${st}把算盘搁在案上，珠子拨得一颗不剩。`,
 ];
 export function yishiCard(s, meta, heirs, rng) {
@@ -199,11 +199,9 @@ export function yishiCard(s, meta, heirs, rng) {
   const save = { ...sv, kind: 'money', dao: 'jing', fx: { l: cost(s, 5) }, raw: true, yi: 'save' };
   const os = [...got.map((g) => g.opt), save];
   const J = JING[s.jing] || JING.ping;
-  const left = meta.seat ? meta.seat.next - now : 9;
-  const lun = left <= 0 ? '今年冬天就是论剑会。' : left === 1 ? '明年冬天是论剑会。' : '';
   return {
     id: 'yishi', raw: true, who: `${stewName(s)} · 开年议事`, newyear: true, hook: '今年办哪一样', brief: '开年议事',
-    text: `${pickOf(OPEN, rng)(stewName(s))}${J.line}${lun}“今年先办哪一样？”`,
+    text: `${pickOf(OPEN, rng)(stewName(s))}${J.line}`,
     left: os[0], right: os[1], more: os.slice(2),
   };
 }
