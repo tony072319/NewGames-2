@@ -6,6 +6,10 @@
 .more .link.quest { color: #f0a493; }
 /* 案头两件事一屏看全：山门图矮一点，签上的话最多三行 */
 #app .mt-gate { height: 62px; margin: 0 0 6px; }
+#play.on-desk .view { padding-top: 14px; }
+/* “某某 · 什么人”放不下就从点那儿折；签条上的话折得匀 */
+.whr { display: inline-block; }
+.tie.big .tt, .opt .lab { text-wrap: balance; }
 /* 图不撑高签条 */
 .tie.big .thumb { height: 0; min-height: 100%; }
 .tie.big .hook { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -14,7 +18,8 @@
 /* 手机上浏览器自己占掉一截，剩下不到七百：山门图和闲笔让开，案头两个字缩成一行 */
 @media (max-height: 760px) {
   #play.on-desk .mt-gate, #play.on-desk .xianbi { display: none; }
-  #play.on-desk .view { padding-top: 8px; }
+  #play.on-desk .view { padding-top: 6px; gap: 6px; }
+  #play.on-desk .view > .note.tip { margin: 0; line-height: 1.5; padding: 4px 9px; }
   #play.on-desk .stack { padding: 6px 10px 6px; }
   #play.on-desk .stack-h { margin: 0 0 2px; gap: 8px; }
   #play.on-desk .stack-h b { font-size: 19px; }
@@ -26,10 +31,11 @@
   #play.on-desk .desk { gap: 7px; }
   .card.bi { display: flex; flex-direction: column; align-items: stretch; }
   .card.bi .gist { order: 5; margin: 6px 0 0; }
-  .tie.big .hook { -webkit-line-clamp: 2; }
+  .tie.big .hook { -webkit-line-clamp: 2; line-height: 1.45; }
   .tie.big .face { width: 78px; }
+  .tie.big .thumb { width: 27%; }
   .tie.big .tg { padding: 8px 5px 12px; font-size: 16px; }
-  .recap { padding: 4px 9px; line-height: 1.5; margin-bottom: 6px; }
+  .recap { padding: 4px 9px; line-height: 1.5; }
   .card.year > .ill { height: 30px; min-height: 0; }
 }
 .more .link.seat { color: #f1d79a; font-weight: 700; }
@@ -46,15 +52,13 @@
 .recap .n, .recap p.n { color: var(--down); }
 .moved-in { white-space: nowrap; }
 .desk-note { margin: -2px 0 8px; text-align: center; }
-#play.on-desk .view { padding-top: 14px; }
 .tie.big.chore-tie { width: 100%; text-align: left; color: var(--ink); font: inherit; }
 .tie.big.chore-tie .aicon { width: 64px; height: 64px; }
-.go small { display: block; font: 400 12px/1.3 var(--f-body); letter-spacing: .02em; opacity: .92; text-shadow: none; }
-.go.wide:has(small) { padding-top: 5px; padding-bottom: 5px; }
+.go small { display: block; font: 400 12.5px/1.25 var(--f-body); letter-spacing: .02em; color: #fbeccb; text-shadow: none; }
+.go.wide:has(small) { min-height: 54px; padding-top: 5px; padding-bottom: 7px; line-height: 1.2; }
 
 /* 批语：开年议事写明价钱和得失 */
 .opt.raw { padding-top: 7px; padding-bottom: 7px; }
-.opt.raw .odd { font-weight: 700; }
 .opt:disabled { opacity: .62; }
 @media (max-height: 760px) {
   #app .opts.many { gap: 5px; }
@@ -85,8 +89,8 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 .bk { margin: 0 0 4px; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
 .bk b { font: 700 17px var(--f-title); color: var(--ink); margin-right: 8px; }
 .bk em { float: right; font: 700 15px var(--f-title); font-style: normal; color: #fff3d6; background: var(--ink-soft); border-radius: 3px; padding: 0 8px; }
-.bk em.p { background: #47703f; }
-.bk em.n { background: #8a3a2c; }
+.bk em.p { background: #2f6b3c; }
+.bk em.n { background: #a23a2e; }
 .bv { display: grid; grid-template-columns: minmax(0, 1.25fr) 40px minmax(0, 1fr); gap: 4px; align-items: center; }
 .bme, .bfoe { display: grid; gap: 0; text-align: left; font: inherit; color: var(--ink); border-radius: 4px; padding: 5px 10px; min-height: 50px; align-content: center; }
 .bme u, .bfoe u { text-decoration: none; color: #8a4f1c; font-weight: 700; }
@@ -129,14 +133,14 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 
 /* 过年一页 */
 .year .yl { margin: 6px 0 0; font: 16px/1.7 var(--f-say); color: var(--ink); }
-.year .yl.bad { color: #8a2f24; }
+.year .yl.bad { color: #a23a2e; }
 .year .yl .nw { white-space: nowrap; }
 .year .yl.good { color: #2f6b3c; }
 .year .yl .p { color: #2f6b3c; } .year .yl .n { color: #a23a2e; }
 .year .flow { margin: 8px 0 0; font-size: 13.5px; padding-top: 6px; border-top: 1px dashed var(--paper-edge); }
 .year .flow b { font-weight: 400; }
 .year-later.rise { background: rgba(95, 138, 90, .16); }
-.year-later.rise .yb-h { color: #3f6b3a; }
+.year-later.rise .yb-h { color: #2f6b3c; }
 .ledger .yl { margin: 6px 0 0; font: 16px/1.7 var(--f-say); }
 
 /* 传位 */
@@ -167,8 +171,8 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
   #play #view .sub2.pl { display: none; }
   #play.on-card .xline { display: none; }
   #play.on-card .xbox { min-height: 30px; }
-  #app .card.tight .who .tg { writing-mode: horizontal-tb; padding: 1px 7px; letter-spacing: .08em; font-size: 13.5px; line-height: 1.6; }
-  #app .card.tight .who { min-height: 0; }
+  #app .card.tight .who .tg, #app .card.bir .who .tg { writing-mode: horizontal-tb; padding: 1px 7px; letter-spacing: .08em; font-size: 13.5px; line-height: 1.6; }
+  #app .card.tight .who, #app .card.bir .who { min-height: 0; }
   #play.on-card .foot { gap: 6px; }
   /* 带一行注解的签条压矮些，省下的地方给正文 */
   #play.on-card .opts.many .opt:has(> .onote) { min-height: 43px; padding-top: 2px; padding-bottom: 3px; line-height: 1.3; }

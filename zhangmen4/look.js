@@ -6,4 +6,4 @@ export const YI_PIC = {
   baijiu: 'scenery/l6', liumin: 'road-22', taojiao: 'scenery/l1', huanqian: 'council', save: 'hall/1',
 };
 export const BAO_PIC = { start: 'hall/4', win: 'scenery/l5', shi: 'market', mijing: 'dream-46' };
-export const BI_PIC = { before: 'scenery/l5', win: 'scenery/l1', lose: 'rain' };
+export const BI_PIC = { before: 'scenery/l5', win: 'scenery/l1', lose: 'rain', top: 'hall-10' };

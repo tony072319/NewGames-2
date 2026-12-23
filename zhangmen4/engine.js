@@ -1185,8 +1185,8 @@ const ASK = {
   id: 'ask', who: '执事 · 后山石室', hook: '修为满了', brief: '闭关渡劫', raw: true,
   text: '修为满了，再往上就是破境的关口。石室扫过，灯油添足。“开春进去，入冬前出来。这大半年门里的事我照旧办，要紧的先压着。”',
   heart: '执事心里也怕：万一出不来，这满山的人往哪儿去？',
-  left: { label: '闭关，今年就渡劫', retreat: 1, dao: 'ying', fx: {}, raw: true, after: '你进了石室。门在身后合上，外头的鸟叫一下子远了。' },
-  right: { label: '门里离不开，今年先不闭', dao: 'ren', fx: {}, raw: true, after: '你把这个念头压了下去。修为是满了，可寿数不等人。' },
+  left: { label: '闭关渡劫', retreat: 1, dao: 'ying', fx: {}, raw: true, after: '你进了石室。门在身后合上，外头的鸟叫一下子远了。' },
+  right: { label: '今年先不闭', dao: 'ren', fx: {}, raw: true, after: '你把这个念头压了下去。修为是满了，可寿数不等人。' },
 };
 const ASK_MORE = [
   { text: '石室门口的青苔刮干净了，蒲团换了新的，门轴上过油，推起来没有声响。“修为满了，就差这一关。放不下门里，再等一年也使得。”', heart: '他有点怕，也有点想替您管一回这个家。' },

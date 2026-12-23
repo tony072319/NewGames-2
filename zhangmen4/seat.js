@@ -41,10 +41,12 @@ export const rivalName = (meta) => (meta?.seat ? SECTS[rivalId(meta)].name : '')
 export const seatLeft = (s, meta) => (meta?.seat ? Math.max(0, meta.seat.next - absYear(s)) : 0);
 export const seatDue = (s, meta) => !!meta?.seat && absYear(s) >= meta.seat.next;
 
+// 重开的局（meta.mix）：头一席还是天衍宗，前半截、后半截各自打乱，头一个对手不一定是谁
+const mixOrder = (rng) => [ORDER0[0], ...shuffle(ORDER0.slice(1, 6), rng), ...shuffle(ORDER0.slice(6, 11), rng), ORDER0[11]];
 // 头一回：排好座，抽好第一届比哪三样
 export function fixSeat(s, meta, rng = Math.random) {
   if (!meta.seat) {
-    meta.seat = { order: [...ORDER0], next: SEAT_GAP - 1, kinds: null, foes: null, lose: 0, best: SEATS, n: 0, buff: 0, hist: [], said: {} };
+    meta.seat = { order: meta.mix ? mixOrder(rng) : [...ORDER0], next: SEAT_GAP - 1, kinds: null, foes: null, lose: 0, best: SEATS, n: 0, buff: 0, hist: [], said: {} };
     setup(s, meta, rng);
   }
   if (s) s.seatN = mySeat(meta);
@@ -132,6 +134,9 @@ export function powLine(s, meta, heirs) {
 }
 
 // ---------- 开打 ----------
+// 两回要紧的往前挪：开山以来头一回，和头一回坐上第一席
+const FIRST_UP = '两个人抬着青崖的椅子往前挪了一格。他们说，这把椅子头一回抬，原来这么轻。';
+const FIRST_TOP = '唱名从头一个念起。执事张了张嘴，停住了，把名册拿近了又看一眼：“青崖派。”满堂的椅子一齐响，十一家的人都站了起来。';
 const fill = (t, a, b) => t.replaceAll('{ta2}', b.she ? '她' : '他').replaceAll('{ta}', a.me ? '你' : a.she ? '她' : '他').replaceAll('{a}', a.name).replaceAll('{b}', b.n);
 export function fight(s, meta, heirs, line, rng) {
   const S = meta.seat, foes = foeView(s, meta), F = new Map(fighters(s, meta, heirs).map((f) => [f.id, f]));
@@ -157,6 +162,7 @@ export function fight(s, meta, heirs, line, rng) {
   else if (!move(1)) S.lose += 1;
   const to = mySeat(meta);
   if (to === 1 && from !== 1) S.crown = 0;
+  const top = to === 1 && S.best > 1, first = to < from && !S.hist.some((h) => h.to < h.from);
   S.best = Math.min(S.best, to);
   const mul = baoMul(s, 'spoil');
   const gain = ok ? { l: Math.round(WIN_L(to) * mul), m: Math.round(WIN_M[wins] * mul) } : { m: LOSE_M[Math.min(1, wins)] };
@@ -167,7 +173,7 @@ export function fight(s, meta, heirs, line, rng) {
     if (spots.length) { const k = spots[Math.floor(rng() * spots.length)]; news = `${SECTS[o[k + 1]].name}赢了${SECTS[o[k]].name}，两家换了座次。`; [o[k], o[k + 1]] = [o[k + 1], o[k]]; }
   }
   const lineOf = (k) => pickNew(SEAT_LINE[k], (S.said['seat' + k] ||= []), rng);
-  const out = { n: S.n + 1, rival: r.name, rivalId: S.rival, bouts, wins, ok, from, to, step, gain, move: lineOf(to < from ? 'up' : to > from ? 'down' : 'stay'), tail: ok ? r.win : r.lose, news, strike: S.lose, dead: S.lose >= STRIKES, wait: WAIT_SECT };
+  const out = { n: S.n + 1, rival: r.name, rivalId: S.rival, bouts, wins, ok, from, to, step, gain, move: (top ? FIRST_TOP : first ? FIRST_UP : lineOf(to < from ? 'up' : to > from ? 'down' : 'stay')).replace('挪了一格', from - to === 2 ? '挪了两格' : '挪了一格'), top, tail: ok ? r.win : r.lose, news, strike: S.lose, dead: S.lose >= STRIKES, wait: WAIT_SECT };
   S.n += 1;
   S.hist.push({ y: absYear(s), g: s.gen, rival: r.name, rid: S.rival, wins, from, to });
   if (S.hist.length > 40) S.hist.shift();

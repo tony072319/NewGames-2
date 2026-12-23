@@ -35,6 +35,8 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
 
 {
   const KEY = 'qykuai.v1'; // 和原版的存档分开
+  // 开过几局（重新开始也不清）：头一局照原来的座次，再开就打乱
+  const again = () => { try { const n = Number(localStorage.getItem('qykuai.n')) || 0; localStorage.setItem('qykuai.n', n + 1); return n > 0; } catch (e) { return false; } };
   const cardArt = (c) => (c?.pic ? art(c.pic) : cardArt0(c)); // 快版自己的帖子（cards.js）写了配图就用那张
   const $ = (id) => document.getElementById(id);
   const NAME = Object.fromEntries(METERS.map((m) => [m.key, m.name]));
@@ -136,7 +138,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
   function load(data) {
     let d = data && data.meta ? data : null;
     if (!d) { try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; } }
-    if (d && d.meta) { const m = { ...newMeta(), ...d.meta }; if (d.meta.relicV == null) delete m.relicV; meta = fixMeta(m); if (d.meta.skyOff === undefined) meta.skyOff = SKY_OFF; run = fixRun(d.run || null); }
+    if (d && d.meta) { try { if (!localStorage.getItem('qykuai.n')) localStorage.setItem('qykuai.n', 1); } catch (e) { /* 记不了就算了 */ } const m = { ...newMeta(), ...d.meta }; if (d.meta.relicV == null) delete m.relicV; meta = fixMeta(m); if (d.meta.skyOff === undefined) meta.skyOff = SKY_OFF; run = fixRun(d.run || null); }
   }
   function show(id) {
     for (const s of ['title', 'play', 'end']) $(s).hidden = s !== id;
@@ -161,6 +163,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     audio.sfx('seal');
     if (run) return play();
     if (meta.pending) return showEnd();
+    meta.mix = again();
     run = newReign(FIRST_HEIR, meta);
     play();
   });
@@ -195,7 +198,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     $('fore').classList.toggle('late', left <= 10);
     $('vals').innerHTML = METERS.map(({ key: k, name }) => {
       const v = run.v[k];
-      const d = before ? SHOW(k, v) - SHOW(k, before[k]) : 0;
+      const d = before && run.phase !== 'ledger' ? SHOW(k, v) - SHOW(k, before[k]) : 0; // 过年那页纸上写全年的，顶上不再写年底那一下
       const z = zk[k];
       const low = !z && lowOf(k, v);
       const py = info[k].perYear;
@@ -212,6 +215,8 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
   }
 
   // ---------- 各个画面 ----------
+  // “某某 · 什么人”：一行放不下从点那儿折，不把后半截拆成“弟／子”
+  const whoHtml = (t) => { const w = T(t), i = w.indexOf('·'); return i > 0 && i < w.length - 1 ? `${esc(w.slice(0, i).trim())} · <span class="whr">${esc(w.slice(i + 1).trim())}</span>` : esc(w); };
   function setView(html, foot = '') {
     $('play').classList.toggle('on-desk', html.includes('class="stack"'));
     $('play').classList.toggle('on-card', html.includes('id="card"') && !/class="card[^"]* ledger\b/.test(html)); // 读帖子的时候，矮屏上顶栏让出两行
@@ -350,7 +355,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
       const pic = face ? `<img class="face" src="${face}" alt="" loading="lazy">` : c.act && ACT_ICON[c.act] ? `<img class="aicon" src="${ACT_ICON[c.act]}" alt="">` : `<img class="thumb" src="${cardArt(c)}" alt="" loading="lazy">`;
       return `<button class="tie big ${cls}" data-act="story" data-i="${i}">
         <span class="tg">${tag}</span>
-        <span class="bd"><span class="tt">${esc(T(c.who))}</span>
+        <span class="bd"><span class="tt">${whoHtml(c.who)}</span>
         ${causeHtml(c)}
         <span class="hook">${esc(T(c.hook ? '“' + c.hook + '”' : firstLine(c.text)))}</span></span>${pic}
       </button>`;
@@ -360,7 +365,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
       const badge = ch.isEsc ? '拖大了' : ch.due ? '急' : ch.backOf ? '回头' : ch.feng ? '门风' : '';
       return `<button class="tie big chore-tie k-${cat}" data-act="chore" data-i="${i}">
         <span class="tg">${CAT[cat]}</span>
-        <span class="bd"><span class="tt">${esc(T(ch.who))}</span>
+        <span class="bd"><span class="tt">${whoHtml(ch.who)}</span>
         ${badge ? `<span class="cause">${badge}</span>` : ''}
         <span class="hook">${esc(T(ch.text))}</span></span><img class="aicon" src="${CAT_ICON[cat]}" alt="">
       </button>`;
@@ -383,7 +388,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     setView(`<p class="sub2${sub ? '' : ' pl'}">${SEASONS[run.season]} · ${CAT[ch.cat] || '庶务'}${sub ? ` · <span class="dueline">${sub}</span>` : ''}</p>
       <article class="card enter chorecard ${cls}" id="card">
         ${illHtml(choreArt(ch), faceOf(T(ch.who), moodOfText(ch.scene || ch.text)))}
-        <p class="who" id="who"><span class="tg">${CAT[ch.cat] || '庶务'}</span>${esc(T(ch.who))}</p>
+        <p class="who" id="who"><span class="tg">${CAT[ch.cat] || '庶务'}</span>${whoHtml(ch.who)}</p>
         ${ch.origin ? `<span class="cause">缘起：${agoTxt(ch.origin.years)}，${esc(ch.origin.by)}批了“${esc(T(ch.origin.label))}”</span>` : ''}
         <p class="gist">${esc(T(ch.text))}</p>
         <div class="text">${rich(ch.scene || ch.text, 'chore')}</div>
@@ -566,25 +571,27 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
       const l1 = Math.min(999, Math.max(0, run.v.l + (scaled(run, o.fx || {}).l || 0)));
       const spend = run.v.l - l1 + (o.safe ? safeCost({ v: { l: l1 } }) : 0);
       const more = [spend > 0 ? `<span class="n">灵石−${spend * 10}</span>` : spend < 0 ? `<span class="p">灵石+${-spend * 10}</span>` : '', o.safe ? '' : `过关<span class="p">道心+${RISK_D}</span>`].filter(Boolean).join(' ');
-      return `${PCT(p).replace('大约', '')}${more ? ' · ' + more : ''}`;
+      return { p, more };
     };
+    const riskTag = (o, p) => `<span class="risk${isRisky(o) || o.qk ? '' : ' mild'}">${isRisky(o) ? '险 · ' : ''}${cheng(p)}</span>`;
     // 写明价钱的批语（开年议事、闭关）：得失、把握全写在上头，付不起的按不下去
     const rawOpt = (o, k) => {
       const out = outcomes(run, k), pay = canPay(run, o), fx = fxHtml(out.ok);
-      const line = [o.fail ? `<b class="odd ${out.odds >= 0.6 ? 'p' : out.odds < 0.4 ? 'n' : ''}">${cheng(out.odds)}把握</b>` : '', fx, o.note ? esc(T(o.note)) : ''].filter(Boolean).join(' · ');
-      return `<button id="opt-${k}" class="opt raw" data-act="opt" data-side="${k}" ${pay ? '' : 'disabled'}><span class="lab">${esc(T(o.label))}${o.fail ? '<span class="risk">险</span>' : ''}${pay ? '' : '<span class="risk risk-end">灵石不够</span>'}</span>${line ? `<span class="fx">${line}</span>` : ''}${out.bad ? `<span class="fx">砸了：${fxHtml(out.bad) || '白忙一场'}</span>` : ''}${pay ? optNote(o) : ''}</button>`;
+      const line = [fx, o.note ? esc(T(o.note)) : ''].filter(Boolean).join(' · ');
+      return `<button id="opt-${k}" class="opt raw" data-act="opt" data-side="${k}" ${pay ? '' : 'disabled'}><span class="lab">${esc(T(o.label))}${o.fail ? riskTag(o, out.odds) : ''}${pay ? '' : '<span class="risk risk-end">灵石不够</span>'}</span>${line ? `<span class="fx">${line}</span>` : ''}${out.bad ? `<span class="fx">砸了：${fxHtml(out.bad) || '白忙一场'}</span>` : ''}${pay ? optNote(o) : ''}</button>`;
     };
     const opt = (k) => {
       const o = optOf(c, k);
       if (!trial && (o.raw || c.raw)) return rawOpt(o, k);
-      const tag = trial ? `<span class="${o.safe ? 'risk risk-safe' : 'risk'}">${o.safe ? '稳' : '险'}</span>` : (o.end && o.end !== 'up') || drains(run, okFx(run, c, o)).includes('p') ? '<span class="risk risk-end">绝路</span>' : o.fail || o.qk ? `<span class="risk${isRisky(o) || o.qk ? '' : ' mild'}">${isRisky(o) ? '险 · ' : ''}${cheng(o.qk ? questOdds(run, o.qk, o.bold) : outcomes(run, k).odds)}</span>` : '';
-      const fx = trial ? `<span class="fx">${trialLine(o, k)}</span>` : run.revealed ? `<span class="fx">${senseHtml(k)}</span>` : '';
+      const tl = trial ? trialLine(o, k) : null;
+      const tag = trial ? `<span class="${o.safe ? 'risk risk-safe' : 'risk'}">${o.safe ? '稳' : '险'} · ${cheng(tl.p)}</span>` : (o.end && o.end !== 'up') || drains(run, okFx(run, c, o)).includes('p') ? '<span class="risk risk-end">绝路</span>' : o.fail || o.qk ? riskTag(o, o.qk ? questOdds(run, o.qk, o.bold) : outcomes(run, k).odds) : '';
+      const fx = trial ? `<span class="fx">${tl.more}</span>` : run.revealed ? `<span class="fx">${senseHtml(k)}</span>` : '';
       return `<button id="opt-${k}" class="opt" data-act="opt" data-side="${k}"><span class="lab">${esc(T(o.label))}${tag}</span>${fx}${trial ? '' : optNote(o)}</button>`;
     };
     setView(`${top}
       <article class="card enter${trial ? ' trial' : ''}${c.letter ? ' is-letter' : ''}${pages.length > 1 ? ' paged' : ''}" id="card">
         ${illHtml(c.id === 'yishi' ? art(JING_PIC[run.jing] || JING_PIC.ping) : cardArt(c), trial ? null : faceOf(T(c.who), moodOfText(c.text)))}
-        <p class="who${trial ? '' : ` ${storyTag(c, c.newyear)[1]}`}" id="who"><span class="tg">${trial ? '渡劫' : c.letter ? '书信' : storyTag(c, c.newyear)[0]}</span>${esc(T(c.who))}${actors(castCard(c)).length ? `<button type="button" class="rw-card" aria-haspopup="dialog">${faceFor(castCard(c)) ? `<img alt="" src="${faceFor(castCard(c))}">` : ''}人物志</button>` : ''}</p>
+        <p class="who${trial ? '' : ` ${storyTag(c, c.newyear)[1]}`}" id="who"><span class="tg">${trial ? '渡劫' : c.letter ? '书信' : storyTag(c, c.newyear)[0]}</span>${whoHtml(c.who)}${actors(castCard(c)).length ? `<button type="button" class="rw-card" aria-haspopup="dialog">${faceFor(castCard(c)) ? `<img alt="" src="${faceFor(castCard(c))}">` : ''}人物志</button>` : ''}</p>
         ${pg === 0 ? causeHtml(c, true) : ''}
         ${c.letter ? letterHtml(c.letter, body, pg === 0, lastPg) : body}
         ${pageDots(pg, pages.length)}
@@ -770,18 +777,18 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     `<button class="go wide" data-act="fight">上场<small>赢两场，${oddsTxt(O.all)}把握</small></button>`);
     enter();
   }
-  // 一场一场揭：打完一场按一下，第三场跟座次一起出来。旧档没有 step，直接全出
-  const birStep = (C) => C?.step ?? 3;
+  // 一场一场揭：打完一场按一下，第三场跟座次一起出来。旧档没有 shown，直接全出
+  const birStep = (C) => C?.shown ?? 3;
   function viewBir() {
     const C = run.contest, n = birStep(C), now = C.bouts[n - 1], w = C.bouts.slice(0, n).filter((b) => b.win).length;
-    if (soundedLast !== `${C.n}-${n}`) { soundedLast = `${C.n}-${n}`; audio.sfx((n < 3 ? now.win : C.ok) ? 'good' : 'fail'); }
+    if (soundedLast !== `${C.n}-${n}`) { soundedLast = `${C.n}-${n}`; audio.sfx(n >= 3 && C.top ? 'rise' : (n < 3 ? now.win : C.ok) ? 'good' : 'fail'); }
     const seatTxt = C.dead ? `末席上连输两回。盟里来人把青崖的木牌摘了，椅子给了${C.wait}。` : C.to === C.from ? (C.ok ? `${C.move}青崖还坐${seatCn(C.to)}。` : `${C.move}青崖还坐末席。再输一回，椅子就归${C.wait}了。`) : `${C.move}青崖${C.to < C.from ? '坐到' : '退到'}${seatCn(C.to)}。`;
     setView(`<p class="sub2 pl">冬 · 州城论剑会 · 第${cn(C.n)}回</p>
-      <article class="card result bir enter${n < 3 || C.ok ? '' : ' failed'}" id="card">${illHtml(art(n < 3 ? BI_PIC.before : C.ok ? BI_PIC.win : BI_PIC.lose), null, true)}
+      <article class="card result bir enter${n < 3 || C.ok ? '' : ' failed'}" id="card">${illHtml(art(n < 3 ? BI_PIC.before : C.top ? BI_PIC.top : C.ok ? BI_PIC.win : BI_PIC.lose), null, true)}
         <p class="who"><span class="tg">论剑</span>对${esc(C.rival)}</p>
         ${C.bouts.slice(0, n).map((b, j) => `<div class="bt-row${j === n - 1 ? ' new' : ''}"><p class="bk"><b>${b.name}</b>${esc(b.who)}对${esc(b.foe)}<em class="${b.win ? 'p' : 'n'}">${b.win ? '胜' : '负'}</em></p><p class="bs">${b.again ? '头一回输了，你把末席那枚铜钱拍在案上，要重比。' : ''}${esc(T(b.text))}</p></div>`).join('')}
         ${n < 3 ? '' : `<div class="bt-row fin new"><p class="vd ${C.ok ? 'p' : 'n'}">${C.wins === 3 ? '三场全胜' : C.wins === 2 ? '两胜一负' : C.wins === 1 ? '一胜两负' : '三场全败'}<small>${C.dead ? '除名' : C.to === C.from ? `守在${seatCn(C.to)}` : `${seatCn(C.from)} → ${seatCn(C.to)}`}</small></p>
-          <p class="bs">${esc(C.tail)}</p><p class="bs">${esc(seatTxt)}${C.news ? esc(C.news) : ''}</p><p class="mvd">${fxHtml(C.moved)}</p></div>`}
+          <p class="bs">${esc(C.tail)}</p><p class="bs">${esc(seatTxt)}${C.news && !C.top ? esc(C.news) : ''}</p><p class="mvd moved">${fxHtml(C.moved)}</p></div>`}
       </article>`,
     n < 3 ? `<button class="go wide" id="goon" data-act="birnext">${n === 1 ? '第二场' : '第三场'}<small>${n === 1 ? `头一场${now.win ? '赢' : '输'}了` : w === 1 ? '一胜一负，这一场定座次' : w ? '两场都赢了，看第三场' : '两场都输了，还剩一场'}</small></button>`
       : `<button class="go wide" id="goon" data-act="birgo">${C.dead ? '……' : C.ok ? '领彩头' : '回山'}</button>`);
@@ -848,7 +855,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     const p = prepState(run, meta, HEIRS), keep = !!run.out.keepPill;
     const can = !p.pill && run.v.l >= pillCost(meta, run);
     const heartOk = p.pill && !keep ? run.v.d - PILL_TOX >= HEART_OK : p.heart;
-    return `<p class="dim">道心${heartOk ? '够了' : p.heart ? `刚够，服丹扣掉${PILL_TOX}点就不够了` : '不够'} ·${p.pill ? (keep ? '破境丹留着不服' : `服破境丹（丹毒道心−${PILL_TOX}）`) : '没有破境丹'} · ${p.guard ? `${esc(T(p.guardName))}护法` : '没人护法'}</p>
+    return `<p class="dim">道心${heartOk ? '够了' : p.heart ? `刚够，服丹扣掉${PILL_TOX}点就不够了` : '不够'} · ${p.pill ? (keep ? '破境丹留着不服' : `服破境丹（丹毒道心−${PILL_TOX}）`) : '没有破境丹'} · ${p.guard ? `${esc(T(p.guardName))}护法` : '没人护法'}</p>
       <p class="dim">${hurtTxt()}</p>
       ${p.pill ? `<p class="dim">服丹${PCT(outOdds(true))}，不服${PCT(outOdds(false))}。不服，丹留到下回。</p>
       <button class="go small" data-act="outeat">${keep ? '改主意，这回服丹' : '这回不服，丹留着'}</button>` : ''}
@@ -1039,8 +1046,8 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     if (a === 'fopen') { const j = Number(b.dataset.j); pickAt = pickAt === j ? null : j; return keepScroll(viewBi); }
     if (a === 'fpick') { const j = Number(b.dataset.j), k = run.line.indexOf(b.dataset.id); if (k >= 0) run.line[k] = run.line[j]; run.line[j] = b.dataset.id; pickAt = null; save(); return keepScroll(viewBi); }
     if (a === 'hire') { if (hireGuest(run, meta)) { save(); drawTop(before); keepScroll(viewBi); } return; }
-    if (a === 'fight') { pickAt = null; fightNow(run, meta, HEIRS, rng); run.contest.step = 1; run.contest.v0 = before; save(); return render(before); }
-    if (a === 'birnext') { const C = run.contest; C.step = birStep(C) + 1; save(); if (C.step >= 3) drawTop(C.v0); return birNext(); }
+    if (a === 'fight') { pickAt = null; fightNow(run, meta, HEIRS, rng); run.contest.shown = 1; run.contest.v0 = before; save(); return render(before); }
+    if (a === 'birnext') { const C = run.contest; C.shown = birStep(C) + 1; save(); if (C.shown >= 3) drawTop(C.v0); return birNext(); }
     if (a === 'birgo') { afterFight(run, DECK, meta, HEIRS, rng); save(); return render(before); }
     // 出关渡劫
     if (a === 'outeat') { if (run.out) { run.out.keepPill = !run.out.keepPill; save(); return viewOut(); } return; }
@@ -1177,7 +1184,7 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const p = P();
-    if (b.dataset.new) { audio.sfx('seal'); meta = newMeta(); run = newReign(FIRST_HEIR, meta); return play(); }
+    if (b.dataset.new) { audio.sfx('seal'); meta = newMeta(); meta.mix = again(); run = newReign(FIRST_HEIR, meta); return play(); }
     if (b.dataset.step === 'play') { audio.sfx('page'); return run ? play() : title(); }
     if (!p) return;
     if (b.dataset.step === '1') { audio.sfx('page'); p.step = 1; p.pick = null; save(); return showEnd(); }
