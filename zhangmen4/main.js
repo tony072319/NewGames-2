@@ -635,10 +635,11 @@ import { setArtSeason, cardArt as cardArt0, choreArt, faceOf, moodOf, moodOfText
     $('seal').disabled = true;
     setTimeout(() => {
       const before = { ...run.v };
-      const illustrated = special(run.card), o0 = optOf(run.card, side), yp = run.card.id === 'yishi' && (o0.pic || YI_PIC[o0.yi]);
+      const illustrated = special(run.card), pic0 = cardArt(run.card), o0 = optOf(run.card, side), yp = run.card.id === 'yishi' && (o0.pic || YI_PIC[o0.yi]);
       choose(run, side, rng, meta, HEIRS);
       if (run.last && yp) run.last.pic = art(yp);
       else if (illustrated && run.last) run.last.pic = illustrated.src;
+      else if (run.last && !run.last.trial && pic0) run.last.pic = pic0; // 后果页用同一张画（旧事重提的字换过，按字找不回来）
       save();
       $('card').classList.add('gone');
       setTimeout(() => { busy = false; drawTop(before); viewResult(); }, 200);

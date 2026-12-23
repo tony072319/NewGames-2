@@ -68,6 +68,10 @@
   #app .opts.many { gap: 5px; }
   #app .opts.many .opt.raw { padding-top: 4px; padding-bottom: 4px; min-height: 40px; line-height: 1.3; }
   #app .opts.many .opt.raw .fx { font-size: 12.5px; line-height: 1.35; }
+  /* 五样可挑的年份：签条再压矮些，正文才露得全 */
+  #app .opts.many:has(> .opt:nth-child(5)) { gap: 4px; }
+  #app .opts.many:has(> .opt:nth-child(5)) .opt.raw { min-height: 36px; padding-top: 2px; padding-bottom: 2px; line-height: 1.2; }
+  #app .opts.many:has(> .opt:nth-child(5)) .opt.raw .fx { line-height: 1.25; }
 }
 .opt .risk.mild { background: #6f7f7a; }
 .opt.on .risk.mild { color: #4f5f5a; background: #eef0ea; }
