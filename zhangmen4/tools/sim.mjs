@@ -1,4 +1,5 @@
-// 自动模拟：node tools/sim.mjs [局数] [会玩的程度 rand|plain|good] [代数上限]
+// 自动模拟：node tools/sim.mjs [局数] [会玩的程度 rand|mark|plain|good] [代数上限]
+// rand 乱点；mark 照玩家看得到的来（批语后头只有小图、红点、把握，涨跌靠读文字猜，十回猜对 SEE 回）；plain、good 看得见数，good 更细
 import { CARDS, HEIRS, OUTER } from '../../zhangmen/cards.js';
 import * as E from '../engine.js';
 import { DECK, CHORES } from '../deck.js';
@@ -7,6 +8,9 @@ import { BAO } from '../bao.js';
 
 const PASS = +(process.env.PASS ?? 1); // 自己传位：0 从不；1 剩下的寿元够不着下一境就传；2 满十年就传
 const RNG = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const SEE = +(process.env.SEE ?? 0.75);
+const MID = { l: [4, 14], p: [2, 6], m: [4, 12], d: [3, 10], x: [4, 12] }; // 没红点、有红点的，心里各当成多少
+const guess = (s, fx, rng) => Object.fromEntries(Object.entries(fx || {}).filter(([k, v]) => v && MID[k]).map(([k, v]) => [k, (rng() < SEE ? 1 : -1) * Math.sign(v) * MID[k][E.isBigMove(s, k, Math.abs(v)) ? 1 : 0]]));
 // 一句批语值多少：四样哪样低，哪样就更金贵
 const need = (v, lo, mid) => (v < lo ? 3 : v < mid ? 1.5 : 1);
 export function worth(s, fx, how) {
@@ -19,8 +23,9 @@ export function worth(s, fx, how) {
   w += (f.x || 0) * 0.3;
   return w;
 }
-const optWorth = (s, side, how, meta, heirs) => {
+const optWorth = (s, side, how, meta, heirs, rng) => {
   const c = s.card, o = E.optOf(c, side), O = E.outcomes(s, side);
+  if (how === 'mark' && !o.raw) { O.ok = guess(s, O.ok, rng); if (O.bad) O.bad = guess(s, O.bad, rng); }
   let w = worth(s, O.ok, how);
   if (O.bad) w = O.odds * w + (1 - O.odds) * worth(s, O.bad, how);
   const D = o.do || {};
@@ -34,12 +39,12 @@ const optWorth = (s, side, how, meta, heirs) => {
   return w;
 };
 const pickSide = (s, how, rng, meta, heirs) => {
-  const ks = E.optKeys(s.card).filter((k) => E.optOf(s.card, k) && E.canPay(s, E.optOf(s.card, k)));
+  const ks = E.payable(s);
   if (how === 'rand') return ks[Math.floor(rng() * ks.length)];
   if (s.card.id === 'ask') return 'left';
   if (s.trial) return ks.find((k) => E.optOf(s.card, k).safe) || ks[0];
-  const noise = how === 'plain' ? 9 : 1.5;
-  return ks.map((k) => [k, optWorth(s, k, how, meta, heirs) + (rng() - 0.5) * noise]).sort((a, b) => b[1] - a[1])[0][0];
+  const noise = how === 'good' ? 1.5 : 9;
+  return ks.map((k) => [k, optWorth(s, k, how, meta, heirs, rng) + (rng() - 0.5) * noise]).sort((a, b) => b[1] - a[1])[0][0];
 };
 const baoWorth = (id, s) => { const b = BAO[id]; return (b.l ? 9 : 0) + (b.pow ? 7 : 0) + (b.rival ? 9 : 0) + (b.xMul ? 9 : 0) + (b.disMul ? 9 : 0) + (b.shareMul ? 5 : 0) + (b.now ? 6 : 0) + (b.recMul ? 5 : 0) + 3; };
 // see(s, meta)：每走一步看一眼（截图存档、检查脚本用），返回 true 就停
@@ -67,9 +72,9 @@ export function play(seed, how = 'plain', maxGen = 30, log = null, tap = null, s
       E.startYear(s, DECK, meta, HEIRS, rng, CHORES);
       continue;
     }
-    if (s.phase === 'ledger') { if (tap) { tap('year', 1, mySeat(meta)); for (const [k, v] of Object.entries(s.yearView.flow)) tap('·' + k, v / 10, mySeat(meta)); } T.screens++; T.taps++; T.l.push(s.v.l); if (log) log.push(`第${s.gen}代${s.turn}年末 ${JSON.stringify(s.v)} x${Math.round(s.x)} r${s.realm} 席${mySeat(meta)} 战${JSON.stringify(powLine(s, meta, HEIRS))} 宝${(s.bao || []).length} ${JSON.stringify(s.yearView.flow)} ${s.jing}`); E.startYear(s, DECK, meta, HEIRS, rng, CHORES); continue; }
+    if (s.phase === 'ledger') { { const Y = s.yearView, F = Object.values(Y.flow); if (F.reduce((a, b) => a + b, 0) !== (Y.after.l - Y.before.l) * 10 || (Y.flow['批事'] || 0) % 10 || (s.log?.bill || []).reduce((a, e) => a + e.l * 10, 0) !== (Y.flow['批事'] || 0)) T.bill = (T.bill || 0) + 1; } if (tap) { tap('year', 1, mySeat(meta)); for (const [k, v] of Object.entries(s.yearView.flow)) tap('·' + k, v / 10, mySeat(meta)); } T.screens++; T.taps++; T.l.push(s.v.l); if (log) log.push(`第${s.gen}代${s.turn}年末 ${JSON.stringify(s.v)} x${Math.round(s.x)} r${s.realm} 席${mySeat(meta)} 战${JSON.stringify(powLine(s, meta, HEIRS))} 宝${(s.bao || []).length} ${JSON.stringify(s.yearView.flow)} ${s.jing}`); E.startYear(s, DECK, meta, HEIRS, rng, CHORES); continue; }
     if (s.phase === 'bao') { T.screens++; T.taps += 2; const ids = s.baoPick.ids; const id = how === 'rand' ? ids[Math.floor(rng() * ids.length)] : ids.slice().sort((a, b) => baoWorth(b, s) - baoWorth(a, s))[0]; const old = (s.bao || []).slice().sort((a, b) => baoWorth(a, s) - baoWorth(b, s))[0]; E.takeBao(s, meta, HEIRS, id, E.baoFull(s, id) && (how === 'rand' || baoWorth(id, s) > baoWorth(old, s)) ? old : null); E.goOn(s, DECK, meta, HEIRS, rng, CHORES); continue; }
-    if (s.phase === 'bi') { T.screens++; T.taps += 2; { const g = guestView(s, meta); if (g && s.v.l >= g.price * (how === 'good' ? 1.3 : 1.6) && how !== 'rand') { const a = lineOdds(s, meta, HEIRS, bestLine(s, meta, HEIRS)).all; meta.seat.guest.hired = true; const b = lineOdds(s, meta, HEIRS, bestLine(s, meta, HEIRS)).all; meta.seat.guest.hired = false; if (b - a > 0.08 && a < 0.8) { E.hireGuest(s, meta); T.guests = (T.guests || 0) + 1; } } else if (g && how === 'rand' && rng() < 0.3) E.hireGuest(s, meta); } s.line = how === 'good' ? bestLine(s, meta, HEIRS) : how === 'plain' && rng() < 0.6 ? bestLine(s, meta, HEIRS) : firstLine(s, meta, HEIRS); const p = lineOdds(s, meta, HEIRS, s.line).all; T.fOdds += p; T.fights++; const C = E.fightNow(s, meta, HEIRS, rng); if (C.ok) T.wins++; if (log) log.push(`  论剑会 vs${C.rival} 把握${p.toFixed(2)} ${C.wins}胜 ${C.from}→${C.to}${C.dead ? ' 除名' : ''}`); continue; }
+    if (s.phase === 'bi') { T.screens++; T.taps += 2; { const g = guestView(s, meta); if (g && s.v.l >= g.price * (how === 'good' ? 1.3 : 1.6) && how !== 'rand') { const a = lineOdds(s, meta, HEIRS, bestLine(s, meta, HEIRS)).all; meta.seat.guest.hired = true; const b = lineOdds(s, meta, HEIRS, bestLine(s, meta, HEIRS)).all; meta.seat.guest.hired = false; if (b - a > 0.08 && a < 0.8) { E.hireGuest(s, meta); T.guests = (T.guests || 0) + 1; } } else if (g && how === 'rand' && rng() < 0.3) E.hireGuest(s, meta); } s.line = how === 'good' ? bestLine(s, meta, HEIRS) : how !== 'rand' && rng() < 0.6 ? bestLine(s, meta, HEIRS) : firstLine(s, meta, HEIRS); const p = lineOdds(s, meta, HEIRS, s.line).all; T.fOdds += p; T.fights++; const C = E.fightNow(s, meta, HEIRS, rng); if (C.ok) T.wins++; if (log) log.push(`  论剑会 vs${C.rival} 把握${p.toFixed(2)} ${C.wins}胜 ${C.from}→${C.to}${C.dead ? ' 除名' : ''}`); continue; }
     if (s.phase === 'bir') { T.screens++; T.taps++; E.afterFight(s, DECK, meta, HEIRS, rng); continue; }
     if (s.phase === 'out') { T.screens++; T.taps++; E.leaveRetreat(s, DECK, meta, HEIRS, rng, CHORES); continue; }
     if (s.last) { T.screens++; T.taps++; T.chars += E.flatText(s.last.after).length;
@@ -89,8 +94,9 @@ export function play(seed, how = 'plain', maxGen = 30, log = null, tap = null, s
     if (s.desk[i].k === 'chore') {
       const ch = s.desk[i].ch; E.openChore(s, i); T.screens += 2; T.taps += 3; T.n++; T.chars += (ch.text || '').length + (ch.scene || '').length;
       let k = 0;
-      if (how === 'rand') k = Math.floor(rng() * ch.opts.length);
-      else k = ch.opts.map((o, j) => [j, worth(s, E.choreFx(s, ch, o), how) + (o.tx || 0) * 0.5 + (rng() - 0.5) * (how === 'plain' ? 5 : 1)]).sort((a, b) => b[1] - a[1])[0][0];
+      const ok = E.chorePay(s, ch);
+      if (how === 'rand') k = ok[Math.floor(rng() * ok.length)];
+      else k = ch.opts.map((o, j) => [j, worth(s, how === 'mark' ? guess(s, E.choreFx(s, ch, o), rng) : E.choreFx(s, ch, o), how) + (o.tx || 0) * 0.5 + (rng() - 0.5) * (how === 'good' ? 1 : 5)]).filter(([j]) => ok.includes(j)).sort((a, b) => b[1] - a[1])[0][0];
       E.sealChore(s, i, k, meta, HEIRS); E.goOn(s, DECK, meta, HEIRS, rng, CHORES);
     } else E.openStory(s, i);
   }
@@ -100,7 +106,7 @@ export function play(seed, how = 'plain', maxGen = 30, log = null, tap = null, s
 }
 const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop());
 if (isMain) {
-  const N = +process.argv[2] || 200, hows = process.argv[3] ? [process.argv[3]] : ['rand', 'plain', 'good'], G = +process.argv[4] || 12;
+  const N = +process.argv[2] || 200, hows = process.argv[3] ? [process.argv[3]] : ['rand', 'mark', 'plain', 'good'], G = +process.argv[4] || 12;
   if (process.argv[5]) { const L = []; const r = play(+process.argv[5], hows[0], G, L); console.log(L.join('\n')); console.log(JSON.stringify({ ...r, l: undefined })); process.exit(0); }
   for (const how of hows) {
     const t0 = Date.now(), R = []; let err = 0;
@@ -109,7 +115,7 @@ if (isMain) {
     const pct = (f) => Math.round(avg((r) => (f(r) ? 1 : 0)) * 100) + '%';
     const e1 = {}; for (const r of R) for (const e of r.ends) e1[e] = (e1[e] || 0) + 1;
     const q = (a, p) => a.sort((x, y) => x - y)[Math.floor((a.length - 1) * p)];
-    console.log(`【${how}】${R.length}局 错${err}`, `第一代在位${avg((r) => r.reign[0]).toFixed(1)}年 境界${avg((r) => r.rise[0]).toFixed(2)} 首代末席次${avg((r) => r.seats[0]).toFixed(1)}`,
+    console.log(`【${how}】${R.length}局 错${err} 账不平${R.reduce((a, r) => a + (r.bill || 0), 0)}年`, `第一代在位${avg((r) => r.reign[0]).toFixed(1)}年 境界${avg((r) => r.rise[0]).toFixed(2)} 首代末席次${avg((r) => r.seats[0]).toFixed(1)}`,
       `门散在第1代${pct((r) => r.fallen && r.gens === 1)} 两代内${pct((r) => r.fallen && r.gens <= 2)} 四代内${pct((r) => r.fallen && r.gens <= 4)}`, `飞升${pct((r) => r.up)} 首代飞升${pct((r) => r.ends[0] === 'up')} 坐过第一席${pct((r) => r.best === 1)} 最好席次${avg((r) => r.best).toFixed(1)}`,
       `大工程${avg((r) => r.works || 0).toFixed(1)} 客卿${avg((r) => (r.guests || 0) / Math.max(1, r.fights)).toFixed(2)}`, `论剑会胜率${Math.round(avg((r) => r.wins / Math.max(1, r.fights)) * 100)}% 平均把握${Math.round(avg((r) => r.fOdds / Math.max(1, r.fights)) * 100)}%`, `代数${avg((r) => r.gens).toFixed(1)} 年数${avg((r) => r.years).toFixed(0)}`,
       `每年${(avg((r) => r.screens / Math.max(1, r.years))).toFixed(1)}屏 ${(avg((r) => r.taps / Math.max(1, r.years))).toFixed(1)}下 ${(avg((r) => r.chars / Math.max(1, r.years))).toFixed(0)}字`, `年末灵石中位${q(R.flatMap((r) => r.l), 0.5)} 九成${q(R.flatMap((r) => r.l), 0.9)}`, JSON.stringify(e1), `${Date.now() - t0}ms`);

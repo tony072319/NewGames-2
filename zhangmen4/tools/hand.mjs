@@ -22,7 +22,7 @@ async function screen(first) {
     const pop = [...document.querySelectorAll('.sheet, dialog[open]')].find((e) => vis(e) && !e.hidden);
     const root = pop || [...document.querySelectorAll('.screen')].find(vis) || document.body;
     let n = 0; const list = [];
-    for (const e of root.querySelectorAll(SEL)) { if (!vis(e) || e.hasAttribute('data-hand')) continue; if (e.disabled && !e.matches('.opt')) continue; e.setAttribute('data-hand', ++n); list.push(`[${n}] ${e.innerText.replace(/\s+/g, ' ').trim() || e.title || e.id}${e.disabled ? '（按不下去）' : ''}`); }
+    for (const e of root.querySelectorAll(SEL)) { if (!vis(e) || e.hasAttribute('data-hand')) continue; if (e.disabled && !e.matches('.opt')) continue; e.setAttribute('data-hand', ++n); list.push(`[${n}] ${e.innerText.replace(/\s+/g, ' ').trim() || e.title || e.id}${e.disabled || e.getAttribute('aria-disabled') === 'true' ? '（按不下去）' : ''}`); }
     const clean = (t) => t.replace(/\n青崖\n掌门(?=\n|$)/g, '').replace(/^展画\n|\n展画(?=\n)/g, '').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
     const v = document.querySelector('#view'), top = document.querySelector('#play .top');
     if (pop) return `【小窗】\n${clean(pop.innerText)}\n—— 能点的：\n${list.join('\n')}`;
@@ -35,7 +35,7 @@ async function act(a) {
   if (a === 'shot' || a === 'back') { if (a === 'back') await p.evaluate(() => { for (const s of ['#view', '#end', '#stat']) { const e = document.querySelector(s); if (e) e.scrollTop = 1e6; } }); await p.waitForTimeout(250); const f = path.join(DIR, `${String(++shots).padStart(3, '0')}.png`); await p.screenshot({ path: f }); return `图：${f}`; }
   if (!(await p.$('[data-hand]'))) await screen(true);
   const e = await p.$(`[data-hand="${+a}"]`); if (!e) return `没有编号 ${a} 的按钮，先 look 一下。`;
-  const opt = await e.evaluate((x) => x.matches('.opt') && !x.disabled);
+  const opt = await e.evaluate((x) => x.matches('.opt') && x.getAttribute('aria-disabled') !== 'true');
   await e.click({ timeout: 4000 }).catch((x) => errs.push('点不动：' + x.message.split('\n')[0]));
   if (opt) { await p.waitForTimeout(60); if (await e.isVisible().catch(() => false)) await e.click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(500); }
   return screen();

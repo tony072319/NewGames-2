@@ -11,7 +11,7 @@ export const KIND_KEYS = Object.keys(KINDS);
 
 export const SECTS = {
   tianyan: {
-    name: '天衍宗', desc: '第一席坐了六十年。椅子上的漆是新的，每回论剑会前都重漆一遍。',
+    name: '天衍宗', desc: '第一席坐过六十年。椅子上的漆是新的，每回论剑会前都重漆一遍。',
     who: [
       { n: '霍连城', k: 'jian', t: '上台先把外袍叠好，搁在台边，叠得四四方方。' },
       { n: '祁观海', k: 'fa', t: '眼睛看着你身后的墙，不看你。' },

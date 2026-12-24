@@ -58,6 +58,7 @@ export const BASE_ODDS = 0.8;
 export const OLD_BASE = 0.88; // 写手按 0.88 定的 fail.odds：换算到新底数时减 OWN_SHIFT
 export const OWN_SHIFT = 0.065;
 export const ODDS_UP = 0.4;
+export const RISKY_MAX = 0.8; // 标“险”的，把握最多八成（2026-12-24：后期标着险的有三成多顶到九成五，等于不险）
 export const ODDS_DOWN = 0.2;
 export const ODDS_FLOOR = 0.5;
 export const GAIN_FREE = 4; // 收益点（灵石/2 + 弟子×2 + 名声 + 道心 + 修为/2，只算加的）超过这个
@@ -78,7 +79,21 @@ export const oweDue = (s, turn = s.turn) => (s.owe || []).filter((t) => t <= tur
 export const oweCost = (s, n) => (n ? n * KIND_BASE + Math.ceil(Math.max(0, s.v.l) * KIND_PCT * n) : 0);
 export const HOARD = 99999; // 快版不收“家大业大”的钱
 // 换代时留下的弟子：寿终正寝最稳（原0.88，2026-12-17 改0.8），入魔、众叛、逼宫最伤；剩不到 FALL_BELOW 人，门就散了
-export const KEEP = { up: 1, pass: 1, old: 0.9, jie: 0.85, mo: 0.75, 'r-0': 0.7, 'r-100': 0.75, 'm-0': 0.75 };
+export const KEEP = { up: 1, pass: 1, old: 0.9, jie: 0.85, mo: 0.75, 'r-0': 0.6, 'r-100': 0.75, 'm-0': 0.75, 'l-0': 0.5 };
+// 接手的人总有条活路（作者 2026-12-24：灵石全花光了再传代，这一代肯定没有办法）：一份十灵石。
+// 库里不够的，老弟子凑；人不够的，早年下山的回来几个；名声太差的，山下人肯再看两年。断炊那年另有一件东西押给了当铺（meta.pawn）
+export const HEIR_L = 15;
+export const HEIR_P = 10;
+export const HEIR_M = 20;
+export const PAWN_L = { bao: 20, shop: 20, old: 15 }; // 押出去的：宝贝、铺子各二百，祖师堂的旧物一百五
+export const PAWN_BACK = 1.5; // 赎回来的价钱
+export const PAWN_OLD = [ // 名字、赎回来那天
+  ['祖师堂的铜香炉', '铜香炉抬上山那天，弟子们站在路两边看。炉底还留着半炉旧灰，当铺掌柜说没敢倒。'],
+  ['山门上那对铜环', '铜环装回门上，守门的弟子伸手叩了两下。声音跟从前一样，半山腰都听得见。'],
+  ['祖师堂的旧供桌', '供桌抬回祖师堂，四只脚正好落在地砖上那四个旧印子里。'],
+  ['开山时的那口大铁锅', '铁锅抬回灶房，伙房当晚就炖了一锅萝卜。锅底那块补丁还在，汤一滴没漏。'],
+  ['后山两棵老松', '当铺把字据还了回来，两棵老松到底没有砍。树干上画着一圈红漆，你叫弟子拿刀刮掉了。'],
+];
 export const FALL_BELOW = 1; // 作者 2026-12-17：弟子走光（0 人）门才散。原 25（更早 20、15）
 // 换代分家（作者 2026-12-16：常人三四代散门）。老掌门一走就算，算在散门线之前：
 // 机会 = 底数 + 走得不好（入魔、被逐、渡劫死）+ 门里没有和你亲的弟子；有亲近弟子（关系2以上）、执事在候选里、门规、库里有钱都能压一压。
@@ -96,7 +111,7 @@ export const SPLIT_FOUNDER = 0.25;
 export const SPLIT_CUT = [0.2, 0.4];
 const BAD_END = ['mo', 'r-0', 'r-100', 'jie'];
 export function splitOdds(s, best, stew, end = s.over) {
-  if (end === 'pass') return 0; // 自己传位：人都在，没人分家
+  if (end === 'pass' || end === 'l-0') return 0; // 自己传位：人都在，没人分家；断炊：人是饿散的，也没人有心思分家
   const rich = s.v.l >= Math.max(1, s.v.p) * RICH_PER;
   return clamp(SPLIT_BASE - (s.gen === 1 ? SPLIT_FOUNDER : 0) + (BAD_END.includes(end) ? SPLIT_BAD : 0) + (best <= 0 ? SPLIT_COLD : 0) - (best >= 2 ? SPLIT_WARM : 0)
     - (stew ? SPLIT_STEW : 0) - ((s.relics || []).includes('mengui') ? SPLIT_RULE : 0) - (rich ? SPLIT_RICH : 0), 0, 0.9);
@@ -104,10 +119,12 @@ export function splitOdds(s, best, stew, end = s.over) {
 export const REC_BIG = 1 / 6; // 开春拜师：一大群孩子那张（recruit）占几成春天（见 pickChores）
 // 2026-12-20 作者：“不能因为交给执事太多就惩罚。”原来一年亲手批庶务不满三件再走 5%（CHORE_MIN / NEGLECT）、
 // 亲手批不满六件有机会再走两人（LOOSE / looseRisk），都去掉。交给执事的代价改成看得见的：执事只挑中规中矩的批语（stewChoose）。
-// 四项见底（作者 2026-12-20：“每个到 0 门派都输”）：弟子、灵石、名声、道心任何一项到 0，门派散，这一脉到此为止。
-// 弟子到 0 当场散。灵石、名声、道心到 0 先报警，到期那个年底还是 0 才散：春夏秋到 0，期限是当年年底；冬天、闭关里到 0，期限是第二年年底。
+// 四项见底。弟子到 0 当场散，这一脉到此为止。
+// 灵石、名声、道心到 0 先报警，到期那个年底还是 0，这一代掌门就到头了，传给下一代（作者 2026-12-24：破产就是传代。
+// 原来 2026-12-20 是任何一项到 0 门都散）：断炊、众叛、入魔，弟子各走一批。春夏秋到 0，期限是当年年底；冬天、闭关里到 0，期限是第二年年底。
+// san-l、san-m、san-d 只有老存档里还有，照旧算散了。
 export const ZERO_KEYS = ['l', 'm', 'd'];
-export const SAN_OF = { p: 'san', l: 'san-l', m: 'san-m', d: 'san-d' };
+export const SAN_OF = { p: 'san', l: 'l-0', m: 'r-0', d: 'mo' };
 export const isSan = (o) => o === 'san' || String(o || '').startsWith('san-');
 // 四项低了互相牵连（原有：库空发不出月例 → 走人、名声−2、道心−1；名声低 → 没人拜师、香火少；道心低于30 → 流失×1.5、修炼慢）
 export const FAME_LOW = 15; // 名声低于这个：弟子嫌门派丢人，流失再×FAME_LOW_TURN；香火只剩一半
@@ -131,6 +148,10 @@ export const watching = (s) => (s.turn || 0) < WATCH_YEARS;
 export const panicN = (s) => (!watching(s) && s.v.p > 0 && s.v.p < PANIC_BELOW ? Math.min(s.v.p, Math.max(PANIC_MIN, Math.round(s.v.p * PANIC_RATE))) : 0);
 // 每季结账：弟子的月例、名声换来的香火、灵田的收成、屋子的修缮
 export const SALARY = 0.045; // 每个弟子每季的月例（份，一份十灵石）
+// 库里不够也能批，差的记成欠账：库里写负数，往后的进项先还（2026-12-24 盲玩：库里六十，要花一百五的也能批，少的九十没人要，花光了一点不疼）。
+// 欠着过季，月例发不出，有人走；外头最多肯赊三百灵石，再多的那句按不下去
+export const DEBT_MAX = 30;
+export const DEBT_FLOOR = 99; // 句句都要钱、一句都赊不到的帖子，总得批一句：照写的付，账可以再深
 export const SHORT_RATE = 0.06; // 发不出月例那一季走掉的比例
 export const shortN = (p) => Math.max(1, Math.round(p * SHORT_RATE));
 export const INCENSE = 0.045; // 每点名声每季的香火
@@ -140,7 +161,7 @@ export const SHOP_IN = 2; // 山下一间铺子每季的进项
 export const INCENSE_REALM = 0.4; // 掌门境界每高一层，每季多收的香火
 export const bldSum = (meta) => Object.values(meta?.bld || {}).reduce((a, b) => a + b, 0);
 export const pillCost = (meta, s = null) => Math.round(PILL_COST * (1 + PILL_REALM * (s?.realm ?? meta?.realmNow ?? 0)) * (1 - 0.15 * bldLv(meta, 'dan')) * baoMul(s, 'pillMul'));
-export const PILL_REALM = 0.5; // 境界每高一层，破境丹贵五成（炼气350、筑基525、金丹700、元婴875）
+export const PILL_REALM = 0.2; // 境界每高一层，破境丹贵两成（炼气220、筑基264、金丹308、元婴352。2026-12-24 五成→两成：一颗丹只添五六个点的把握，不值五百）
 export const PILL_PASS = 1;
 export const PILL_TOX = 2; // 丹毒：服一颗破境丹渡劫，道心−2（2026-12-19：渡劫回回带丹等于不用选，给用丹一点代价）
 export const PILL_MAX = 2; // 身上最多揣两颗；传给下一代最多一颗
@@ -167,6 +188,7 @@ export const dMul = (s) => D_MUL[0] + D_MUL[1] * clamp(s.v.d, 0, 100) / 100;
 export const wealthMul = (s) => 1 + 0.08 * (SEATS - (s?.seatN || SEATS));
 // 今年的年景（避祸双牌：坏年景碰不到青崖）
 export const jingOf = (s) => { const J = JING[s?.jing] || JING.ping; return J.bad && baoAny(s, 'safe') ? JING.ping : J; };
+export const SALARY_CROWD = 220; // 人越多每人的月例越贵（2026-12-24 150→220：一百二十人以上的大门派年年倒贴，见底的二十一局有十七局是这么垮的）
 export function seasonFlow(s, meta) {
   const J = jingOf(s);
   return {
@@ -175,18 +197,20 @@ export function seasonFlow(s, meta) {
     灵田: (FIELD_IN + baoSum(s, 'field')) * bldLv(meta, 'field') * (J.field ?? 1),
     铺子: SHOP_IN * (meta?.shop || 0),
     宝贝: baoSum(s, 'l'),
-    月例: -s.v.p * SALARY * (1 + s.v.p / 150),
+    月例: -s.v.p * SALARY * (1 + s.v.p / SALARY_CROWD),
     修缮: -REPAIR * bldSum(meta),
   };
 }
+// 照眼下的样子一季净进多少灵石（花光以后钱伯怎么说、界面怎么写，都看这个数）
+export const seasonNet = (s, meta) => Math.round(Object.values(seasonFlow(s, meta)).reduce((a, b) => a + b, 0) * 10);
 function settleSeason(s, meta) {
   const f = seasonFlow(s, meta);
   const net = Object.values(f).reduce((a, b) => a + b, 0) + (s.lAcc || 0);
   const whole = Math.trunc(net);
   s.lAcc = net - whole;
   const short = s.v.l + whole < 0;
-  apply(s, { l: whole });
-  const L = s.log;
+  const got = apply(s, { l: whole }).l || 0, L = s.log;
+  if (L && (!L.flow || L.got != null)) L.got = (L.got || 0) + got; // 这一年四季真进出了多少份
   const acc = L ? (L.flow ||= {}) : {};
   for (const [k, v] of Object.entries(f)) acc[k] = (acc[k] || 0) + v;
   s.flowLast = Object.fromEntries(Object.entries(f).filter(([, v]) => Math.abs(v) >= 0.05).map(([k, v]) => [k, Math.round(v * 10)]));
@@ -198,7 +222,7 @@ function settleSeason(s, meta) {
     s.flowShort = n;
     L?.notes.push(`库里发不出月例，${n}个弟子下了山，山下也传开了。`);
   }
-  if (s.v.p > 0) zeroWatch(s);
+  if (s.v.p > 0) zeroWatch(s, null, meta);
 }
 export const INCOME = (m) => 3 + Math.floor(m / 25);
 export const RECRUIT = 27; // 名声低于这个，来拜师的人少（只用在提示文字里；实际人数见 recruitRate）
@@ -325,6 +349,7 @@ export const cnNum = (n) => {
   if (n < 20) return '十' + (n % 10 ? CN_D[n % 10] : '');
   if (n < 100) return CN_D[Math.floor(n / 10)] + '十' + (n % 10 ? CN_D[n % 10] : '');
   if (n < 1000) { const r = n % 100; return CN_D[Math.floor(n / 100)] + '百' + (r === 0 ? '' : r < 10 ? '零' + CN_D[r] : r < 20 ? '一' + cnNum(r) : cnNum(r)); }
+  if (n < 10000) { const r = n % 1000; return (n < 3000 && n >= 2000 ? '两' : CN_D[Math.floor(n / 1000)]) + '千' + (r === 0 ? '' : r < 100 ? '零' + (r >= 10 && r < 20 ? '一' : '') + cnNum(r) : cnNum(r)); }
   return String(n);
 };
 // 量词前用“两”（两人、两年、两件），序数和光数仍用 cnNum（第二年、名声二十）
@@ -373,13 +398,15 @@ export function fixRun(s) {
   for (const g of s.goals) if (g?.will && g.id) s.flags[g.id] = true;
   // 传家之物加代价以前的存档：这一代身上已有的几件不带代价
   if (s.relicOld == null) s.relicOld = [...(s.relics || [])];
-  // 旧存档：案头还没批的庶务按现在的数据重填数值（2026-12-20：作者截图“收作杂役”显示弟子+2，是 12-15 改数值以前发下的帖子，存档里还是老数）
+  // 旧存档：案头还没批的庶务按现在的数据重填数值（CHORE_BOOK 是 deck.js 那份）（2026-12-20：作者截图“收作杂役”显示弟子+2，是 12-15 改数值以前发下的帖子，存档里还是老数）
   for (const it of s.desk || []) if (it.k === 'chore' && !it.done) refxChore(it.ch);
   for (const ch of s.dueNext || []) refxChore(ch);
   return s;
 }
+let CHORE_BOOK = CHORES;
+export const useChores = (list) => { CHORE_BOOK = list; };
 function refxChore(ch) {
-  const t = ch?.id && CHORES.find((c) => c.id === ch.id.replace(/_esc$/, ''));
+  const t = ch?.id && CHORE_BOOK.find((c) => c.id === ch.id.replace(/_esc$/, ''));
   if (!t || (ch.isEsc && t.alt?.length)) return; // 急件没记写法，有换皮的不动
   let u = ch.ver && t.alt?.[ch.ver - 1] ? choreAlt(t, ch.ver) : t;
   if (ch.isEsc) u = u.esc;
@@ -575,13 +602,14 @@ export function takeNote(s) {
 // 接任时人心不服又走一批：留下的比例。外门来的（没有和前任的亲疏）留九成，和前任生分（亲疏 ≤ 0）的留八成五
 export const TAKEOVER_OUTER = 0.9;
 export const TAKEOVER_COLD = 0.85;
+export const keepAll = (meta) => baoAny({ bao: meta.bao, works: meta.works }, 'keep'); // 有《门规》旧本：换掌门弟子不散，跟谁不亲也不散
 export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random) {
   // 门派的家底一代代传下来；道心是掌门自己的
   const v = { ...START, ...(meta.sect ? { l: meta.sect.l, p: meta.sect.p, m: meta.sect.m } : {}), d: START.d };
   // 新掌门不得人心（和前任不亲，或是外头来的），又走一批
   let split = null, take = 0;
   if (meta.sect && heir.id !== 'you') {
-    const k = heir.aff == null ? TAKEOVER_OUTER : heir.aff <= 0 ? TAKEOVER_COLD : 1;
+    const k = keepAll(meta) ? 1 : heir.aff == null ? TAKEOVER_OUTER : heir.aff <= 0 ? TAKEOVER_COLD : 1;
     const p0 = v.p;
     v.p = Math.max(1, Math.round(v.p * k));
     take = p0 - v.p; // 不服新掌门、接任时走的（takeNote 用）
@@ -589,6 +617,7 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random
     split = meta.splitN || null;
   }
   for (const [k, dv] of Object.entries(upgradeFx(heir.fx) || {})) if (k in v) v[k] = clamp(v[k] + dv, k === 'p' ? 1 : 0, CAP[k]);
+  if (meta.sect && heir.id !== 'you') { v.l = Math.max(v.l, HEIR_L); v.p = Math.max(v.p, HEIR_P); v.m = Math.max(v.m, HEIR_M); take = Math.max(0, Math.min(take, meta.sect.p - v.p)); }
   fixMeta(meta);
   // 交接时定下的：落选的人和新掌门的关系、前任的遗命
   const next = meta.next || {};
@@ -671,6 +700,7 @@ export function newReign(heir = FIRST_HEIR, meta = newMeta(), rand = Math.random
     works: [...(meta.works || [])], // 建成的大工程，一代代传
     start: true, // 接位那天，枕头底下三样东西里挑一样
     baoPick: null, // 眼下要挑的宝贝 { why, ids }
+    pawned: meta.pawn?.id || null, // 押在当铺里的那件：彩头、坊市里不会又冒出来（bao.js 的 rollBao）
     jing: 'ping', // 今年的年景
     lifePlus: 0, // 续命丹多出来的寿数
     did: [], // 今年办过的几件事
@@ -829,6 +859,8 @@ function deckOf(cards) {
   }
   return d;
 }
+// 有一句能进三十灵石以上的帖子
+const bringsL = (c) => optKeys(c).some((k) => { const o = optOf(c, k); return o && !o.end && (o.fx?.l || 0) >= 3; });
 export function draw(s, cards, rng = Math.random, meta = {}, exclude = null, opts = null) {
   if (s.trial) {
     const list = cards.filter((c) => c.trial === s.trial.step && !s.recent.includes(c.id) && eligible(c, s, meta, true));
@@ -861,7 +893,7 @@ export function draw(s, cards, rng = Math.random, meta = {}, exclude = null, opt
   }
   const dry = dryYears(s) >= DRY;
   const big = opts?.big;
-  const from = big && pool.some(isBig) ? pool.filter(isBig) : pool;
+  const from = big && pool.some(isBig) ? pool.filter(isBig) : opts?.money && pool.some(bringsL) ? pool.filter(bringsL) : pool;
   // 旧事重提别连着出：上一张前任出过的卡离现在不到 OLD_GAP 季，再出的机会再压低
   const qNow = absYear(s) * 4 + (s.season || 0);
   const oldNear = s.lastOld != null && qNow - s.lastOld < OLD_GAP;
@@ -988,25 +1020,26 @@ export function odds(s, opt) {
   if (opt.qk) return questOdds(s, opt.qk, opt.bold);
   const gift = baoSum(s, 'odds', opt.kind) + (isRisky(opt) ? baoSum(s, 'risk') : 0);
   // 开年议事：写着几成就是几成，家底厚薄只动一点
-  if (opt.p != null) return Math.round(clamp(opt.p + 0.4 * kindLean(s, opt.kind) + gift + soreUp(s), 0.25, 0.95) * 100) / 100;
+  if (opt.p != null) return Math.round(clamp(opt.p + 0.4 * kindLean(s, opt.kind) + gift + soreUp(s), 0.25, isRisky(opt) ? RISKY_MAX : 0.95) * 100) / 100;
   const b = baseOdds(opt);
   const p = b + kindLean(s, opt.kind) - (opt.kind === 'talk' && relicCost(s, 'jian') ? JIAN_TALK : 0) + (opt.kind === 'fight' && hasRelic(s, 'jian') ? 0.1 : 0) - (s.v.d < D_LOW ? D_LOW_ODDS : 0) + gift + soreUp(s);
-  return Math.round(clamp(p, Math.min(ODDS_FLOOR, b), 0.95) * 100) / 100; // 下限：不低于五成（底数本来就低于五成的，不低于底数）
+  return Math.round(clamp(p, Math.min(ODDS_FLOOR, b), isRisky(opt) ? RISKY_MAX : 0.95) * 100) / 100; // 下限：不低于五成（底数本来就低于五成的，不低于底数）
 }
 // 标“险”：写手写了低把握的（原底数 0.88 下低于 RISKY_BELOW）；默认底数的批语不算险
 export const isRisky = (opt) => !!opt.fail && (!!opt.bold || (opt.fail.odds !== undefined && opt.fail.odds < RISKY_BELOW));
 // 人数照正文写的扣，不打折；灵石正文写了数目的也不打折（2026-12-22，原来写着走了五个、实扣四个）
 // 正文写了灵石数目的，也不跟着在位年数涨（mult）：写着一百二十，第三十五年也收一百二十
-const SAYS_L = /[零一两二三四五六七八九十百千\d]+(?:块|颗|枚)?灵石/;
+export const SAYS_L = /[零一两二三四五六七八九十百千\d]+(?:多|来|几)?(?:块|颗|枚)?(?:上品|中品|下品|碎)?灵石/;
 const GOLD = new WeakMap();
 const saysL = (c, opt, bad = false) => {
+  if (bad) return !!opt.fail?.gold || SAYS_L.test([].concat(opt.fail?.after || '').join('')); // gold：砸了付的就是正文里写明的那笔钱
   let g = GOLD.get(opt);
-  if (!g) {
+  if (g === undefined) {
     const has = (...a) => SAYS_L.test(a.flat(3).filter(Boolean).join(''));
-    g = [has(c?.text, c?.pages, opt.label, opt.after), has(opt.fail?.after)];
+    g = has(c?.text, c?.pages, opt.label, opt.after);
     GOLD.set(opt, g);
   }
-  return g[bad ? 1 : 0];
+  return g;
 };
 export const okFx = (s, c, opt) => (opt.raw ? bend(s, { ...opt.fx }) : scaled(s, opt.fx, saysL(c, opt)));
 const failFx = (s, opt) => {
@@ -1015,7 +1048,13 @@ const failFx = (s, opt) => {
   return Object.fromEntries(Object.entries(scaled(s, opt.fail.fx, gold)).map(([k, v]) => [k, Math.round(k === 'p' || (k === 'l' && gold) ? v : v * FAIL_SCALE)]));
 };
 // 这一句批下去，会把哪几样批到 0（批语底下提醒用；只看办成了的情形）
-export const drains = (s, fx) => ['l', 'p', 'm', 'd'].filter((k) => (fx?.[k] || 0) < 0 && s.v[k] > 0 && s.v[k] + fx[k] <= 0);
+export const drains = (s, fx) => ['l', 'p', 'm', 'd'].filter((k) => (fx?.[k] || 0) < 0 && (k === 'l' || s.v[k] > 0) && s.v[k] + fx[k] <= 0);
+// 批语后面的小标识：这句会动到哪几样（办成、办砸合着算），动得多的 big。不分涨跌，也不说多少（作者 2026-12-24：只要标识）
+export const BIG_MOVE = { l: [8, 0.25], p: [4, 0.08], m: [10, 0], d: [9, 0], x: [9, 0] };
+export const isBigMove = (s, k, n) => n >= Math.max(BIG_MOVE[k][0], BIG_MOVE[k][1] * (k === 'x' ? 0 : s.v[k]));
+export function touches(s, ...fxs) {
+  return Object.keys(BIG_MOVE).map((k) => ({ k, n: Math.max(0, ...fxs.map((f) => Math.abs(f?.[k] || 0))) })).filter((e) => e.n > 0).map((e) => ({ k: e.k, big: isBigMove(s, e.k, e.n) }));
+}
 export function outcomes(s, side) {
   const opt = optOf(s.card, side);
   return { ok: capUp(s, okFx(s, s.card, opt)), bad: opt.fail ? capUp(s, failFx(s, opt)) : null, odds: odds(s, opt) };
@@ -1035,7 +1074,7 @@ function apply(s, fx) {
   const before = { ...s.v, x: s.x };
   for (const [k, dv] of Object.entries(fx)) {
     if (k === 'x') s.x = clamp(s.x + dv, 0, 100);
-    else if (k in s.v) s.v[k] = clamp(s.v[k] + dv, 0, CAP[k]);
+    else if (k in s.v) s.v[k] = clamp(s.v[k] + dv, k === 'l' ? -DEBT_FLOOR : 0, CAP[k]);
   }
   const moved = {};
   for (const k of Object.keys(s.v)) if (s.v[k] !== before[k]) moved[k] = s.v[k] - before[k];
@@ -1044,6 +1083,8 @@ function apply(s, fx) {
   if (moved.p && s.log) { if (moved.p > 0) s.log.pIn = (s.log.pIn || 0) + moved.p; else s.log.pOut = (s.log.pOut || 0) - moved.p; }
   return moved;
 }
+// 今年批出去的每一笔灵石（灵石那个小窗里逐笔列；加起来要等于年账上的“批帖子”，sim.mjs 会数）
+const billAdd = (s, meta, t, l, by = 'you') => { t = String(t || ''); const e = { q: s.season, t: t.includes('{prev') && meta ? fillPrev(meta, t) : t, l: l || 0, by }; if (l && s.log) (s.log.bill ||= []).push(e); return e; };
 // 记下这批人是为什么来、为什么走的（n 带正负）
 const pTag = (s, k, n) => { if (n && s.log) (s.log.pw ||= {})[k] = (s.log.pw[k] || 0) + n; };
 // 批要事、批庶务让人数变了，逐笔记下（2026-12-18 盲玩：“我什么都没干，人就一直掉”）。
@@ -1057,28 +1098,33 @@ const pEvAdd = (s, label, n, by, meta = null) => {
 };
 
 // ended：刚过完的那一年（年底结算时传 s.turn - 1）；不传就只看弟子、记下哪项到了 0
-function checkOver(s, ended = null) {
+function checkOver(s, ended = null, meta = null) {
   if (s.v.p <= 0) return (s.over = 'san');
-  zeroWatch(s, ended != null ? ended + 1 : null); // 年底结算里才到 0 的，期限是下一个年底
+  zeroWatch(s, ended != null ? ended + 1 : null, meta); // 年底结算里才到 0 的，期限是下一个年底
   if (ended != null) for (const k of ZERO_KEYS) { const z = s.zero?.[k]; if (z && s.v[k] <= 0 && z.due <= ended) return (s.over = SAN_OF[k]); }
   return null;
 }
 // 灵石、名声、道心到 0：记下期限、出一句提醒；补回来就撤掉。返回这一下新到 0 的提醒（没有就空串）
 const ZERO_NAME = { l: '灵石', m: '名声', d: '道心' };
 export const zeroDue = (s) => (s.season >= 3 || s.retreating ? s.turn + 1 : s.turn);
-export function zeroWarnText(s, k, due) {
-  const when = due > s.turn ? '明年年底' : '今年年底';
+// 照眼下的进项，到期限那个年底之前自己补得回来（q：还有几季）
+// 到期限那个年底还收得到几季进项。冬天的账一进冬天就结了，后头几屏（论剑会、挑宝贝）没有进项；年底那页（book）说的是下一年
+export const zeroQ = (s, due, book = s.phase === 'ledger') => (book ? (due - s.turn + 1) * 4 : (due - s.turn) * 4 + (s.season >= 3 ? 0 : 4 - (s.season || 0) - (['out', 'trial'].includes(s.phase) ? 1 : 0))); // 闭关出来那几屏，秋天的账也结过了
+export const zeroCalm = (s, meta, due = zeroDue(s), q = zeroQ(s, due)) => { const net = seasonNet(s, meta); return net >= 10 && s.v.l * 10 + net * q >= 10; };
+// book：年底那页上说的，下一个年底是“明年年底”
+export function zeroWarnText(s, k, due, book = false, meta = null, n = s.zeroN?.[k] || 0) {
+  const when = book || due > s.turn ? '明年年底' : '今年年底';
   const who = stewName(s);
   if (k === 'l') {
-    const net = s.flowLast ? Object.values(s.flowLast).reduce((a, b) => a + b, 0) : null, n = s.zeroN?.l || 0;
-    const head = [`${who}捧着账本来找你：“库里一文不剩了`, `${who}把空钱匣子搁在你案上：“库里又见底了`, `${who}站在门口没进来：“掌门，库里又空了`][Math.min(n, 2)];
-    if (net > 0) return `${head}。好在香火还续得上，一季能进${cnNum(net)}灵石，先别往外掏了。”`;
-    return `${head}${net < 0 ? `，一季还要往外贴${-net}灵石` : ''}。${when}还是空的，月例发不出，门就散了。得批几件进钱的。”`;
+    const net = seasonNet(s, meta);
+    const head = [`${who}捧着账本来找你：“库里一文不剩了`, `${who}把空钱匣子搁在你案上：“库里又见底了`, `${who}站在门口没进来：“掌门，库里又空了`][Math.min(n, 2)] + (s.v.l < 0 ? `，外头还欠着${cnNum(-s.v.l * 10)}灵石` : '');
+    if (zeroCalm(s, meta, due, zeroQ(s, due, book))) return `${head}。好在香火还续得上，一季能进${cnNum(net)}灵石，${s.v.l < 0 ? '先还账，' : ''}先别往外掏了。”`;
+    return `${head}${net < 0 ? `，一季还要往外贴${cnNum(-net)}灵石` : ''}。${when}还是空的，月例发不出，您这个掌门怕是坐不住了。得批几件进钱的。”`;
   }
-  if (k === 'm') return `${who}从山下回来，脸色很难看：“山下都在骂青崖，名声坏到底了。${when}名声还是零，没人肯认青崖这块牌子，门就散了。”`;
-  return `${who}在门口站了很久才进来：“掌门，弟子们这些日子都躲着您走。${when}道心还是这样，门里的人就散了。”`;
+  if (k === 'm') return `${who}从山下回来，脸色很难看：“山下都在骂青崖，名声坏到底了。${when}还是这样，弟子们要把您请下山去。”`;
+  return `${who}在门口站了很久才进来：“掌门，弟子们这些日子都躲着您走。您夜里自己跟自己说话，隔着两道墙都听得见。${when}道心还是这样，怕是要入魔。”`;
 }
-function zeroWatch(s, dueAt = null) {
+function zeroWatch(s, dueAt = null, meta = null) {
   let fresh = '';
   for (const k of ZERO_KEYS) {
     const z = s.zero?.[k];
@@ -1090,9 +1136,14 @@ function zeroWatch(s, dueAt = null) {
       if (N && !N.includes(t)) N.push(t);
       continue;
     }
-    if (z) continue;
+    if (z) { // 冬天里说过的那句，年底人又走了几个、丢了东西，数变了：年底那页重说一遍，跟顶上那行一个数
+      const N = s.log?.notes, i = dueAt != null && N ? N.indexOf(z.text) : -1;
+      if (i >= 0) N[i] = z.text = zeroWarnText(s, k, z.due, true, meta, (s.zeroN?.[k] || 1) - 1);
+      continue;
+    }
     const due = dueAt ?? zeroDue(s);
-    const text = zeroWarnText(s, k, due);
+    const text = zeroWarnText(s, k, due, dueAt != null, meta);
+    { const N = s.log?.notes, i = N ? N.indexOf(`${ZERO_NAME[k]}见过底，又补回来了。`) : -1; if (i >= 0) N.splice(i, 1); } // 补回来又花光了
     (s.zero ||= {})[k] = { due, at: absYear(s), text };
     (s.zeroN ||= {})[k] = (s.zeroN[k] || 0) + 1;
     s.log?.notes.push(text);
@@ -1101,11 +1152,11 @@ function zeroWatch(s, dueAt = null) {
   return fresh;
 }
 // 眼下哪几项在 0、期限是哪年年底（给界面：[{ k, name, due, text, left }]，left = 还剩几个年底，0 表示今年年底）
-// 到期仍是 0、门散的那一年，年终交代 / 出关页上最后一句
+// 到期仍是 0、这一代到头的那一年，年终交代 / 出关页上最后一句
 const SAN_NOTE = {
-  'san-l': (s) => `${stewName(s)}把账本合上了：“库里空了这么久，月例一文没发出去。弟子们一拨一拨来磕头，都下山了。”`,
-  'san-m': (s) => `${stewName(s)}从山下回来，什么也没说。山下已经没有人肯认青崖这块牌子，弟子们一个一个下了山。`,
-  'san-d': (s) => `${stewName(s)}跪在你门外：“掌门，弟子们怕您。他们夜里收拾了东西，都走了。”`,
+  'l-0': (s) => `${stewName(s)}把账本合上了：“库里空了这么久，月例一文没发出去。再拖下去，人要饿坏了。”`,
+  'r-0': (s) => `${stewName(s)}从山下回来，脸色不对：“集上的人往弟子身上扔菜叶子。他们回来以后，都站在演武场上，剑没有收。”`,
+  mo: () => '值夜的弟子说，你昨夜提着剑在院子里走了一夜，喊你也不应。',
 };
 export const zeroList = (s) => ZERO_KEYS.filter((k) => s.zero?.[k] && s.v[k] <= 0).map((k) => ({ k, name: ZERO_NAME[k], due: s.zero[k].due, text: s.zero[k].text, left: s.zero[k].due - s.turn }));
 function markUsed(s, c) {
@@ -1199,7 +1250,7 @@ const bumpPow = (s, n) => { if (s.steward) s.steward.pow = clamp((s.steward.pow 
 export const STEWARD_DAO = { jing: '精明：省灵石，也凉人心', ren: '仁厚：肯花钱，人心暖', ying: '强硬：立威，也树敌', yin: '避世：少生事，也少进项' };
 const STEWARD_ORDER = { jing: ['jing', 'yin', 'ying', 'ren'], ren: ['ren', 'yin', 'jing', 'ying'], ying: ['ying', 'jing', 'ren', 'yin'], yin: ['yin', 'jing', 'ren', 'ying'] };
 export const stewardSkill = (s) => Math.min(1, (s.steward?.xp || 0) / 150);
-export const stewardWord = (s) => { const k = stewardSkill(s); return k < 0.2 ? '生手' : k < 0.5 ? '渐熟' : k < 0.9 ? '老练' : '滴水不漏'; };
+export const stewardWord = (s) => { const k = stewardSkill(s); return k < 0.2 ? '刚上手' : k < 0.5 ? '渐熟' : k < 0.9 ? '老练' : '滴水不漏'; };
 export const optKeys = (c) => ['left', 'right', ...(c.more || []).map((_, i) => 'm' + i)];
 export const optOf = (c, k) => (/^m\d+$/.test(k) ? (c.more || [])[Number(k.slice(1))] : c[k]);
 
@@ -1219,11 +1270,12 @@ const ASK_MORE = [
 ];
 // 掌门说过“备齐了再来问”：有一样变好了、温养满了、过了三年，或者寿元只剩三年，才再来
 export const ASK_GAP = 3;
+const askReady = (s, meta, heirs) => { const p = prepState(s, meta, heirs); return { heart: p.heart, pill: p.pill || s.v.l >= pillCost(meta, s), guard: p.guard }; };
 function askNow(s, meta, heirs) {
   if (s.x < 100 || founderLocked(s)) return false;
   const h = s.askHold;
   if (!h) return true;
-  const p = prepState(s, meta, heirs);
+  const p = askReady(s, meta, heirs);
   if (s.turn - h.y < ASK_GAP && lifeLeft(s) > ASK_GAP && (s.askNo >= 2 || (!((s.warm || 0) >= WARM_MAX && !h.warm) && !['heart', 'pill', 'guard'].some((k) => p[k] && !h[k])))) return false; // 说了“过几年再问”的，满三年才来
   s.askHold = null;
   return true;
@@ -1233,7 +1285,7 @@ function askCard(s, meta, heirs) {
   s.reN.__ask = n + 1;
   const c = { ...ASK, ...(n ? ASK_MORE[(n - 1) % ASK_MORE.length] : {}) };
   if (s.realm === REALMS.length - 1) c.text += `\n${skyLine(s)}飞升那道劫，要看这一年的天。`;
-  const p = prepState(s, meta, heirs);
+  const p = askReady(s, meta, heirs);
   if (s.askNo >= 1) c.right = { ...ASK.right, label: '先不闭，过几年再问', hold: 1, after: '执事把石室的钥匙收回袖子里：“那我不年年来问了。您哪天想进去，叫我一声。”' };
   else if (!(p.heart && p.pill && p.guard) && lifeLeft(s) > ASK_GAP) c.more = [{ label: '备齐了再来问', hold: 1, dao: 'jing', fx: {}, raw: true, after: '执事在账本背面画了三个圈，底下写上字：一个心，一个丹，一个人。“哪个圈涂满了，我再来敲您的门。”' }];
   return c;
@@ -1402,6 +1454,7 @@ function openSpring(s, cards, meta, heirs, rng) {
 }
 // 春天排着的下一张；没有了返回 false
 function openNext(s) {
+  if (s.x < 100 && s.desk) s.desk = s.desk.filter((it) => it.done || it.card?.id !== 'ask'); // 这一春前头的事伤了修为：还差一点，不问闭关了
   const i = (s.desk || []).findIndex((it) => !it.done);
   if (i < 0) return false;
   s.phase = 'desk';
@@ -1456,7 +1509,7 @@ export function openDesk(s, cards, meta, heirs, rng = Math.random, chores = CHOR
   while (!full() && (s.dueNext || []).length) items.push({ k: 'chore', ch: s.dueNext.shift(), done: null });
   while (!full() && (s.backlog || []).length) add(s.backlog.shift());
   if (!items.length && calmOk(s)) { s.calmY = s.calm = true; return s; }
-  const story = () => { for (let k = 0; k < 6; k++) { const c = draw(s, cards, rng, meta, items.filter((it) => it.card).map((it) => it.card.id), dryYears(s) >= DRY_MORE && k === 0 ? { big: true } : null); if (c && (!c.first || (s.turn === 0 && !s.season)) && add(c)) return true; } return false; };
+  const story = () => { for (let k = 0; k < 6; k++) { const c = draw(s, cards, rng, meta, items.filter((it) => it.card).map((it) => it.card.id), s.zero?.l && s.v.l <= 0 && !items.some((it) => it.card && bringsL(it.card)) ? { money: true } : dryYears(s) >= DRY_MORE && k === 0 ? { big: true } : null); if (c && (!c.first || (s.turn === 0 && !s.season)) && add(c)) return true; } return false; };
   const chore = () => { const { shown } = pickChores(s, meta, heirs, rng, chores, 1, 1); if (!shown.length) return false; items.push({ k: 'chore', ch: shown[0], done: null }); return true; };
   const daily = () => { const list = dailyPool(s, cards, meta).filter((c) => !has(c)); return list.length > 0 && add(pick(list, rng)); };
   if (!full()) story();
@@ -1913,7 +1966,7 @@ export function bookList(s, meta, n = 8) {
     .map((e) => ({ who: e.who, kind: e.kind, years: now - e.y, label: e.label, by: byWord(e.g, s.gen, e.by), mine: e.g === s.gen, was: e.was || null }));
 }
 // 没写数值的批语，按脾气补一点小变化，免得交代里看着什么都没发生
-const EMPTY_FX = { jing: { l: 1 }, ren: { p: 1, l: -1 }, ying: { m: 1 }, yin: { d: 1, m: -1 } };
+export const EMPTY_FX = { jing: { d: 1 }, ren: { d: 1 }, ying: { m: 1 }, yin: { d: 1, m: -1 } }; // 2026-12-24：原来精明灵石+1、仁厚弟子+1灵石−1，跟正文对不上（钟绳打个结凑合用，倒进了三十灵石）
 // 山下人名：folk 'f' 抽女名，不写或 'm' 抽男名。只掷一次骰子
 // 无名人物的名字轮着用（2026-12-22 盲玩：前一年刚埋了罗根生，下一年他又来递帖）：先用没露过面的，都露过了挑隔得最久的那几个
 const NAME_POOL = 5;
@@ -1939,7 +1992,7 @@ export function sealChore(s, i, k, meta, heirs) {
   if (it.ch.dis) s.seen[it.ch.dis] = true;
   s.cost += CHORE_COST;
   s.yearSeals = (s.yearSeals || 0) + 1;
-  const zw = s.v.p > 0 ? zeroWatch(s) : '';
+  const zw = s.v.p > 0 ? zeroWatch(s, null, meta) : '';
   it.done = { by: 'you', label: o.label, res: zw ? `${o.res || ''}\n${zw}` : o.res, moved };
   (s.did ||= []).push({ q: s.season, title: short(it.ch.who) || it.ch.text, label: o.label, moved });
   return it.done;
@@ -1948,7 +2001,8 @@ export function sealChore(s, i, k, meta, heirs) {
 export const choreFx = (s, ch, o) => scaled(s, o.fx, SAYS_L.test(`${ch?.text || ''}${ch?.scene || ''}${o.label || ''}${o.res || ''}`), BIG_CHORE);
 function runChore(s, ch, o, meta, heirs, mine = false) {
   // 执事办的事，长不到也伤不到你的道心
-  const { d: dd = 0, ...rest } = choreFx(s, ch, o);
+  const { d: dd = 0, ...rest } = mine ? choreFx(s, ch, o) : stewPay(s, choreFx(s, ch, o));
+  if (rest.m < -STEW_FAME) rest.m = -STEW_FAME;
   if (!mine && dd < 0) { s.stewD = (s.stewD || 0) + dd / 8; if (s.stewD <= -1) { rest.d = -1; s.stewD += 1; } }
   // 庶务养道心有个限度：一季里亲手批庶务，道心最多长 CHORE_D_MAX
   const own = choreFx(s, ch, o);
@@ -1956,6 +2010,7 @@ function runChore(s, ch, o, meta, heirs, mine = false) {
   // 执事经手的进项，到库里总要打个折扣
   if (!mine && rest.l > 0 && !baoAny(s, 'stew')) rest.l = Math.round(rest.l * 0.75);
   const moved = apply(s, mine ? own : rest);
+  billAdd(s, meta, o.label, moved.l, mine ? 'you' : 'stew');
   pEvAdd(s, o.label, moved.p, mine ? 'you' : 'stew', meta);
   if (ch.dis && o.aff) s.aff[ch.dis] = clamp((s.aff[ch.dis] || 0) + o.aff, -4, 4);
   if (ch.dis && o.tx && meta && heirs) teach(s, meta, heirs, ch.dis, o.tx, s.log?.notes || []);
@@ -1981,26 +2036,43 @@ function buildUp(s, meta, k) {
   s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `${BLD[k].name}修到了${['', '一', '二', '三'][b[k]]}层`, label: '', w: 1.8 });
 }
 // 执事怎么批（2026-12-20 作者：交给执事不该暗罚，代价要看得见）：
-// 照自己的性子挑（STEWARD_ORDER），但只挑中规中矩的——不挑标“险”的、不替你出大钱（花销过五十灵石且过库存一成），
+// 照自己的性子挑（STEWARD_ORDER），但只挑中规中矩的——不挑标“险”的、不替你出大钱（花销过五十灵石且过库存一成）、
+// 不替你丢名声（过八点。2026-12-24 盲玩：执事一句话丢了十七点）、不替你折人（过两个且过门里一成。2026-12-24 盲玩：执事自己打了一场大仗，折了九个弟子）、不卖祖上的东西（deck.js 的 STEW_OUT），
 // 得失都大的往后排。所以执事批的不会坏到哪去，也不会好到哪去；大赚、大收人、长名声的批法得你亲手批。
 export const STEW_SPEND = 5; // 五十灵石
 export const STEW_SPEND_PCT = 0.1;
+export const STEW_LOSS = 2; // 两个人
+export const STEW_LOSS_PCT = 0.1;
+export const STEW_FAME = 8;
 export const STEW_MILD = 0.35; // 得失每大一点，排后多少（性子差一档是 1）
-export const STEW_HOW = `执事代批：只挑稳妥的一句；不花超过五十灵石且超过库存一成的钱；进项七五折，道心不计；交执事的庶务每件至少修为+${HAND_X}。`;
+export const STEW_HOW = '交给执事的事，他只挑稳妥的一句：花钱不过五十灵石，或库存一成，月例先留够；折人不过两个，或门里一成；祖上的东西不卖，也不赊账，没钱办的先压着。几句都不稳妥，就挑折损最轻的，名声最多丢八点。庶务的进项打七五折。';
 const stewMag = (s, o) => { const f = scaled(s, o.fx || {}); return Math.abs(f.l || 0) / 3 + Math.abs(f.p || 0) + Math.abs(f.m || 0) / 2 + Math.abs(f.d || 0) / 2; };
-const stewOk = (s, o) => { if (o.end || o.trial || o.retreat || isRisky(o)) return false; const l = scaled(s, o.fx || {}).l || 0; return !(l < 0 && -l > Math.max(STEW_SPEND, s.v.l * STEW_SPEND_PCT)); };
-// 从几句里挑一句；都不合规矩时 strict 返回 null，否则退回花得最少的那句
+const stewCap = (s) => ({ l: Math.min(stewHas(s), Math.max(STEW_SPEND, s.v.l * STEW_SPEND_PCT)), p: Math.max(STEW_LOSS, s.v.p * STEW_LOSS_PCT) });
+// 执事手里动得了多少：先把这一季的月例留出来（进项抵不上的那部分，s.hold），库里再剩一份；不替你花光，更不替你欠账（2026-12-24 盲玩：欠着账，执事又花了六十，年底断炊）
+const wageHold = (s, meta) => Math.max(0, -Math.trunc(Object.values(seasonFlow(s, meta)).reduce((a, b) => a + b, 0) + (s.lAcc || 0)));
+const stewHas = (s) => Math.max(0, s.v.l - 1 - (s.hold || 0));
+const stewPay = (s, fx) => { if ((fx.l || 0) < -stewHas(s)) { const { l: _l, ...rest } = fx; return stewHas(s) ? { ...rest, l: -stewHas(s) } : rest; } return fx; };
+const stewShort = (s, l) => (l || 0) < -stewHas(s); // 照办成的价算，办不起
+const stewOwes = (s, o) => Math.min(scaled(s, o.fx || {}).l || 0, o.fail?.fx ? failFx(s, o).l || 0 : 0) < -stewHas(s);
+const stewOk = (s, o) => { if (o.end || o.trial || o.retreat || isRisky(o)) return false; const f = scaled(s, o.fx || {}), C = stewCap(s), b = o.fail?.fx ? failFx(s, o) : {}; return !(-(f.l || 0) > C.l) && !(-(f.p || 0) > C.p) && !(-(f.m || 0) > STEW_FAME) && !(-(b.l || 0) > stewHas(s)) && !(-(b.p || 0) > C.p * 2) && !(-(b.m || 0) > STEW_FAME * 1.5); }; // 办砸了折的人不过两倍，丢的名声不过一倍半
+// 折损有多重：钱、人按上面两条线折算，名声、道心八点算一份，标“险”的多算一份
+const stewHarm = (s, o) => { const f = scaled(s, o.fx || {}), C = stewCap(s), lose = (k) => Math.max(0, -(f[k] || 0)); return lose('l') / Math.max(1, C.l) + lose('p') / C.p + (lose('m') + lose('d')) / 8 + (isRisky(o) ? 1 : 0); };
+// 从几句里挑一句；都不合规矩时 strict 返回 null，否则退回折损最轻的那句
 function stewChoose(s, list, strict = false) {
   const order = STEWARD_ORDER[s.steward?.dao] || STEWARD_ORDER.jing;
   const ok = list.filter((o) => stewOk(s, o));
   if (!ok.length && strict) return null;
-  const pool = ok.length ? ok : [...list].sort((a, b) => (scaled(s, b.fx || {}).l || 0) - (scaled(s, a.fx || {}).l || 0)).slice(0, 1);
+  const pay = list.filter((o) => !stewOwes(s, o)), can = pay.length ? pay : list.filter((o) => !stewShort(s, scaled(s, o.fx || {}).l)); // 都不稳妥时，先丢开要赊账的
+  const pool = ok.length ? ok : [...(can.length ? can : list)].sort((a, b) => stewHarm(s, a) - stewHarm(s, b)).slice(0, 1);
   let best = pool[0], bs = -1e9;
   for (const o of pool) { const i = order.indexOf(o.dao); const sc = (4 - (i < 0 ? 4 : i)) - STEW_MILD * stewMag(s, o); if (sc > bs) { bs = sc; best = o; } }
   return best;
 }
-// 执事批庶务
-function stewardPick(s, opts) { return stewChoose(s, opts) || opts[0]; }
+// 执事批庶务；一句都办不起的返回 null：没钱就不办，钱不出，好处也没有
+function stewardPick(s, ch) { const o = stewChoose(s, ch.opts) || ch.opts[0]; return stewShort(s, choreFx(s, ch, o).l) ? null : o; }
+const NO_CASH = '库里的钱不够，执事没敢应。';
+// 这张要事执事办不办得起（能挡的、讲道下山这类不算）
+const stewBroke = (s, c) => { if (c.act || c.skip) return false; const o = stewChoose(s, stewKeys(c).map((k) => optOf(c, k))); return !!o && stewShort(s, okFx(s, c, o).l); };
 
 // 打开一件庶务
 export function openChore(s, i) {
@@ -2115,16 +2187,26 @@ function winter(s, cards, meta, heirs, rng) {
 export function hireGuest(s, meta) {
   const g = guestView(s, meta);
   if (!g || g.hired || s.v.l < g.price) return false;
-  apply(s, { l: -g.price });
+  billAdd(s, meta, `请客卿${g.name}`, apply(s, { l: -g.price }).l);
   meta.seat.guest.hired = true;
   return true;
 }
-// 付得起吗：写明价钱的批语（开年议事、大工程），库里不够就按不下去
-export const canPay = (s, o) => !o?.raw || (o.fx?.l || 0) >= 0 || s.v.l + o.fx.l >= 0;
+// 付得起吗：写明价钱的批语（开年议事、大工程），库里不够就按不下去；别的批语可以欠，欠过 DEBT_MAX 才按不下去
+export const canPay = (s, o, c = s.card) => { const l = (o?.raw ? o.fx?.l : okFx(s, c, o || {}).l) || 0; return l >= 0 || s.v.l + l >= (o.raw ? 0 : -DEBT_MAX); };
+// 一张帖子里按得下去的几句；一句都付不起的，全放开（总得批一句）。渡劫的不拦
+export function payable(s, c = s.card) {
+  const ks = optKeys(c).filter((k) => optOf(c, k)), ok = s.trial ? ks : ks.filter((k) => canPay(s, optOf(c, k), c));
+  return ok.length ? ok : ks;
+}
+export function chorePay(s, ch) {
+  const ks = ch.opts.map((_, i) => i), ok = ks.filter((i) => { const l = choreFx(s, ch, ch.opts[i]).l || 0; return l >= 0 || s.v.l + l >= -DEBT_MAX; });
+  return ok.length ? ok : ks;
+}
 // 论剑会：照排好的人开打
 export function fightNow(s, meta, heirs, rng = Math.random) {
   const C = (s.contest = fight(s, meta, heirs, s.line, rng));
-  C.moved = apply(s, C.gain);
+  C.moved = apply(s, bend(s, { ...C.gain }));
+  billAdd(s, meta, '论剑会的彩头', C.moved.l);
   pEvAdd(s, '论剑会', C.moved.p, 'you', meta);
   const seat = C.to === C.from ? `守住了第${cnNum(C.to)}席` : C.to < C.from ? `坐到了第${cnNum(C.to)}席` : `退到了第${cnNum(C.to)}席`;
   s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `论剑会${C.ok ? '赢' : '输'}了${C.rival}，${C.dead ? '丢了末席' : seat}`, label: '', w: C.ok ? 2.6 : 1.6 });
@@ -2154,6 +2236,15 @@ export function askBao(s, why, rng, start = false) {
 // 挑定一样。当场用掉的现在就见效，别的收进箱子。返回一句说明
 export const BAO_MAX = 6; // 箱子里只放得下六样，满了要换一样出去
 export const baoFull = (s, id) => !BAO[id]?.once && (s.bao || []).length >= BAO_MAX;
+// 赎回来的那件不要了，转手卖掉（按当初押的价）
+export function sellBack(s) {
+  const P = s.baoPick;
+  s.baoPick = null;
+  if (!P?.back) return '';
+  const e = apply(s, { l: P.back });
+  billAdd(s, null, `${BAO[P.ids[0]].name}转手卖了`, e.l);
+  return (s.flash = `${BAO[P.ids[0]].name}转手卖了：灵石+${(e.l || 0) * 10}。`);
+}
 export function takeBao(s, meta, heirs, id, drop = null) {
   const b = BAO[id];
   s.baoPick = null;
@@ -2202,6 +2293,16 @@ function doOffer(s, meta, heirs, D, rng) {
   if (D.tutor) { meta.tutor = absYear(s) + D.tutor; out.push(`${cnP(D.tutor)}年里弟子修为涨得快六成`); }
   if (D.work) { (s.works ||= []).push(D.work); meta.works = [...s.works]; s.bio?.push({ t: s.turn, age: s.age, who: '', brief: `建成了${WORKS[D.work].name}`, label: '', w: 2.2 }); out.push(`${WORKS[D.work].name}：${WORKS[D.work].desc}`); }
   if (D.debt) (meta.debts ||= []).push({ due: absYear(s) + D.debt.y, l: D.debt.l });
+  if (D.redeem && meta.pawn) {
+    const P = meta.pawn;
+    const full = P.id && (s.bao || []).length >= BAO_MAX;
+    if (full) s.baoPick = { why: 'shu', ids: [P.id], back: P.l }; // 箱子满了：下一屏挑一样换出去
+    else if (P.id) (s.bao ||= []).push(P.id);
+    s.pawned = null;
+    if (P.shop) meta.shop = (meta.shop || 0) + 1;
+    out.push(full ? `${P.name}赎回来了，箱子里放不下，得换一样出去` : P.id ? `${P.name}回到了箱子里：${BAO[P.id].desc}` : P.shop ? `往后每季+${SHOP_IN * 10}灵石` : `${P.name}赎回来了`);
+    meta.pawn = null;
+  }
   if (D.rekind) { seatSetup(s, meta, rng, true); out.push('下回论剑会的比法重新抽过了'); }
   if (D.bao) askBao(s, D.bao, rng);
   return out.filter(Boolean);
@@ -2212,8 +2313,9 @@ export const HOLD_ARC = [2, 6, 10];
 // 这一季批完：没批的交执事，算修为，结账。交代（s.recap）放在下一季案头顶上一行
 export function endSeason(s, cards, meta, heirs, rng = Math.random) {
   s.choreIdx = null;
+  s.hold = wageHold(s, meta);
   const rec = [];
-  const note = (it, title) => rec.push({ title, label: it.done.label, moved: it.done.moved || {}, held: !!it.done.held, failed: !!it.done.failed, seat: it.done.seat });
+  const note = (it, title) => rec.push({ title, label: it.done.label, moved: it.done.moved || {}, held: !!it.done.held, idle: !!it.done.idle, failed: !!it.done.failed, seat: it.done.seat });
   for (const it of [...(s.desk || [])]) {
     if (it.done) continue;
     if (it.k === 'chore' && it.ch.due && it.ch.esc) {
@@ -2223,7 +2325,8 @@ export function endSeason(s, cards, meta, heirs, rng = Math.random) {
       continue;
     }
     if (it.k === 'chore') {
-      const o = stewardPick(s, it.ch.opts);
+      const o = stewardPick(s, it.ch);
+      if (!o) { it.done = { by: 'steward', label: '没办', res: NO_CASH, moved: {}, idle: true }; note(it, short(it.ch.who) || it.ch.text); continue; }
       addFeng(meta, o.dao, 1);
       it.done = { by: 'steward', label: o.label, res: o.res, moved: runChore(s, it.ch, o, meta, heirs) };
       note(it, short(it.ch.who) || it.ch.text);
@@ -2238,10 +2341,18 @@ export function endSeason(s, cards, meta, heirs, rng = Math.random) {
       note(it, it.card.brief || it.card.hook || short(it.card.who));
       continue;
     } else {
+      // 没钱办的先压着，下一季摆回案头（只压一回；江湖大事、对头帖、连场的不等人，当场就算没应下）
+      const raw = !it.part && !it.rival && !it.arc && cards.find((c) => c.id === it.card.id), B = (s.backlog ||= []);
+      if (raw && raw.world === undefined && !raw.first && !raw.part && !s.heldN?.[raw.id] && B.length < 2 && !B.some((b) => b.id === raw.id) && stewBroke(s, it.card)) {
+        (s.heldN ||= {})[raw.id] = 1; B.push(raw);
+        it.done = { by: 'steward', label: '压着', res: '库里的钱不够，执事没敢应，先压着。', moved: {}, held: true };
+        note(it, it.card.brief || it.card.hook || short(it.card.who));
+        continue;
+      }
       const d = delegate(s, it.card, rng, meta, heirs, cards);
-      it.done = { by: 'steward', label: d.label || '挡下了', res: d.after, moved: d.moved, failed: d.failed, seat: d.seat };
+      it.done = { by: 'steward', label: d.label || '挡下了', res: d.after, moved: d.moved, failed: d.failed, idle: d.idle, seat: d.seat };
       note(it, it.card.brief || it.card.hook || short(it.card.who));
-      for (const e of d.chain || []) { rec.push({ title: e.card.brief || short(e.card.who), label: e.label || '挡下了', moved: e.moved || {}, failed: !!e.failed }); s.steward.xp += 1; }
+      for (const e of d.chain || []) { rec.push({ title: e.card.brief || short(e.card.who), label: e.label || '挡下了', moved: e.moved || {}, failed: !!e.failed, idle: !!e.idle }); s.steward.xp += 1; }
     }
     s.steward.xp += 1.5;
   }
@@ -2252,7 +2363,7 @@ export function endSeason(s, cards, meta, heirs, rng = Math.random) {
   settleSeason(s, meta);
   s.recap = { q: s.season, rec, x: s.seasonX, l: s.v.l - l0, shut, warm, short: s.flowShort || 0 };
   s.shut = false;
-  return s.over || checkOver(s);
+  return s.over || checkOver(s, null, meta);
 }
 
 // 闭关：夏秋两季不管事，入冬前出来渡劫。门里的事归执事，拿不了主意的压着
@@ -2266,19 +2377,20 @@ function shutYear(s, cards, meta, heirs, rng, chores) {
   for (const q of [1, 2]) {
     s.season = q;
     s.desk = [];
+    s.hold = wageHold(s, meta);
     // 江湖大事照样来，执事硬着头皮接
     const c = worldNow(s, cards, meta, rng) || (rng() < 0.75 ? draw(s, cards, rng, meta) : null);
     if (c && !c.first && !isHeart(c.id)) {
       if ((c.urgent || c.echo || c.once) && !c.world && (s.backlog ||= []).length < 2 && !s.backlog.some((b) => b.id === c.id)) { s.backlog.push(c); s.recent = [c.id, ...s.recent].slice(0, RECENT); R.lines.push(`${c.brief || short(c.who) + '的事'}：先压着，等您出来。`); }
       else {
         const d = delegate(s, c, rng, meta, heirs, cards);
-        for (const e of [{ card: c, ...d }, ...(d.chain || [])]) { R.count += 1; s.steward.xp += 1; R.lines.push(`${e.card.brief || short(e.card.who) + '的事'}：执事批了“${e.label || '挡下了'}”${e.failed ? '，没办好' : ''}。`); }
+        for (const e of [{ card: c, ...d }, ...(d.chain || [])]) { R.count += 1; s.steward.xp += 1; R.lines.push(`${e.card.brief || short(e.card.who) + '的事'}：${e.idle ? NO_CASH : `执事批了“${e.label || '挡下了'}”${e.failed ? '，没办好' : ''}。`}`); }
       }
     }
     const { shown } = pickChores(s, meta, heirs, rng, chores, 1, 1);
-    for (const ch of shown) { const o = stewardPick(s, ch.opts); runChore(s, ch, o, meta, heirs); R.count += 1; s.steward.xp += 1; }
+    for (const ch of shown) { const o = stewardPick(s, ch); if (!o) continue; runChore(s, ch, o, meta, heirs); R.count += 1; s.steward.xp += 1; }
     settleSeason(s, meta);
-    if (checkOver(s)) break;
+    if (checkOver(s, null, meta)) break;
   }
   s.retreating = false;
   if (s.over) return s.over;
@@ -2309,27 +2421,34 @@ const short = (who) => String(who || '').split(' · ')[0];
 
 // 日常帖（act）交给执事：执事替你推了
 // 连场（批语写了 next）：执事接着替你批下一张，最多接 CHAIN_MAX 张，结果放在 chain 里
+// 执事能挑的几句。原来两句带记号的（故事链），只在这两句里挑，免得链子断掉
+const stewKeys = (c) => {
+  const chain = ['left', 'right'].some((k) => c[k]?.set || c[k]?.unset);
+  return (chain ? optKeys(c).filter((k) => k === 'left' || k === 'right' || optOf(c, k)?.like) : optKeys(c)).filter((k) => { const o = optOf(c, k); return o && !o.end && !o.trial && !o.retreat && !o.stewOut; });
+};
 function delegate(s, c, rng, meta, heirs, cards = null, depth = 0) {
   const was = s.lastAt?.[c.id]; // 这回之前上没上过案头：连场的下一张事后才摆上案头，按这个判断要不要换 re
   markUsed(s, c);
   if (c.act) return { label: '今年没空', after: '执事替你回了：掌门今年抽不开身。', moved: {}, was };
-  // 原来两句带记号的（故事链），执事只在这两句里挑，免得链子断掉
-  const chain = ['left', 'right'].some((k) => c[k]?.set || c[k]?.unset);
-  const keys = (chain ? optKeys(c).filter((k) => k === 'left' || k === 'right' || optOf(c, k)?.like) : optKeys(c)).filter((k) => { const o = optOf(c, k); return o && !o.end && !o.trial && !o.retreat && !o.stewOut; });
+  const keys = stewKeys(c);
   // 跟庶务一样只挑中规中矩的（stewChoose）；都不合规矩、帖子又能挡，就挡下
   const pickO = stewChoose(s, keys.map((k) => optOf(c, k)), !!c.skip);
   let side = pickO ? keys.find((k) => optOf(c, k) === pickO) : null;
   if (!side && c.skip) {
-    const moved = apply(s, scaled(s, c.skip.fx));
+    const moved = apply(s, stewPay(s, scaled(s, c.skip.fx)));
+    billAdd(s, meta, `挡下了${c.brief || short(c.who)}`, moved.l, 'stew');
     pEvAdd(s, '挡下了', moved.p, 'stew', meta);
     return { label: '挡下了', after: c.skip.after || '', moved, was };
   }
   side ||= keys.length ? keys[Math.floor(rng() * keys.length)] : 'left';
   const opt = optOf(c, side);
+  if (stewShort(s, okFx(s, c, opt).l)) return { label: '没应', after: NO_CASH, moved: {}, idle: true, was };
   const failed = !!opt.fail && rng() >= odds(s, opt) - DELEGATE_ODDS * (1 - stewardSkill(s));
   // 执事办事，修为和道心都长不到你身上
   const { x: _x, d: _d, ...fx } = failed ? failFx(s, opt) : okFx(s, c, opt);
-  const moved = apply(s, fx);
+  if (fx.m < -STEW_FAME) fx.m = -STEW_FAME; // 几句都不稳妥的也得挑一句：名声最多丢八点
+  const moved = apply(s, stewPay(s, fx));
+  billAdd(s, meta, opt.label, moved.l, 'stew');
   pEvAdd(s, opt.label, moved.p, 'stew', meta);
   setFlags(s, opt, 'steward');
   notePick(s, meta, c, side, opt, 'steward');
@@ -2343,7 +2462,7 @@ function delegate(s, c, rng, meta, heirs, cards = null, depth = 0) {
   const nx = cards && depth < CHAIN_MAX - 1 && !s.over ? findNext(sideOf(opt, failed, 'next'), s, cards, meta) : null;
   if (nx) {
     const d2 = delegate(s, nx, rng, meta, heirs, cards, depth + 1);
-    out.chain = [{ card: nx, label: d2.label, after: d2.after, failed: d2.failed, moved: d2.moved, was: d2.was }, ...(d2.chain || [])];
+    out.chain = [{ card: nx, label: d2.label, after: d2.after, failed: d2.failed, idle: d2.idle, moved: d2.moved, was: d2.was }, ...(d2.chain || [])];
   }
   return out;
 }
@@ -2409,11 +2528,13 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   const opt = optOf(c, side);
   s.news = null;
   const p0 = opt.fail ? odds(s, opt) : 1;
+  const pT = s.trial ? (opt.safe ? stepOdds : riskOdds)(s, s.trial.prep || {}, s.trial.step, s.trial.bonus || 0) : 1; // 渡劫这一关扛住的把握，照落印前纸上写的算
   const failed = !!opt.fail && rng() >= p0;
   if (opt.fail && c.trial === undefined && !opt.qk) s.sore = failed ? Math.min(SORE_MAX, (s.sore || 0) + 1) : 0;
   if (c.id === 'ask') s.askNo = opt.retreat ? 0 : (s.askNo || 0) + 1;
-  if (opt.hold) s.askHold = { y: s.turn, warm: (s.warm || 0) >= WARM_MAX, ...prepState(s, meta, heirs) };
-  const moved = apply(s, failed ? failFx(s, opt) : okFx(s, c, opt));
+  if (opt.hold) s.askHold = { y: s.turn, warm: (s.warm || 0) >= WARM_MAX, ...askReady(s, meta, heirs) };
+  const moved = apply(s, failed ? failFx(s, opt) : okFx(s, c, opt)), bill = billAdd(s, meta, opt.label, moved.l);
+  const more = (e) => { if (!e.l) return; s.last.moved.l = (s.last.moved.l || 0) + e.l; if (bill.l) bill.l += e.l; else billAdd(s, meta, opt.label, e.l); }; // 批语以外又花的（药价、稳路的钱）
   pEvAdd(s, opt.label, moved.p, 'you', meta);
   if (!failed && c.trial === undefined) stingy(s, opt, moved, true);
   if (c.trial === undefined && !c.act && c.id !== 'ask' && freeKind(opt)) owe(s);
@@ -2463,17 +2584,15 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
     if (opt.steady) s.steady = true;
     if (opt.pill && !failed) s.pills = Math.min(PILL_MAX, (s.pills || 0) + opt.pill);
     // 境界越高，炼破境丹的药越贵：卡上的价再加五成×境界
-    if (opt.pill && s.realm && (opt.fx?.l || 0) < 0) { const e = apply(s, { l: -Math.round(-opt.fx.l * PILL_REALM * s.realm) }); if (e.l) s.last.moved.l = (s.last.moved.l || 0) + e.l; }
+    if (opt.pill && s.realm && (opt.fx?.l || 0) < 0) more(apply(s, { l: -Math.round(-opt.fx.l * PILL_REALM * s.realm) }));
   }
 
   if (s.trial) {
     // 稳妥的批语也只是把握大些：境界越高越难，准备齐了、闭关久了稳一点
     // 稳路另花库存的一成不到；险路把握低一截，过了道心更稳
-    const tp = s.trial.prep || {}, tb = s.trial.bonus || 0;
-    if (opt.safe && !failed) { const sc = safeCost(s); if (sc) { const e = apply(s, { l: -sc }); if (e.l) s.last.moved.l = (s.last.moved.l || 0) + e.l; } }
+    if (opt.safe && !failed) { const sc = safeCost(s); if (sc) more(apply(s, { l: -sc })); }
     if (!failed) {
-      const p = opt.safe ? stepOdds(s, tp, s.trial.step, tb) : riskOdds(s, tp, s.trial.step, tb);
-      if (rng() < p) { s.trial.safe += 1; if (!opt.safe) { const e = apply(s, { d: RISK_D }); if (e.d) s.last.moved.d = (s.last.moved.d || 0) + e.d; s.last.risked = true; } }
+      if (rng() < pT) { s.trial.safe += 1; if (!opt.safe) { const e = apply(s, { d: RISK_D }); if (e.d) s.last.moved.d = (s.last.moved.d || 0) + e.d; s.last.risked = true; } }
       else { s.last.shaken = true; s.last.failed = true; s.last.after = `${s.last.after || ''}\n\n${opt.safe ? '念头是对的，可这一关的劫力太重，你没扛住。' : '这一步走险了，劫力压下来，你没扛住。'}`; }
     }
     s.trial.step += 1;
@@ -2509,7 +2628,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
       s.last.was = was;
       s.x = again ? 25 : 40;
       s.lifePlus = (s.lifePlus || 0) - yrs;
-      apply(s, { d: again ? -15 : -10 });
+      apply(s, bend(s, { d: again ? -15 : -10 }));
       s.news = { type: 'hurt', yrs };
       s.flags.jie_hurt = true;
       s.last.after = `${s.last.after}${PAGE}三道劫只过了一道。${again ? `又一次。旧伤叠新伤，根基裂得更深，${yrs ? `折了${cnP(yrs)}年寿，` : '好在有回春丹，寿数没伤着，'}修为跌回两成半。` : `你没死，可伤了根基，${yrs ? `折了${cnP(yrs)}年寿，` : '好在有回春丹，寿数没伤着，'}修为跌回了四成。`}`;
@@ -2521,8 +2640,8 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   const end = failed ? opt.fail.end : opt.end;
   if (end) return (s.over = end);
   // 这一句把灵石、名声、道心批到了 0：提醒接在后果后面，一眼看见
-  { const zw = s.v.p > 0 ? zeroWatch(s) : ''; if (zw && s.last) s.last.after = `${s.last.after || ''}\n\n${zw}`; }
-  return checkOver(s);
+  { const zw = s.v.p > 0 ? zeroWatch(s, null, meta) : ''; if (zw && s.last) s.last.after = `${s.last.after || ''}\n\n${zw}`; }
+  return checkOver(s, null, meta);
 }
 
 // 批完一张，进下一件事；这一年的事完了就过冬。返回结局键或 null
@@ -2553,7 +2672,7 @@ export function prepFor(s, meta, heirs, eat = true) {
   const p = prepState(s, meta, heirs);
   if (!p.pill) return { p, t: s };
   if (!eat) return { p: { ...p, pill: false, kept: true }, t: s };
-  const t = { ...s, v: { ...s.v, d: Math.max(0, s.v.d - PILL_TOX) } };
+  const t = { ...s, v: { ...s.v, d: Math.max(0, s.v.d + bend(s, { d: -PILL_TOX }).d) } };
   return { p: { ...p, heart: t.v.d >= HEART_OK }, t };
 }
 // 服或不服，三关过两关的把握（出关页、模拟用）
@@ -2600,12 +2719,12 @@ export function trialChance(s, prep, bonus = 0, deck = null, meta = {}) {
 export function buyPill(s, meta) {
   const c = pillCost(meta, s);
   if (s.v.l < c || (s.pills || 0) >= PILL_MAX) return false;
-  apply(s, { l: -c });
+  billAdd(s, meta, '炼一颗破境丹', apply(s, { l: -c }).l);
   s.pills = (s.pills || 0) + 1;
   return true;
 }
 export function startTrial(s, prep, bonus = 0) {
-  if (prep.pill) { s.pills -= 1; apply(s, { d: -PILL_TOX }); }
+  if (prep.pill) { s.pills -= 1; apply(s, bend(s, { d: -PILL_TOX })); }
   s.lastBig = absYear(s);
   s.trial = { step: 0, safe: 0, bonus, prep: { heart: prep.heart, pill: prep.pill, guard: prep.guard, kept: !!prep.kept } };
   s.trialYear = true;
@@ -2647,9 +2766,12 @@ const ling = (v) => Math.round(v * 10);
 // 灵石、名声、道心“降至0”那一行：到了 0 写期限
 const zeroLine = (s, k) => {
   const z = s.zero?.[k];
-  if (z && s.v[k] <= 0) return `降至0：门派散（已到0，${z.due > s.turn ? '明年' : '今年'}年底前须补回）`;
-  return '降至0：年底前未补回，门派散（冬季或闭关中降至0，限次年年底）';
+  if (z && s.v[k] <= 0 && s.phase === 'ledger' && s.over) return SAN_OF[k] === s.over ? `到了年底没${s.v[k] < 0 ? '还清' : '补回'}：换掌门` : '';
+  if (z && s.v[k] < 0) return `${z.due > s.turn || s.phase === 'ledger' ? '明年' : '今年'}年底前没还清：换掌门`;
+  if (z && s.v[k] <= 0) return `降至0：换掌门（已到0，${z.due > s.turn || s.phase === 'ledger' ? '明年' : '今年'}年底前须补回）`;
+  return '降至0：年底前未补回，换掌门（冬季或闭关中降至0，限次年年底）';
 };
+export const YI_RATE = 0.12, ZEI_RATE = 0.18; // 时疫年、闹贼年，没有丹房、山门的，年底少这么多
 export function statInfo(s, meta, heirs = null) {
   const v = s.v;
   const flow = seasonFlow(s, meta);
@@ -2660,11 +2782,12 @@ export function statInfo(s, meta, heirs = null) {
   const J = jingOf(s);
   {
     const parts = Object.entries(flow).filter(([, x]) => Math.abs(x) >= 0.05).map(([name, x]) => ({ name, perYear: x * 4 }));
+    if (J.end === 'zei' && !bldLv(meta, 'gate') && v.l > 0) parts.push({ name: '年底失窃', perYear: -Math.round(v.l * ZEI_RATE) }); // 开春就定了的，算进去
     yu('l', parts);
     out.l = {
       now: v.l, perYear: parts.reduce((a, b) => a + b.perYear, 0), parts,
       effects: [
-        `每季收支：${ling(net) >= 0 ? '+' : '−'}${Math.abs(ling(net))}${net < 0 ? `；库存可支撑${Math.floor(v.l / -net)}季` : ''}`,
+        `每季收支：${ling(net) >= 0 ? '+' : '−'}${Math.abs(ling(net))}${net < 0 && v.l > 0 ? `；库存可支撑${Math.floor(v.l / -net)}季` : ''}`,
         `花钱、理财类批语：把握${bend('money')}`,
         `发不出月例：当季走${Math.round(SHORT_RATE * 100)}%的人，名声−2，道心−1`,
         zeroLine(s, 'l'),
@@ -2677,12 +2800,13 @@ export function statInfo(s, meta, heirs = null) {
     if (rec) parts.push({ name: '拜师', perYear: rec });
     parts.push({ name: '学成、年老下山', perYear: -v.p * tr });
     if (panicN(s)) parts.push({ name: `人心惶惶（不到${PANIC_BELOW}人）`, perYear: -panicN(s) });
+    if (J.end === 'yi' && !bldLv(meta, 'dan') && v.p > 0) parts.push({ name: '时疫', perYear: -Math.max(1, Math.round(v.p * YI_RATE)) });
     yu('p', parts);
     out.p = {
       now: v.p, perYear: parts.reduce((a, b) => a + b.perYear, 0), parts,
       effects: [
         `月例：合计每季${ling(-flow.月例)}灵石`,
-        '人越多，论剑会上外门挑出来的人越能打',
+        v.p >= 120 ? '论剑会：外门已经挑得出最能打的了' : '人越多，论剑会上外门挑出来的人越能打',
         `用人类批语：把握${bend('people')}`,
         `不足${PANIC_BELOW}人：每年再走两成，无人拜师`,
         '降至0：门派当场散',
@@ -2919,6 +3043,8 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   const J = jingOf(s);
   const Y = (s.yearView = { year: s.turn + 1, abs: absYear(s), age: s.age, jing: s.jing, flow: {}, did: s.did || [], pin: 0, pout: 0, fame: 0, grow: [], bad: [], good: [], contest: s.contest ? { ok: s.contest.ok, from: s.contest.from, to: s.contest.to, rival: s.contest.rival } : null });
   Y.flow = Object.fromEntries(Object.entries(log.flow || {}).filter(([, v]) => Math.abs(v) >= 0.05).map(([k, v]) => [k, Math.round(v * 10)]));
+  // 库里见底，月例没发足：账上写实发的。每季不满一份的零头也归在月例里，“批事”才正好是批出来的数
+  if (log.got != null) { let off = log.got * 10 - Object.values(Y.flow).reduce((a, b) => a + b, 0); for (const k of ['月例', '修缮', '香火']) if (off && Y.flow[k]) { const to = k === '香火' ? Math.max(0, Y.flow[k] + off) : Math.min(0, Y.flow[k] + off); off -= to - Y.flow[k]; if (to) Y.flow[k] = to; else delete Y.flow[k]; } }
   const odd = (k, l) => { if (l) Y.flow[k] = (Y.flow[k] || 0) + Math.round(l * 10); };
   // 拜师的人
   { const r = recruitRate(s); const n = Math.floor(r) + (rng() < r % 1 ? 1 : 0); if (n) { const e = apply(s, { p: n }).p || 0; pTag(s, 'rec', e); Y.pin = e; } }
@@ -2931,13 +3057,13 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   // 坏年景年底那一下
   if (J.end) {
     if (bldLv(meta, J.no) > 0) Y.good.push(J.end === 'yi' ? '时疫传到山门口，丹房连熬了一个月的药，门里一个也没病倒。' : '贼摸到山门口，看见石门和守夜的灯，绕着走了。');
-    else if (J.end === 'yi') { const n = Math.max(1, Math.round(s.v.p * 0.12)); const e = apply(s, { p: -n }).p || 0; pTag(s, 'mis', e); Y.bad.push(`时疫上了山，没有丹房，药要去镇上排队买。${cnP(-e)}个弟子没熬过冬天。`); }
-    else { const n = Math.round(s.v.l * 0.18); if (n) { apply(s, { l: -n }); odd('失窃', -n); } Y.bad.push(n ? `腊月里进了贼，没有山门拦着，库里丢了${n * 10}灵石。` : '腊月里进了贼，库里空空，贼走的时候把门带上了。'); }
+    else if (J.end === 'yi') { const n = Math.max(1, Math.round(s.v.p * YI_RATE)); const e = apply(s, { p: -n }).p || 0; pTag(s, 'mis', e); Y.bad.push(`时疫上了山，没有丹房，药要去镇上排队买。${cnP(-e)}个弟子没熬过冬天。`); }
+    else { const n = Math.round(Math.max(0, s.v.l) * ZEI_RATE); if (n) { apply(s, { l: -n }); odd('失窃', -n); } Y.bad.push(n ? `腊月里进了贼，没有山门拦着，库里丢了${n * 10}灵石。` : '腊月里进了贼，库里空空，贼走的时候把门带上了。'); }
   }
   // 岔子：执事越熟、山门越高越少
   if (!s.trialYear && !s.steady && rng() < mishapRisk(s, meta)) {
     const m = R(rng, MISHAPS);
-    const e = apply(s, { ...m.fx, ...(m.fx.l ? { l: Math.round(m.fx.l * wealthMul(s)) } : {}) });
+    const e = apply(s, bend(s, { ...m.fx, ...(m.fx.l ? { l: Math.round(m.fx.l * wealthMul(s)) } : {}) }));
     pTag(s, 'mis', e.p);
     odd('岔子', e.l);
     Y.bad.push({ t: m.text, moved: e });
@@ -2985,9 +3111,9 @@ export function endYear(s, meta, heirs, rng = Math.random) {
   // 剩下的就是这一年批事进出的（盖房、开铺、请客卿都算），全写上，合计才对得上
   { const rest = (log.after.l - log.before.l) * 10 - Object.values(Y.flow).reduce((a, b) => a + b, 0); if (Math.round(rest)) Y.flow['批事'] = Math.round(rest); }
   s.card = null;
-  if (checkOver(s, s.turn - 1)) {
+  if (checkOver(s, s.turn - 1, meta)) {
     if (s.over !== 'san') {
-      const w = s.zero?.[ZERO_KEYS.find((k) => SAN_OF[k] === s.over)]?.text; // 门已经散了，那句“今年年底前补回来”就不用再念
+      const w = s.zero?.[ZERO_KEYS.find((k) => SAN_OF[k] === s.over)]?.text; // 已经到头了，那句“今年年底前补回来”就不用再念
       log.notes = log.notes.filter((t) => t !== w);
       log.notes.push(SAN_NOTE[s.over](s));
     }
@@ -3181,7 +3307,7 @@ export const HANDOVER_TOOK = {
   old: '{prev}的灵位摆上去那天，香灰落了一桌。{heir}把掌门令供在案上，跪下磕了头，才又双手捧起来。钱伯在边上看着，说：“这就算接过了。”{heir}起身时膝盖上沾着香灰，没拍。',
   stone: '石室的门是钱伯叫人撬开的。{prev}还坐着，背挺得很直，灯早干了。{heir}捧着掌门令，在蒲团前头跪了一会儿，退出来的时候，把门口那双鞋摆正了。',
   jie: '青崖顶上的焦土还冒着烟，{prev}没有下来。{heir}捧着掌门令跪在焦土边上，山顶的风把灰吹进了每个人的眼睛，没有人抬手去擦。',
-  mo: '禁地的门已经封了。{heir}把掌门令放在门口的台阶上，跪下磕了头，才又捧起来。起身的时候，看见台阶上还有{prev}的一个手印。',
+  mo: '{prev}进禁地那天没有回头。{heir}把掌门令放在石缝外的一块石头上，跪下磕了头，才又捧起来。起身的时候，看见石头上还有{prev}的一个手印。',
   up: '{prev}飞升那天照下来的光，把青石板晒得发烫。{heir}捧着掌门令，跪在空了的蒲团前头，满山的人都抬头看天，只有钱伯看着{heir}。',
 };
 export function handoverScene(meta, heirName, heirId = null, took = false) {
@@ -3276,6 +3402,15 @@ export function leaveNothing(meta) {
   return n;
 }
 
+// 断炊那年押给当铺的：最后得的那件宝贝；没有宝贝押铺子；都没有，押祖师堂的旧物。以后开年议事能赎（yishi.js 的 shu）
+function pawnOff(meta) {
+  const id = (meta.bao || []).at(-1);
+  if (id && BAO[id]) { meta.bao = meta.bao.slice(0, -1); return { id, name: BAO[id].name, l: PAWN_L.bao }; }
+  if (meta.shop) { meta.shop -= 1; return { shop: 1, name: '山下的一间铺子', l: PAWN_L.shop }; }
+  const n = meta.pawnN = (meta.pawnN || 0) + 1;
+  const [name, back] = PAWN_OLD[(n - 1) % PAWN_OLD.length];
+  return { name, back, l: PAWN_L.old };
+}
 // 一代结束：记入族谱，把该传的东西传下去。门散了，这一脉就断了。
 export function close(s, meta, cands, rand = Math.random) {
   fixMeta(meta);
@@ -3294,7 +3429,7 @@ export function close(s, meta, cands, rand = Math.random) {
   let p2 = Math.max(0, Math.round(s.v.p * keep));
   // 分家：有长老不服，带着自己的人另立门户。门里有和你亲近、压得住的弟子，有执事接班，有门规，就少些
   meta.splitN = 0;
-  if (isSan(s.over)) p2 = 0; // 灵石、名声、道心见底散的：人也都走了
+  if (isSan(s.over)) p2 = 0; // 门散了：人也都走了
   if (!isSan(s.over) && s.over !== 'up' && p2 > 0) {
     const inner = (cands || []).filter((c) => !c.outer && !String(c.id).startsWith('o'));
     const best = inner.length ? Math.max(...inner.map((c) => c.aff ?? 0)) : -9;
@@ -3302,14 +3437,25 @@ export function close(s, meta, cands, rand = Math.random) {
     meta.splitOdds = odds;
     if (rand() < odds) { const n = Math.round(p2 * (SPLIT_CUT[0] + rand() * (SPLIT_CUT[1] - SPLIT_CUT[0]))); p2 = Math.max(0, p2 - n); meta.splitN = n; }
   }
-  meta.sect = { l: Math.round(s.v.l * (s.over === 'pass' ? PASS_L : SECT_L)), p: Math.max(1, p2), m: s.v.m, pills: Math.min(PILL_PASS, s.pills || 0), realm: s.realm };
+  meta.sect = { l: Math.round(Math.max(0, s.v.l) * (s.over === 'pass' ? PASS_L : SECT_L)), p: Math.max(1, p2), m: s.v.m, pills: Math.min(PILL_PASS, s.pills || 0), realm: s.realm };
   meta.lost = Math.max(0, s.v.p - p2); // 含分家走的（meta.splitN）
-  meta.fallen = isSan(s.over) || p2 < FALL_BELOW; // 分家只带走人，不再直接散门（作者 2026-12-17）
+  meta.fallen = isSan(s.over); // 只有弟子走光才散；人剩得少，下面有保底（作者 2026-12-24）
   meta.clock = (meta.clock || 0) + s.turn;
   meta.seeds = { ...(s.seeds || {}) };
   meta.relics = [...(s.relics || [])];
   meta.bao = [...(s.bao || [])];
   if (baoAny(s, 'keep') && !isSan(s.over)) { p2 = Math.max(p2, s.v.p); meta.sect.p = Math.max(1, p2); meta.lost = 0; meta.splitN = 0; meta.fallen = false; }
+  // 活路：断炊押掉一样东西；库里、人、名声不够的补到底数。补了什么记在 meta.aid，下一页写明白
+  meta.aid = null;
+  if (!meta.fallen) {
+    const aid = {};
+    if (s.over === 'l-0') { if (meta.pawn) aid.gone = meta.pawn.name; meta.pawn = pawnOff(meta); meta.sect.l = Math.max(meta.sect.l, meta.pawn.l); aid.pawn = meta.pawn.name; }
+    else if (meta.sect.l < HEIR_L) { aid.l = 1; aid.left = meta.sect.l; meta.sect.l = HEIR_L; }
+    if (s.v.l < 0) aid.debt = -s.v.l;
+    if (meta.sect.p < HEIR_P) { aid.p = HEIR_P - meta.sect.p; meta.sect.p = HEIR_P; }
+    if (meta.sect.m < HEIR_M) { meta.sect.m = HEIR_M; aid.m = 1; }
+    if (Object.keys(aid).length) meta.aid = aid;
+  }
   meta.steward = { ...s.steward };
   meta.history[meta.history.length - 1].relics = [...meta.relics];
   // 去重复、缘起：这一脉带着

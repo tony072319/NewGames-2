@@ -76,11 +76,12 @@ export function fixHeart(s, meta) {
   if (meta.quest === undefined) meta.quest = null;
   if (s && meta.arcBase[s.gen] == null) meta.arcBase[s.gen] = s.clock0 || 0;
 }
-// 新一代接任：没等到的大目标，至少再留三年
+// 新一代接任：没等到的大目标，至少再留三年；门里刚垮过一回（断炊、众叛、入魔）的，至少再留五年（自动玩：三年的话，接手又垮的有一半垮在这件事上）
 export function heartReign(meta, gen, clock0) {
   fixHeart(null, meta);
   meta.arcBase[gen] = clock0;
-  if (meta.quest && meta.quest.due < clock0 + 3) meta.quest.due = clock0 + 3;
+  const least = clock0 + (['l-0', 'r-0', 'mo'].includes(meta.lastEnd) ? 5 : 3);
+  if (meta.quest && meta.quest.due < least) { meta.quest.push = (meta.quest.push || 0) + least - meta.quest.due; meta.quest.due = least; }
 }
 
 // ---------- 弟子主线 ----------
@@ -315,7 +316,7 @@ export function questView(s, meta, heirs) {
   if (!q || !Q.told) return null;
   questSnap(s, meta, heirs);
   return {
-    id: Q.id, name: q.name, short: q.short || q.name, left: Math.max(0, Q.due - absYear(s)), due: Q.due, old: Q.g < s.gen,
+    id: Q.id, name: q.name, short: q.short || q.name, left: Math.max(0, Q.due - absYear(s)), due: Q.due, old: Q.g < s.gen, push: Q.push || 0,
     pillars: q.rounds.map(([, k]) => ({ k, name: PILLARS[k].name, tip: PILLARS[k].tip, now: nowText(s, meta, heirs, k) + needText(s, k), odds: questOdds(s, k), pts: Q.pts?.[k] || 0, per: PREP_PT })),
   };
 }

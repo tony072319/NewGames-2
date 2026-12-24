@@ -4,7 +4,7 @@ import { AFTER, EXTRA } from '../zhangmen/content.js';
 import { CHORES as ALL } from '../zhangmen/chores.js';
 import { MORE } from './cards.js';
 import { RIVALS } from './rivals.js';
-import { cnNum, isHeart, optKeys, optOf, REALMS, START, withAfter } from './engine.js';
+import { cnNum, EMPTY_FX, isHeart, optKeys, optOf, REALMS, SAYS_L, START, useChores, withAfter } from './engine.js';
 
 export const TEXT_MAX = 150; // 正文最多这么多字
 export const AFTER_MAX = 150; // 后果最多这么多字
@@ -13,6 +13,7 @@ const OUT = /^q_(lunjian|yipin)/;
 const WORLD_OUT = new Set(['dabi']);
 const CARD_OUT = new Set(['tournament', 'g2_seat', 'g3_council_seat', 'g4_name_seat', 'n5_zm_seat', 'n5_zm_shirk', 'd3_down_debate',
   'f1_song_good', 'xb_rs_heng2', 'g3_sword_contest', 'n14_seat_rank', 'n10_namerank', 'n13_council', // 写着青崖在盟里排第几：和十二席对不上
+  'h1_prev_mo', // 跟入魔以后头一张（s1_open_mo）说的是同一扇门，两张的说法对不上
   's1_open_m0', 's1_after_m0', // 正道盟围山、写罪状：快版的除名是丢了末席，换成 cards.js 里那张
   's1_mara1', 's1_mara2', 's1_mara3', // 镜子里的人：作者说过不要
   // 写着“就在此刻”的春景、雪景：快版只有夏、秋两季摆案头
@@ -36,6 +37,8 @@ const FIX = {
   mo_old_outer: [['逢{prev}忌日', '逢{prev}生辰']], // 前任也可能是自己传位下山的
   n11_widow_yard: [['逢{prev}忌日', '逢{prev}生辰']],
   g2_enemy: [['"label":"问他另一半要多少"', '"label":"另一半，花钱买下"']], // 批的时候就写明要花钱
+  s1_open_l0: [['山上只剩十来个没走的弟子，蹲在院子里啃树皮', '没走的弟子蹲在院子里啃树皮'], ['还是顾那十来个孩子', '还是顾没走的那些孩子'], ['青崖新掌门师父尸骨未寒，就把遗物拿来当了', '青崖的老掌门前脚走，新掌门后脚就来当东西了'], ['在袖子上擦了擦：“米没了', '在袖子上擦了擦，又把缸底那包灵石推到你面前：“就剩这点本钱了。米没了']],
+  s1_after_mo: [['禁地口那面石墙，昨夜被人从里面敲了三下', '禁地口有一面石墙，是你接任以后垒的。昨夜，墙被人从里面敲了三下']],
   open: [['三十七个弟子', `${N0}个弟子`]],
   // 没人护法也会遇上这两道，不说“护法的弟子”
   jie_heart: [['护法的弟子', '巡山的弟子']],
@@ -54,7 +57,153 @@ const FIX = {
   xb_lu4: [['论剑会上', '擂台上']],
   xc_d_contest: [['第二年论剑大会上', '第二年州城的少年擂上']],
   st_dis_shen_2: [['在论剑会上', '在州城擂台上']],
+  // 正文写的数跟实得的对不上的（2026-12-24 核数）：灵石
+  e1_cultivator_gift: [['匣子里是三十多块灵石和一张兽皮地图', '匣子里是一百四十块灵石和一张兽皮地图']],
+  xc_d_mirror: [['他伸出三根手指，“三百灵石，镜子归你', '他张开一只手，翻了三回，“一百五十灵石，镜子归你'], ['他伸出三根手指，“价钱没涨，三百灵石', '他张开一只手，翻了三回，“价钱没涨，一百五十灵石'], ['他伸出三根手指，手指有点抖，“三百灵石', '他张开一只手，翻了三回，翻得有点慢，“一百五十灵石']],
+  xc_gov1: [['一人一张，一张十块灵石', '一人一张。青崖这一门，合收一百五十灵石'], ['按人头领度牒', '交钱领度牒']],
+  xa_d_scroll: [['二十灵石买下，你参了一个月', '三十灵石买下，你参了一个月']],
+  xb_qian1: [['月底对不上二十灵石', '年底一盘库，对不上八十灵石']],
+  xb_shen4: [['隔天还是让钱伯送去一百四，才', '隔天钱伯上下跑了三趟，磨到一百四十灵石，才']],
+  n14_branch_toll: [['库里少了一百五十块。', '库里少了一百五十块灵石。']],
+  n4_loan_2a: [['“当年的钱，我来还了，十倍。”', '“当年的钱，我来还了，翻一番。”'], ['他把多出来的那份送去山下义仓，只收了本钱', '他把多出来的那份送去山下义仓，只收回当年的本钱']],
+  // 人数
+  n3_petition: [['领头的被逐出了山门', '领头的三个被逐出了山门'], ['领头的被逐，外门一夜之间走了十几个，都是跟他同乡的', '领头的三个被逐，外门一夜之间又走了三个，都是跟他们同乡的']],
+  s1_plot1: [['那夜就走了七个', '那夜就走了五个']],
+  g3_factions_bai: [['白二郎带着十几个人下了山，你让钱伯给每人', '白二郎带着五个人下了山，剩下的舍不得走。你让钱伯给走的每人'], ['半年后，那十几个人在州城开了武馆', '半年后，那几个人在州城开了武馆']],
+  n3_v_factions: [['西院走了七八个新弟子，东院也有几个老弟子说要去别派', '西院走了四个新弟子，东院也有几个老弟子说要去别派']],
+  e1_scholar_cold: [['青崖有七八个弟子没考过', '青崖有三个弟子没考过']],
+  mutiny_hint: [['真有三个人站了出来。他们把话说完，当天就收拾东西下了山，还带走了两个小的', '真有两个人站了出来。他们把话说完，当天就收拾东西下了山，还带走了一个小的']],
+  s2_song_first: [['一下子走了五六个', '一下子走了四个']],
+  n3_v_crowd_gate: [['那年青崖多了七八十个人，伙房一天做五顿饭', '草棚里挤过七八十个人，伙房一天做五顿饭，熬到入冬还剩八个']],
+  w1_tianzai2a: [['四十多个孩子上了名册，灶房多支了两口大锅', '四十多个孩子，大些的十四个上了名册，小的先寄在灶房养着，灶房多支了两口大锅'], ['头一年他们只会哭', '头一年小的只会哭'], ['留下的二十来个，干活很卖力', '留下的有六个，干活很卖力']],
+  w1_lingmai2b: [['有三个没救过来，葬在了后山', '九个都没救过来，葬在了后山']],
+  n3_v_merge: [['清风派的十几个弟子搬上了青崖', '清风派肯跟来的七个弟子搬上了青崖']],
+  // 写着每季、每年收，其实只收一回的
+  n1_mill: [['租，租子要二十灵石', '租，头两季先交二十灵石'], ['咬着牙答应了，每季二十灵石送上山', '咬着牙答应了，头两季的租子二十灵石，当天就送上山'], ['每季十灵石的租子按时送到。', '头一季的十灵石租子按时送到。']],
+  n3_boundary: [['让他按年交地租', '让他补一年地租'], ['拉长着脸签了租契，每年交二十灵石地租', '拉长着脸，补了二十灵石地租'], ['拉着脸签了契，羊一头一年交多少钱', '拉着脸，按羊头交了一回草钱']],
+  feng_jing_poach: [['借出去，按年收租', '借出去一年，先收租钱'], ['去了天衍宗，每年送回三十灵石的租钱', '去了天衍宗一年，租钱三十灵石先送上了山'], ['去了钱庄，每年送回一笔租钱', '去了钱庄，头一笔租钱当月就送上了山']],
+  mo_latrine: [['有一个挑完当天就下了山', '挑完的人一连几天没人肯挨着他坐']],
+  mo_matchmaker: [['钱伯开口要了一份礼。员外嫌青崖卖徒弟，亲事拖着拖着就黄了。', '钱伯开口要了一份礼，员外给了，脸色却不好看。亲事拖着拖着就黄了，礼也没好意思要回去。']],
+  n1_guests: [['收了半年刚好回本', '收了半年，回了本，还有点富余']],
+  n4c_feng_ying_vassal: [['收下，按年进贡', '收下头一年的贡'], ['小门派每年秋天送一车山货上来，折二十灵石。他们的掌门每回都跪着递单子', '小门派那年秋天送了一车山货上来，折二十灵石。他们的掌门跪着递单子']],
+  p4_ty_lease: [['往后每年秋天，一车灵石从后山那边送过来', '那年秋天，一车灵石从后山那边送过来']],
+  // 第二遍（一句句对过）：价钱写小了的（原版把“一份”写成一灵石，实扣的是十灵石）、说一半实收不到一半的
+  sword: [['一百五十灵石', '一百六十灵石']],
+  escort: [['酬金只拿到一半，赵镖头一路脸色难看', '酬金没拿着，反赔了二十灵石，赵镖头一路脸色难看']],
+  hunt: [['熊胆卖了个好价钱，库房多了一笔进项。', '熊胆卖了二百灵石，赏钱和药钱去了六十。'], ['熊胆卖了好价，没伤一个人，只是陆青', '熊胆让竹子扎破了，只卖出一百灵石。人一个没伤，只是陆青']],
+  d1_cm_iou: [['借了青崖派三十灵石', '借了青崖派八十灵石'], ['嘴里念着连本带利八十灵石', '嘴里念着八十灵石'], ['钱伯只收回了本钱', '钱伯只收回了个零头']],
+  e1_iou_son: [['那三十灵石，得有人替他还上', '那八十灵石，得有人替他还上'], ['三年后账扣完了，他没走', '三年后账扣了一半，你让钱伯把剩下的销了。他没走']],
+  xa_pre_pill: [['你把剩下的半颗买了，价钱也砍了。', '剩下的半颗，他咬死要一百四十灵石，你买了。']],
+  mo_zongzi: [['一人两个要四灵石；只放红枣，一灵石就够', '一人两个，要二十灵石；只放红枣，十灵石就够']],
+  mo_tea: [['明前茶一斤给五灵石', '明前茶一斤给两灵石'], ['称走了十二斤', '称走了十斤']],
+  n1_purse: [['钱袋里有七灵石', '钱袋里有十灵石'], ['小豆子把钱袋送了去，孙家留他吃了顿饭', '小豆子把钱袋送了去，还替他家垫了药钱，孙家留他吃了顿饭'], ['翻了账本说是西村林家打的。', '翻了账本说是西村林家打的，链子也给接好了，收了工钱。']],
+  n3_lostcoin: [['小豆子揣着一块灵石去镇上打灯油', '小豆子揣着十块灵石去镇上打灯油']],
+  n3_overpaid: [['孟三斤一路嘟囔着送了回去。', '孟三斤一路嘟囔着送了回去，还搭了一盒点心。']],
+  n3_bigpot: [['出价三灵石', '出价二十灵石']],
+  n3_candytab: [['欠了一灵石还多', '欠了十灵石还多']],
+  n3_fishpond: [['鱼苗钱不过一灵石', '鱼苗钱不过十灵石']],
+  n3_liusick: [['一副药要一灵石', '一副药要十灵石']],
+  n3_incense: [['一小炉要两灵石，听说点上能睡到天亮', '点一季要二十灵石，听说能睡到天亮']],
+  n3_gilt: [['重新描金要三灵石', '重新描金要三十灵石']],
+  n3_gold: [['贴一层金箔，要四灵石', '贴一层金箔，要三十灵石'], ['匠人给祖师像刷了一层新漆。', '匠人给祖师像刷了一层新漆，比贴金省了十灵石。'], ['补了几片青瓦，雨天不漏了。', '补了几片青瓦，雨天不漏了，比换琉璃瓦省了十灵石。']],
+  n4c_salt: [['每月借道走一趟货，一趟给三灵石', '每月借道走一趟货，一季给二十灵石']],
+  n5_dupbooks: [['一箱破旧抄本卖了出去，书商挑三拣四压了价。', '两箱破旧抄本卖了出去，书商挑三拣四，一块也没多给。']],
+  n5_herbcontract: [['包给他，再抬两成价', '包给他，价钱抬一倍']],
+  n5_chestnut: [['能卖五六块灵石', '能卖二十来块灵石']],
+  n5_caravanstore: [['愿出五块灵石', '愿出十块灵石'], ['收，要他先付十块', '收，要他先付二十块']],
+  n5_fakeginseng: [['只花了五块灵石', '只花了二十块灵石']],
+  n5_favorcall: [['钱伯把那页账折了个角，放下了。', '钱伯把那页账折了个角，放下了，转身去米铺赊了一担米。']],
+  n5_floodcargo: [['少说值三十块灵石', '少说值二十块灵石']],
+  n5_qingmingpaper: [['买纸钱香烛要花一块灵石', '买纸钱香烛要花十块灵石'], ['坟头露了出来，光秃秃的。', '坟头露了出来，光秃秃的，账上省下十灵石。']],
+  n5_richfood: [['光肉钱一个月就要三块灵石', '光肉钱一个月就要十块灵石']],
+  n5_spiritstone: [['一块要两块灵石', '一块要十灵石']],
+  n5_stallfee: [['摊子挪到了坊市的偏角，摊位钱还是一块。', '摊子挪到了坊市的偏角，一年省下十来块摊位钱。']],
+  n5_windfall: [['木行收一根要给一块灵石', '木行收一根给三块灵石']],
+  n8_meng_honest: [['账上多出三灵石', '账上多出十灵石']],
+  n10_alliance_dues: [['外加三块灵石', '外加十块灵石']],
+  n10_escort_hire: [['镖局开价六块灵石', '镖局开价二十块灵石']],
+  n10_market_duty: [['不值的出一块灵石', '不值的出十块灵石']],
+  n10_shelter_debt: [['青崖替他还了债，他在山上劈了一年柴。', '青崖先替他还了十块，余下的立了字据，他在山上劈了一年柴。']],
+  n12_fn_box: [['原样锁回去，那袋灵石里的二十块入了账。', '原样锁回去，又从那袋里取了二十块灵石入账。']],
+  n13_patron: [['韩家的供奉减了一半', '韩家的供奉减了一大半'], ['供奉只送了一半', '供奉只送来三十块灵石']],
+  n13_seal: [['是个落第的书生。钱追回来一半。', '是个落第的书生，钱早花光了。']],
+  xa_pre_guard: [['快了，就这一两年。', '您这修为快满了，就这一两年的事。']],
+  n13_tax: [['数目里有十块是书吏自己加的', '数目里有二十块是书吏自己加的'], ['书吏多报了十块', '书吏多报了二十块'], ['数目少了十块', '数目少了二十块'], ['册子上青崖的山头少画了一半。税是少了，往后', '册子上只画了山门那一小块，税就免了。往后']],
+  // 骗局，没有赢的可能：不写“赌一把”
+  n12_fj_seaship: [['入一股，赌一把', '入一股']],
 };
+// 改过的数：帖子 → 哪一句 → 换上的那几样（fx 整个换；fail 里写了的换，写 null 就是不会办砸）。庶务的换写法写成 '1.o0'，拖成急件的写成 'esc.o1'
+const G = { fail: { gold: true } }; // 砸了付的就是正文写明的那笔，不放大
+const NUM = {
+  // 写明了价钱，砸了却多扣的
+  xa_pre_pill: { left: G, m0: G, m1: { fail: { fx: { m: -6 } } } }, d3_road_stall: { left: G }, n6_stolen_manual: { left: G, right: G }, arc_gan_4: { m0: G }, p8_first_heng_loan: { right: G },
+  g4ruo_s1: { m0: G }, d3_road_inspector: { m0: G }, xa_d_scroll: { left: G, right: G }, xb_shen4: { left: G, right: G, m1: G },
+  xa_hurt_salve: { left: { fx: { l: -24, x: 8 }, fail: { fx: { l: -24, x: -4 }, gold: true } } }, // 八十一盒，三盒
+  xb_man3: { left: { fail: { fx: { l: -20, m: -2, p: 1 }, gold: true } } }, // 二百灵石
+  xb_lu2: { m0: { fx: { l: 9, m: -2 } } }, // 三百的三成
+  xc_d_mirror: { left: { fx: { l: 15 }, fail: { fx: { l: -15 }, gold: true } } },
+  // 写着走两个扣一个的
+  due_fever: { 'esc.o1': { fx: { l: 2, p: -2, d: -1 } } }, due_grain: { o2: { fx: { d: 1, p: -2 } } }, n3_bulk: { o0: { fx: { l: 2, p: -2 } } }, n6_dummy: { o0: { fx: { l: 1, p: -2 } } },
+  n7_embezzle_rumor: { o1: { fx: { d: 1, p: -2 } } }, n9_lion: { o2: { fx: { d: 1, p: -2 } } }, due_flood: { 'esc.o1': { fx: { l: 2, p: -3 } } }, due_well: { 'esc.o1': { fx: { p: -4, d: -1 } } },
+  n4c_sworn: { '1.o0': { fx: { p: 2, d: -1 } } }, n13_outer_flood: { o2: { fx: { l: 10, m: -3, p: 2 } } },
+  // 一张里头没人该选的那句（花钱消灾的：花得少一点，稳办成）
+  bandit: { m0: { fx: { l: -4, d: -2 }, fail: null } }, ty_tribute: { left: { fx: { l: -9, d: -2 }, fail: null } }, ty_revenge: { left: { fx: { l: -9, m: -5, d: -2 }, fail: null } },
+  rich: { right: { fx: { l: -8, m: -2, d: 2 } } }, xc_d_lax: { right: { fx: { l: -6, d: 3 } } }, g2_room: { m0: { fx: { d: 3 } } },
+  s1_pup3: { m0: { fx: { p: -2, x: -2, d: -1 } } }, n4_loan_2a: { left: { fx: { l: 16, m: 2, d: -2 } }, right: { fx: { l: 8, d: 4, m: -3 } }, m0: { fx: { l: 8, m: 4 } } },
+  sword: { right: { fx: { l: -16, m: 5, x: 3 } }, m0: { fx: { l: -8, x: 2, m: 2 }, fail: { fx: { l: -8, m: -3 }, gold: true } } }, // 工钱减半，就是一半
+  n3_incense: { o0: { fx: { x: 1, d: -1 } } }, // 坐到天亮，不会多出灵石
+  n1_guests: { o1: { fx: { l: 1, m: -1 } } }, lamp: { o0: { fx: { l: -2, x: 1 } }, '1.o0': { fx: { l: -2, p: 1 } }, '2.o0': { fx: { l: -2, p: 1 } } },
+  // 正文写着真收了钱的（没写数的庶务批语不再凭空进灵石，engine.js 的 EMPTY_FX）
+  mo_latrine: { o1: { fx: { l: 1, d: -1 } } }, mo_tianyan_pass: { o2: { fx: { l: 1, m: -1 } }, '1.o2': { fx: { l: 1, m: -1 } } }, mo_matchmaker: { o1: { fx: { l: 1, m: -1 } }, '1.o1': { fx: { l: 1, m: -1 } } },
+  mo_visit: { o1: { fx: { l: 1 } } }, mo_old_outer: { o1: { fx: { l: 1 } }, '1.o1': { fx: { l: 1 } }, '2.o1': { fx: { l: 1 } } }, mo_dis_broke: { o1: { fx: { l: 1 } } }, mo_termite: { o1: { fx: { l: 1 } } },
+  mo_rest: { o1: { fx: { l: 1 } }, '1.o1': { fx: { l: 1 } } }, gift_in: { o1: { fx: { l: 1 } } },
+};
+// 补的记号：帖子 → 哪一句（.fail 是砸了那边）；NOT 是有了这个记号就不出
+const TAG = { s1_open_r0: { right: 'r0_out', 'm0.fail': 'r0_out' } };
+const NOT = { s1_after_r0: ['r0_out'] };
+// 执事不替你做的主：祖上的东西、门里的地，不经你手就卖了（engine.js 的 delegate 看 stewOut）
+const STEW_OUT = { g4_fall_bell: ['left'], legacy: ['left'], deeds: ['left', 'm0'], r1_jian_buy: ['left'], g3_empty_hall_2: ['right'], g3_manual_buyer: ['left', 'm0'], n6_m_hi_graves: ['left'], n3_v_poor_sword: ['m0'], xc_d_broke: ['right'], genius: ['right'], g3_south_tea: ['left', 'm0'] };
+const spot = (c, k) => (k[0] === 'm' ? c.more?.[+k.slice(1)] : k[0] === 'o' ? c.opts?.[+k.slice(1)] : c[k]);
+const mark = (c0) => {
+  if (!TAG[c0.id] && !NOT[c0.id] && !STEW_OUT[c0.id]) return c0;
+  const c = JSON.parse(JSON.stringify(c0));
+  for (const [path, f] of Object.entries(TAG[c.id] || {})) { const [k, z] = path.split('.'), o = spot(c, k), t = z ? o?.fail : o; if (!t) throw new Error(`${c.id} 里没有 ${path}`); t.set = [...[].concat(t.set || []), f]; }
+  if (NOT[c.id]) c.req = { ...c.req, not: [...(c.req?.not || []), ...NOT[c.id]] };
+  for (const k of STEW_OUT[c.id] || []) { const o = spot(c, k); if (!o) throw new Error(`${c.id} 里没有 ${k}`); o.stewOut = true; }
+  return c;
+};
+const renum = (c0) => {
+  if (!NUM[c0.id]) return c0;
+  const c = JSON.parse(JSON.stringify(c0));
+  for (const [path, v] of Object.entries(NUM[c.id])) {
+    if (/o\d$/.test(path) !== !!c.opts) continue; // 帖子和庶务有同名的（lamp）
+    const [u, k] = path.includes('.') ? path.split('.') : ['', path];
+    const o = spot(!u ? c : u === 'esc' ? c.esc : c.alt?.[+u - 1] || {}, k);
+    if (!o || (v.fail && !o.fail)) throw new Error(`${c.id} 里没有 ${path}`);
+    if (v.fx) o.fx = v.fx;
+    if (v.fail === null) delete o.fail; else if (v.fail) Object.assign(o.fail, v.fail);
+  }
+  return c;
+};
+// 精明的批语：道心少扣一点（−2 到 −4 各减一）。原来一路精明的，二十八回倒有二十八回是道心见底
+const lighter = (f) => (f?.d <= -2 ? { ...f, d: f.d + 1 } : f);
+const jingOpt = (o) => (o?.dao === 'jing' && !o.raw ? { ...o, fx: lighter(o.fx), ...(o.fail ? { fail: { ...o.fail, fx: lighter(o.fail.fx) } } : {}) } : o);
+const ease = (c) => (c.trial !== undefined ? c : { ...c, left: jingOpt(c.left), right: jingOpt(c.right), ...(c.more ? { more: c.more.map(jingOpt) } : {}) });
+// 庶务里样样不如旁边那句的，按性子补一点：精明少花一份，避世、仁厚心里踏实，强硬有个名声。有下文的（mark、tx、seed）不算
+const FXK = ['l', 'p', 'm', 'd', 'x'];
+const fxOf = (o) => (Object.keys(o.fx || {}).length ? o.fx : EMPTY_FX[o.dao] || { d: 1 });
+const under = (a, b) => { if (a.mark || a.tx || a.seed || b.mark || b.tx || b.seed) return false; const A = { ...fxOf(a), a: a.aff || 0 }, B = { ...fxOf(b), a: b.aff || 0 }, K = [...FXK, 'a']; return K.every((k) => (B[k] || 0) >= (A[k] || 0)) && K.some((k) => (B[k] || 0) > (A[k] || 0)); };
+const evenOpts = (u, t) => {
+  const os = u.opts.map((o) => ({ ...o }));
+  for (const o of os) for (let i = 0; i < 3 && os.some((b) => b !== o && under(o, b)); i++) {
+    const f = { ...fxOf(o) }, said = SAYS_L.test(`${u.text || t.text || ''}${u.scene || t.scene || ''}${o.label || ''}${o.res || ''}`);
+    const k = o.dao === 'jing' && f.l < -1 && !said && !i ? 'l' : o.dao === 'ying' ? (i ? 'd' : 'm') : i ? 'm' : 'd';
+    f[k] = (f[k] || 0) + 1; if (!f[k]) delete f[k];
+    o.fx = Object.keys(f).length ? f : { l: 0 };
+  }
+  return os;
+};
+export const evenChore = (t) => ({ ...t, opts: evenOpts(t, t), ...(t.alt ? { alt: t.alt.map((a) => (a.opts ? { ...a, opts: evenOpts(a, t) } : a)) } : {}), ...(t.esc?.opts ? { esc: { ...t.esc, opts: evenOpts(t.esc, t) } } : {}) });
 const fix = (c0) => {
   const c = SEA[c0.id] ? { ...c0, sea: SEA[c0.id] } : c0;
   if (!FIX[c.id]) return c;
@@ -65,6 +214,7 @@ const JOIN_MAX = 100; // 再长就要滚了，还是分两页
 const join = (x) => (Array.isArray(x) && len(x) <= JOIN_MAX ? x.join('\n') : x);
 const flatOpt = (o) => (o ? { ...o, after: join(o.after), ...(o.fail ? { fail: { ...o.fail, after: join(o.fail.after) } } : {}) } : o);
 const flat = (c) => ({ ...c, left: flatOpt(c.left), right: flatOpt(c.right), ...(c.more ? { more: c.more.map(flatOpt) } : {}), ...(c.first && c.pages?.length > 1 ? { pages: c.pages.slice(1) } : {}) });
-export const DECK = [...withAfter([...CARDS, ...EXTRA], AFTER).filter(keep).map(fix).map(flat), ...MORE, ...RIVALS];
+export const DECK = [...withAfter([...CARDS, ...EXTRA], AFTER).filter(keep).map(fix).map(renum).map(mark).map(flat), ...MORE, ...RIVALS].map(ease);
 // 庶务：修屋子的（开年议事里修）、开春拜师的不要
-export const CHORES = ALL.filter((t) => !t.lv && !CARD_OUT.has(t.id) && !t.id.startsWith('recruit') && !(t.opts || []).some((o) => o.up)).map(fix);
+export const CHORES = ALL.filter((t) => !t.lv && !CARD_OUT.has(t.id) && !t.id.startsWith('recruit') && !(t.opts || []).some((o) => o.up)).map(fix).map(renum).map(evenChore);
+useChores(CHORES);

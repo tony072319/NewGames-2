@@ -87,6 +87,21 @@ if (!only) {
   see(DECK, '', ''); see(CHORES, '', '');
 }
 if (!only) { const pics = [...DECK].filter((c) => c.pic && !fs.existsSync(new URL(`art/${c.pic}.webp`, Z))); for (const c of pics) err(c.id, '没有图 ' + c.pic); const seen = new Set(); for (const c of DECK) { if (seen.has(c.id)) err(c.id, '牌堆里 id 重复'); seen.add(c.id); } console.log(`牌堆 ${DECK.length} 张，庶务 ${CHORES.length} 件，对头帖 ${Object.values(RV).flat().length} 张，小景 ${NIAN.length} 句，客卿 ${GUESTS.length} 位，开山掌门 ${FIRST_HEIR.age} 岁`); }
+// 正文写明的灵石数，跟实扣实收的对得上（一份是十灵石）。“一百多”“十来块”不查；数目说的是别的钱、拆开写的，把 id 记进 OTHER
+const OTHER = new Set(['man_ask', 'f1_man_poach', 'n6_bounty', 'p2_man_known', 'p2_lu_harbor', 's1_open_m100', 's1_heir_man', 'xa_pre_pill', 'xb_shen2', 'hunt', 'n1_pawnslip']);
+// 庶务的正文里写着不到十块的，实扣却至少十块：是单价、月钱、别人手里的货才行，把 id 记进 UNIT
+const UNIT = new Set(['mo_seed', 'mo_mooncake', 'mo_tea', 'mo_stipend', 'n3_yearbonus', 'n5_mengraise', 'n5_windfall', 'n5_stallfee', 'n13_seal', 'n13_alchemist', 'n14_branch_toll', 'n14_pill_scalp']);
+if (!only) {
+  const { choreAlt } = await get('engine.js');
+  const num = (t) => { let a = 0, n = 0; for (const c of t) { const d = '零一二三四五六七八九'.indexOf(c); if (c === '两') n = 2; else if (d >= 0) n = d; else { a += (n || 1) * { 十: 10, 百: 100, 千: 1000 }[c]; n = 0; } } return a + (/[百千][一二三四五六七八九]$/.test(t) ? n * (/百.$/.test(t) ? 10 : 100) : n); };
+  const flat = (x) => [x].flat(9).filter(Boolean).join('\n'), said = (t) => [...t.matchAll(/([零一两二三四五六七八九十百千]+)(?:块|颗|枚)?碎?灵石/g)].map((m) => num(m[1]));
+  const see = (id, w, t, l) => { const N = said(t).filter((x) => x >= 10); if (N.length && !N.includes(Math.abs(l || 0) * 10) && !OTHER.has(id)) err(id, `${w}：正文写着 ${N.join('、')} 灵石，实际${l < 0 ? '扣' : '得'} ${Math.abs(l || 0) * 10}`); };
+  for (const c of DECK) for (const k of optKeys(c)) { const o = optOf(c, k); if (!o) continue; see(c.id, `${k}.after`, `${o.label}\n${flat(o.after)}`, o.fx?.l); if (o.fail) see(c.id, `${k}.fail`, flat(o.fail.after), o.fail.fx?.l); }
+  for (const t of CHORES) for (const u of [t, ...(t.alt || []).map((a, i) => choreAlt(t, i + 1)), t.esc].filter(Boolean)) {
+    (u.opts || []).forEach((o, i) => see(t.id, `o${i}`, `${o.label}\n${flat(o.res)}`, o.fx?.l));
+    const low = said(`${flat(u.text)}\n${flat(u.scene)}`).filter((x) => x < 10); if (low.length && (u.opts || []).some((o) => o.fx?.l) && !UNIT.has(t.id)) err(t.id, `正文写着 ${low.join('、')} 灵石，实扣都是十的倍数`);
+  }
+}
 // 前任可能是自己传位下山的：PASS_TX 里要换的原文都还在；别的帖子没把他写成死了
 if (!only) {
   const { PASS_TX } = await get('words.js');

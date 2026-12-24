@@ -185,4 +185,5 @@ export function fight(s, meta, heirs, line, rng) {
   setup(s, meta, rng);
   return out;
 }
-export const realmShort = (f) => f.guest ? '客卿' : `${REALMS[f.realm].name}${Math.floor(Math.min(100, f.x))}`;
+export const realmX = (r, x) => (x < 1 ? `初入${REALMS[r].name}` : `${REALMS[r].name}${Math.floor(Math.min(100, x))}`);
+export const realmShort = (f) => f.guest ? '客卿' : realmX(f.realm, f.x);
