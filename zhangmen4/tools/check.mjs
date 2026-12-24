@@ -86,6 +86,22 @@ if (!only) {
   };
   see(DECK, '', ''); see(CHORES, '', '');
 }
+// 减字的稿子（short.js）：对着没减的那份看。灵石的数目、占位不能少，不能多出人名，不许用的写法一样不许用
+{
+  const { SHORT } = await get('short.js'), { WHOLE } = await get('deck.js'), { SAYS_L } = await get('engine.js');
+  const W = new Map(WHOLE.map((c) => [c.id, c])), fl = (x) => (Array.isArray(x) ? x.join('') : x || ''), GOLD = new RegExp(SAYS_L.source, 'g');
+  for (const [id, v] of Object.entries(SHORT)) {
+    const c = W.get(id); if (!c) { err(`short.js ${id}`, '没有这张帖子'); continue; }
+    for (const [p, t] of Object.entries(v)) {
+      const w = `short.js ${id}.${p}`, [k, z] = p.split('.'), o = p === 'text' ? null : optOf(c, k), a = fl(p === 'text' ? c.text : z ? o?.fail?.after : o?.after), b = fl(t);
+      if (!a) { err(w, '没有这一段'); continue; }
+      if (len(b) >= len(a)) warn(w, `${len(a)} 字改成 ${len(b)} 字，没减`); if (p !== 'text' && !Array.isArray(t) && len(b) > 106) warn(w, `${len(b)} 字，过一百的分两页`);
+      if (!BAN.test(a)) words(w, b); for (const m of [...(a.match(GOLD) || []), ...(a.match(/\{[^}]+\}/g) || [])]) if (!b.includes(m)) err(w, `少了“${m}”`);
+      if (SAYS_L.test(a) !== SAYS_L.test(b)) err(w, '写没写灵石数目，跟原来不一样'); for (const n of HEIR) if (b.includes(n) && !JSON.stringify(c).includes(n)) err(w, `多出了${n}`);
+      if ((b.match(/“/g) || []).length !== (b.match(/”/g) || []).length) err(w, '引号不成对');
+    }
+  }
+}
 if (!only) { const pics = [...DECK].filter((c) => c.pic && !fs.existsSync(new URL(`art/${c.pic}.webp`, Z))); for (const c of pics) err(c.id, '没有图 ' + c.pic); const seen = new Set(); for (const c of DECK) { if (seen.has(c.id)) err(c.id, '牌堆里 id 重复'); seen.add(c.id); } console.log(`牌堆 ${DECK.length} 张，庶务 ${CHORES.length} 件，对头帖 ${Object.values(RV).flat().length} 张，小景 ${NIAN.length} 句，客卿 ${GUESTS.length} 位，开山掌门 ${FIRST_HEIR.age} 岁`); }
 // 正文写明的灵石数，跟实扣实收的对得上（一份是十灵石）。“一百多”“十来块”不查；数目说的是别的钱、拆开写的，把 id 记进 OTHER
 const OTHER = new Set(['man_ask', 'f1_man_poach', 'n6_bounty', 'p2_man_known', 'p2_lu_harbor', 's1_open_m100', 's1_heir_man', 'xa_pre_pill', 'xb_shen2', 'hunt', 'n1_pawnslip']);
@@ -113,5 +129,22 @@ if (!only) {
     const m = J.match(/前任(掌门)?的?灵位|前任(故去|临终|新丧|尸骨)|\{prev\}的?(生前|在世|灵前|灵位|忌日|坟)|先师的?(灵位|忌日)/);
     if (m) warn(c.id, `“${m[0]}”：前任自己传位的时候人还在，要在 words.js 的 PASS_TX 里换一句`);
   }
+}
+// 开场动画：画在、声音叫得出名字、一行不超过十八个字、全篇不超过一百八十个字；样式里登记（@property）的变量名不能跟原版的重，重了全游戏的字都变色
+if (!only) {
+  const { SHOTS, TAKE } = await get('opening.js'), snd = fs.readFileSync(new URL('audio.js', Z), 'utf8'), names = (k) => JSON.parse(snd.match(new RegExp(`const ${k} = (\\[[^\\]]*\\])`))[1].replaceAll("'", '"'));
+  const MU = names('MUSIC'), SF = names('SFX'), all = SHOTS.flatMap((s) => (s.lines || []).map((l) => (Array.isArray(l) ? l[0] : l)));
+  SHOTS.forEach((s, i) => {
+    const w = `开场第${i + 1}幕`;
+    if (!fs.existsSync(new URL(`art/${s.art}.webp`, Z))) err(w, `没有这张画 ${s.art}`);
+    if (s.music && !MU.includes(s.music)) err(w, `没有这首曲子 ${s.music}`);
+    if (s.sfx && !SF.includes(s.sfx)) err(w, `没有这一声 ${s.sfx}`);
+    if ((s.lines || []).length > 2) err(w, '最多两行字');
+  });
+  for (const t of all) if ([...t].length > 18) err('开场', `一行超过十八个字：${t}`);
+  if ([...all.join('')].length > 180) err('开场', `一共 ${[...all.join('')].length} 个字，超过一百八十`);
+  if (!TAKE) err('开场', '末一幕没有按钮');
+  const css = ['opening.css', 'fast.css'].map((f) => fs.readFileSync(new URL(f, T), 'utf8')).join('\n'), old = fs.readdirSync(Z).filter((f) => f.endsWith('.css')).map((f) => fs.readFileSync(new URL(f, Z), 'utf8')).join('\n');
+  for (const [, v] of css.matchAll(/@property\s+(--[\w-]+)/g)) if (new RegExp(`${v}(?![\\w-])`).test(old)) err('样式', `变量 ${v} 原版已经在用，换个名字`);
 }
 console.log(bad ? `有 ${bad} 处错，${warns} 处要看看` : `没有错，${warns} 处要看看`); process.exit(bad ? 1 : 0);

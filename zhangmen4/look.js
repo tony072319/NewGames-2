@@ -7,3 +7,5 @@ export const YI_PIC = {
 };
 export const BAO_PIC = { start: 'hall/4', win: 'scenery/l5', shi: 'market', mijing: 'dream-46' };
 export const BI_PIC = { before: 'scenery/l5', win: 'scenery/l1', lose: 'rain', top: 'hall-10' };
+// 论剑会五样比法的小图
+export const KIND_PIC = { jian: 'arms/2', zhen: 'arms/5', dan: 'act-5', fa: 'act-6', quan: 'dao-6' };

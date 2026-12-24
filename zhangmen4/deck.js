@@ -4,6 +4,7 @@ import { AFTER, EXTRA } from '../zhangmen/content.js';
 import { CHORES as ALL } from '../zhangmen/chores.js';
 import { MORE } from './cards.js';
 import { RIVALS } from './rivals.js';
+import { SHORT } from './short.js';
 import { cnNum, EMPTY_FX, isHeart, optKeys, optOf, REALMS, SAYS_L, START, useChores, withAfter } from './engine.js';
 
 export const TEXT_MAX = 150; // 正文最多这么多字
@@ -16,6 +17,8 @@ const CARD_OUT = new Set(['tournament', 'g2_seat', 'g3_council_seat', 'g4_name_s
   'h1_prev_mo', // 跟入魔以后头一张（s1_open_mo）说的是同一扇门，两张的说法对不上
   's1_open_m0', 's1_after_m0', // 正道盟围山、写罪状：快版的除名是丢了末席，换成 cards.js 里那张
   's1_mara1', 's1_mara2', 's1_mara3', // 镜子里的人：作者说过不要
+  // 讲“别人替你批帖子”的：作者 2026-12-24 说案头的事不要交给别人办（大执事先批一道、闭关前交给钱伯、闭关时谁拍板）
+  's1_pup1', 's1_pup2', 's1_pup3', 'xa_pre_affairs', 'n13_closed_door',
   // 写着“就在此刻”的春景、雪景：快版只有夏、秋两季摆案头
   'grave', 'peach', 'n5_tz_mend', 'n6_spring_flood', 'p1_song_grave_sword', 'p5_grain_queue', 'xc_d_seed',
   'e1_sold_child_late', 'f1_xie_back', 'g2_charcoal', 'g3_cold_winter', 'g4_merge2', 'n6_winter_thief', 'n6_winter_rite', 'n6_new_year', 'mo_wine']);
@@ -24,8 +27,9 @@ const SEA = { harvest: 2, d3_down_well: 2, f1_shen_cough: 2, g2_guayue: 2, lt_zh
   g3_south_tea: 1, n6_cattle_plague: 1, n6_summer_corpse: 1, n6_dragon_boat: 1, p3_fu_order: 1, p5_teller_old: 1 };
 const len = (x) => (Array.isArray(x) ? x.join('') : x || '').length;
 const longest = (c) => Math.max(0, ...optKeys(c).map((k) => optOf(c, k)).filter(Boolean).flatMap((o) => [len(o.after), len(o.fail?.after)]));
+const STEW_RE = /^st_(dis|pow)_/; // 弟子当执事、执事大权在握：没有换执事这回事了
 function keep(c) {
-  if (OUT.test(c.id) || CARD_OUT.has(c.id) || c.newyear || WORLD_OUT.has(c.world)) return false;
+  if (OUT.test(c.id) || STEW_RE.test(c.id) || CARD_OUT.has(c.id) || c.newyear || WORLD_OUT.has(c.world)) return false;
   if (c.act && !['teach', 'down', 'manage', 'trial'].includes(c.act)) return false; // 闭关、炼丹在开年议事里
   if (isHeart(c.id) || c.world !== undefined || c.trial !== undefined || c.first || c.part) return true;
   return !c.pages && len(c.text) <= TEXT_MAX && longest(c) <= AFTER_MAX;
@@ -39,7 +43,9 @@ const FIX = {
   g2_enemy: [['"label":"问他另一半要多少"', '"label":"另一半，花钱买下"']], // 批的时候就写明要花钱
   s1_open_l0: [['山上只剩十来个没走的弟子，蹲在院子里啃树皮', '没走的弟子蹲在院子里啃树皮'], ['还是顾那十来个孩子', '还是顾没走的那些孩子'], ['青崖新掌门师父尸骨未寒，就把遗物拿来当了', '青崖的老掌门前脚走，新掌门后脚就来当东西了'], ['在袖子上擦了擦：“米没了', '在袖子上擦了擦，又把缸底那包灵石推到你面前：“就剩这点本钱了。米没了']],
   s1_after_mo: [['禁地口那面石墙，昨夜被人从里面敲了三下', '禁地口有一面石墙，是你接任以后垒的。昨夜，墙被人从里面敲了三下']],
-  open: [['三十七个弟子', `${N0}个弟子`]],
+  open: [['三十七个弟子', `${N0}个弟子`], ['院里只站了三十来个人', '院里只站了二十来个人']],
+  p1_qian_book: [['“掌门闭关，老朽代批二十七件，错两件。”', '“掌门闭关，老朽看家，办错两件。”'], ['指着那“错两件”说', '指着那“办错两件”说']],
+  s1_after_old: [['灵田、库房、丹房、知客各管一摊，小帖子他们批，大事再送来。你的案头薄了一半。', '灵田、库房、丹房、知客各管一摊，来龙去脉问清楚了，再送到你案头。你的案头整齐多了。']],
   // 没人护法也会遇上这两道，不说“护法的弟子”
   jie_heart: [['护法的弟子', '巡山的弟子']],
   xa_j0_heart: [['护法的弟子', '巡山的弟子']],
@@ -161,15 +167,12 @@ const NUM = {
 // 补的记号：帖子 → 哪一句（.fail 是砸了那边）；NOT 是有了这个记号就不出
 const TAG = { s1_open_r0: { right: 'r0_out', 'm0.fail': 'r0_out' } };
 const NOT = { s1_after_r0: ['r0_out'] };
-// 执事不替你做的主：祖上的东西、门里的地，不经你手就卖了（engine.js 的 delegate 看 stewOut）
-const STEW_OUT = { g4_fall_bell: ['left'], legacy: ['left'], deeds: ['left', 'm0'], r1_jian_buy: ['left'], g3_empty_hall_2: ['right'], g3_manual_buyer: ['left', 'm0'], n6_m_hi_graves: ['left'], n3_v_poor_sword: ['m0'], xc_d_broke: ['right'], genius: ['right'], g3_south_tea: ['left', 'm0'] };
 const spot = (c, k) => (k[0] === 'm' ? c.more?.[+k.slice(1)] : k[0] === 'o' ? c.opts?.[+k.slice(1)] : c[k]);
 const mark = (c0) => {
-  if (!TAG[c0.id] && !NOT[c0.id] && !STEW_OUT[c0.id]) return c0;
+  if (!TAG[c0.id] && !NOT[c0.id]) return c0;
   const c = JSON.parse(JSON.stringify(c0));
   for (const [path, f] of Object.entries(TAG[c.id] || {})) { const [k, z] = path.split('.'), o = spot(c, k), t = z ? o?.fail : o; if (!t) throw new Error(`${c.id} 里没有 ${path}`); t.set = [...[].concat(t.set || []), f]; }
   if (NOT[c.id]) c.req = { ...c.req, not: [...(c.req?.not || []), ...NOT[c.id]] };
-  for (const k of STEW_OUT[c.id] || []) { const o = spot(c, k); if (!o) throw new Error(`${c.id} 里没有 ${k}`); o.stewOut = true; }
   return c;
 };
 const renum = (c0) => {
@@ -213,8 +216,27 @@ const fix = (c0) => {
 const JOIN_MAX = 100; // 再长就要滚了，还是分两页
 const join = (x) => (Array.isArray(x) && len(x) <= JOIN_MAX ? x.join('\n') : x);
 const flatOpt = (o) => (o ? { ...o, after: join(o.after), ...(o.fail ? { fail: { ...o.fail, after: join(o.fail.after) } } : {}) } : o);
+// 开场动画（opening.js）放完接的头一张帖子：接着往下讲，开场讲过的不再讲一遍。没看开场、跳过开场的，单看也懂。s1_open_debtors 本来就接得上，没动。刚放完开场的那一局不抽 s1_open_master（engine.js 的 draw，s.film）
+const FIRST = {
+  open: { pic: 'story-1', text: '老掌门走后第二天，灵堂到天黑才搭好。你打了个盹，掌门令当啷掉在地上。钱伯拾起来，擦了擦，递还给你：“沉吧？老掌门也掉过好几回。”他又抱来账本和帖子：“往后你来批。”' },
+  s1_open_master: { pic: 'legacy-3', pages: null, text: '老掌门闭着眼，嘴唇又动了动。你凑过去听：“后山……别让他们挖。”他的手慢慢松开，掌门令留在你手心里。值夜的弟子退到门口，又站住：“掌门，钟敲不敲？”他叫的是你。' },
+};
+const first = (c) => { if (!FIRST[c.id]) return c; const o = { ...c, ...FIRST[c.id] }; if (!o.pages) delete o.pages; return o; };
 const flat = (c) => ({ ...c, left: flatOpt(c.left), right: flatOpt(c.right), ...(c.more ? { more: c.more.map(flatOpt) } : {}), ...(c.first && c.pages?.length > 1 ? { pages: c.pages.slice(1) } : {}) });
-export const DECK = [...withAfter([...CARDS, ...EXTRA], AFTER).filter(keep).map(fix).map(renum).map(mark).map(flat), ...MORE, ...RIVALS].map(ease);
+// 减字（作者 2026-12-24：“本来节奏最快，那么多字的话看得很难受”）：最常碰到、手机上一屏装不下的那批，删短的字写在 short.js，故事和数目不变
+const short = (c0) => {
+  if (!SHORT[c0.id]) return c0;
+  const c = JSON.parse(JSON.stringify(c0));
+  for (const [path, t] of Object.entries(SHORT[c.id])) {
+    if (path === 'text') { c.text = t; continue; }
+    const [k, z] = path.split('.'), o = spot(c, k), at = z ? o?.fail : o;
+    if (!at?.after) throw new Error(`short.js：${c.id} 里没有 ${path}`);
+    at.after = t;
+  }
+  return c;
+};
+export const WHOLE = [...withAfter([...CARDS, ...EXTRA], AFTER).filter(keep).map(fix).map(renum).map(mark).map(flat).map(first), ...MORE, ...RIVALS]; // 没减字的，给检查用
+export const DECK = WHOLE.map(short).map(ease);
 // 庶务：修屋子的（开年议事里修）、开春拜师的不要
 export const CHORES = ALL.filter((t) => !t.lv && !CARD_OUT.has(t.id) && !t.id.startsWith('recruit') && !(t.opts || []).some((o) => o.up)).map(fix).map(renum).map(evenChore);
 useChores(CHORES);

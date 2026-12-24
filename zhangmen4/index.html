@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>掌门</title>
-<meta name="claude:search" content="《掌门》快版：文字经营修仙门派的网页游戏。玩家当掌门，一季在案头两件事里亲手批一件，管灵石、弟子、名声、道心四样家底，三年打一回州城论剑会，攒宝贝、修屋子、渡劫，再传位给弟子。竖屏，国画插图，选项式，像 Reigns 那样一张一张批帖子。">
+<meta name="claude:search" content="《掌门》快版：文字经营修仙门派的网页游戏。玩家当掌门，案头的事一张一张亲手批，管灵石、弟子、名声、道心四样家底，三年打一回州城论剑会，攒宝贝、修屋子、渡劫，再传位给弟子。竖屏，国画插图，选项式，像 Reigns 那样一张一张批帖子。">
 <!-- 画、样式、图鉴、声音都借原版的 -->
 <base href="../zhangmen/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="atlas.css">
 <link rel="stylesheet" href="people.css">
 <link rel="stylesheet" href="../zhangmen4/fast.css">
+<link rel="stylesheet" href="../zhangmen4/opening.css">
 </head>
 <body>
 <main id="app">
@@ -34,11 +35,11 @@
       <h1>掌门</h1>
       <p class="sub">青崖派 · <span id="t-gen">第一代</span></p>
       <div class="how">
-        <p>老掌门昨夜坐化，青崖派交到你手上。</p>
-        <p>一季两件事，你亲手批<b>一件</b>，另一件归执事。</p>
+        <p>案头的事，一张一张<b>亲手批</b>。</p>
         <p>三年一回<b>论剑会</b>，十二家排座，青崖坐末席。</p>
       </div>
       <button id="start" class="go">接掌门令</button>
+      <button type="button" id="t-film" class="t-film" hidden>看开场</button>
       <button type="button" class="qy-book" hidden>青崖画录</button>
       <div class="qv-links"><button type="button" class="qy-people">人物志</button><button type="button" class="qy-atlas">山河志</button><button type="button" class="qy-vault">百物志</button><button type="button" class="qy-shrine">祖师堂</button></div>
       <button type="button" class="qy-restart" hidden>重新开始</button>
@@ -78,14 +79,6 @@
       <button id="c-close" class="ghost">合上</button>
     </div>
   </div>
-  <div id="steward" class="sheet" hidden role="dialog" aria-label="换执事">
-    <div class="sheet-box">
-      <div class="headline"><span class="h">换执事</span></div>
-      <p class="note">你没批的那件，执事照他的脾气去办，办得多了手就熟。换了人，得从头上手。</p>
-      <div id="s-list" class="dlist"></div>
-      <button id="s-close" class="ghost">不换了</button>
-    </div>
-  </div>
   <div id="stat" class="sheet" hidden role="dialog" aria-label="说明">
     <div class="sheet-box">
       <div class="headline"><span class="h" id="st-h"></span></div>
@@ -96,7 +89,6 @@
   <div id="roster" class="sheet" hidden role="dialog" aria-label="弟子名册">
     <div class="sheet-box">
       <div class="headline"><span class="h">弟子名册</span><span id="r-count"></span></div>
-      <p class="note">论剑会从这里挑人上场，你走后也从这里挑人接班。</p>
       <div id="r-list" class="dlist"></div>
       <div id="r-book" class="book"></div>
       <button id="r-close" class="ghost">合上名册</button>

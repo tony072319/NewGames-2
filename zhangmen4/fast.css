@@ -32,7 +32,7 @@
   .tie.big .tt { font-size: 17px; line-height: 1.3; }
   #play.on-desk .desk { gap: 7px; }
   .card.bi { display: flex; flex-direction: column; align-items: stretch; }
-  .card.bi .gist { order: 5; margin: 6px 0 0; }
+  .card.bi .gist { display: none; }
   .tie.big .hook { -webkit-line-clamp: 2; line-height: 1.45; }
   .tie.big .face { width: 78px; }
   .tie.big .thumb { width: 27%; }
@@ -96,7 +96,7 @@
 #app .opts .opt { position: relative; }
 #app .opts .opt.on { background-image: url(../zhangmen/art/ui-3.webp); }
 #app .opts .opt.on::before { content: ''; position: absolute; inset: -1px; border: 9px solid transparent; border-image: url(../zhangmen/art/ui-4.webp) 26 / 9px stretch; pointer-events: none; }
-/* 开年议事：执事报价 */
+/* 开年议事：钱伯报价 */
 .quote { margin-top: 4px; }
 .quote > .dim { margin: 0; }
 .risk .up { font-style: normal; margin-left: 1px; }
@@ -130,7 +130,9 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 .bk em { float: right; font: 700 15px var(--f-title); font-style: normal; color: #fff3d6; background: var(--ink-soft); border-radius: 3px; padding: 0 8px; }
 .bk em.p { background: #2f6b3c; }
 .bk em.n { background: #a23a2e; }
-.bv { display: grid; grid-template-columns: minmax(0, 1.25fr) 40px minmax(0, 1fr); gap: 4px; align-items: center; }
+.bv { display: grid; grid-template-columns: 38px minmax(0, 1.15fr) 40px minmax(0, 1fr); gap: 5px; align-items: center; }
+.bkd { display: grid; justify-items: center; gap: 1px; } .bkd img { width: 28px; height: 28px; object-fit: contain; border-radius: 4px; }
+.bkd b { font: 13px/1.2 var(--f-title); color: var(--ink-soft); }
 .bme, .bfoe { display: grid; gap: 0; text-align: left; font: inherit; color: var(--ink); border-radius: 4px; padding: 5px 10px; min-height: 50px; align-content: center; }
 .bme u, .bfoe u { text-decoration: none; color: #8a4f1c; font-weight: 700; }
 .bme { border: 1px solid #8a7556; background: rgba(255, 252, 244, .85); position: relative; }
@@ -139,9 +141,10 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 .bfoe { background: rgba(120, 100, 70, .12); text-align: right; }
 .bme b, .bfoe b { font: 700 17px/1.35 var(--f-title); }
 .bme small, .bfoe small { font-size: 12px; line-height: 1.45; color: var(--ink-soft); }
-.bo { font: 700 16px/1.2 var(--f-title); font-style: normal; text-align: center; color: var(--ink); }
-.bo.p, .fpick em.p { color: #2f6b3c; }
-.bo.n, .fpick em.n { color: #a23a2e; }
+.bo { justify-self: center; min-width: 42px; padding: 0 5px; border-radius: 3px; font: 15px/24px var(--f-title); font-style: normal; text-align: center; white-space: nowrap; color: #fff3d6; background: #7a6647; }
+.bo.p { background: #2f6b3c; } .bo.n { background: #a23a2e; }
+.fpick em.p { color: #2f6b3c; }
+.fpick em.n { color: #a23a2e; }
 .fpicks { display: grid; gap: 0; margin: 6px 0 0; border: 1px solid #b9a47d; border-radius: 4px; background: #fbf5e4; }
 .fpick { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 42px; gap: 10px; align-items: baseline; width: 100%; min-height: 42px; padding: 8px 10px; border: 0; border-bottom: 1px dashed var(--paper-edge); background: none; color: var(--ink); font: 13px/1.4 var(--f-body); text-align: left; }
 .fpick:last-child { border-bottom: 0; }
@@ -149,10 +152,13 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 .fpick em { font: 700 15px var(--f-title); font-style: normal; text-align: right; }
 .fpick i { grid-column: 1 / -1; font-size: 12px; font-style: normal; color: var(--ink-soft); }
 .fpick.on { background: rgba(178, 57, 42, .1); }
-.guest { border-top: 1px dashed var(--paper-edge); padding: 8px 0; margin: 0; font-size: 14px; line-height: 1.6; }
-.guest p { margin: 0 0 6px; }
+.guest { border-top: 1px dashed var(--paper-edge); padding: 7px 0; margin: 0; font-size: 14px; line-height: 1.5; }
+div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.guest p { margin: 0; }
+#app .guest .go.small { width: auto; min-width: 118px; padding: 0 12px; margin: 0; letter-spacing: .04em; font-size: 15px; }
 .go.small { min-height: 42px; width: 100%; font-size: 16px; letter-spacing: .06em; }
 .stake { margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink); }
+.stake .p, .stake .n { margin-right: 8px; }
 .stake .p { color: #2f6b3c; font-weight: 700; }
 .stake .n { color: #a23a2e; font-weight: 700; }
 .bt-row { border-top: 1px dashed var(--paper-edge); padding: 8px 0 4px; }
@@ -209,8 +215,8 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 #view .sub2 { width: fit-content; max-width: 100%; padding: 2px 8px; border-radius: 3px; background: rgba(13, 19, 21, .58); }
 .vs .yr { font-style: normal; }
 @media (max-width: 374px) { .vs .yr { display: none; } }
-/* 小手机：来人的名字、执事的脾气字小一号，少占一行 */
-@media (max-width: 374px) { #app .card .who { font-size: 19px; gap: 7px; } .pickst.has-face > div:not(.headline) { font-size: 15px; } }
+/* 小手机：来人的名字字小一号，少占一行 */
+@media (max-width: 374px) { #app .card .who { font-size: 19px; gap: 7px; } }
 /* 飞升那几页的底图亮，压暗一层，字才看得清 */
 #end.win { background-image: linear-gradient(rgba(12, 22, 25, .5), rgba(12, 22, 25, .68)), url(../zhangmen/art/cover-49.webp); }
 #end .note.own { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; padding: 3px 12px; border-radius: 3px; background: rgba(13, 19, 21, .62); color: #efe6cf; font-size: 14.5px; }
@@ -252,9 +258,174 @@ button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); out
 }
 
 /* 门史列传：每一代的标题，原版是浅金字压在米色纸上，看不清 */
-#chron .zhuan-d summary { color: var(--seal); }
+#chron .zhuan-d summary { color: var(--ink); }
 
 /* 渡劫伤了的第二页没有顶图，标题别贴着上边 */
 #app .card.result.bare.failed { padding-top: 16px; }
 /* 箱子满了那一屏底下的“都不换”：压在木案上，照结局页的次要按钮写浅字 */
 #foot .ghost { color: #f3e6c4; border-color: #c9b98f; background: rgba(20, 32, 31, .6); }
+
+/* ---------- 2026-12-24 作者：“字太多了，看得很难受”“名字颜色跟正文相近，看不太清楚” ---------- */
+/* 名字三种颜色：人朱红，门派地方青蓝，宝物书册赭黄。纸上都过四倍半的对比 */
+#app { --np: #a92f1a; --ns: #17608a; --ni: #7d5200; }
+#app b.nm { font-weight: 700; }
+#app b.np, #app .ts b.np, #app .ts .ts-lead b.np, #app .ts-book b.np { color: var(--np); }
+#app b.ns, #app .ts b.ns, #app .ts .ts-lead b.ns, #app .ts-book b.ns { color: var(--ns); }
+#app b.ni, #app .ts b.ni, #app .ts .ts-lead b.ni, #app .ts-book b.ni { color: var(--ni); }
+/* 压在暗底上的几处（结局页、案头那条交代、闲笔、提示）用浅的一套 */
+#app #end, #app .recap, #app .xianbi, #app .note.tip, #app .toast.dark { --np: #ffb79f; --ns: #a6d6ea; --ni: #f0cf87; }
+
+/* 小窗里的把握条、折起来的说明 */
+.obar { display: block; height: 8px; border-radius: 4px; background: rgba(90, 70, 40, .18); overflow: hidden; }
+.obar i { display: block; height: 100%; border-radius: 4px; background: #8a7556; }
+.obar.p i { background: #3f7d4c; }
+.obar.n i { background: #b0402f; }
+.fold { border-top: 1px dashed var(--paper-edge); }
+.fold > summary { list-style: none; cursor: pointer; min-height: 40px; display: flex; align-items: center; gap: 6px; font: 15px/1.4 var(--f-title); color: var(--ink); }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: '›'; margin-left: auto; font: 18px/1 var(--f-body); color: var(--ink-soft); transform: rotate(90deg); transition: transform .15s; }
+.fold[open] > summary::after { transform: rotate(-90deg); }
+.fold > summary small { font: 12.5px var(--f-body); color: var(--ink-soft); }
+.fold > summary:focus-visible { outline: 2px solid var(--seal); outline-offset: 1px; }
+.fold > .sfx { margin-bottom: 8px; }
+#app .sheet-box .yb-h small { font: 12.5px var(--f-body); color: var(--ink-soft); margin-left: 8px; }
+
+/* 论剑会：十二把椅子，下一回的三场 */
+.ladder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.ladder li { display: flex; align-items: center; gap: 5px; min-height: 30px; padding: 2px 6px; border: 1px solid var(--paper-edge); border-radius: 3px; background: rgba(255, 252, 244, .5); }
+.ladder i { flex: none; min-width: 20px; font: 12px/1.3 var(--f-body); font-style: normal; color: var(--ink-soft); text-align: center; }
+.ladder b { font: 400 14px/1.3 var(--f-title); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ladder .me { background: var(--seal); border-color: var(--seal); }
+.ladder .me i, .ladder .me b { color: #fff3d6; font-weight: 700; }
+.ladder .aim { border: 2px solid var(--ns); background: rgba(23, 96, 138, .1); }
+.ladder .aim b { color: var(--ns); font-weight: 700; }
+.duel { margin-top: 4px; border: 1px solid var(--paper-edge); border-radius: 4px; background: rgba(255, 252, 244, .6); padding: 6px 10px 10px; }
+.vh2 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: baseline; margin: 0 0 2px; font: 17px/1.5 var(--f-title); }
+.vh2 b:last-child { text-align: right; }
+.vh2 span { font: 12.5px/1.4 var(--f-body); color: var(--ink-soft); padding: 0 8px; }
+.vsr { display: grid; grid-template-columns: 30px 34px minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; margin: 0; padding: 4px 0; border-top: 1px dashed var(--paper-edge); min-height: 42px; }
+.vsr img { width: 28px; height: 28px; object-fit: contain; border-radius: 4px; }
+.vsr .vk { font: 14px/1.2 var(--f-title); color: var(--ink-soft); }
+.vsr em { justify-self: center; min-width: 42px; padding: 0 6px; border-radius: 3px; font: 14px/22px var(--f-title); font-style: normal; text-align: center; white-space: nowrap; color: #fff3d6; background: #7a6647; }
+.vsr em.p { background: #2f6b3c; } .vsr em.n { background: #a23a2e; }
+.va, .vb { display: grid; line-height: 1.25; }
+.vb { text-align: right; }
+.va b, .vb b { font: 700 15.5px/1.3 var(--f-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.va i, .vb i { font: 12.5px/1.3 var(--f-body); font-style: normal; color: var(--ink-soft); }
+.vb i { order: 2; }
+.odd { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; border-top: 1px solid var(--paper-edge); padding-top: 8px; font: 15px var(--f-title); }
+.odd .obar { height: 12px; border-radius: 6px; } .odd .obar i { border-radius: 6px; }
+.odd b { font: 700 22px/1 var(--f-title); }
+.odd b.p, .qrow em.p { color: #2f6b3c; } .odd b.n, .qrow em.n { color: #a23a2e; }
+.chips { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin: 4px 0 0; font-size: 13px; color: var(--ink-soft); }
+.chips i { font: 13px/22px var(--f-title); font-style: normal; width: 22px; text-align: center; border-radius: 3px; color: #fff3d6; background: #8a7556; }
+.chips .w { background: #47703f; } .chips .l { background: #a5483c; }
+
+/* 大事：三场三行 */
+.qs { display: grid; gap: 8px; }
+.qrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; border: 1px solid var(--paper-edge); border-radius: 4px; background: rgba(255, 252, 244, .6); padding: 7px 10px; }
+.qrow > b { font: 700 16px/1.4 var(--f-title); grid-column: 1; }
+.qrow > em { grid-column: 2; grid-row: 1 / 3; font: 700 20px/1 var(--f-title); font-style: normal; }
+.qrow > .obar { grid-column: 1; grid-row: 2; }
+.qrow > small { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+
+/* 名册：一人一块，三枚小签 */
+.dtags { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; }
+.dtags span { font-size: 12.5px; line-height: 1.7; padding: 0 7px; border-radius: 3px; background: rgba(120, 100, 70, .14); color: var(--ink); }
+#app .dtags .p { background: rgba(63, 125, 76, .16); color: #2f6b3c; }
+#app .dtags .n { background: rgba(176, 64, 47, .13); color: #a23a2e; }
+.dis .want { margin: 0; font: 15px/1.5 var(--f-say); color: var(--ink); }
+.dis .nm { color: var(--np); }
+.dis .fold > summary { min-height: 34px; font-size: 14px; }
+
+/* 门史：屋子四块、门风四条 */
+.blds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.blds p { margin: 0; display: grid; justify-items: center; text-align: center; padding: 4px 2px; border: 1px solid var(--paper-edge); border-radius: 4px; background: rgba(255, 252, 244, .5); }
+.blds img { width: 44px; height: 36px; object-fit: contain; }
+.blds b { font: 14px/1.4 var(--f-title); } .blds small { font-size: 12px; color: var(--ink-soft); }
+.blds .off { opacity: .6; }
+.fengs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; }
+.fengs p { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) 34px; align-items: center; gap: 6px; font-size: 13px; }
+.fengs em { font-style: normal; text-align: right; color: var(--ink-soft); font-size: 12.5px; }
+
+/* 箱子：两个一排；没建的大工程只写名字和价钱，点开看用处 */
+.bao-list.two-up { grid-template-columns: 1fr 1fr; gap: 6px; }
+.two-up .bao { grid-template-columns: 40px minmax(0, 1fr); gap: 6px; padding: 5px 6px; min-height: 58px; }
+.two-up .bao .bimg { width: 40px; height: 40px; }
+.two-up .bao .bt { font-size: 12.5px; line-height: 1.4; }
+.two-up .bao .bt b { font-size: 15px; }
+.wchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wchips details { border: 1px solid var(--paper-edge); border-radius: 4px; background: rgba(255, 252, 244, .55); }
+.wchips details[open] { flex-basis: 100%; }
+.wchips summary { list-style: none; cursor: pointer; padding: 0 9px; min-height: 36px; display: flex; align-items: center; gap: 6px; font: 15px var(--f-title); }
+.wchips summary::-webkit-details-marker { display: none; }
+.wchips summary i { font: 12.5px var(--f-body); font-style: normal; color: var(--ink-soft); }
+.wchips p { margin: 0; padding: 0 9px 7px; font-size: 13px; }
+
+/* 闭门谢客：话在左，小标识在右 */
+#shut { display: flex; align-items: center; justify-content: center; gap: 10px; }
+#shut .mks { gap: 5px; }
+#shut .mk { background: #f4ecd9; border-radius: 50%; padding: 2px; width: 25px; height: 25px; }
+/* 议事办完：再议一件，或者往下走 */
+#foot .two .go { min-height: 52px; padding: 4px 8px; font-size: 17px; line-height: 1.25; }
+/* 名字上色：别的几页 */
+.bme b, .bfoe b, .fpick b, .heir .nm { color: var(--np); }
+#app #end .heir { --np: #a92f1a; --ns: #17608a; --ni: #7d5200; }
+/* 门史右边是装订线，字和图让开 */
+#c-body > .blds, #c-body > .fengs, #c-body > .fold, #c-body > .zhuan-d { padding-right: 14px; }
+#app .zhuan-d { border-top: 1px dashed var(--paper-edge); }
+#app .zhuan-d summary { list-style: none; min-height: 40px; display: flex; align-items: center; padding: 0; font-size: 15px; }
+#app .zhuan-d summary::-webkit-details-marker { display: none; }
+#app .zhuan-d summary::after { content: '›'; margin-left: auto; font: 18px/1 var(--f-body); color: var(--ink-soft); transform: rotate(90deg); }
+#app .zhuan-d[open] summary::after { transform: rotate(-90deg); }
+.bk b.nm { margin-right: 0; } .bir .bk b.nm + b.nm, .bir .bk b.nm { margin: 0 5px 0 0; } .bir .bk b.nm ~ b.nm { margin: 0 0 0 5px; }
+/* 案头只有一件：画放大铺在上头，字在下头 */
+.tie.big.one { display: grid; grid-template-columns: auto minmax(0, 1fr); width: 100%; min-height: 0; color: var(--ink); font: inherit; text-align: left; }
+.tie.big.one .pic { grid-column: 1 / -1; grid-row: 1; position: relative; display: block; height: clamp(120px, 24vh, 250px); overflow: hidden; }
+.tie.big.one .sc { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: sepia(.12); -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); }
+/* 来人的头像：像一张小照别在画角上 */
+.tie.big.one .fc { position: absolute; right: 10px; bottom: 10px; height: 60%; max-width: 40%; object-fit: cover; object-position: 50% 20%; background: #f3e9d2; border: 2px solid #f6ecd6; border-radius: 4px; box-shadow: 0 3px 10px rgba(0, 0, 0, .45); }
+.tie.big.one .tg { grid-row: 1; grid-column: 1; align-self: start; z-index: 2; margin-top: 0; }
+.tie.big.one .bd { grid-column: 1 / -1; padding: 2px 14px 12px; gap: 3px; }
+.tie.big.one .tt { font-size: 20px; }
+.tie.big.one .hook { font-size: 16.5px; }
+/* 突破那格底色偏绿，名字压深一点才看得清 */
+.year-later .nm { color: #8f2714; }
+.flip { white-space: nowrap; }
+.noshut { margin: 0; text-align: center; font-size: 14px; color: #d8cfb8; background: rgba(13, 19, 21, .62); border-radius: 3px; padding: 8px 10px; }
+@media (max-height: 760px) { #app .card.result.ledger > .ill, #app .card.bir > .ill { height: 30px; min-height: 0; } .card.year .nian { display: none; } .bir .bs { font-size: 16px; line-height: 1.65; } .bir .bt-row { padding: 6px 0 3px; } }
+.t-film { display: block; margin: 2px auto 0; min-height: 44px; padding: 0 16px; background: none; border: 0; color: #f1e3c2; font: 15px/1.4 var(--f-say); letter-spacing: .1em; text-shadow: 0 1px 3px #000; text-decoration: underline; text-decoration-color: rgba(241, 227, 194, .45); text-underline-offset: 6px; cursor: pointer; }
+.t-film[hidden] { display: none; }
+.yl .nw { font: 600 .88em var(--f-body); }
+/* 窄屏：批语和小标识排得进一行 */
+@media (max-width: 380px) {
+  #app .opts.many .opt { padding-left: 14px; padding-right: 14px; font-size: 16px; }
+  #app .opts.many .opt .lab { column-gap: 5px; }
+  .opts.many .tail { gap: 4px; }
+  .opts.many .mks { gap: 2px; }
+  .opts.many .mk { width: 20px; height: 20px; }
+  .opts.many .opt .risk { font-size: 13px; padding: 0 5px; letter-spacing: .04em; }
+}
+
+/* 小窗里的小标题：墨字，前头一道红；红字只留给人名（2026-12-24 界面检查：名字、标题、折叠项同一个红，分不清） */
+#app .sheet .sheet-box > :not(.headline) .yb-h, #app .sheet .sheet-box > .yb-h { color: var(--ink); }
+#app .sheet .sheet-box .year-later .yb-h { color: #9a2f22; }
+#app .sheet .sheet-box .yb-h:not(.year-later .yb-h):not(.zhuan-h)::before { content: ""; display: inline-block; width: 4px; height: 14px; margin-right: 7px; border-radius: 1px; background: var(--seal); vertical-align: -1px; }
+/* 对面的人用蓝的，咱们的用红的 */
+#app .bfoe b { color: var(--ns); }
+/* 箱子、彩头里的东西 */
+#app .bao:not(.on) .bt > b { color: var(--ni); }
+/* “重立山门”不是人名 */
+#app .heir[data-new] .nm { color: var(--ink); }
+/* 案头两件：来人折成两行时，点号藏掉 */
+.tie.big .tt { display: flex; flex-wrap: wrap; overflow: hidden; }
+.tie.big .tt .wh1 { padding-right: 1em; }
+.tie.big .tt .whr { position: relative; margin-left: -1em; padding-left: 1em; }
+.tie.big .tt .dot { position: absolute; left: 0; width: 1em; text-align: center; font-style: normal; }
+/* 只有一件事的案头，底下那句闲笔别贴着纸 */
+.stack + .xianbi { margin: 12px 0 0; }
+.trio small { font: 12px var(--f-body); color: var(--ink-soft); }
+/* 闭关前的三行：折行时对齐，不缩到图标底下 */
+.prep p:not(.dim) { position: relative; padding-left: 50px; text-indent: -50px; }
+.prep p:not(.dim) > * { text-indent: 0; }
+.prep b.nm { margin-right: 0; }

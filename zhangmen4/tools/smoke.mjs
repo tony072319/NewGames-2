@@ -20,6 +20,11 @@ const sum = await Promise.all(RUNS.map(async ({ n, w, h, seed }) => {
   const has = async (s) => { const e = await p.$(s); return !!e && await e.isVisible(); }, tap = async (s) => { await p.click(s, { timeout: 6000 }); T.点++; };
   const look = async (t) => { T.屏++; const v = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, bad: (document.body.innerText.match(/undefined|NaN|\[object|\{(?:rival|a|b|ta)\}/) || [])[0] })); if (v.over > 0) bad(`${t} 横向多出 ${v.over} 像素`); if (v.bad) bad(`${t} 字里露出 ${v.bad}`); if (DIR && T.屏 <= 12) await p.screenshot({ path: `${DIR}/${n}-${String(T.屏).padStart(2, '0')}-${t}.png` }); };
   await look('标题'); await tap('#start');
+  // 头一回开局有开场动画：小手机跳过，别的点着看完，最后按“接掌门令”那颗
+  await p.waitForSelector('#opening'); await p.waitForTimeout(150); await look('开场');
+  if (w === 360) await tap('.op-skip'); else for (let i = 0; i < 200 && !(await has('.op-take')); i++) { await p.mouse.click(w / 2, h * 0.4); T.点++; await p.waitForTimeout(90); }
+  if (w !== 360) { if (!(await has('.op-take'))) bad('开场点不到头'); await p.waitForTimeout(250); await p.mouse.click(w / 2, h * 0.9); await look('开场末一幕'); await tap('.op-take button'); }
+  await p.waitForSelector('#play:not([hidden])'); await p.waitForTimeout(100); if (await has('#opening')) bad('开场没收走');
   let k = seed, half = false;
   try {
     while (Date.now() - T0 < MS) {
@@ -35,14 +40,17 @@ const sum = await Promise.all(RUNS.map(async ({ n, w, h, seed }) => {
       if (await has('.bao[data-act=baoarm]')) { await look('宝贝'); const nb = await p.locator('[data-act=baoarm]').count(); if (nb === 1 && k++ % 3 === 0) { await tap('[data-act=baono]'); await p.waitForTimeout(100); continue; } await p.locator('[data-act=baoarm]').nth(k++ % nb).click(); await p.waitForTimeout(40); if (await has('[data-act=baodrop]')) { await p.locator('[data-act=baodrop]').nth(k++ % 6).click(); await p.waitForTimeout(40); } await tap('[data-act=baotake]'); await p.waitForTimeout(100); continue; }
       if (await has('[data-act=fight]')) { await look('论剑会'); T.论剑++; await p.locator('.bme').nth(k % 3).click(); await p.waitForTimeout(40); await p.locator('.fpick').nth(k++ % (await p.locator('.fpick').count())).click(); await p.waitForTimeout(40); await tap('[data-act=fight]'); await p.waitForTimeout(60); for (let i = 0; i < 2; i++) { await look(`论剑会第${i + 1}场`); await tap('[data-act=birnext]'); await p.waitForTimeout(60); } await look('论剑会结果'); await tap('[data-act=birgo]'); continue; }
       if (await has('.opt')) { await look('帖子'); const o = p.locator('.opt:not([aria-disabled="true"])'), el = o.nth(k++ % (await o.count())), skip = (await el.innerText()).includes('就办这些'); await el.click(); await p.waitForTimeout(25); await el.click(); T.点 += 2; if (skip) { await p.waitForTimeout(700); continue; } await p.waitForSelector('#goon, #lpgnext', { timeout: 6000 }); while (await has('#lpgnext')) { await tap('#lpgnext'); await p.waitForTimeout(60); } await look('后果'); await tap('#goon'); continue; }
-      if (await has('#shut')) { await look('案头'); if (k++ % 5 === 4) await tap('#shut'); else { const o = p.locator('.tie.big[data-act]'); await o.nth(k % (await o.count())).click(); T.点++; } continue; }
+      if (await has('#shut') || await has('.tie.big[data-act]')) { await look('案头'); if (k++ % 5 === 4 && await has('#shut')) await tap('#shut'); else { const o = p.locator('.tie.big[data-act]'); await o.nth(k % (await o.count())).click(); T.点++; } continue; }
       if (await has('[data-act=newyear]')) { await look('过年'); T.年++; await tap('[data-act=newyear]'); continue; }
       if (await has('[data-act=leaveout]')) { await look('出关'); await tap('[data-act=leaveout]'); continue; }
-      await p.waitForTimeout(400); if (!(await has('.opt, #goon, #shut, #end, #pgnext, #lpgnext, [data-act=newyear], [data-act=fight], [data-act=leaveout], .bao'))) { await look('不认得的屏'); bad('走到一屏不认得的'); break; }
+      await p.waitForTimeout(400); if (!(await has('.opt, #goon, #shut, .tie.big[data-act], #end, #pgnext, #lpgnext, [data-act=newyear], [data-act=fight], [data-act=leaveout], .bao'))) { await look('不认得的屏'); bad('走到一屏不认得的'); break; }
     }
   } catch (e) { bad('走不下去：' + e.message.split('\n')[0]); if (DIR) await p.screenshot({ path: `${DIR}/${n}-卡住.png` }); }
   if (T.年 < 2) bad(`只走了 ${T.年} 年`);
   await p.close(); return `${n} ${w}×${h}：` + Object.entries(T).map(([a, v]) => a + v).join(' ');
 }));
+// 照常速度放一遍，一下也不点：自己走得到末一幕
+{ const p = await b.newPage({ viewport: { width: 390, height: 664 } }); p.on('pageerror', (e) => errs.push('开场：页面报错 ' + e.message)); await p.goto(URL0); await p.waitForSelector('#start'); await p.waitForTimeout(300); await p.click('#start'); const t = Date.now();
+  await p.waitForSelector('.op-take:not([hidden])', { timeout: 100000 }).catch(() => errs.push('开场：自己放不到末一幕')); sum.push(`开场自己放完 ${Math.round((Date.now() - t) / 1000)} 秒`); await p.close(); }
 await b.close(); srv.close();
 console.log(sum.join('\n')); const U = [...new Set(errs)]; console.log(U.length ? '有毛病：\n' + U.slice(0, 20).join('\n') : '没有毛病'); process.exit(U.length ? 1 : 0);

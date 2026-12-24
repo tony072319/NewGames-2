@@ -15,7 +15,7 @@ export const BAO = {
   xingpai: { name: '星纹玉牌', pic: 'tokens/13', desc: '按席次分的份例多一半', shareMul: 1.5 },
   tongjing: { name: '篆纹铜镜', pic: 'arms/4', desc: '神识每年多回两次', sense: 2 },
   shuangpai: { name: '避祸双牌', pic: 'tokens/8', desc: '坏年景碰不到青崖，门里不出岔子', safe: true },
-  yaopai: { name: '管事腰牌', pic: 'tokens/12', desc: '执事代批，进项一分不少', stew: true },
+  yaopai: { name: '管事腰牌', pic: 'tokens/12', desc: '闭门谢客，名声不掉，修为多涨一半', shutOk: true, shutMul: 1.5 },
   luopan: { name: '探脉罗盘', pic: 'arms/5', desc: '开年议事多一样可挑', offer: 1 },
   menguiben: { name: '《门规》旧本', pic: 'books/9', desc: '换掌门时，一个弟子也不走', keep: true },
   // ---- 修行 ----
