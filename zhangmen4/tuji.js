@@ -69,6 +69,8 @@ export const metBy = (who) => { for (const p of people) if (String(who || '').in
 if (typeof document !== 'undefined' && document.body && typeof MutationObserver === 'function') {
   const D = '零一二三四五六七八九', cn = (n) => (n < 10 ? D[n] : n < 20 ? `十${n % 10 ? D[n % 10] : ''}` : n < 100 ? `${D[Math.floor(n / 10)]}十${n % 10 ? D[n % 10] : ''}` : String(n));
   const put = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
+  // 一张还没收的时候，按钮上不写 0 / 69
+  const bare0 = (b) => put(b, b.textContent.replace(/ · 0 \/ \d+$/, ''));
   const tidy = (d) => {
     for (const b of d.querySelectorAll('button')) {
       const t = b.textContent;
@@ -81,6 +83,7 @@ if (typeof document !== 'undefined' && document.body && typeof MutationObserver 
     const l = d.querySelector('.rw-list'); if (l && !l.children.length) put(l, l.textContent.replace(/^还未相遇.*/, '还没见过谁。').replace(/^没有找到.*/, '没有这个人。'));
     for (const s of d.querySelectorAll('article small')) if (s.textContent === '剧情中见过') put(s, '见过');
   };
+  for (const b of document.querySelectorAll('.qy-book')) { bare0(b); new MutationObserver(() => bare0(b)).observe(b, { childList: true, subtree: true, characterData: true }); }
   const BOOKS = '.qy-viewer,.rw-book,.rw-full,.qy-atlasbook,.ja-full,.qy-shrine-dialog';
   new MutationObserver((L) => {
     for (const r of L) for (const n of r.addedNodes) if (n.nodeType === 1 && n.matches(BOOKS)) { tidy(n); new MutationObserver(() => tidy(n)).observe(n, { childList: true, subtree: true, characterData: true }); }

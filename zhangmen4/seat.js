@@ -8,8 +8,8 @@ import { BOUT, BOUT_WHO, GUESTS, KIND_KEYS, KINDS, ORDER0, SEAT_LINE, SECTS, sec
 export { KINDS };
 export const SEATS = 12;
 export const SEAT_GAP = 3; // 三年一回
-// 对面第几席，平均战力多少（下标是席次）
-export const SEAT_POW = [0, 166, 150, 135, 120, 107, 94, 82, 71, 61, 51, 41, 32];
+// 对面第几席，平均战力多少（下标是席次）。2026-12-25 各席提了二到六点：盲玩说论剑会偏容易，照玩家看得到的来，胜率六成五改到六成三，坐过第一席六成一改到五成二
+export const SEAT_POW = [0, 172, 156, 141, 126, 112, 99, 87, 75, 64, 54, 43, 33];
 export const SPREAD = [8, 0, -7]; // 同一家三个人有强有弱
 export const DRIFT = 0.8; // 别家也在长：每年长这么多，最多 DRIFT_MAX
 export const DRIFT_MAX = 30;

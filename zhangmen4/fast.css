@@ -103,13 +103,13 @@
 .risk .up { font-style: normal; margin-left: 1px; }
 .mark-note.nob { border-top: 0; padding-top: 0; margin-top: 4px; }
 #app .mark-note b.nm { display: inline; margin: 0; padding: 0; background: none; } /* 小签里的人名照人名写，不套小签的底色 */
+.moved:empty + .mark-note.nob { border-top: 1px dashed var(--paper-edge); padding-top: 6px; margin-top: 10px; } /* 没有涨落那一行的，小签自己带那道虚线 */
 /* 后果页：得失紧跟正文，注解往后排，不用滚就看得到数 */
 #app .card.result > .moved { order: 0; }
 #app .card.result > .dim { margin: 8px 0 0; }
 .moved .wish { white-space: normal; } /* 只在两句中间断（.nb），一句里头不断 */
-.moved .wish b { font-weight: 400; color: #fff8e6; background: #47703f; border-radius: 2px; padding: 0 5px; margin: 0 5px 0 4px; }
-.moved .wish.far b { background: #a5483c; }
-.moved .wish.mix b { background: #7a5a2a; }
+.moved .wish { color: #2f6b3c; } .moved .wish.far { color: #a23a2e; } .moved .wish.mix { color: #6e4e1e; } /* 谁跟你近了远了：名字照人名写，后头那句按好坏上色，跟神识那行一个样 */
+.moved .wish b { margin: 0 1px 0 4px; }
 
 /* 宝贝 */
 .bao-list { display: grid; gap: 8px; margin: 10px 0 0; }
@@ -482,7 +482,9 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 .opt .fx .p, .opt .fx .n, .moved .p, .moved .n { white-space: nowrap; } /* “道心+2”一样得失不从当中断行 */
 .opt .fx .fk { display: inline-block; margin-right: 3px; padding: 0 3px; border-radius: 2px; background: #3f6b45; color: #fbf3df; font: 700 11.5px/1.45 var(--f-body); }
 .opt .fx .fk.no { margin-left: 8px; background: #9c3b2d; }
+.opt .fx .fs { display: inline-block; max-width: 100%; vertical-align: top; } .opt .fx .fs + .fs .fk.no { margin-left: 0; } .opt .fx .fs:first-child { margin-right: 6px; }
 .opt .fx br + .fk.no { margin-left: 0; }
+#app .opts.many .opt:has(> .fx:not(:empty)) { padding-left: 20px; padding-bottom: 9px; }
 .dis .ds.why { margin: 4px 0 0; color: #9a3526; }
 
 /* ---------- 2026-12-25 界面检查查出来的 ---------- */
@@ -620,3 +622,11 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 #app .card .who.sm { font-size: 18px; letter-spacing: -.01em; gap: 7px; }
 @media (max-width: 374px) { #app .card .who.sm { font-size: 16.5px; } }
 #app .card.result.bare .prep .dim b.no { margin-right: 0; }
+/* 破境那页：得了什么，一样一行 */
+.prep.gain p { padding-left: 64px !important; text-indent: -64px !important; line-height: 1.75; }
+.prep.gain b.ok { margin-right: 10px; }
+.prep.gain b.p { margin: 0; color: #2f6b3c; font-size: 1.06em; }
+.prep.gain b.nm { margin: 0; }
+/* 年底上当铺：换一件押 */
+.yl .lk.pw { margin: -8px 0; padding: 8px 4px; border: 0; background: none; font: inherit; color: var(--seal); white-space: nowrap; }
+.pw-on { margin-left: 8px; padding: 1px 6px; border-radius: 3px; background: var(--seal); color: #fff6e6; font: 400 12.5px/1.5 var(--f-body); }

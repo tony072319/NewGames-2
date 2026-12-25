@@ -10,7 +10,7 @@ import { WORK_KEYS, WORK_NEAR, workMul, WORKS } from './works.js';
 // xMul 修为，inc 香火，field 灵田，rec 拜师，share 份例，pill 丹价，mis 出岔子；end 年底那一下（no 是修了哪处屋子就躲得过）
 const CALM = ['黄历上写着“诸事平平”。', '山下的老农抓了把土闻了闻，说跟去年一个味。', '今年没有闰月，也没有日食，集上的货郎照旧逢五来。', '黄历翻到头一页，写的是“宜扫除”。', '河里的冰化得不早不晚，摆渡的初八就出了船。', '雪化了，山道上又有人走。今年没听说什么大事。'];
 export const JING = {
-  ping: { name: '平年', w: 5, line: ['黄历上说今年不旱不涝，山下的媒婆先忙起来了。', '山下算命的说今年没什么好说的，只收了一文钱。', ...CALM], calm: CALM, busy: CALM.filter((t) => !/诸事平平|没听说什么大事/.test(t)), note: '' }, // busy：这一春已经打过大事（盲玩：血河宗刚打完，开年写“诸事平平”，出戏）； calm：去年刚遭了难，只说平实的（盲玩：刚走了一半人，开年还在说媒婆）
+  ping: { name: '平年', w: 5, line: ['黄历上说今年不旱不涝，山下的媒婆先忙起来了。', '山下算命的说今年没什么好说的，只收了一文钱。', ...CALM], calm: CALM, busy: ['黄历翻到头一页，写的是“宜扫除”。', '山下的集照旧逢五开，卖菜的又挑着担子上山来了。', '山下的麦子照旧返青，隔着一道岭，什么也看不出来。', '摆渡的初八照旧出了船，问起山上的事，只问了一句。'], note: '' }, // busy：这一春已经打过大事（盲玩：血河宗刚打完，开年写“诸事平平”，出戏）； calm：去年刚遭了难，只说平实的（盲玩：刚走了一半人，开年还在说媒婆）
   lingchao: { name: '灵潮', w: 1.4, good: 1, line: ['后山的石壁一夜返了潮，是灵气涨上来了。', '今早打坐的都坐过了饭点，灵气厚得像米汤。', '枯了三年的老藤一夜抽了芽，灵气涨到山门口了。'], note: '今年你和弟子的修为都涨得快一半', xMul: 1.5 },
   feng: { name: '丰年', w: 1.2, good: 1, line: ['去年冬天雪厚，山下的麦子已经没过脚脖子。', '立春那天下了场透雨，老农说，仓里该腾地方了。', '一锄头下去全是蚯蚓，山下人都在补粮袋。'], note: '今年香火多五成，灵田收成翻倍', inc: 1.5, field: 2 },
   shuo: { name: '拜师的多', w: 1, good: 1, line: ['说书的把青崖编进了书，天天有孩子来张望。', '天还没亮，山门口就蹲了一排背铺盖的。', '镇上的孩子玩打仗，今年都抢着当青崖的人。'], note: '今年来拜师的多两倍', rec: 3 },
@@ -344,12 +344,20 @@ const OPEN = [
   (st) => `元宵还没到，${st}先把这一年的事排了出来。`,
   (st) => `年前的账昨夜才合上，${st}的眼睛还是红的。`,
 ];
+// 这一春前头刚办过一件大事：接着那件往下说（盲玩：三夜刚打完，开口还是“开春头一天理事”）
+const OPEN_BUSY = [
+  (st) => `前头的事刚放下，${st}抱着账本进来了。`,
+  (st) => `${st}等你喝完一盏热茶，才把新账本摊开。`,
+  (st) => `今年的账晚了几天才开，${st}拿袖子擦了擦算盘。`,
+  (st) => `${st}在门外站了一会儿，等人都散了，才抱着账本进来。`,
+  (st) => `院子里的人还没走净，${st}把门掩上，摊开单子。`,
+];
 export function yishiCard(s, meta, heirs, rng) {
   const H = roster(s, meta, heirs).sort((a, b) => b.realm - a.realm || b.x - a.x);
   const now = (s.clock0 || 0) + s.turn;
   const pool = OFFERS.filter((o) => !o.when || o.when(s, meta, H)).map((o) => { const w = o.w(s, meta, H); return { o, w: w * yiDamp(meta, o.id, now, w) }; }).filter((x) => x.w > 0);
   const n = 3 + baoSum(s, 'offer');
-  const can = (o) => (o.fx?.l || 0) + s.v.l >= 0;
+  const can = (o) => (o.fx?.l || 0) >= 0 || (o.fx?.l || 0) + s.v.l >= 0; // 能进钱的、不花钱的，欠着账也办得成
   const got = [];
   // 年景里说了今年哪样好办、修了哪处屋子就没事，这一样一定摆上来，付不起也摆着，看得见差多少（盲玩：坊市大集那年没摆淘宝贝）
   { const Y = JING[s.jing] || {}, must = Y.give || (Y.no && !bldLv(meta, Y.no) ? 'b_' + Y.no : ''), i = must ? pool.findIndex((x) => x.o.id === must) : -1;
@@ -371,12 +379,15 @@ export function yishiCard(s, meta, heirs, rng) {
   let free = 'save';
   if (s.gen > 1 || s.turn > 1) { let x = rng() * frees.reduce((a, b) => a + b.w, 0); for (const f of frees) { free = f.id; x -= f.w; if (x < 0) break; } }
   meta.yiAgo ||= {}; for (const id of [...got.map((g) => g.o.id), free]) meta.yiAgo[id] = now;
-  const os = [...got.map((g) => g.opt), free === 'save' ? save : { ...byId(free).make(s, meta, H, rng), raw: true, yi: free }];
-  const J = JING[s.jing] || JING.ping;
+  const mk = (id) => (id === 'save' ? save : { ...byId(id).make(s, meta, H, rng), raw: true, yi: id });
+  const os = [...got.map((g) => g.opt), mk(free)];
+  // 库里空了，也至少有两样办得起（盲玩：打完血河宗那年，四样里三样灵石不够）
+  for (const f of frees) { if (os.filter(can).length >= 2) break; if (f.id === free) continue; os.push(mk(f.id)); meta.yiAgo[f.id] = now; }
+  const J = JING[s.jing] || JING.ping, busy = (s.desk || []).some((it) => it.done);
   return {
     id: 'yishi', raw: true, who: `${stewName(s)} · 开年议事`, newyear: true, hook: '今年办哪一样', brief: '开年议事',
     // 摆上来五样往上，签条占了半屏：只说年景，不写钱伯怎么进门
-    text: `${((o) => (os.length > 4 ? '' : o))(yiSaid(meta, 'open', sayNew(OPEN.map((f) => f(stewName(s))), rng, meta, 'open')))}${yiSaid(meta, 'j_' + s.jing, sayNew([].concat(((s.desk || []).length && J.busy) || (s.rough && J.calm) || J.line), rng, meta, 'j_' + s.jing))}`,
+    text: `${((o) => (os.length > 4 ? '' : o))(yiSaid(meta, busy ? 'openb' : 'open', sayNew((busy ? OPEN_BUSY : OPEN).map((f) => f(stewName(s))), rng, meta, busy ? 'openb' : 'open')))}${yiSaid(meta, 'j_' + s.jing, sayNew([].concat((busy && J.busy) || (s.rough && J.calm) || J.line), rng, meta, 'j_' + s.jing))}`,
     left: os[0], right: os[1], more: os.slice(2),
   };
 }

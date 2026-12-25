@@ -39,6 +39,11 @@ function keep(c) {
 const N0 = cnNum(START.p);
 // 寿元改短了（engine.js 的 REALMS）：写着岁数的跟着改
 const FIX = {
+  // 2026-12-25 弟子主线从头到尾通读、盲玩报的：出嫁那张她多大都读得通；陆青他爹不在了也读得通；掉修为的缘由
+  heng_wed: [['把一个姑娘家的好日子耽误了', '耽误了人家的好日子'], ['扣着人家姑娘不放', '扣着人不放']],
+  p2_lu_passed: [['每月领了就送下山去，送到打铁的那条街上。给谁', '每月领了就送下山去。给谁']],
+  xb_shen1: [['钱伯其实知道钱的去处，那孩子的娘下葬时他也在。', '钱伯其实知道钱的去处：外门有个孩子死了娘，下葬那天他也在。']],
+  xb_heng1: [['你跟着阿蘅下了一趟山。破庙漏风', '你跟着阿蘅下了一趟山，好几天没练功。破庙漏风']],
   w1_mijing0: [['另一个的名字，你让人刻上了祖师堂的石壁。', '养好伤，他也下了山。另一个的名字，你让人刻上了祖师堂的石壁。']],
   d2_t_heng2: [['阿蘅这回没提剑，捧着一本翻烂了的《百草经》：', '阿蘅捧着一本翻烂了的《百草经》来找你：'], ['你领着她在后山认了一年的草，', '你领着她在后山认草，'], ['秋天演武场有弟子划破了手', '演武场上有弟子划破了手']],
   g4zheng_t1: [['先跟着外门练根基', '先随外门练根基']],
@@ -183,13 +188,16 @@ const FIX = {
 // 改过的数：帖子 → 哪一句 → 换上的那几样（fx 整个换；fail 里写了的换，写 null 就是不会办砸）。庶务的换写法写成 '1.o0'，拖成急件的写成 'esc.o1'
 const G = { fail: { gold: true } }; // 砸了付的就是正文写明的那笔，不放大
 const NUM = {
+  q_xuehe_mid: { left: { fx: { m: 5, l: -8, p: 2 } } }, // 红绳上多出来的两个，也跟着上了山
   // 写明了价钱，砸了却多扣的
   xa_pre_pill: { left: G, m0: G, m1: { fail: { fx: { m: -6 } } } }, d3_road_stall: { left: G }, n6_stolen_manual: { left: G, right: G }, arc_gan_4: { m0: G }, p8_first_heng_loan: { right: G },
   g4ruo_s1: { m0: G }, d3_road_inspector: { m0: G }, xa_d_scroll: { left: G, right: G }, xb_shen4: { left: G, right: G, m1: G },
   xa_hurt_salve: { left: { fx: { l: -24, x: 8 }, fail: { fx: { l: -24, x: -4 }, gold: true } } }, // 八十一盒，三盒
   xb_man3: { left: { fail: { fx: { l: -20, m: -2, p: 1 }, gold: true } } }, // 二百灵石
   xb_lu2: { m0: { fx: { l: 9, m: -2 } } }, // 三百的三成
-  heng_wed: { left: { legacy: { name: '镇上的学堂', k: 'p', v: 1, years: 20, line: '镇上那间学堂里，每年总有一个孩子要上山来。', glad: true } } }, // 两间学堂并成一间，正是她想要的
+  // 末一回这几句，话读下来不算如愿：走了四个、册子没并、剑断了人没等到、真话叫书商删了（heart.js 的 gladOf）
+  arc_shen_a: { right: { sad: true }, m0: { sad: true } }, arc_lu_a: { right: { sad: true } }, arc_liang_a: { right: { sad: true } },
+  heng_wed: { left: { legacy: { name: '镇上的学堂', k: 'p', v: 1, years: 20, line: '镇上那间学堂里，每年总有一个孩子要上山来。', glad: true } } }, // 两间学堂并成一间，正是她想要的（gladOf：批了就算如愿）
   xc_d_mirror: { left: { fx: { l: 15 }, fail: { fx: { l: -15 }, gold: true } } },
   // 写着走两个扣一个的
   due_fever: { 'esc.o1': { fx: { l: 2, p: -2, d: -1 } } }, due_grain: { o2: { fx: { d: 1, p: -2 } } }, n3_bulk: { o0: { fx: { l: 2, p: -2 } } }, n6_dummy: { o0: { fx: { l: 1, p: -2 } } },
@@ -232,6 +240,7 @@ const renum = (c0) => {
     if (v.fx) o.fx = v.fx;
     if (v.fail === null) delete o.fail; else if (v.fail) Object.assign(o.fail, v.fail);
     if (v.legacy) o.legacy = v.legacy;
+    if (v.sad) o.sad = true;
   }
   return c;
 };
@@ -286,6 +295,16 @@ const LATE = {
 };
 // 正文删短以后，神识、后果里还提着删掉的东西（v20/orphan.mjs 筛出来的）
 const TAIL = {
+  // 2026-12-25 人数跟门里对不上的不写数（v20/headcount.mjs）；山匪在黑松岭，狼在老林子
+  xb_shen4: [['他身后站了二十几个外门弟子', '他身后站了一排外门弟子']],
+  w1_tianzai2b: [['你派了三十个弟子下山', '你派了一队弟子下山']],
+  w1_lingmai0: [['你派了二十个弟子去涧边', '你派了一队弟子去涧边']],
+  n3_petition: [['外门四十来个弟子跪满了前院', '外门弟子跪满了前院']],
+  p10_w_yw1b: [['你派了二十个弟子去药王谷', '你派了一队弟子去药王谷']],
+  arc_luo_b: [['带着三十支火把去找', '打着火把去找']],
+  low_l_work: [['去黑松岭打狼', '去老林子打狼'], ['十来个人进了岭子', '十来个人进了林子']],
+  xb_heng2: [['破庙那几个的柴', '破庙里那些孩子的柴'], ['破庙那几个孩子', '破庙里的孩子']],
+  g2luo_s1: [['那人当年在落霞宗山门口推过她一把。她记了这些年。', '落霞宗没要她那天，那人在山门口推过她一把。她一直记着。']],
   xc_d_guests: [["楠木空匾是钱庄送的，掌柜塞了知客弟子一个红封，要他把匾摆在最上头。", "压在最上头那张是钱庄的。掌柜塞了知客弟子一个红封，要他这么摆。"]],
   xa_d_core: [["胳膊上那一道是山魈抓的，伤口有点发黑。他没给葛老看", "巡山弟子胳膊上叫山魈抓了一道，伤口有点发黑。他没给葛老看"]],
   open: [["眼前全是那一抽屉欠条", "眼前全是没批的帖子"]],

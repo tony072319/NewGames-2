@@ -55,9 +55,9 @@ export const baoMul = (s, k) => own(s).reduce((a, b) => a * (b[k] ?? 1), 1);
 export const baoAny = (s, k) => own(s).some((b) => b[k]);
 const WAR = (id) => { const b = BAO[id]; return !!(b.pow || b.rival || b.redo || b.spoil); };
 // 摸三样：手里有的不再出；一回三样里，论剑会用的最多两样，当场用掉的最多一样
-export function rollBao(s, rng, n = 3, start = false) {
+export function rollBao(s, rng, n = 3, start = false, calm = false) { // calm：破境得的，不出论剑会用的
   const now = new Set([...(s.bao || []), s.pawned].filter(Boolean)); // 押在当铺里的那件也不出
-  const pool = BAO_KEYS.filter((id) => !now.has(id) && !(start && BAO[id].once));
+  const pool = BAO_KEYS.filter((id) => !now.has(id) && !(start && BAO[id].once) && !(calm && WAR(id)));
   const out = [];
   while (out.length < n && pool.length) {
     const id = pool.splice(Math.floor(rng() * pool.length), 1)[0];

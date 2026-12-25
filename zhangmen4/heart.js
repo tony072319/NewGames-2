@@ -215,6 +215,7 @@ export function arcInfo(s, meta, id, cards = null, n = 3) {
     const c = p && C?.get(x);
     if (p && c && c.id !== [].concat(a.beats[0])[0]) log.push({ y: p.y, when: absYear(s) > p.y ? `${cnP(absYear(s) - p.y)}年前` : '今年早些时候', brief: c.brief || '', label: p.label, by: byWord(p.g, s.gen, p.by) });
   }
+  for (const e of meta.dis?.[id]?.deeds || []) log.push({ y: e.y, when: absYear(s) > e.y ? `${cnP(absYear(s) - e.y)}年前` : '今年早些时候', brief: e.brief, label: e.label, by: byWord(e.g, s.gen, 'you') }); // 大事里出过力的
   log.sort((x, y) => x.y - y.y);
   return { want: !st.end && (seen >= (a.wantAt || 2) || st.w >= ARC_WISH) ? a.want : null, hint: st.end ? null : a.hint, seen, total: a.beats.length + 1, end: st.end || null, glad: !!st.glad, gap: last && wishOk(st) ? 0 : Math.max(0, ARC_WISH - st.w), last: last || !!st.end, own: cohortOf(id) === cohortNow(s.gen), log: log.slice(-n) };
 }
@@ -330,7 +331,7 @@ function nowText(s, meta, heirs, k) {
   const v = pillarNow(s, k);
   if (k === 'l') return v < 0 ? `眼下：欠着${-v * 10}灵石` : `眼下：${v * 10}灵石`;
   if (k === 'p') return `眼下：${v}人`;
-  if (k === 'gate') return `眼下：${v ? lvText(v) : '没修'}`;
+  if (k === 'gate') return `眼下：${v ? `修了${lvText(v)}` : (s.qs?.pts?.gate || 0) > 0 ? '门墙加厚过，还没起层' : '一层没修'}`;
   if (k === 'bld') return `眼下：${v ? `一共${lvText(v)}` : '一处没修'}`;
   if (k === 'tie') return `眼下：${roster(s, meta, heirs).map((d) => `${d.name}${tieWord(d.tie)}`).join('、') || '门里没有内门弟子'}`;
   return `眼下：${v}`;
@@ -398,6 +399,7 @@ export function dressQuest(s, meta, c) {
   if (js.includes('{')) js = js.replaceAll('{qn}', cnNum(Math.max(1, meta.quest.due - absYear(s)))).replaceAll('{d1}', d1 ? d1.name : '外门大弟子').replaceAll('{ta1}', d1?.she ? '她' : '他');
   const card = JSON.parse(js);
   delete card.again;
+  if (d1) for (const k of optKeys(src)) { const raw = JSON.stringify(optOf(src, k) || ''), o = optOf(card, k); if (o && (raw.includes('{d1}') || raw.includes('{ta1}'))) o.d1 = 1; } // 写到这位弟子的批语：批了，名册的往事里记一笔（engine.js 的 seal）
   const swap = (o) => {
     for (const k of ['aff', 'dx', 'fate']) if (o[k] && 'd1' in o[k]) {
       const { d1: v, ...rest } = o[k];
@@ -420,6 +422,13 @@ export const questSkip = (meta, cid) => { const Q = QUEST_OF[cid]; return !!Q &&
 
 // ---------- 批完以后 ----------
 // 主线帖：记心愿、结局、翻脸；大目标帖：记准备点、过没过、结果。返回给界面看的一小段
+// 收尾那句批下去，他如不如愿：末一回来的是如愿那张，批的又没拧着他（aff 不减，deck.js 的 NUM 里也没写 sad）；半路就圆满的（阿蘅出嫁，两间学堂并成一间）就是如愿。说不上的返回 null
+export function gladOf(c, opt) {
+  const id = ARC_OF[c?.id], a = ARCS[id];
+  if (!id || !opt?.arcEnd) return null;
+  if (c.id === a.ends?.a) return (opt.aff?.[id] ?? 0) >= 0 && !opt.sad;
+  return (a.beats || []).flat().includes(c.id) ? true : null;
+}
 export function heartAfter(s, meta, heirs, c, opt, failed, by) {
   if (!meta) return null;
   const now = absYear(s);
@@ -432,8 +441,7 @@ export function heartAfter(s, meta, heirs, c, opt, failed, by) {
     if (w || (ARCS[id].beats || []).slice(-1).flat().includes(c.id)) st.lw = w; // 最近一回是近了还是远了
     if (opt.arcEnd) {
       st.end = opt.arcEnd; st.endAt = now;
-      // 如愿：末一回走的是如愿那张，批的又不是拧着他的；半路就圆满的（阿蘅出嫁），看心愿够不够
-      if (c.id === ARCS[id].ends.a ? (opt.aff?.[id] ?? 0) >= 0 : (ARCS[id].beats || []).flat().includes(c.id) && st.w >= ARC_WISH) st.glad = true;
+      if (gladOf(c, opt)) st.glad = true;
     }
     if ([].concat(opt.set || []).includes(`c_${id}_foe`)) st.foeAt = now + FOE_YEARS[0] + (num(id + now) % (FOE_YEARS[1] - FOE_YEARS[0] + 1));
     if (opt.fate?.[id] === 'back') st.foeAt = null;
