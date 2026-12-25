@@ -33,6 +33,16 @@ export const scrolls = [
  ['冬至 · 无字牌','n4_tab_1 n4_tab_2a n4_tab_2b n4_tab_3a n4_tab_3b ny_g_tablet','三声轻响 炭点步谱 红线结发 裂痕 缺的那一步 祠堂排位'],
  ['无相 · 灰袍客','xc_mo1 xc_mo2 xc_mo3 xc_mo4 xc_mo4b ny_hero','两箱丹药 无面木牌 秋后会师 带他们回家 洞中故人 英雄帖'],
  ['山门 · 难断事','n6_widow n6_swap_exam n6_eloped n6_bounty n6_stolen_manual n6_last_wish','母子叩门 替考 月下同行 榜上人 漆盒剑谱 临终一愿'],
+ ["石室 · 内务","d1_close_lamp d1_close_qian d1_close_spring d1_close_kid d1_close_realm d1_close_restless d1_mg_roof d1_mg_stone d1_mg_newkid d1_mg_granary","檐下灯油 钱伯拦路 山泉涌雾 守关小童 一闭数年 钥匙未递 雨漏膳堂 两院争坪 春夜思家 米中黑虫"],
+ ["关外 · 急报","d1_cc_thief d1_cc_market d1_cc_brawl d1_cc_envoy d1_cc_wolf d1_cc_fire d1_cc_oldman d1_cc_vault d1_cm_iou d1_cm_stele","藏经失窃 集市易主 伤者上山 使者探山 门缝来信 柴房走火 白发故交 空袋 夹页借据 渠底门规"],
+ ["师徒 · 一招","d2_t_shen1 d2_t_heng1 d2_t_heng2 d2_t_lu1 d2_t_xie1 d2_t_xie2 d2_t_song1 d2_t_man1 d2_s_lu_xie d2_s_man_sand","沈砚旧剑 第三式 百草经 收剑 磨刀半晌 谢孤识字 双剑同案 蒲团边上 刀剑相约 饭中沙"],
+ ["下山 · 赴约","d3_down_debts d3_down_well d3_down_debate d3_down_caravan d3_down_letter d3_down_river d3_down_pawn d3_down_birthday d3_down_fair d3_down_walk","红圈旧账 井中怪事 洒金帖 羊皮商图 茶商来信 祭河 当铺鉴宝 童子贺寿 三月戏台 山下稻浪"],
+ ["丹房 · 守火","d3_pill_ge d3_pill_herbs d3_pill_oldfurnace d3_pill_recipe d3_pill_boy d3_pill_store d3_pill_thief d3_pill_dregs d3_pill_insight st_dis_heng_1","葛老开炉 三株赤阳 草木旧炉 死当丹方 蒲扇小童 樟木药柜 瓦上夜客 偷吃丹渣 一簇青火 药铺来礼"],
+ ["行路 · 奇遇","d3_road_bandits d3_road_cultivator d3_road_recognized d3_road_child d3_road_tianyan d3_road_stall d3_road_ferry d3_road_inspector d3_road_qingsong d3_road_plague","黑松岭 乱葬岗 茶棚惊堂 土地庙 客栈挑衅 旧摊铜镜 渡口水妖 城门搜检 独酌 封镇"],
+ ["旧门 · 师恩","g2_stele g2_wine g2_charcoal g2_boundary g2_room g2_old_med g2_guayue g2_annals g2_enemy g2_zu_found","无字青石 野葡萄 十一户炭 东坡界碑 空蒲团 旧药方 中秋一剑 门史留白 独臂吊客 破篓归人"],
+ ["新门 · 立业","g3_crowd_gate g3_hall g3_hall_beam g3_council_seat g3_salt_son g3_poach g2_bandit g2_bandit_chief g2_first_pupil g2_gate","半山拜师 起新殿 梁上旱烟 白袍使者 盐商独子 佛珠转动 香客被扣 少寨主 两张名帖 夜不闭户"],
+ ["正月 · 拜山","ny_ancestor ny_ally ny_threat ny_magistrate ny_drought ny_donor_cang ny_g_gift ny_g_bridge ny_g_letter ny_r_challenge","三百年祭 铁笛年礼 断剑锦盒 知州八抬 无雪之年 捐修藏阁 七人献剑 许下的桥 新年锦囊 初五问刀"],
+ ["人间 · 百事","xc_zai2 xc_zai3 xc_zai4 xc_d_lecture xc_d_bet xc_d_fake xc_d_temple xc_d_lax xc_d_guests xc_d_contest","春疫 重修图纸 井水改道 山长相邀 月半押彩 冒名弟子 老僧托钵 戒律堂 半桌拜帖 年底小比"],
 ].flatMap(([series,ids,names])=>ids.split(' ').map((id,i)=>({series,id,title:names.split(' ')[i],src:'art/scroll/'+id+'.webp'})));
 const byID = new Map(scrolls.map(x=>[x.id,x]));
 export const special = c => c?.old && c.again?.text ? undefined : byID.get(c?.id);
