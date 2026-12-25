@@ -58,13 +58,17 @@ export function setup(s, meta, rng, keepFoes = false) {
   const S = meta.seat;
   // 青松观并进青崖以后，席上换成铁剑门；铁剑门已经在席上，就换候着的那家
   for (const [id, r] of Object.entries(SWAP_OUT)) if (S.order.includes(id) && (s?.flags?.[r.flag] || meta.flags?.[r.flag])) { const by = S.order.includes(r.by) ? Object.keys(SECTS).find((k) => k !== id && !S.order.includes(k)) : r.by; if (by) S.order[S.order.indexOf(id)] = by; }
-  S.kinds = shuffle(KIND_KEYS, rng).slice(0, 3);
+  // 送礼换比法的，至少换掉一样（十回里有一回抽到原样，灵石白花）
+  const k0 = keepFoes ? [...(S.kinds || [])].sort().join() : '';
+  for (let n = 0; n < 9; n++) { S.kinds = shuffle(KIND_KEYS, rng).slice(0, 3); if ([...S.kinds].sort().join() !== k0) break; }
   const r = SECTS[rivalId(meta)];
   const left = r.who.map((_, i) => i);
   const seatOf = (k) => { const j = left.findIndex((i) => r.who[i].k === k); return left.splice(j >= 0 ? j : 0, 1)[0]; };
   const who = S.kinds.map(seatOf);
-  const sp = keepFoes && S.foes ? S.foes.map((f) => f.d) : shuffle(SPREAD, rng).map((d) => d + Math.round((rng() - 0.5) * 6));
-  S.foes = who.map((i, j) => ({ i, d: sp[j] }));
+  // 还是那家的三个人，谁强谁弱跟上回一样（盲玩：“姚二破阵上年33，今年46，涨得莫名其妙”）
+  const was = new Map(S.foes && S.rival === rivalId(meta) ? S.foes.map((f) => [f.i, f.d]) : []);
+  const sp = shuffle(SPREAD, rng).map((d) => d + Math.round((rng() - 0.5) * 6));
+  S.foes = who.map((i, j) => ({ i, d: was.get(i) ?? sp[j] }));
   S.rival = rivalId(meta);
   // 这一回得空的客卿
   if (!keepFoes || !S.guest) {

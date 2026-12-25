@@ -630,3 +630,11 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 /* 年底上当铺：换一件押 */
 .yl .lk.pw { margin: -8px 0; padding: 8px 4px; border: 0; background: none; font: inherit; color: var(--seal); white-space: nowrap; }
 .pw-on { margin-left: 8px; padding: 1px 6px; border-radius: 3px; background: var(--seal); color: #fff6e6; font: 400 12.5px/1.5 var(--f-body); }
+/* 结局页那条暗底：中间的点；窄屏固定从当中折，折处不写点 */
+#end .years .dt { font-style: normal; white-space: pre; }
+@media (max-width: 380px) {
+  #end .years .dt.mid { display: block; height: 0; overflow: hidden; }
+  /* 上过当铺的年份：灵石那行收紧一点，合计不掉下去 */
+  #app .year > .flow { font-size: 13px; column-gap: 7px; }
+}
+.fu { color: #64553f; }

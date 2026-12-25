@@ -19,7 +19,7 @@ import { ARCS, deskNo, earlyYear, arcInfo, arcOf, arcState, arcTag, dieText, san
 import { BAO, baoAny, baoMul, baoSum, rollBao } from './bao.js';
 import { WORKS } from './works.js';
 import { fight, firstLine, fixSeat, guestView, KIND_OF_BLD, mySeat, SEATS, seatDue, seatLeft, setup as seatSetup, shareOf } from './seat.js';
-import { SECTS } from './sects.js';
+import { KINDS, SECTS } from './sects.js';
 import { NIAN } from './nian.js';
 import { JING, rollJing, yishiCard, yishiMore, yiSaid } from './yishi.js';
 export { ARCS, PILLARS, PREP_PT, QUESTS, pillarNow, arcInfo, gladOf, arcOf, arcTag, isHeart, legacyNow, passText, questCut, questFull, questName, questOdds, questOf, questView, sanText, takeText } from './heart.js';
@@ -1052,10 +1052,14 @@ const saysL = (c, opt, bad = false) => {
   return g;
 };
 export const okFx = (s, c, opt) => (opt.raw ? bend(s, { ...opt.fx }) : scaled(s, opt.fx, saysL(c, opt)));
-const failFx = (s, opt) => {
+const failFx = (s, opt, c = s.card) => {
   if (opt.raw) return bend(s, { ...(opt.fail.fx || {}) });
-  const gold = saysL(null, opt, true);
-  return Object.fromEntries(Object.entries(scaled(s, opt.fail.fx, gold)).map(([k, v]) => [k, Math.round(k === 'p' || (k === 'l' && gold) ? v : v * FAIL_SCALE)]));
+  const gold = saysL(null, opt, true), raw = opt.fail.fx || {};
+  const F = Object.fromEntries(Object.entries(scaled(s, raw, gold)).map(([k, v]) => [k, Math.round(k === 'p' || (k === 'l' && gold) ? v : v * FAIL_SCALE)]));
+  // 写手写的是同一笔花销、同样的亏，砸了就不比办成了少付（盲玩：“外魔没过，名声−16，反比过了的−20掉得少，怪”）
+  const own = Object.keys(raw).filter((k) => raw[k] < 0 && opt.fx?.[k] < 0 && raw[k] <= opt.fx[k] && !(k === 'l' && gold)); // 正文写明付了多少灵石的，照写的付
+  if (own.length) { const ok = okFx(s, c, opt); for (const k of own) if ((F[k] || 0) > (ok[k] || 0)) F[k] = ok[k]; }
+  return F;
 };
 // 这一句批下去，会把哪几样批到 0（批语底下提醒用；只看办成了的情形）
 export const drains = (s, fx) => ['l', 'p', 'm', 'd'].filter((k) => (fx?.[k] || 0) < 0 && (k === 'l' || s.v[k] > 0) && s.v[k] + fx[k] <= 0);
@@ -1066,6 +1070,8 @@ export const isBigMove = (s, k, n) => n >= Math.max(BIG_MOVE[k][0], BIG_MOVE[k][
 export function touches(s, ...fxs) {
   return Object.keys(BIG_MOVE).map((k) => ({ k, n: Math.max(0, ...fxs.map((f) => Math.abs(f?.[k] || 0))) })).filter((e) => e.n > 0).map((e) => ({ k: e.k, big: isBigMove(s, e.k, e.n) }));
 }
+// 本来要涨、可已经到顶的那几样（名声、道心、修为满一百）
+export const fullKeys = (s, fx, moved = {}) => ['m', 'd', 'x'].filter((k) => (fx?.[k] || 0) > 0 && !(moved?.[k] > 0) && (k === 'x' ? s.x : s.v[k]) >= 100);
 export function outcomes(s, side) {
   const opt = optOf(s.card, side);
   return { ok: capUp(s, okFx(s, s.card, opt)), bad: opt.fail ? capUp(s, failFx(s, opt)) : null, odds: odds(s, opt) };
@@ -1325,10 +1331,11 @@ function askCard(s, meta, heirs) {
   const p = askReady(s, meta, heirs);
   const left = lifeLeft(s), yrs = baoAny(s, 'noHurt') ? 0 : HURT_YEARS[s.flags?.jie_hurt ? 1 : 0];
   // 寿元没几年了：说清楚折不折得起，不劝人再等（盲玩：六十三岁，寿六十四，钱伯还说“再等一年也使得”）
-  if (left <= ASK_GAP) c.text = `石室的门轴上过了油，蒲团也换了新的。钱伯先看了一眼墙上的黄历。“掌门，寿元剩${cnP(Math.max(1, left))}年了。${yrs >= left ? `这一关要是没过，折${cnP(yrs)}年寿，您折不起。` : '往后怕是等不来第二回。'}进不进，您拿主意。”`;
+  const deep = yrs >= left - 1; // 折完只剩今年这一年的，也等于折不起
+  if (left <= ASK_GAP || deep) c.text = `石室的门轴上过了油，蒲团也换了新的。钱伯先看了一眼墙上的黄历。“掌门，寿元剩${cnP(Math.max(1, left))}年了。${deep ? `这一关要是没过，折${cnP(yrs)}年寿，您折不起。` : '往后怕是等不来第二回。'}进不进，您拿主意。”`;
   if (left <= 1) { c.right = { ...ASK.right, label: '不闭了，把后事交代好', after: '你把石室的钥匙还给钱伯，叫人把弟子都喊到廊下。茶添了两回，话才说完。' }; return c; }
-  if (s.askNo >= 1) c.right = { ...ASK.right, label: '先不闭，过几年再问', hold: 1, after: '钱伯把石室的钥匙收回袖子里：“那我不年年来问了。您哪天想进去，叫我一声。”' };
-  else if (!(p.heart && p.pill && p.guard) && lifeLeft(s) > ASK_GAP) c.more = [{ label: '先不闭，备齐了再问', hold: 1, dao: 'jing', fx: {}, raw: true, after: '钱伯在账本背面画了三个圈，底下写上字：一个心，一个丹，一个人。“哪个圈涂满了，我再来敲您的门。”' }];
+  if (s.askNo >= 1 && left > ASK_GAP + 1) c.right = { ...ASK.right, label: '先不闭，过几年再问', hold: 1, after: '钱伯把石室的钥匙收回袖子里：“那我不年年来问了。您哪天想进去，叫我一声。”' };
+  else if (!(p.heart && p.pill && p.guard) && left > ASK_GAP + 1) c.more = [{ label: '先不闭，备齐了再问', hold: 1, dao: 'jing', fx: {}, raw: true, after: '钱伯在账本背面画了三个圈，底下写上字：一个心，一个丹，一个人。“哪个圈涂满了，我再来敲您的门。”' }];
   return c;
 }
 export const retreatBonus = () => 0;
@@ -2325,7 +2332,7 @@ function doOffer(s, meta, heirs, D, rng) {
     out.push(full ? `${P.name}赎回来了，箱子里放不下，得换一样出去` : P.id ? `${P.name}回到了箱子里：${BAO[P.id].desc}` : P.shop ? `往后每季+${SHOP_IN * 10}灵石` : `${P.name}赎回来了`);
     meta.pawn = null;
   }
-  if (D.rekind) { seatSetup(s, meta, rng, true); out.push('下回论剑会的比法重新抽过了'); }
+  if (D.rekind) { seatSetup(s, meta, rng, true); out.push(`下回论剑会，${meta.seat.kinds.map((k) => KINDS[k].name).join('、')}`); }
   if (D.bao) askBao(s, D.bao, rng);
   return out.filter(Boolean);
 }
@@ -2474,7 +2481,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   if (opt.fail && c.trial === undefined && !opt.qk) s.sore = failed ? Math.min(SORE_MAX, (s.sore || 0) + 1) : 0;
   if (c.id === 'ask') s.askNo = opt.retreat ? 0 : (s.askNo || 0) + 1;
   if (opt.hold) s.askHold = { y: s.turn, warm: (s.warm || 0) >= WARM_MAX, ...askReady(s, meta, heirs) };
-  const moved = apply(s, bad ? failFx(s, opt) : okFx(s, c, opt)), bill = billAdd(s, meta, opt.label, moved.l);
+  const moved = apply(s, bad ? failFx(s, opt, c) : okFx(s, c, opt)), bill = billAdd(s, meta, opt.label, moved.l);
   const more = (e) => { if (!e.l) return; s.last.moved.l = (s.last.moved.l || 0) + e.l; if (bill.l) bill.l += e.l; else billAdd(s, meta, opt.label, e.l); }; // 批语以外又花的（药价、稳路的钱）
   pEvAdd(s, opt.label, moved.p, 'you', meta);
   if (!failed && c.trial === undefined) stingy(s, opt, moved, true);
@@ -2494,7 +2501,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   const npc0 = npcOf(c);
   if (npc0 && s.seen) s.seen[npc0] = true;
   s.card = null;
-  s.last = { who: c.who, text: c.text, label: opt.label, after: afterText(T ? (pass ? opt.win || opt.after : opt.fail?.after || opt.lose || opt.after) : failed ? opt.fail.after : opt.after), risky: isRisky(opt), failed, rolled: !!opt.fail || !!T, moved, ...(Object.keys(tieMv).length ? { ties: tieMv } : {}), trial: c.trial !== undefined, ...(T ? { no: T.step, pass } : {}), ...(failed && c.trial === undefined ? { odds: p0, kind: opt.qk ? null : opt.kind || null, ...(opt.qk ? {} : { sore: s.sore }) } : {}), act: c.act || null, go: !!opt.go, next: sideOf(opt, failed, 'next') || null, ...(c.letter ? { letter: c.letter } : {}), ...(c.pages ? { pages: c.pages } : {}) };
+  s.last = { who: c.who, text: c.text, label: opt.label, after: afterText(T ? (pass ? opt.win || opt.after : opt.fail?.after || opt.lose || opt.after) : failed ? opt.fail.after : opt.after), risky: isRisky(opt), failed, rolled: !!opt.fail || !!T, moved, ...((L) => (L.length ? { full: L } : {}))(fullKeys(s, bad ? opt.fail?.fx : opt.fx, moved)), ...(Object.keys(tieMv).length ? { ties: tieMv } : {}), trial: c.trial !== undefined, ...(T ? { no: T.step, pass } : {}), ...(failed && c.trial === undefined ? { odds: p0, kind: opt.qk ? null : opt.kind || null, ...(opt.qk ? {} : { sore: s.sore }) } : {}), act: c.act || null, go: !!opt.go, next: sideOf(opt, failed, 'next') || null, ...(c.letter ? { letter: c.letter } : {}), ...(c.pages ? { pages: c.pages } : {}) };
   s.lpg = 0;
   if (s.bio && !c.raw) remember(s, c, opt, failed);
   aftermath(s, c, opt, meta, heirs);
@@ -2533,7 +2540,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
     // 稳妥的批语也只是把握大些：境界越高越难，准备齐了、闭关久了稳一点
     // 稳路另花库存的一成不到；险路把握低一截，过了道心更稳
     if (opt.safe) { const sc = safeCost(s); if (sc) more(apply(s, { l: -sc })); }
-    if (pass) { s.trial.safe += 1; if (!opt.safe) { const e = apply(s, { d: RISK_D }); if (e.d) s.last.moved.d = (s.last.moved.d || 0) + e.d; s.lifePlus = (s.lifePlus || 0) + RISK_LIFE; s.last.life = RISK_LIFE; if (s.trial.step < 2 && s.trial.safe < 2) { s.trial.bonus = (s.trial.bonus || 0) + RISK_NEXT; s.last.nerve = 1; } } }
+    if (pass) { s.trial.safe += 1; if (!opt.safe) { const e = apply(s, { d: RISK_D }); if (e.d) s.last.moved.d = (s.last.moved.d || 0) + e.d; s.lifePlus = (s.lifePlus || 0) + RISK_LIFE; s.last.life = RISK_LIFE; if (s.trial.step < 2 && s.trial.safe < 2) { const ups = nerveUps(s); if (Math.max(0, ...ups) >= 3) s.last.nerve = Math.min(...ups) >= 8 ? 10 : 5; s.trial.bonus = (s.trial.bonus || 0) + RISK_NEXT; } } }
     s.trial.step += 1;
     // 头两道都过了，成败已定：第三道不再渡（盲玩：过了两道还打第三道、败了盖“败”又飞升，自相矛盾）
     const skip = s.trial.step === 2 && s.trial.safe >= 2;
@@ -2573,8 +2580,8 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
       s.last.was = was;
       s.x = again ? 25 : 40;
       s.lifePlus = (s.lifePlus || 0) - yrs;
-      apply(s, bend(s, { d: again ? -15 : -10 }));
-      s.news = { type: 'hurt', yrs };
+      const dm = apply(s, bend(s, { d: again ? -15 : -10 })).d || 0; // 箱里有白瓷瓶的只掉一半：页面写实扣的
+      s.news = { type: 'hurt', yrs, d: -dm };
       s.flags.jie_hurt = true;
       s.last.after = `${s.last.after}${PAGE}三道劫只过了一道。${again ? `又一次。旧伤叠新伤，根基裂得更深，${yrs ? `折了${cnP(yrs)}年寿，` : '好在有回春丹，寿数没伤着，'}修为跌回两成半。` : `你没死，可伤了根基，${yrs ? `折了${cnP(yrs)}年寿，` : '好在有回春丹，寿数没伤着，'}修为跌回了四成。`}`;
       s.log?.lines.push(['渡劫', `三道劫只过了一道，重伤${yrs ? `，折寿${cnP(yrs)}年` : ''}。`]);
@@ -2638,6 +2645,8 @@ export const ASCEND_FLOOR = 0.12;
 // 险路（没标稳妥的批语）的把握：比同一张帖子上的稳路低 RISK_GAP。稳路那句自己还要过一道的，连那一道一起算（原来只比劫力，那几张上险路只低半成）
 const safeOwn = (s, c) => { const o = c && s.trial ? optKeys(c).map((k) => optOf(c, k)).find((x) => x?.safe) : null; return o?.fail ? odds(s, o) : 1; };
 export const riskOdds = (s, prep, i, bonus = 0, c = s.card) => { const p = stepOdds(s, prep, i, bonus) * safeOwn(s, c); return clamp(p - RISK_GAP, Math.min(0.05, p / 2), 0.9); };
+// 走险过了这一关，后头几关的把握真能多出多少：已经到顶的，不说“多一成”
+export const nerveUps = (s) => { const T = s.trial, b = T?.bonus || 0, L = []; for (let i = (T?.step ?? 3) + 1; i < 3; i++) L.push(Math.round((stepOdds(s, T.prep || {}, i, b + RISK_NEXT) - stepOdds(s, T.prep || {}, i, b)) * 100)); return L; }; // 后头几关各多几分
 // 稳路这一关要另花多少（内部单位）
 export const safeCost = (s) => Math.round(Math.max(0, s.v.l) * SAFE_COST);
 // 第 i 关稳路那句批语本身成的把握（劫卡上的稳路批语多半还要过一道判定，没成这关就不算过）。
@@ -2756,6 +2765,7 @@ export function statInfo(s, meta, heirs = null) {
       now: v.p, perYear: parts.reduce((a, b) => a + b.perYear, 0), parts,
       effects: [
         `每季要发${ling(-flow.月例)}灵石月例`,
+        v.p < 100 ? '每多五个人，名声的底子高一点' : '',
         low('p', 16, `不足${cnNum(PANIC_BELOW)}人，没有人肯来拜师；走光了，门派当场散`),
         bend('叫弟子去办的事', 'people'),
       ],
@@ -2797,7 +2807,7 @@ export function statInfo(s, meta, heirs = null) {
       now: Math.floor(s.x), perYear: full ? 0 : g * 4, parts: full ? [] : [{ name: '平日修炼', perYear: g * 4 }], none: full ? '已经圆满，不再往上涨' : '',
       years: s.x >= 100 ? 0 : g > 0 ? Math.ceil(left / (g * 4)) : null,
       effects: full ? [
-        ...(founderLocked(s) ? [] : [prepSay(s, meta), `渡劫每关的把握，一季+${Math.round(WARM * WARM_IDLE * 100)}%，闭门那季+${Math.round(WARM * 100)}%，最多+${Math.round(WARM * WARM_MAX * 100)}%`]),
+        ...(founderLocked(s) ? [] : [prepSay(s, meta), `每过一季，渡劫把握+${Math.round(WARM * WARM_IDLE * 100)}%，闭门+${Math.round(WARM * 100)}%，最多+${Math.round(WARM * WARM_MAX * 100)}%`]),
         ...(s.realm >= REALMS.length - 1 ? [skySay(s)] : []),
       ] : [
         `一季涨${rec1(g)}，闭门谢客那季涨${rec1(g2)}`,
