@@ -189,6 +189,7 @@ const NUM = {
   xa_hurt_salve: { left: { fx: { l: -24, x: 8 }, fail: { fx: { l: -24, x: -4 }, gold: true } } }, // 八十一盒，三盒
   xb_man3: { left: { fail: { fx: { l: -20, m: -2, p: 1 }, gold: true } } }, // 二百灵石
   xb_lu2: { m0: { fx: { l: 9, m: -2 } } }, // 三百的三成
+  heng_wed: { left: { legacy: { name: '镇上的学堂', k: 'p', v: 1, years: 20, line: '镇上那间学堂里，每年总有一个孩子要上山来。', glad: true } } }, // 两间学堂并成一间，正是她想要的
   xc_d_mirror: { left: { fx: { l: 15 }, fail: { fx: { l: -15 }, gold: true } } },
   // 写着走两个扣一个的
   due_fever: { 'esc.o1': { fx: { l: 2, p: -2, d: -1 } } }, due_grain: { o2: { fx: { d: 1, p: -2 } } }, n3_bulk: { o0: { fx: { l: 2, p: -2 } } }, n6_dummy: { o0: { fx: { l: 1, p: -2 } } },
@@ -230,6 +231,7 @@ const renum = (c0) => {
     if (!o || (v.fail && !o.fail)) throw new Error(`${c.id} 里没有 ${path}`);
     if (v.fx) o.fx = v.fx;
     if (v.fail === null) delete o.fail; else if (v.fail) Object.assign(o.fail, v.fail);
+    if (v.legacy) o.legacy = v.legacy;
   }
   return c;
 };
@@ -282,9 +284,30 @@ const LATE = {
   xc_d_match: [["布庄跟青崖这门亲，看来是躲不开了。", ""]],
   xc_d_herb: [["，是师兄弟拿竹竿够上来的，脚踝肿得像个馒头。", "，脚踝肿得像个馒头。"]],
 };
-for (const [id, list] of Object.entries(LATE)) (FIX[id] ||= []).push(...list);
+// 正文删短以后，神识、后果里还提着删掉的东西（v20/orphan.mjs 筛出来的）
+const TAIL = {
+  xc_d_guests: [["楠木空匾是钱庄送的，掌柜塞了知客弟子一个红封，要他把匾摆在最上头。", "压在最上头那张是钱庄的。掌柜塞了知客弟子一个红封，要他这么摆。"]],
+  xa_d_core: [["胳膊上那一道是山魈抓的，伤口有点发黑。他没给葛老看", "巡山弟子胳膊上叫山魈抓了一道，伤口有点发黑。他没给葛老看"]],
+  open: [["眼前全是那一抽屉欠条", "眼前全是没批的帖子"]],
+  g4_relic_notes: [["每个抄本第三十七页都不一样", "每个抄本上，那句话都不一样"]],
+  arc_ruo_bye: [["第二天她把被子抱了回去，", "第二天她把交上去的被子抱了回来，"]],
+  // 原文自己的小毛病：接手的人是头一回当掌门；欠着账也写“厚起来”；来的只有五个；青崖穿灰的
+  open2: [["又得靠你了", "往后得靠你了"]],
+  q_xuehe_win: [["青崖的家底是那年厚起来的。", "归了青崖的库。"]],
+  q_xuehe_p2: [["隔着岭救不了，都搬来", "隔着岭救不了，能打的过来"]],
+  lg_ji2: [["青崖弟子的白衣", "青崖弟子的灰袍"]],
+};
+for (const L of [LATE, TAIL]) for (const [id, list] of Object.entries(L)) (FIX[id] ||= []).push(...list);
+// 这四件江湖大事，原版没写“又来了”的说法：隔几代重来，头一张换这几句
+const AGAIN = {
+  w1_zhengmo0: '血河宗又出世了，北边一座城一夜没了灯火。来的巡察使换了个年轻的，把征召令拍在案上：“盟里翻了旧册子，上一回青崖是记在册上的。这回照旧，各派出弟子十人，随盟军北上。不出人的，出灵石。”',
+  w1_lingmai0: '鹰嘴涧又塌了一回，露出来的石纹比上回还长，摸上去一样是温的。“旧界桩全埋在土里了。”巡山弟子说，“青松观、天衍宗今早都去插了新桩，插得比上回还往里。”',
+  w1_tianzai0: '又旱了两年，开春瘟疫也跟着来了。山下七个村子，一个月死了几十口。里正带着村民跪在山门外，有人抱着发烫的孩子。“老辈人说，那年也是跪在这儿。求仙师开开门，让病人上山躲一躲。”',
+  w1_mijing0: '东海雾隐岛的雾又散了。上一回秘境合得急，门没关严，盟里说还能再开四十九天。信使放下两枚玉牌：“进去的，有人出来就成了金丹，也有人连骨头都找不回。盟里照旧不许私卖名额，天衍宗照旧放了话，出高价收。”',
+};
 const fix = (c0) => {
-  const c = SEA[c0.id] ? { ...c0, sea: SEA[c0.id] } : c0;
+  const c1 = SEA[c0.id] ? { ...c0, sea: SEA[c0.id] } : c0;
+  const c = AGAIN[c1.id] ? { ...c1, again: { text: AGAIN[c1.id] } } : c1;
   if (!FIX[c.id]) return c;
   return JSON.parse(FIX[c.id].reduce((t, [a, b]) => { if (!t.includes(a)) throw new Error(`${c.id} 里没有“${a}”`); return t.replaceAll(a, b); }, JSON.stringify(c)));
 };

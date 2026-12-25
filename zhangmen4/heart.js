@@ -11,8 +11,8 @@ import { absYear, bldLv, BLD, byWord, cnNum, cnP, eligible, fillPrev, lifeLeft, 
 export const QUESTS = Object.fromEntries(Object.entries(Q0).filter(([id]) => !['lunjian', 'yipin'].includes(id)));
 const MIDS = { dis: { mid: 95 }, me: { mid: 100, grow: 9 }, p: { mid: 34 }, l: { mid: 52 }, m: { mid: 48 }, gate: { mid: 1.2 }, d: { mid: 62 }, tie: { mid: 2.5 } };
 export const PILLARS = Object.fromEntries(Object.entries(P0).map(([k, v]) => [k, { ...v, ...(MIDS[k] || {}) }]));
-// 弟子主线也走得快些：原来写第几年来，按六成五折算
-const quick = (a) => ({ ...a, at: (a.at || []).map((y) => 1 + Math.round((y - 1) * 0.65)) });
+// 弟子主线也走得快些：原来写第几年来，按一半折算（六成五的时候，头一代走完一条的只有一成多，如愿的二十局里一局）
+const quick = (a) => ({ ...a, at: (a.at || []).map((y) => 1 + Math.round((y - 1) * 0.5)) });
 // 弟子老死那几句写在年底那页，原文长的减短些（只删，不添）
 const DIE = {
   shen: '沈砚枕头底下压着一本名册。走了的，死在外头的，名字后头都写着人在哪儿。他自己在最后一页，后头空着。第二天早课照册子点名，点到最后一个，满院子齐声答了一声：“到。”',
@@ -28,12 +28,15 @@ const DIE = {
   g4que: '俞小鹊枕头底下压着一张纸，是她自己给自己算的账：这一辈子，押对的有几成。前头写得密密麻麻，后头的数涂了又改，最后全划掉了，底下只留两个字：不亏。',
   g4ruo: '裴若水住的地方没什么东西，能让的，早让完了。墙上挂着一只干葫芦，底下贴了张小条，是她的字：“这个不让。”第二年开春，不知道谁在墙根底下撒了一把籽，到夏天，爬了半面墙。',
 };
-export const ARCS = Object.fromEntries(Object.entries({ ...ARC1, ...ARC2, ...ARC3, ...ARC4 }).map(([id, a]) => [id, quick(DIE[id] ? { ...a, die: DIE[id] } : a)]));
+// 阿蘅接令那天端来的糕，原文写“还是有点硬”：她头一回送糕那张不一定碰得上，不说“还是”
+const TAKE = { heng: ['糕还是有点硬，桂花还是放多了。', '糕有点硬，桂花放多了。'] };
+const tidy = (id, a) => { if (!TAKE[id]) return a; const near = a.take.near.replace(...TAKE[id]); if (near === a.take.near) throw new Error(`TAKE：${id} 里没有要换的话`); return { ...a, take: { ...a.take, near } }; };
+export const ARCS = Object.fromEntries(Object.entries({ ...ARC1, ...ARC2, ...ARC3, ...ARC4 }).map(([id, a]) => [id, quick(tidy(id, DIE[id] ? { ...a, die: DIE[id] } : a))]));
 // 每代的三个主角；第四代往后都用最后一组
 export const COHORT = [['shen', 'heng', 'lu'], ['g2ruan', 'g2gan', 'g2luo'], ['g3sui', 'g3liang', 'g3nian'], ['g4zheng', 'g4que', 'g4ruo']];
 export const ARC_GAP = 1; // 同一个人两张主线帖之间至少隔几年
 export const ARC_WISH = 2; // 心愿合计到这个数，走结局 a；差一步的，难关那张顺着他也算
-export const ARC_END_AFTER = 2; // 最后一张帖子之后几年出结局
+export const ARC_END_AFTER = 1; // 最后一张帖子之后几年出结局（开春单独来，不占夏秋的案头，见 engine.js 的 openSpring）
 export const FOE_YEARS = [3, 5]; // 翻脸以后几年回来
 export const QUEST_FROM = 3; // 这一脉头一件大事，最早第几年（先打过一回论剑会）
 export const QUEST_MIN = 4; // 大目标最少给几年
@@ -112,6 +115,8 @@ function bare(c, id) {
   }
   return b;
 }
+// 末一回能不能如愿：合计够了；差一步的，最近一回（难关那张）顺着他也算
+const wishOk = (st) => st.w >= ARC_WISH || (st.w === ARC_WISH - 1 && st.lw > 0);
 const arcOk = (c, id, s, meta) => !!c && eligible(bare(c, id), s, meta);
 // 走到第几张了（beats 里最后一张出过的）；-1 是一张都没有
 export function arcDone(s, id) {
@@ -144,10 +149,10 @@ function nextBeat(s, meta, id, cards) {
     if (c) return { c, i };
   }
   const st = arcState(meta, id, cards);
-  const c = C.get(st.w >= ARC_WISH || (st.w === ARC_WISH - 1 && st.lw > 0) ? a.ends.a : a.ends.b);
+  const c = C.get(wishOk(st) ? a.ends.a : a.ends.b);
   return !s.used[a.ends.a] && !s.used[a.ends.b] && arcOk(c, id, s, meta) ? { c, i: a.beats.length, end: true } : null;
 }
-// 这一季该出谁的主线帖：离开 > 反目 > 往下走的一张（这一代的人在前，谁拖得久先出谁）
+// 这一季该出谁的主线帖：离开 > 反目 > 往下走的一张（这一代的人在前，谁走得远先出谁）
 // 从开山算起第几回摆案头（一年夏、秋两回）
 export const deskNo = (s) => absYear(s) * 2 + (s.season === 2 ? 1 : 0);
 export function nextArc(s, meta, heirs, cards) {
@@ -183,7 +188,9 @@ export function nextArc(s, meta, heirs, cards) {
     if (now >= due) list.push({ id, c: nb.c, kind: 1, own, late: now - due, step: nb.end ? 'end' : 'beat', i: nb.i });
   }
   if (!list.length) return null;
-  list.sort((x, y) => y.kind - x.kind || y.own - x.own || y.late - x.late);
+  // 等了一年还没见过面的先来；见过了，谁的事走得远先接着走谁的：三个人轮着来，一代里谁的事都见不着尾
+  const rank = (x) => (x.step === 'beat' && !x.i ? (x.late >= 1 ? 9 : 0) : x.i ?? 0);
+  list.sort((x, y) => y.kind - x.kind || y.own - x.own || rank(y) - rank(x) || y.late - x.late);
   return list[0];
 }
 // 案头上那张主线帖的小标：第几回
@@ -200,7 +207,7 @@ export function arcInfo(s, meta, id, cards = null, n = 3) {
   const a = ARCS[id];
   if (!a) return null;
   const st = arcState(meta, id, cards);
-  const seen = arcSeen(s, id);
+  const seen = arcSeen(s, id), last = arcDone(s, id) >= a.beats.length - 1;
   const C = cards ? byId(cards) : null;
   const log = [];
   for (const x of [...a.beats.flat(), a.ends?.a, a.ends?.b, a.bye, a.foe]) {
@@ -209,7 +216,7 @@ export function arcInfo(s, meta, id, cards = null, n = 3) {
     if (p && c && c.id !== [].concat(a.beats[0])[0]) log.push({ y: p.y, when: absYear(s) > p.y ? `${cnP(absYear(s) - p.y)}年前` : '今年早些时候', brief: c.brief || '', label: p.label, by: byWord(p.g, s.gen, p.by) });
   }
   log.sort((x, y) => x.y - y.y);
-  return { want: !st.end && seen >= (a.wantAt || 2) ? a.want : null, hint: st.end ? null : a.hint, seen, total: a.beats.length + 1, end: st.end || null, wish: st.w, own: cohortOf(id) === cohortNow(s.gen), log: log.slice(-n) };
+  return { want: !st.end && (seen >= (a.wantAt || 2) || st.w >= ARC_WISH) ? a.want : null, hint: st.end ? null : a.hint, seen, total: a.beats.length + 1, end: st.end || null, glad: !!st.glad, gap: last && wishOk(st) ? 0 : Math.max(0, ARC_WISH - st.w), last: last || !!st.end, own: cohortOf(id) === cohortNow(s.gen), log: log.slice(-n) };
 }
 // 庶务、讲道帖用：这条线走到哪了。side 是圆满成哪一种（a 如愿、b 没如愿）
 export function arcStage(s, meta, id) {
@@ -423,10 +430,14 @@ export function heartAfter(s, meta, heirs, c, opt, failed, by) {
     const w = (failed && opt.fail?.wish !== undefined ? opt.fail.wish : opt.wish) || 0;
     st.w += w;
     if (w || (ARCS[id].beats || []).slice(-1).flat().includes(c.id)) st.lw = w; // 最近一回是近了还是远了
-    if (opt.arcEnd) { st.end = opt.arcEnd; st.endAt = now; }
+    if (opt.arcEnd) {
+      st.end = opt.arcEnd; st.endAt = now;
+      // 如愿：末一回走的是如愿那张，批的又不是拧着他的；半路就圆满的（阿蘅出嫁），看心愿够不够
+      if (c.id === ARCS[id].ends.a ? (opt.aff?.[id] ?? 0) >= 0 : (ARCS[id].beats || []).flat().includes(c.id) && st.w >= ARC_WISH) st.glad = true;
+    }
     if ([].concat(opt.set || []).includes(`c_${id}_foe`)) st.foeAt = now + FOE_YEARS[0] + (num(id + now) % (FOE_YEARS[1] - FOE_YEARS[0] + 1));
     if (opt.fate?.[id] === 'back') st.foeAt = null;
-    out = { arc: id, name: heirs?.[id]?.name || '', she: !!heirs?.[id]?.she, wish: w, end: opt.arcEnd || null };
+    out = { arc: id, name: heirs?.[id]?.name || '', she: !!heirs?.[id]?.she, wish: w, end: opt.arcEnd || null, glad: !!(opt.arcEnd && st.glad) };
   }
   const Q = QUEST_OF[c.id];
   if (Q && meta.quest?.id === Q.id) {
@@ -453,7 +464,7 @@ export function heartAfter(s, meta, heirs, c, opt, failed, by) {
       meta.quest = null;
     }
   }
-  if (opt.legacy) {
+  if (opt.legacy && (!opt.legacy.glad || out?.glad)) { // glad：如了愿才有
     const L = opt.legacy;
     // 同一样好处不叠加：说清楚是换成新的、还是只把年头续长
     const cur = legacyNow(s, meta).find((e) => e.k === L.k && e.v >= L.v), more = cur ? Math.max(0, now + L.years - cur.till) : 0;

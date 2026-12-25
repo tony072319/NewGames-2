@@ -11,7 +11,7 @@ import { CHORES, FOLK_M, FOLK_F } from '../zhangmen/chores.js';
 import { NAMED_OK } from '../zhangmen/chores-arc.js';
 import { ZHUAN } from '../zhangmen/story/zhuan.js';
 import { XIANBI } from '../zhangmen/story/xianbi.js';
-import { HANDOVER_K, PREV_END_K, ZHUAN_END_K, PASS_TX } from './words.js';
+import { HANDOVER_K, PREV_END_K, ZHUAN_END_K, PASS_TX, NEXT_FOLK } from './words.js';
 import { HEIRS_G2 } from '../zhangmen/dis/g2.js';
 import { HEIRS_G3 } from '../zhangmen/dis/g3.js';
 import { HEIRS_G4 } from '../zhangmen/dis/g4.js';
@@ -1469,6 +1469,8 @@ function openSpring(s, cards, meta, heirs, rng) {
   if (questDue(s, meta)) { const c = nextQuest(s, meta, heirs, cards, rng); if (c) { s.lastBig = absYear(s); add(c); } }
   if (first) { const c = draw(s, cards, rng, meta); if (c?.first) add(c); }
   add(worldNow(s, cards, meta, rng));
+  // 弟子的末一回开春单独来，不占夏秋的案头
+  if (!first) { const a = nextArc(s, meta, heirs, cards); if (a?.step === 'end' && (!a.c.sea || a.c.sea.includes(0))) add(a.c, { arc: arcTag(s, a.id, a.step, heirs) }); }
   if (!first || !s.desk.length) add(yishiCard(s, meta, heirs, rng)); // 接任的帖子八年里都出过了，就开年议事，案头不能空
   if (askNow(s, meta, heirs)) add(askCard(s, meta, heirs));
   openNext(s);
@@ -1558,8 +1560,14 @@ export function fixOldArcs(s, meta, cards, heirs) {
 // pre：这张卡已经先记过出过了，传 { was: 之前那次的年份 } 来判断 re
 // 前任自己传位下山的，换掉说他死了的几句（words.js 的 PASS_TX）
 const asPass = (meta, c) => (meta?.lastEnd === 'pass' && PASS_TX[c.id] ? JSON.parse(PASS_TX[c.id].reduce((t, [a, b]) => t.replaceAll(a, b), JSON.stringify(c))) : c);
+const newFolk = (s, c) => {
+  const M = s.worldAgain && c.world && NEXT_FOLK[c.world];
+  if (!M) return c;
+  const { again, ...rest } = c, x = JSON.parse(JSON.stringify(rest).replace(new RegExp(Object.keys(M).join('|'), 'g'), (n) => M[n]));
+  return again ? { ...x, again } : x;
+};
 function dress(s, meta, c, pre = null) {
-  c = asPass(meta, c);
+  c = newFolk(s, asPass(meta, c));
   if (questOf(c.id)) c = dressQuest(s, meta, c);
   let card = fillPrev(meta, c);
   const old = c.world !== undefined ? (s.worldAgain ? { label: '', by: '', g: 0, world: true } : null) : oldOf(s, meta, c);
@@ -1831,7 +1839,7 @@ export const BOOK_KINDS = ['恩', '怨', '诺'];
 // 弟子做坏事的庶务（偷、打人、赌），{dis} 不抽六个有名的弟子，换成外门的无名弟子
 const BAD_DEED = /偷了|偷米|赌坊|打伤|打断了师弟|打了起来|私吞|挪用|贪墨|调戏/;
 const ANON = ['二柱', '阿福', '小七', '铁蛋', '狗剩', '六斤', '春生', '冬生', '来福', '三顺', '木根', '阿贵', '阿旺', '大壮', '土根', '阿吉', '小顺', '阿水', '黑子'];
-const ANON_F = ['阿秀', '小翠', '二丫', '阿桃', '小莲', '秋菊', '冬梅', '招娣', '彩云', '小菊', '阿月', '阿香', '小芸', '阿芹']; // 写给女弟子的（disSex: 'f'）；没写男女的也从里头抽
+const ANON_F = ['小翠', '二丫', '小莲', '秋菊', '冬梅', '招娣', '彩云', '小菊', '小芸', '麦穗', '枣花', '小葵', '翠竹', '红杏']; // 写给女弟子的（disSex: 'f'）；没写男女的也从里头抽。不用“阿”字打头的：跟阿蘅分不开
 export const isBadDeed = (t) => (t.bad !== undefined ? !!t.bad : !!t.dis && BAD_DEED.test(`${t.text || ''}${t.scene || ''}`));
 const backSpec = (t) => (typeof t.back === 'string' ? { kind: t.back } : t.back || {});
 function backFits(t, e, now) {
@@ -2758,11 +2766,12 @@ export function statInfo(s, meta, heirs = null) {
       now: Math.floor(s.x), perYear: full ? 0 : g * 4, parts: full ? [] : [{ name: '平日修炼', perYear: g * 4 }], none: full ? '已经圆满，不再往上涨' : '',
       years: s.x >= 100 ? 0 : g > 0 ? Math.ceil(left / (g * 4)) : null,
       effects: full ? [
-        ...(founderLocked(s) ? [] : [`渡劫每关的把握，一季+${Math.round(WARM * WARM_IDLE * 100)}%，闭门那季+${Math.round(WARM * 100)}%，最多+${Math.round(WARM * WARM_MAX * 100)}%`]),
+        ...(founderLocked(s) ? [] : [prepSay(s, meta), `渡劫每关的把握，一季+${Math.round(WARM * WARM_IDLE * 100)}%，闭门那季+${Math.round(WARM * 100)}%，最多+${Math.round(WARM * WARM_MAX * 100)}%`]),
         ...(s.realm >= REALMS.length - 1 ? [skySay(s)] : []),
       ] : [
         `一季涨${rec1(g)}，闭门谢客那季涨${rec1(g2)}`,
         `满100，开春可以闭关渡劫。寿元还剩${cnP(Math.max(0, lifeLeft(s)))}年`,
+        ...(s.x >= 60 && !founderLocked(s) ? [prepSay(s, meta)] : []),
         ...(s.realm >= REALMS.length - 1 ? [skySay(s)] : []),
       ],
       how: full ? '' : '道心高、修了藏经阁，涨得快。',
@@ -2771,6 +2780,8 @@ export function statInfo(s, meta, heirs = null) {
   return out;
 }
 const rec1 = (x) => (Math.round(x * 10) / 10).toString();
+// 渡劫前能备的三样：快满了就在修为小窗里写出来，免得开春钱花完了才知道（盲玩）
+const prepSay = (s, meta) => `渡劫先备三样：道心到${HEART_OK}，${(s.pills || 0) > 0 ? '破境丹有了' : `破境丹一颗，现炼${pillCost(meta, s) * 10}灵石`}，跟你亲近的弟子护法`;
 // 背包：破境丹和传家之物
 export function bagInfo(s, meta, heirs = null, deck = null) {
   const p = heirs ? prepState(s, meta, heirs) : { heart: s.v.d >= HEART_OK, pill: (s.pills || 0) > 0, guard: false };
