@@ -1184,7 +1184,7 @@ function markUsed(s, c) {
 const R = (rng, list) => list[Math.floor(rng() * list.length)];
 
 // ---------- 一年 ----------
-const snap = (s) => ({ ...s.v, x: s.x, age: s.age, pills: s.pills });
+const snap = (s) => ({ ...s.v, x: s.x, r: s.realm, age: s.age, pills: s.pills });
 // 道：批语的倾向攒得最多、至少三回的那一种
 // 强硬的批语在日常帖里少，攒一回多算一点，免得这条路几乎走不出来
 const DAO_W = { ying: 1.6 };
@@ -1256,13 +1256,13 @@ const ASK = {
   id: 'ask', who: '钱伯 · 后山石室', hook: '修为满了', brief: '闭关渡劫', raw: true,
   text: '修为满了，再往上就是破境的关口。“开春进去，入冬前出来。这大半年不收帖子，有人上门，我就说掌门在后山。”',
   left: { label: '闭关渡劫', retreat: 1, dao: 'ying', fx: {}, raw: true, after: '你进了石室。门在身后合上，外头的鸟叫一下子远了。' },
-  right: { label: '今年不闭，明年再问', dao: 'ren', fx: {}, raw: true, after: '你把这个念头压了下去。修为是满了，可寿数不等人。' },
+  right: { label: '先不闭，明年再问', dao: 'ren', fx: {}, raw: true, after: '你把这个念头压了下去。修为是满了，可寿数不等人。' },
 };
 const ASK_MORE = [
-  { text: '石室门口的青苔刮干净了，蒲团换了新的，门轴上过油，推起来没有声响。“修为满了，就差这一关。放不下门里，再等一年也使得。”' },
-  { text: '一早，几个弟子在后山扫石阶，扫到石室门口停了手，回头看你。钱伯跟在后头：“掌门修为满了，门里都知道了。您说进，他们就等着。”' },
+  { text: '石室门口的青苔刮干净了，蒲团换了新的，门轴也上过油。“修为满了，就差这一关。放不下门里，再等一年也使得。”' },
+  { text: '几个弟子扫石阶，扫到石室门口停了手，回头看你。“掌门修为满了，门里都知道了。”钱伯说，“您说进，他们就等着。”' },
   { text: '钱伯把石室的铜钥匙放在你案上，系钥匙的红绳褪得发白。“进去从里头锁上，我在外头只管送水送饭。”' },
-  { text: '开春头一场雨下了三天，钱伯打着伞上来，袖口湿了半截。“掌门，修为满了。石室我去看过，墙不返潮，炭盆也备下了。”' },
+  { text: '雨下了三天，钱伯打着伞上来，袖口湿了半截。“掌门，修为满了。石室我去看过，墙不返潮，炭盆也备下了。”' },
 ];
 // 掌门说过“备齐了再来问”：有一样变好了、温养满了、过了三年，或者寿元只剩三年，才再来
 export const ASK_GAP = 3;
@@ -1283,7 +1283,6 @@ function askCard(s, meta, heirs) {
   const n = (s.reN ||= {}).__ask || 0;
   s.reN.__ask = n + 1;
   const c = { ...ASK, ...(n ? ASK_MORE[(n - 1) % ASK_MORE.length] : {}) };
-  if (s.realm === REALMS.length - 1) c.text += `\n${skyLine(s)}飞升那道劫，要看这一年的天。`;
   const p = askReady(s, meta, heirs);
   if (s.askNo >= 1) c.right = { ...ASK.right, label: '先不闭，过几年再问', hold: 1, after: '钱伯把石室的钥匙收回袖子里：“那我不年年来问了。您哪天想进去，叫我一声。”' };
   else if (!(p.heart && p.pill && p.guard) && lifeLeft(s) > ASK_GAP) c.more = [{ label: '备齐了再来问', hold: 1, dao: 'jing', fx: {}, raw: true, after: '钱伯在账本背面画了三个圈，底下写上字：一个心，一个丹，一个人。“哪个圈涂满了，我再来敲您的门。”' }];
@@ -3123,7 +3122,7 @@ const OUTER_WHY = ['内门没人了，外门里挑出来的', '外门里人缘�
 // 为什么是他：一句话
 function whyHeir(d) {
   if (d.tie >= 3) return '最信你，你也最信得过';
-  if (d.realm >= 1) return `已经${REALMS[d.realm].name}，修为门里最高的几个之一`;
+  if (d.realm >= 1) return '修为在门里拔尖';
   if (d.tie >= 2) return '跟你亲近，弟子们也服';
   if (d.x >= 60) return '修为扎实，只差一步筑基';
   if (d.tie < 0) return '跟你有心结，可门里还有人服';

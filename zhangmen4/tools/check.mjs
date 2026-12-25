@@ -15,7 +15,7 @@ const { scrolls } = await import(new URL('scroll.js', Z));
 const { people: FACES } = await import(new URL('people.js', Z));
 const { MORE } = await get('cards.js');
 const { FORTES } = await get('seat.js');
-const { FIRST_HEIR, optKeys, optOf } = await get('engine.js');
+const { FIRST_HEIR, okFx, optKeys, optOf } = await get('engine.js');
 const { SEASONAL } = await import(new URL('art.js', Z));
 const RV = {}; for (const n of [1, 2, 3]) RV['rv' + n] = (await get(`rv${n}.js`))['RV' + n];
 let bad = 0, warns = 0;
@@ -123,6 +123,9 @@ if (!only) {
     const need = Object.entries(b).flatMap(([k, v]) => (SAY[k] ? [SAY[k](v)] : SUB[k] ? Object.entries(v).map(([a, x]) => SUB[k](a, x)) : ['name', 'pic', 'desc', 'sh', 'once', 'cost', 'after'].includes(k) ? [] : [err(`${w}.${id}`, `字段 ${k} 没写进这里的对照表`)].filter(Boolean)));
     for (const n of need) if (n && !(typeof n === 'string' ? b.sh.includes(n) : n.test(b.sh))) err(`${w}.${id}`, `短句“${b.sh}”里没有${n}`);
   }
+  // 躲不开的帖子（弟子主线、大事、江湖大事）：库里空着时它也会来，得有一句不花钱的。花十块二十块的不算
+  { const s0 = { v: { l: 5, p: 20, m: 30, d: 50 }, x: 20, realm: 0, gen: 1, turn: 3, season: 1, bao: [], works: [], flags: {}, aff: {} };
+    for (const c of DECK) { if (c.trial !== undefined || !(c.world !== undefined || c.quest || /^(q_|arc_)/.test(c.id))) continue; const L = optKeys(c).map((k) => optOf(c, k)).filter((o) => o && !o.skip).map((o) => okFx(s0, c, o).l || 0); if (L.length && L.every((l) => l < 0) && Math.max(...L) < -2) err(c.id, `躲不开的帖子，每句都要花钱：${L.map((l) => l * 10).join(' / ')}`); } }
   // 图鉴：摆出来的都碰得到，去掉的都碰不到
   const all = new Set([...DECK, ...CHORES].map((c) => c.id)), who = [...DECK, ...CHORES].map((c) => c.who || '').join('|') + HEIR.join('|');
   for (const s of scrolls) if (!all.has(s.id)) err('tuji.js', `画录里的 ${s.id} 快版没有这张帖子，加进 GONE.scrolls`);

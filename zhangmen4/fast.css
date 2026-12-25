@@ -236,7 +236,7 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
   #play.on-card .cause { margin-bottom: 4px; }
 }
 /* 矮屏上名字要紧：人物志只留头像 */
-@media (max-height: 760px) { #app .rw-card:has(img) { font-size: 0; gap: 0; padding: 2px; margin-left: 2px; border-radius: 50%; flex: none; } }
+@media (max-width: 600px), (max-height: 760px) { #app .rw-card:has(img) { font-size: 0; gap: 0; padding: 2px; margin-left: 2px; border-radius: 50%; flex: none; } }
 /* 有“上一季那边”的时候，那句说明、山门图让出来，两件事都看得全 */
 @media (max-height: 860px) { #play.on-desk .recap ~ .stack .desk-note { display: none; } #play.on-desk .view:has(.recap) .mt-gate { display: none; } }
 /* 修为圆满：横条不用看了（底下那行写着） */
@@ -247,7 +247,7 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 @media (max-height: 650px) { #play.on-desk .desk-note { display: none; } }
 /* 手机上读帖子：座次、箱子、名册、门史回案头再看，修为只留数，掌门名字让开，题头放平；正文一屏读完 */
 @media (max-width: 600px), (max-height: 860px) {
-  #play.on-card #view .sub2.pl, #play.on-card .more, #play.on-card .xline, #play.on-card #reign .rn { display: none; }
+  #play.on-card #view .sub2.pl, #play.on-card .more, #play.on-card .xline, #play.on-card #reign .rn, #play.on-card #fore { display: none; }
   #play.on-card .top { gap: 4px; padding-top: 7px; padding-bottom: 5px; }
   #play.on-card .top .panel { gap: 3px; }
   #play.on-card .top .logo { width: 30px; height: 30px; }
@@ -262,6 +262,28 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
   #app .card.tight2 .text, #app .card.tight2 .ts { line-height: 1.62; }
   #app .card.tight2 .ts p + p { margin-top: .3em; }
 }
+/* 没有配图的后果页：题头别贴着纸边 */
+#app .card.result:not(.bare):not(:has(> .ill)) { padding-top: 11px; }
+/* 过年那页：矮屏上掌门名字、修为横条、寿元那句让开（寿元底下按钮上写着） */
+#fore > span { display: block; }
+@media (max-height: 760px) {
+  #play.on-year .xline, #play.on-year #reign .rn, #play.on-year #fore .lf { display: none; }
+  #play.on-year .top { gap: 4px; padding-top: 7px; padding-bottom: 5px; }
+  #play.on-year .top .panel { gap: 3px; }
+  #play.on-year .top .logo { width: 30px; height: 30px; }
+  #play.on-year .xbox { min-height: 28px; }
+  #play.on-year .view { padding-top: 7px; padding-bottom: 6px; }
+  .heirs-art { aspect-ratio: 16 / 4.4; margin-top: 8px; }
+}
+/* 论剑会末一场、小屏上四句批语：再收一点 */
+#app .card.bir.tight2 .bs { line-height: 1.52; }
+#app .card.bir.tight2 .bt-row { padding: 3px 0 1px; }
+#app .card.bir.tight2 .vd { margin: 2px 0; }
+@media (max-height: 650px) { #play.on-card .opts.many { gap: 4px; } #play.on-card .foot { gap: 4px; } #app .card.tight2 .text, #app .card.tight2 .ts { line-height: 1.56; } }
+/* 高屏上这一页还放不下：同样让开，连席次、箱子那几行也收 */
+#play.yt .xline, #play.yt #reign .rn, #play.yt #fore .lf, #play.yt .more, #play.yt #view .sub2.pl { display: none; }
+#play.yt .top { gap: 4px; padding-top: 7px; padding-bottom: 5px; }
+#play.yt .view { padding-top: 7px; padding-bottom: 6px; }
 #play.on-card .view.underfold { -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), rgba(0, 0, 0, .12)); mask-image: linear-gradient(#000 calc(100% - 30px), rgba(0, 0, 0, .12)); }
 
 /* 名册：传位的按钮离说明远一点 */
@@ -411,7 +433,7 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 .t-film[hidden] { display: none; }
 .yl .nw { font: 600 .88em var(--f-body); }
 /* 窄屏：批语和小标识排得进一行 */
-@media (max-width: 380px) {
+@media (max-width: 414px) {
   #app .opts.many .opt { padding-left: 14px; padding-right: 14px; font-size: 16px; }
   #app .opts.many .opt .lab { column-gap: 5px; }
   .opts.many .tail { gap: 4px; }
@@ -511,3 +533,64 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 .qy-leaves .mt-ages button { width: auto; }
 /* 往事、缘起里的名字：只换颜色，字跟旁边一样大 */
 .dis .ds b, .dis .want b { font-size: inherit; letter-spacing: 0; }
+
+/* ---------- 2026-12-25 界面检查第二份 ---------- */
+/* 段末不单剩一个字 */
+#app { text-wrap: pretty; }
+.opt .cl { display: inline-block; }
+/* 纸上的小红按钮：不要那圈白框 */
+#app .card .go.small { box-shadow: none; }
+/* 后果页题头：成败紧跟名字，“前情”总在最右；放平以后不摆“展画”（上一页刚看过） */
+#app .card.result .who { display: flex; align-items: center; gap: 8px; }
+#app .card.result .who::after { order: 2; flex: none; float: none; margin: 0; }
+#app .card.result .flip { order: 3; flex: none; margin-left: auto; min-height: 32px; background: none; }
+#app .card.result.tight:not(.ledger):not(.bir) .ill { display: none; }
+#app .card.result.tight:not(.ledger):not(.bir) .who { padding-right: 0; }
+/* 画条窄的几页：“展画”放在画条右头，压不到纸上 */
+@media (max-height: 760px) { #app .card.ledger:not(.tight) .qy-open, #app .card.bir:not(.tight) .qy-open { justify-content: flex-end; padding: 3px 6px; } #app .card.ledger:not(.tight) .qy-open span, #app .card.bir:not(.tight) .qy-open span { font-size: 13px; padding: 0 8px; } }
+/* 只有一张画的，底下不摆孤零零一颗“画境” */
+.qy-viewer footer:has([data-layer="1"][hidden]) [data-layer="0"], .qy-viewer footer:has([data-layer="0"][hidden]) [data-layer="1"] { display: none; }
+/* 看过神识再选中：只有批语变红，涨落照旧分红绿 */
+#app .opt.on .fx { color: #4a3a2b; }
+#app .opt.on .fx .p { color: #2f6b3c; }
+#app .opt.on .fx .n { color: #a23a2e; }
+/* 几成把握、开年：底色压深，字看得清 */
+#app .opt:not(.on) .risk { background: #a34a14; }
+#app .opt:not(.on) .risk.mild { background: #586863; }
+#app .opt:not(.on) .risk.risk-safe { background: #4a6d46; }
+#app .opt:not(.on) .risk.risk-end { background: #7d1f17; }
+.who.k-ny, .tie.k-ny { --k: #82570a; }
+/* 渡劫那张灰绿纸：调浅，红绿灰各压深一档 */
+#app .card.trial { --np: #8c2210; --ns: #0e4d73; --ni: #654200; --ink-soft: #4b3f32; background: linear-gradient(rgba(242, 233, 211, .8), rgba(242, 233, 211, .8)), url(../zhangmen/art/paper-4.webp) center / cover #e9dcbc; }
+#app .card.trial .p, #app .card.trial .ok { color: #22592f; }
+#app .card.trial .n, #app .card.trial .no { color: #8c2a1f; }
+#app .card.trial .pi { color: var(--seal-dim); font-weight: 400; }
+/* 过年：坏事好事只在头上画一道，字用墨字，名字才分得出来 */
+#app .year .yl.bad, #app .year .yl.good { color: var(--ink); padding-left: 9px; border-left: 3px solid #a23a2e; }
+#app .year .yl.good { border-left-color: #2f6b3c; }
+#app .year > .who + .flow { border-top: 0; padding-top: 0; }
+.flow .fh { color: #64553f; }
+/* 书信：横格跟字对不上，不画 */
+#app .card.is-letter { background: linear-gradient(rgba(242, 233, 211, .5), rgba(242, 233, 211, .5)), url(../zhangmen/art/bg-2.webp) center / cover #efe4cb; }
+.tool b { color: #9c2c1f; }
+#foot .go small { opacity: 1; }
+#shut .mk.big::after { background: #f0c75a; box-shadow: 0 0 0 1.5px #6d1c14; }
+/* 结局、交接：列传折着；大按钮钉在屏底；暗底垫上，字压在雾上也看得清 */
+#end .end-art { margin-top: -20px; }
+#end.down ~ .snd, body:has(#end.down:not([hidden])) .snd { opacity: 0; pointer-events: none; }
+.end-foot { position: sticky; bottom: -10px; z-index: 4; margin: 10px -16px 0; padding: 14px 16px 18px; background: linear-gradient(rgba(13, 22, 24, 0), rgba(13, 22, 24, .92) 34%); }
+.end-box .end-foot .go.wide { margin-top: 0; }
+#end details.zhuan { padding: 0 14px; text-align: left; }
+#end details.zhuan > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--gold); font: 16px/1.4 var(--f-title); }
+#end details.zhuan > summary::-webkit-details-marker { display: none; }
+#end details.zhuan > summary::after { content: '›'; margin-left: auto; font: 20px/1 var(--f-body); transform: rotate(90deg); transition: transform .15s; }
+#end details.zhuan[open] > summary::after { transform: rotate(-90deg); }
+#end details.zhuan[open] { padding-bottom: 12px; }
+#end .after-sum { width: fit-content; max-width: 100%; margin: 4px auto 12px; padding: 5px 14px; border-radius: 3px; background: rgba(13, 19, 21, .72); color: #efe6cf; }
+#end #e-history:not(:empty) { padding: 4px 12px; border-radius: 3px; background: rgba(13, 19, 21, .72); color: #efe6cf; }
+#end .history li { border-bottom-color: rgba(239, 230, 207, .16); }
+#end .history li:last-child { border-bottom: 0; }
+#end .heirs { margin-top: 10px; }
+#app .card .who.sm { font-size: 18px; letter-spacing: -.01em; gap: 7px; }
+@media (max-width: 374px) { #app .card .who.sm { font-size: 16.5px; } }
+#app .card.result.bare .prep .dim b.no { margin-right: 0; }
