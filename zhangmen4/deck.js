@@ -5,6 +5,7 @@ import { CHORES as ALL } from '../zhangmen/chores.js';
 import { MORE } from './cards.js';
 import { RIVALS } from './rivals.js';
 import { SHORT } from './short.js';
+import { JIE_TX } from './jie.js';
 import { cnNum, EMPTY_FX, isHeart, optKeys, optOf, REALMS, SAYS_L, START, useChores, withAfter } from './engine.js';
 
 export const TEXT_MAX = 150; // 正文最多这么多字
@@ -38,16 +39,39 @@ function keep(c) {
 const N0 = cnNum(START.p);
 // 寿元改短了（engine.js 的 REALMS）：写着岁数的跟着改
 const FIX = {
+  n6_r1_heir: [['富户求亲传名分', '富户来给儿子求亲传名分']],
+  g2ruan_s1: [['"label":"我陪你走一趟","dao":"yin","kind":"people"', '"label":"我陪你走一趟","dao":"yin","kind":"mind"']], // 你一个人陪着去，跟弟子多不多不相干
+  p1_qian_grave_home: [['"label":"我陪你走一趟","dao":"ren","kind":"people"', '"label":"我陪你走一趟","dao":"ren","kind":"mind"']],
+  lg_teng8: [['"label":"亲自下山送葬","dao":"ren","kind":"people"', '"label":"亲自下山送葬","dao":"ren","kind":"mind"']],
+  xa_d_notes: [['"label":"我陪老弟子从头练","dao":"ren","kind":"people"', '"label":"我陪老弟子从头练","dao":"ren","kind":"mind"']],
+  ty_tribute: [['"id":"ty_tribute"', '"id":"ty_tribute","weight":14']], // 认了附庸，催贡的得很快就来
+  g2_ty_tribute: [['"id":"g2_ty_tribute"', '"id":"g2_ty_tribute","weight":14']],
+  s1_open_debtors: [['后头那几张，有两张是钱伯认不出的假字', '后头那几张，有三张墨还是新的'], ['只还了本，利钱都说情免了。', '只还了本，利钱都说情免了，头七里收的奠仪还有剩。']], // 神识跟后果对上；守孝怎么反倒进钱，写明白
+  q_yue_win: [['去渡口接那两个人回来', '接他那两个师兄弟回来']], // 说清楚接谁
+  // 案头的事件件自己批、闭关不收帖子以后，还写着“交给执事批”的几张
+  w1_mijing0: [['你把门里的事交给执事，挑了', '你跟钱伯交代了一声，挑了']],
+  p8_end_15: [['当月就闭了关。门里的事交给执事。', '当月就闭了关，谁来也不见。']],
+  p8_end_3: [['那三件帖子你一件没批，交给了他们。', '那三件帖子你一件没批，还压在案头。'], ['帖子第二天一早由执事批了。', '第二天一早，你靠在床头把那三件帖子批了。'], ['没敢让你看，后来是执事重批的。', '没敢让你看。第二天你自己问起，又撑着重批了一遍。']],
+  s2_mj1: [['你把门里的事交给钱伯，自己钻进了那道裂缝。', '你跟钱伯说了一声，自己钻进了那道裂缝。']],
+  n6_r3_star: [['门里的事托给了执事，你每年回来看一眼。', '帖子一封封送到荒山上来，你批了再送回去。']],
+  n3_v_dao_low: [['你把门里的事交给执事，闭了半年关。', '你闭了半年关，谁来也不见。']],
+  p8_first_man_kept: [['钱伯只好替你一件件理。', '你熬了三夜才批完。']],
+  n6_d_lo_monk: [['你把门里的事托给执事，跟和尚去了', '你跟和尚去了']],
+  n6_traitor: [['不见他，让执事去办', '不见他，让钱伯去办']],
+  n3_woodcutter: [['送柴的樵夫{name}摔断了腿', '送柴的樵夫老佟摔断了腿']], // 正文里写死了是老佟
+  h3_nian_m1: [['她说刚进山门，就有个背錾子匣的姑娘迎上来，盯着她看了半天', '她说刚进山门，邬念就背着錾子匣迎上来，盯着她看了半天']], // 点进帖子就看不见标题了，正文里要有名字
   mo_old_outer: [['逢{prev}忌日', '逢{prev}生辰']], // 前任也可能是自己传位下山的
   n11_widow_yard: [['逢{prev}忌日', '逢{prev}生辰']],
   g2_enemy: [['"label":"问他另一半要多少"', '"label":"另一半，花钱买下"']], // 批的时候就写明要花钱
-  s1_open_l0: [['山上只剩十来个没走的弟子，蹲在院子里啃树皮', '没走的弟子蹲在院子里啃树皮'], ['还是顾那十来个孩子', '还是顾没走的那些孩子'], ['青崖新掌门师父尸骨未寒，就把遗物拿来当了', '青崖的老掌门前脚走，新掌门后脚就来当东西了'], ['在袖子上擦了擦：“米没了', '在袖子上擦了擦，又把缸底那包灵石推到你面前：“就剩这点本钱了。米没了']],
+  s1_open_l0: [['山上只剩十来个没走的弟子，蹲在院子里啃树皮', '没走的弟子蹲在院子里啃树皮'], ['还是顾那十来个孩子', '还是顾没走的那些孩子'], ['你揣着前任留下的一只玉扳指下了山，在当铺换了二十石糙米，灶房的烟囱当天就冒了烟。只是那只扳指前任戴了一辈子，当铺伙计逢人便说，青崖新掌门师父尸骨未寒，就把遗物拿来当了', '你把祖师堂供着的一对铜烛台揣下山当了，买回二十石糙米，剩下的交给钱伯入账，灶房的烟囱当天就冒了烟。只是那对烛台供了一百多年，当铺伙计逢人便说，青崖的老掌门前脚走，新掌门后脚就来当东西了'], ['在袖子上擦了擦：“米没了', '在袖子上擦了擦，又把缸底那包灵石推到你面前：“就剩这点本钱了。米没了']],
   s1_after_mo: [['禁地口那面石墙，昨夜被人从里面敲了三下', '禁地口有一面石墙，是你接任以后垒的。昨夜，墙被人从里面敲了三下']],
   open: [['三十七个弟子', `${N0}个弟子`], ['院里只站了三十来个人', '院里只站了二十来个人']],
   p1_qian_book: [['“掌门闭关，老朽代批二十七件，错两件。”', '“掌门闭关，老朽看家，办错两件。”'], ['指着那“错两件”说', '指着那“办错两件”说']],
   s1_after_old: [['灵田、库房、丹房、知客各管一摊，小帖子他们批，大事再送来。你的案头薄了一半。', '灵田、库房、丹房、知客各管一摊，来龙去脉问清楚了，再送到你案头。你的案头整齐多了。']],
   // 没人护法也会遇上这两道，不说“护法的弟子”
+  q_xuehe_p2: [['入盟行，先交份子钱', '按可以，各家先贴补']], // 灵石是收进来的，原来那句像是青崖掏钱
   jie_heart: [['护法的弟子', '巡山的弟子']],
+  jie_thunder2: [['三个弟子被抬下山顶', '两个弟子被抬下山顶']],
   xa_j0_heart: [['护法的弟子', '巡山的弟子']],
   xa_d_life1: [['筑基寿七十五', `筑基寿${cnNum(REALMS[1].life)}`]],
   n13_lifespan: [['再过二三十年', '再过十来年'], ['寿元多了十几年', `寿元多了${cnNum(REALMS[1].life - REALMS[0].life)}年`], ['寿元又长了十几年', `寿元又长了${cnNum(REALMS[1].life - REALMS[0].life)}年`]],
@@ -81,7 +105,10 @@ const FIX = {
   mutiny_hint: [['真有三个人站了出来。他们把话说完，当天就收拾东西下了山，还带走了两个小的', '真有两个人站了出来。他们把话说完，当天就收拾东西下了山，还带走了一个小的']],
   s2_song_first: [['一下子走了五六个', '一下子走了四个']],
   n3_v_crowd_gate: [['那年青崖多了七八十个人，伙房一天做五顿饭', '草棚里挤过七八十个人，伙房一天做五顿饭，熬到入冬还剩八个']],
-  w1_tianzai2a: [['四十多个孩子上了名册，灶房多支了两口大锅', '四十多个孩子，大些的十四个上了名册，小的先寄在灶房养着，灶房多支了两口大锅'], ['头一年他们只会哭', '头一年小的只会哭'], ['留下的二十来个，干活很卖力', '留下的有六个，干活很卖力']],
+  xb_lu1: [['"fx":{"m":-2},"kind":"people","set":"xb_lu1","aff":{"lu":-1}', '"fx":{"m":-2,"d":2},"kind":"people","set":"xb_lu1","aff":{"lu":-1}'], ['把碗往桌上一放就走。被他伤的那个师弟手好了以后，倒是头一个又去找他对练的。', '把碗往桌上一放就走。这事传下了山，说青崖的剑先伤自己人。那个师弟手好了，倒是头一个又去找他对练。']],
+  w1_tianzai0: [['旱了两年，入夏又起了瘟疫', '旱了两年，开春又起了瘟疫']], // 江湖大事一季一步：春、夏、秋
+  w1_tianzai2b: [['开春，瘟疫退了，雨也下透了', '入秋，瘟疫退了，雨也下透了'], ['干了一整个春天', '干了一整个秋天'], ['秋后，供奉又一担一担送上山来了', '第二年，供奉又一担一担送上山来了']],
+  w1_tianzai2a: [['疫后孤儿去留', '疫后剩下四十多个孤儿'], ['入冬，瘟疫退了', '入秋，瘟疫退了'], ['"fx":{"p":6,"l":-8,"d":-2}', '"fx":{"p":6,"m":-6,"d":-2}'], ['"fx":{"p":2,"l":-8,"m":-4}', '"fx":{"p":2,"m":-9}'], ['拉着手不肯放，最后还是分开了。', '拉着手不肯放，最后还是分开了。里正在边上看着，没说谢。'], ['四十多个孩子上了名册，灶房多支了两口大锅', '四十多个孩子，大些的十四个上了名册，小的先寄在灶房养着，灶房多支了两口大锅'], ['头一年他们只会哭', '头一年小的只会哭'], ['留下的二十来个，干活很卖力', '留下的有六个，干活很卖力']],
   w1_lingmai2b: [['有三个没救过来，葬在了后山', '九个都没救过来，葬在了后山']],
   n3_v_merge: [['清风派的十几个弟子搬上了青崖', '清风派肯跟来的七个弟子搬上了青崖']],
   // 写着每季、每年收，其实只收一回的
@@ -218,10 +245,13 @@ const join = (x) => (Array.isArray(x) && len(x) <= JOIN_MAX ? x.join('\n') : x);
 const flatOpt = (o) => (o ? { ...o, after: join(o.after), ...(o.fail ? { fail: { ...o.fail, after: join(o.fail.after) } } : {}) } : o);
 // 开场动画（opening.js）放完接的头一张帖子：接着往下讲，开场讲过的不再讲一遍。没看开场、跳过开场的，单看也懂。s1_open_debtors 本来就接得上，没动。刚放完开场的那一局不抽 s1_open_master（engine.js 的 draw，s.film）
 const FIRST = {
+  meditate: { heart: '敲门的事，一半用不着问你，只是大家习惯了先找掌门，从没人想过替你挡一挡。' }, // 庶务里有一件同名的，不写在 FIX 里
   open: { pic: 'story-1', text: '老掌门走后第二天，灵堂到天黑才搭好。你打了个盹，掌门令当啷掉在地上。钱伯拾起来，擦了擦，递还给你：“沉吧？老掌门也掉过好几回。”他又抱来账本和帖子：“往后你来批。”' },
   s1_open_master: { pic: 'legacy-3', pages: null, text: '老掌门闭着眼，嘴唇又动了动。你凑过去听：“后山……别让他们挖。”他的手慢慢松开，掌门令留在你手心里。值夜的弟子退到门口，又站住：“掌门，钟敲不敲？”他叫的是你。' },
 };
 const first = (c) => { if (!FIRST[c.id]) return c; const o = { ...c, ...FIRST[c.id] }; if (!o.pages) delete o.pages; return o; };
+const jie = (c) => { const t = JIE_TX[c.id]; return t ? { ...c, left: { ...c.left, ...t.left }, right: { ...c.right, ...t.right } } : c; };
+const dot = (c) => (c.heart && !/[。！？…”]$/.test(c.heart) ? { ...c, heart: c.heart + '。' } : c); // 神识那句少了句号的补上
 const flat = (c) => ({ ...c, left: flatOpt(c.left), right: flatOpt(c.right), ...(c.more ? { more: c.more.map(flatOpt) } : {}), ...(c.first && c.pages?.length > 1 ? { pages: c.pages.slice(1) } : {}) });
 // 减字（作者 2026-12-24：“本来节奏最快，那么多字的话看得很难受”）：最常碰到、手机上一屏装不下的那批，删短的字写在 short.js，故事和数目不变
 const short = (c0) => {
@@ -229,14 +259,17 @@ const short = (c0) => {
   const c = JSON.parse(JSON.stringify(c0));
   for (const [path, t] of Object.entries(SHORT[c.id])) {
     if (path === 'text') { c.text = t; continue; }
+    if (path === 'pages') { if (!c.pages) throw new Error(`short.js：${c.id} 本来不分页`); if (t.length) c.pages = t; else delete c.pages; continue; }
     const [k, z] = path.split('.'), o = spot(c, k), at = z ? o?.fail : o;
     if (!at?.after) throw new Error(`short.js：${c.id} 里没有 ${path}`);
     at.after = t;
   }
   return c;
 };
-export const WHOLE = [...withAfter([...CARDS, ...EXTRA], AFTER).filter(keep).map(fix).map(renum).map(mark).map(flat).map(first), ...MORE, ...RIVALS]; // 没减字的，给检查用
+// 门房葛老头：丹房有位葛老，两个人的名字差一个字，新玩家当成一个人了。快版里门房改姓彭
+const door = (c) => { const t = JSON.stringify(c); return t.includes('葛老头') ? JSON.parse(t.replaceAll('葛老头', '彭老头')) : c; };
+export const WHOLE = [...withAfter([...CARDS, ...EXTRA], AFTER).filter(keep).map(fix).map(door).map(renum).map(mark).map(flat).map(first).map(jie).map(dot), ...MORE, ...RIVALS]; // 没减字的，给检查用
 export const DECK = WHOLE.map(short).map(ease);
 // 庶务：修屋子的（开年议事里修）、开春拜师的不要
-export const CHORES = ALL.filter((t) => !t.lv && !CARD_OUT.has(t.id) && !t.id.startsWith('recruit') && !(t.opts || []).some((o) => o.up)).map(fix).map(renum).map(evenChore);
+export const CHORES = ALL.filter((t) => !t.lv && !CARD_OUT.has(t.id) && !t.id.startsWith('recruit') && !(t.opts || []).some((o) => o.up)).map(fix).map(door).map(renum).map(evenChore);
 useChores(CHORES);

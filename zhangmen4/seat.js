@@ -3,7 +3,7 @@
 // 末席上接连输两回，椅子归别人，青崖从盟里除名（结局 m-0）。
 import { absYear, bldLv, REALMS, roster } from './engine.js';
 import { baoAny, baoMul, baoSum } from './bao.js';
-import { BOUT, BOUT_WHO, GUESTS, KIND_KEYS, KINDS, ORDER0, SEAT_LINE, SECTS, SWAP_OUT, WAIT_SECT } from './sects.js';
+import { BOUT, BOUT_WHO, GUESTS, KIND_KEYS, KINDS, ORDER0, SEAT_LINE, SECTS, sectSay, SWAP_OUT, WAIT_SECT } from './sects.js';
 
 export { KINDS };
 export const SEATS = 12;
@@ -174,7 +174,7 @@ export function fight(s, meta, heirs, line, rng) {
     if (spots.length) { const k = spots[Math.floor(rng() * spots.length)]; news = `${SECTS[o[k + 1]].name}赢了${SECTS[o[k]].name}，两家换了座次。`; [o[k], o[k + 1]] = [o[k + 1], o[k]]; }
   }
   const lineOf = (k) => pickNew(SEAT_LINE[k], (S.said['seat' + k] ||= []), rng);
-  const out = { n: S.n + 1, rival: r.name, rivalId: S.rival, bouts, wins, ok, from, to, step, gain, move: (top ? FIRST_TOP : first ? FIRST_UP : lineOf(to < from ? 'up' : to > from ? 'down' : 'stay')).replace('挪了一格', from - to === 2 ? '挪了两格' : '挪了一格'), top, big: top || first, tail: ok ? r.win : r.lose, news, strike: S.lose, dead: S.lose >= STRIKES, wait: WAIT_SECT };
+  const out = { n: S.n + 1, rival: r.name, rivalId: S.rival, bouts, wins, ok, from, to, step, gain, move: (top ? FIRST_TOP : first ? FIRST_UP : lineOf(to < from ? 'up' : to > from ? 'down' : 'stay')).replace('挪了一格', from - to === 2 ? '挪了两格' : '挪了一格'), top, big: top || first, tail: sectSay(S.rival, ok ? 'win' : 'lose', S.hist.filter((h) => h.rid === S.rival && h.wins >= 2 === ok).length), news, strike: S.lose, dead: S.lose >= STRIKES, wait: WAIT_SECT };
   S.n += 1;
   S.hist.push({ y: absYear(s), g: s.gen, rival: r.name, rid: S.rival, wins, from, to });
   if (S.hist.length > 40) S.hist.shift();

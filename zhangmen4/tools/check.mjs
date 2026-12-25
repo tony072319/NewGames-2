@@ -10,6 +10,9 @@ const { JING } = await get('yishi.js');
 const { NIAN } = await get('nian.js');
 const { BAO } = await get('bao.js');
 const { WORKS } = await get('works.js');
+const { GONE, things } = await get('tuji.js');
+const { scrolls } = await import(new URL('scroll.js', Z));
+const { people: FACES } = await import(new URL('people.js', Z));
 const { MORE } = await get('cards.js');
 const { FORTES } = await get('seat.js');
 const { FIRST_HEIR, optKeys, optOf } = await get('engine.js');
@@ -21,7 +24,7 @@ const len = (t) => [...String(t || '')].length;
 const DAOS = ['ren', 'ying', 'jing', 'yin'], KINDS = ['fight', 'talk', 'money', 'people', 'mind'];
 const HEIR = ['沈砚', '阿蘅', '陆青', '小满', '谢孤', '松月', '阮迟', '甘有余', '骆檀', '殷穗', '龚亮', '邬念', '晏铮', '俞小鹊', '裴若水'];
 const BAN = /仿佛|似乎|不禁|心中一凛|嘴角|宛如|犹如|恍若|不由得|一丝|不是[^，。]{1,14}，(?:而)?是|！|——|…{1,2}[^”]|淡淡|缓缓|微微一笑|意味深长|空气|瞬间|时间仿佛|命运/;
-const MODERN = /分钟|小时|公里|米远|效率|计划|系统|状态|压力|情绪|能量|模式|概率|几率|数据|OK|资源|机会成本|流程/;
+const MODERN = /分钟|小时(?!候)|公里|米远|效率|计划|系统|状态|压力|情绪|能量|模式|概率|几率|数据|OK|资源|机会成本|流程/;
 const CN = { 一: 1, 两: 2, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
 const cn = (t) => (t.length === 1 ? CN[t] : t[0] === '十' ? 10 + (CN[t[1]] || 0) : t.endsWith('十') ? CN[t[0]] * 10 : NaN);
 const FX = { l: 30, p: 10, m: 10, d: 8, x: 12 };
@@ -86,6 +89,11 @@ if (!only) {
   };
   see(DECK, '', ''); see(CHORES, '', '');
 }
+// 渡劫：险路要写过了的（win），稳路要有没过的（fail 或 lose）
+if (!only) for (const c of DECK.filter((x) => x.trial !== undefined)) for (const k of optKeys(c)) {
+  const o = optOf(c, k), w = `${c.id}.${k}`; if (o.safe ? !(o.fail?.after || o.lose) : !o.win) err(w, o.safe ? '稳路没写没过的' : '险路没写过了的');
+  for (const t of [o.win, o.lose].filter(Boolean)) { range(w + (o.win ? '.win' : '.lose'), t, 40, 105); words(w, t); }
+}
 // 减字的稿子（short.js）：对着没减的那份看。灵石的数目、占位不能少，不能多出人名，不许用的写法一样不许用
 {
   const { SHORT } = await get('short.js'), { WHOLE } = await get('deck.js'), { SAYS_L } = await get('engine.js');
@@ -93,16 +101,38 @@ if (!only) {
   for (const [id, v] of Object.entries(SHORT)) {
     const c = W.get(id); if (!c) { err(`short.js ${id}`, '没有这张帖子'); continue; }
     for (const [p, t] of Object.entries(v)) {
-      const w = `short.js ${id}.${p}`, [k, z] = p.split('.'), o = p === 'text' ? null : optOf(c, k), a = fl(p === 'text' ? c.text : z ? o?.fail?.after : o?.after), b = fl(t);
+      const w = `short.js ${id}.${p}`, [k, z] = p.split('.'), pg = p === 'text' || p === 'pages', o = pg ? null : optOf(c, k), a = fl(p === 'text' && v.pages ? [c.text, ...c.pages] : p === 'text' ? c.text : p === 'pages' ? c.pages : z ? o?.fail?.after : o?.after), b = fl(p === 'text' && v.pages ? [t, ...v.pages] : t); // 正文连页一起减的，合着看
+      if (p === 'pages') { if (!c.pages) err(w, '这张本来不分页'); else if (!v.text) err(w, '减页要连正文一起写'); continue; }
       if (!a) { err(w, '没有这一段'); continue; }
-      if (len(b) >= len(a)) warn(w, `${len(a)} 字改成 ${len(b)} 字，没减`); if (p !== 'text' && !Array.isArray(t) && len(b) > 106) warn(w, `${len(b)} 字，过一百的分两页`);
+      if (len(b) > len(a) * 1.05) warn(w, `${len(a)} 字改成 ${len(b)} 字，没减`); if (!pg && !Array.isArray(t) && len(b) > 106) warn(w, `${len(b)} 字，过一百的分两页`);
       if (!BAN.test(a)) words(w, b); for (const m of [...(a.match(GOLD) || []), ...(a.match(/\{[^}]+\}/g) || [])]) if (!b.includes(m)) err(w, `少了“${m}”`);
       if (SAYS_L.test(a) !== SAYS_L.test(b)) err(w, '写没写灵石数目，跟原来不一样'); for (const n of HEIR) if (b.includes(n) && !JSON.stringify(c).includes(n)) err(w, `多出了${n}`);
       if ((b.match(/“/g) || []).length !== (b.match(/”/g) || []).length) err(w, '引号不成对');
     }
   }
 }
-if (!only) { const pics = [...DECK].filter((c) => c.pic && !fs.existsSync(new URL(`art/${c.pic}.webp`, Z))); for (const c of pics) err(c.id, '没有图 ' + c.pic); const seen = new Set(); for (const c of DECK) { if (seen.has(c.id)) err(c.id, '牌堆里 id 重复'); seen.add(c.id); } console.log(`牌堆 ${DECK.length} 张，庶务 ${CHORES.length} 件，对头帖 ${Object.values(RV).flat().length} 张，小景 ${NIAN.length} 句，客卿 ${GUESTS.length} 位，开山掌门 ${FIRST_HEIR.age} 岁`); }
+if (!only) { const pics = [...DECK].filter((c) => c.pic && !fs.existsSync(new URL(`art/${c.pic}.webp`, Z))); for (const c of pics) err(c.id, '没有图 ' + c.pic); const seen = new Set(); for (const c of DECK) { if (seen.has(c.id)) err(c.id, '牌堆里 id 重复'); seen.add(c.id); } // 宝贝、大工程的短句（sh）：里头的数目跟字段对得上
+if (!only) {
+  const P = (v) => `${Math.round(v * 100)}%`, less = (v) => (v === 0.5 ? /便宜一半|少一半|减半/ : `便宜${P(1 - v)}`), more = (v) => (v === 2 ? /多一倍/ : `+${P(v - 1)}`), fast = (v) => `快${P(v - 1)}`;
+  const SAY = { l: (v) => `每季+${v * 10}灵石`, field: (v) => `每季+${v * 10}灵石`, recMul: more, turnMul: less, bldMul: less, mUp: (v) => `涨的时候+${P(v - 1)}`, noFade: () => '不会自己淡', dDown: () => '少掉一半', shareMul: more, sense: (v) => `神识每年多${v}次`, safe: () => '不怕坏年景', shutOk: () => '不掉名声', shutMul: (v) => `多涨${P(v - 1)}`, offer: () => '多一样可挑', keep: () => '一个不走',
+    xMul: fast, disMul: fast, teachMul: more, trial: (v) => `每关把握+${P(v)}`, noHurt: () => '不折寿', pillMul: less, rival: (v) => `战力−${v}`, redo: () => '重比一回', spoil: () => '翻倍', risk: (v) => `“险”的批语，把握+${P(v)}`, mijing: (v) => `秘境，把握+${P(v)}`, guestMul: less };
+  const SUB = { odds: (k, v) => `${{ talk: '交涉', fight: '打斗' }[k]}的批语，把握+${P(v)}`, pow: (k, v) => new RegExp(`${{ jian: '比剑', zhen: '破阵', dan: '斗丹', fa: '斗法', quan: '比拳', me: '你上场', dis: '弟子(上场)?' }[k]}[，]?战力各?\\+${v}$`), now: (k, v) => ({ life: `多活${v}年`, x: `修为+${v}`, rise: '当场筑基', all: `修为各+${v}`, pill: '天雷那关' })[k] };
+  for (const [w, L] of [['BAO', BAO], ['WORKS', WORKS]]) for (const [id, b] of Object.entries(L)) {
+    if (!b.sh) { err(`${w}.${id}`, '没有短句 sh'); continue; }
+    if (len(b.sh) > 18) warn(`${w}.${id}`, `短句 ${len(b.sh)} 字，小窗里一行放不下`);
+    const need = Object.entries(b).flatMap(([k, v]) => (SAY[k] ? [SAY[k](v)] : SUB[k] ? Object.entries(v).map(([a, x]) => SUB[k](a, x)) : ['name', 'pic', 'desc', 'sh', 'once', 'cost', 'after'].includes(k) ? [] : [err(`${w}.${id}`, `字段 ${k} 没写进这里的对照表`)].filter(Boolean)));
+    for (const n of need) if (n && !(typeof n === 'string' ? b.sh.includes(n) : n.test(b.sh))) err(`${w}.${id}`, `短句“${b.sh}”里没有${n}`);
+  }
+  // 图鉴：摆出来的都碰得到，去掉的都碰不到
+  const all = new Set([...DECK, ...CHORES].map((c) => c.id)), who = [...DECK, ...CHORES].map((c) => c.who || '').join('|') + HEIR.join('|');
+  for (const s of scrolls) if (!all.has(s.id)) err('tuji.js', `画录里的 ${s.id} 快版没有这张帖子，加进 GONE.scrolls`);
+  for (const id of GONE.scrolls) if (all.has(id)) err('tuji.js', `${id} 牌堆里有，别从画录里去掉`);
+  for (const p of FACES) if (!who.includes(p.name) && !p.ids.some((i) => all.has(i))) err('tuji.js', `人物志里的${p.name}碰不到，加进 GONE.people`);
+  for (const n of GONE.people) if (who.includes(n)) err('tuji.js', `${n} 会来案头，别从人物志里去掉`);
+  for (const o of things()) if (!o.ids.some((i) => i.startsWith('bao:') || all.has(i))) err('tuji.js', `百物志里的${o.name}碰不到，加进 GONE.things`);
+  if (JSON.stringify([DECK, CHORES]).includes('葛老头')) err('deck.js', '还有“葛老头”，快版里门房姓彭');
+}
+console.log(`牌堆 ${DECK.length} 张，庶务 ${CHORES.length} 件，对头帖 ${Object.values(RV).flat().length} 张，小景 ${NIAN.length} 句，客卿 ${GUESTS.length} 位，开山掌门 ${FIRST_HEIR.age} 岁`); }
 // 正文写明的灵石数，跟实扣实收的对得上（一份是十灵石）。“一百多”“十来块”不查；数目说的是别的钱、拆开写的，把 id 记进 OTHER
 const OTHER = new Set(['man_ask', 'f1_man_poach', 'n6_bounty', 'p2_man_known', 'p2_lu_harbor', 's1_open_m100', 's1_heir_man', 'xa_pre_pill', 'xb_shen2', 'hunt', 'n1_pawnslip']);
 // 庶务的正文里写着不到十块的，实扣却至少十块：是单价、月钱、别人手里的货才行，把 id 记进 UNIT

@@ -85,7 +85,7 @@ export function play(seed, how = 'plain', maxGen = 30, log = null, tap = null, s
       // 开年议事还能加价再办一样：看得上才接着议，看不上就往下走
       { const c = s.season === 0 && s.yiRest ? yishiMore({ ...s }) : null, S2 = c && { ...s, card: c }; if (c && E.optOf(c, pickSide(S2, how, rng, meta, HEIRS)).yi === 'save') { E.yiDone(s, DECK, meta, HEIRS, rng, CHORES); continue; } }
       E.goOn(s, DECK, meta, HEIRS, rng, CHORES); continue; }
-    if (s.card) { T.screens++; T.taps += 2; T.n++; T.chars += (s.card.text || '').length; T.cards++; if ((s.card.text || '').length > 108) T.long++; const side = pickSide(s, how, rng, meta, HEIRS); const o = E.optOf(s.card, side); E.choose(s, side, rng, meta, HEIRS); continue; }
+    if (s.card) { T.screens++; T.taps += 2; T.n++; { const pp = s.card.pages || []; T.screens += pp.length; T.taps += pp.length; T.chars += [s.card.text || '', ...pp].join('').length; } T.cards++; if (((s.card.pages || []).at(-1) || s.card.text || '').length > 108) T.long++; const side = pickSide(s, how, rng, meta, HEIRS); const o = E.optOf(s.card, side); E.choose(s, side, rng, meta, HEIRS); continue; }
     // 自己传位（乱点的不传）
     if (how !== 'rand' && PASS && E.canPass(s) && (PASS === 2 || E.lifeLeft(s) <= 2 || (s.x < 100 && (100 - s.x) / Math.max(0.5, 4 * E.deskGain({ ...s, shut: false }, meta)) + 1 > E.lifeLeft(s)))) { E.passOn(s); T.pass = (T.pass || 0) + 1; T.taps += 3; continue; }
     // 案头：头一件自己点开，还有一件的话批完头一件直接打开（goOn）
@@ -122,7 +122,7 @@ if (isMain) {
     const pct = (f) => Math.round(avg((r) => (f(r) ? 1 : 0)) * 100) + '%';
     const e1 = {}; for (const r of R) for (const e of r.ends) e1[e] = (e1[e] || 0) + 1;
     const q = (a, p) => a.sort((x, y) => x - y)[Math.floor((a.length - 1) * p)];
-    console.log(`【${how}】${R.length}局 错${err} 账不平${R.reduce((a, r) => a + (r.bill || 0), 0)}年`, `第一代在位${avg((r) => r.reign[0]).toFixed(1)}年 境界${avg((r) => r.rise[0]).toFixed(2)} 首代末席次${avg((r) => r.seats[0]).toFixed(1)}`,
+    console.log(`【${how}】${R.length}局 错${err} 账不平${R.reduce((a, r) => a + (r.bill || 0), 0)}年 空案头${R.reduce((a, r) => a + (r.empty || 0), 0)}回`, `第一代在位${avg((r) => r.reign[0]).toFixed(1)}年 境界${avg((r) => r.rise[0]).toFixed(2)} 首代末席次${avg((r) => r.seats[0]).toFixed(1)}`,
       `门散在第1代${pct((r) => r.fallen && r.gens === 1)} 两代内${pct((r) => r.fallen && r.gens <= 2)} 四代内${pct((r) => r.fallen && r.gens <= 4)}`, `飞升${pct((r) => r.up)} 首代飞升${pct((r) => r.ends[0] === 'up')} 坐过第一席${pct((r) => r.best === 1)} 最好席次${avg((r) => r.best).toFixed(1)}`,
       `一代${avg((r) => r.n / Math.max(1, r.reign.length)).toFixed(0)}件 闭门${avg((r) => (r.shut || 0) / Math.max(1, r.years)).toFixed(2)}次每年`, `大工程${avg((r) => r.works || 0).toFixed(1)} 客卿${avg((r) => (r.guests || 0) / Math.max(1, r.fights)).toFixed(2)}`, `论剑会胜率${Math.round(avg((r) => r.wins / Math.max(1, r.fights)) * 100)}% 平均把握${Math.round(avg((r) => r.fOdds / Math.max(1, r.fights)) * 100)}%`, `代数${avg((r) => r.gens).toFixed(1)} 年数${avg((r) => r.years).toFixed(0)}`,
       `每年${(avg((r) => r.screens / Math.max(1, r.years))).toFixed(1)}屏 ${(avg((r) => r.taps / Math.max(1, r.years))).toFixed(1)}下 ${(avg((r) => r.chars / Math.max(1, r.years))).toFixed(0)}字`, `长帖${Math.round(avg((r) => r.long / Math.max(1, r.cards)) * 100)}%`, `年末灵石中位${q(R.flatMap((r) => r.l), 0.5)} 九成${q(R.flatMap((r) => r.l), 0.9)}`, JSON.stringify(e1), `${Date.now() - t0}ms`);

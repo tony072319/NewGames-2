@@ -16,7 +16,7 @@ export const SHOTS = [
   { art: 'seasons-4', cam: [[74, 84, 1.5], [68, 48, 1.12]], fx: 'snow', cut: 'dark', music: 'end', spots: [[72, 90, 1.5], [70.5, 83, 1.1], [73.5, 77, 1.4], [71, 71, 1], [74, 66, 1.1], [73, 61, 0.8]], lines: [['人是抬上山的。', 3]] },
   { art: 'gate/1', cam: [[36, 60, 1.35], [50, 52, 1.04]], fx: 'petal', cut: 'dark', sfx: 'season', lines: ['他挨到开春，山上只剩二十四个弟子，', ['半仓糙米，一抽屉欠条。', 2.4]] },
   { art: 'legacy-3', cam: [[28, 40, 1.05], [66, 52, 1.2]], fx: 'candle', cut: 'dark', snuff: 3.6, lines: ['“账，钱伯知道。人，你自己看。”', ['说完，就没再睁眼。', 3.4]] },
-  { art: 'title-1', cam: [[62, 60, 1.3], [50, 50, 1]], fx: 'candle', cut: 'doors', lines: ['两年后，又是论剑会。', ['这回，你去。', 2.4]] },
+  { art: 'title-1', cam: [[62, 60, 1.3], [50, 50, 1]], fx: 'candle', cut: 'doors', lines: ['你五十岁，接了掌门令。', ['下一回论剑会在两年后，你去。', 2.4]] },
 ];
 export const TAKE = '接掌门令';
 
@@ -26,7 +26,7 @@ const seen = () => { try { localStorage.setItem(SEEN, '1'); } catch { /* 记不�
 const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const linesOf = (s) => (s.lines || []).map((l, n) => (Array.isArray(l) ? { t: l[0], d: l[1] } : { t: l, d: 0.7 + n * 1.1 }));
 // 一幕放多久：等最后一行写出来，再留念完的工夫
-const holdOf = (s) => { if (s.hold) return s.hold; const L = linesOf(s), z = L.at(-1); return z ? Math.max(3400, (z.d + 1.1) * 1000 + 500 + 115 * z.t.length) : 3200; };
+const holdOf = (s) => { if (s.hold) return s.hold; const L = linesOf(s), z = L[L.length - 1]; return z ? Math.max(3400, (z.d + 1.1) * 1000 + 500 + 115 * z.t.length) : 3200; };
 
 // 飘的东西：都画在一张画布上，一幕只有一样
 const R = Math.random;
@@ -66,7 +66,7 @@ export function playOpening(done, take = TAKE) {
   box.id = 'opening'; box.tabIndex = -1; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '开场');
   box.innerHTML = `<div class="op-stage"></div><canvas class="op-fx" aria-hidden="true"></canvas><div class="op-veil" aria-hidden="true"></div>
     <h2 class="op-name" hidden>掌门</h2><div class="op-low"><div class="op-cap" aria-live="polite"></div><div class="op-take" hidden><button type="button" class="go">${esc(take)}</button></div></div>
-    <div class="op-dots" aria-hidden="true">${SHOTS.map(() => '<i></i>').join('')}</div><button type="button" class="op-skip">跳过</button>`;
+    ${calm ? '<p class="op-hint">点一下，往下看</p>' : ''}<div class="op-dots" aria-hidden="true">${SHOTS.map(() => '<i></i>').join('')}</div><button type="button" class="op-skip">跳过</button>`;
   const back = [...document.querySelectorAll('#app > *:not(#snd)')].filter((e) => !e.inert);
   back.forEach((e) => { e.inert = true; });
   document.body.append(box);
@@ -100,17 +100,20 @@ export function playOpening(done, take = TAKE) {
   }
 
   async function show(i) {
-    const s = SHOTS[i], my = ++L.seq, last = i === SHOTS.length - 1, dark = s.cut === 'dark' && i > 0 && !calm;
+    const s = SHOTS[i], my = ++L.seq, last = i === SHOTS.length - 1, lastD = (linesOf(s).slice(-1)[0] || { d: 0 }).d, dark = s.cut === 'dark' && i > 0 && !calm;
     clearTimeout(L.timer); L.i = i; L.ready = Infinity;
     const img = new Image(); img.alt = ''; img.src = art(s.art);
     if (dark) { cap.innerHTML = ''; box.classList.add('dark'); } // 先黑一下，再亮起来
     await Promise.all([Promise.race([img.decode?.().catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]), dark ? new Promise((ok) => setTimeout(ok, 520)) : 0]);
     if (live !== L || my !== L.seq) return;
     const el = document.createElement('div'), T = linesOf(s), hold = holdOf(s);
-    el.className = `op-shot ${img.naturalHeight > img.naturalWidth ? 'tall' : 'wide'} ${dark || i === 0 ? 'by-dark' : s.cut === 'doors' ? 'by-doors' : 'by-ink'}${s.snuff ? ' snuff' : ''}${s.jolt ? ' jolt' : ''}`; if (s.snuff) el.style.setProperty('--sn', `${s.snuff}s`);
+    el.className = `op-shot ${dark || i === 0 ? 'by-dark' : s.cut === 'doors' ? 'by-doors' : 'by-ink'}${s.snuff ? ' snuff' : ''}${s.jolt ? ' jolt' : ''}`; if (s.snuff) el.style.setProperty('--sn', `${s.snuff}s`);
     el.innerHTML = `<img class="op-back" alt=""><div class="op-frame"><div class="op-pic">${(s.spots || []).map(([x, y, z], n) => `<i style="left:${x}%;top:${y}%;--z:${z || 1};--d:${(1 + n * 0.5).toFixed(1)}s"></i>`).join('')}</div></div>`;
     const pic = el.querySelector('.op-pic'); pic.prepend(img); el.querySelector('.op-back').src = art(s.art); stage.append(el); // 衬底也用 <img>：打包以后只有 <img> 取得到包里的图
-    L.now = [pic, img, el.querySelector('.op-frame'), s]; roll(...L.now, hold + 2500);
+    // 画是横是竖要等图到了才知道；网慢、图晚到的，到了再摆一遍
+    const shape = () => { const tall = img.naturalHeight > img.naturalWidth; el.classList.toggle('tall', tall); el.classList.toggle('wide', !tall); box.classList.toggle('sky', last && tall); };
+    shape(); L.now = [pic, img, el.querySelector('.op-frame'), s]; roll(...L.now, hold + 2500);
+    if (!img.naturalWidth) img.onload = () => { if (live !== L || my !== L.seq) return; shape(); pic.getAnimations?.().forEach((a) => a.cancel()); roll(...L.now, hold); };
     for (const old of [...stage.children]) if (old !== el) setTimeout(() => old.remove(), calm || dark ? 0 : 1700);
     box.classList.remove('dark', 'all');
     setFx(s.fx);
@@ -118,11 +121,11 @@ export function playOpening(done, take = TAKE) {
     if (s.sfx) audio.sfx(s.sfx);
     cap.innerHTML = T.map(({ t, d }) => `<p class="${t[0] === '“' ? 'say' : ''}" style="--d:${d}s">${esc(t)}</p>`).join('');
     box.querySelectorAll('.op-dots i').forEach((d, n) => d.classList.toggle('on', n <= i));
-    box.classList.toggle('last', last); box.classList.toggle('sky', last && img.naturalHeight > img.naturalWidth); box.classList.toggle('snuffed', !!s.snuff); box.style.setProperty('--sn', `${s.snuff || 0}s`); box.style.setProperty('--dt', `${(T.at(-1)?.d || 0) + 1.3}s`);
+    box.classList.toggle('last', last); box.classList.toggle('snuffed', !!s.snuff); box.style.setProperty('--sn', `${s.snuff || 0}s`); box.style.setProperty('--dt', `${lastD + 1.3}s`);
     $('.op-take').hidden = $('.op-name').hidden = !last; $('.op-skip').hidden = last;
     L.ready = performance.now() + 200; // 画还没亮出来，点了不算，免得连点把一幕整个跳过去
-    L.full = calm || !T.length ? 0 : performance.now() + (T.at(-1).d + (last ? 2.2 : 0.6)) * 1000; // 末一幕要等题名和按钮都出来
-    if (last) seen(); else if (!calm) L.timer = setTimeout(next, hold);
+    L.full = calm || !T.length ? 0 : performance.now() + (lastD + (last ? 2.2 : 0.6)) * 1000; // 末一幕要等题名和按钮都出来
+    if (last) seen(); else if (!calm && !document.hidden) { clearTimeout(L.timer); L.timer = setTimeout(next, hold); } // 切出去了就先停着，回来再接着放
   }
   function next() { if (live === L && L.i < SHOTS.length - 1) show(L.i + 1); }
   // 字还没写完，点一下先写完；写完了再点就往下

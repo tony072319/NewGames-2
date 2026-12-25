@@ -13,7 +13,15 @@ const MIDS = { dis: { mid: 95 }, me: { mid: 100, grow: 9 }, p: { mid: 34 }, l: {
 export const PILLARS = Object.fromEntries(Object.entries(P0).map(([k, v]) => [k, { ...v, ...(MIDS[k] || {}) }]));
 // 弟子主线也走得快些：原来写第几年来，按六成五折算
 const quick = (a) => ({ ...a, at: (a.at || []).map((y) => 1 + Math.round((y - 1) * 0.65)) });
-export const ARCS = Object.fromEntries(Object.entries({ ...ARC1, ...ARC2, ...ARC3, ...ARC4 }).map(([id, a]) => [id, quick(a)]));
+// 弟子老死那几句写在年底那页，原文长的减短些（只删，不添）
+const DIE = {
+  shen: '沈砚屋里的被子叠得方方正正，枕头底下压着一本手抄的名册。走了的，死在外头的，名字后头都补着一行小字，写着人在哪儿。他自己的名字在最后一页，后头空着。第二天早课，院子里的人照着册子一个一个往下报，报到最后一个，满院子齐声答了一声：“到。”',
+  heng: '阿蘅屋里没什么东西，枕头边拿帕子包着两个馒头。那天一早，山门外来了三十几个人，挑担的，抱孩子的，拄拐的，谁也没去叫过他们。灶房照她的方子蒸了一笼桂花糕，桂花还是放多了。从那年起，青崖的灶上夜里总留着一锅热的。',
+  lu: '陆青的剑还挂在剑堂，没人敢摘。床底下有只旧木箱，里头一把打铁的小锤，是孩子使的那种，柄磨得发亮。底下压着一摞纸，画的是怎么挨打不死，躲、挡、滚，画得歪歪扭扭，末一页写着：“难看，管用。”外门照着那摞纸练，满地打滚，没有一个人笑。',
+  g2ruan: '阮迟走了。他床头一本簿子，记着这些年谁托过他什么事，办完一件，后头打个勾，有的勾隔了七八年才打上。末一条是替伙房看看漏烟的灶口，没有勾。那天下午，伙房的人看见你蹲在灶前和泥。晚上回屋，你把那个勾补上了。',
+  g4zheng: '晏铮没了的那天早上，台阶只扫到半山，扫帚靠着那棵松树。外门的孩子接着往下扫，扫到山脚才看见，竹柄上磨出两道凹，一深一浅，正好搁下两只手。后来山门换过好几把扫帚，那一把一直挂在门房墙上。夜里风大，门房总要起来看一眼。',
+};
+export const ARCS = Object.fromEntries(Object.entries({ ...ARC1, ...ARC2, ...ARC3, ...ARC4 }).map(([id, a]) => [id, quick(DIE[id] ? { ...a, die: DIE[id] } : a)]));
 // 每代的三个主角；第四代往后都用最后一组
 export const COHORT = [['shen', 'heng', 'lu'], ['g2ruan', 'g2gan', 'g2luo'], ['g3sui', 'g3liang', 'g3nian'], ['g4zheng', 'g4que', 'g4ruo']];
 export const ARC_GAP = 1; // 同一个人两张主线帖之间至少隔几年
@@ -25,7 +33,7 @@ export const QUEST_MIN = 4; // 大目标最少给几年
 export const QUEST_MAX = 6;
 export const QUEST_LIFE = 0.55; // 给几年：不超过剩下寿元的这一成数
 export const QUEST_PER_REIGN = 2; // 一代最多来几件新的
-export const QUEST_REST = 2; // 两件大事之间至少歇几年（再加零到两年）
+export const QUEST_REST = 1; // 两件大事之间至少歇几年（再加零到两年）。原版两年，快版一代短，歇久了顶上那格老空着
 export const PREP_PT = 0.06; // 一个准备点加多少把握
 export const BOLD_ODDS = 0.2; // 险招少多少把握
 export const QUEST_LO = 0.1;
@@ -291,7 +299,7 @@ function needText(s, k) {
   const step = k === 'me' ? ME_STEP : 100;
   let r = Math.min(REALMS.length - 1, Math.floor(n / step)), x = n - r * step;
   if (x > 100) { r = Math.min(REALMS.length - 1, r + 1); x = 0; }
-  const t = k === 'l' ? `${n * 10}灵石` : k === 'p' ? `${n}人` : k === 'gate' || k === 'bld' ? lvText(n) : k === 'me' || k === 'dis' ? `${k === 'dis' ? '两人平均' : ''}${REALMS[r].name}${x || ''}` : n;
+  const t = k === 'l' ? `${n * 10}灵石` : k === 'p' ? `${n}人` : k === 'gate' || k === 'bld' ? lvText(n) : k === 'me' || k === 'dis' ? `${k === 'dis' ? '两人平均' : ''}${REALMS[r].name}${x ? `、修为${x}` : ''}` : n;
   return `。${cnP(goal)}成把握要${t}`;
 }
 // 眼下是多少，写给玩家看
@@ -300,9 +308,9 @@ function nowText(s, meta, heirs, k) {
     const top = roster(s, meta, heirs).map((d) => ({ d, n: d.realm * 100 + Math.min(100, d.x) })).sort((a, b) => b.n - a.n).slice(0, 2);
     return top.length ? `眼下：${top.map(({ d }) => `${d.name}${REALMS[d.realm].name}${Math.floor(d.x)}`).join('、')}${top.length < 2 ? '，另一个从外门里挑' : ''}` : '眼下：没有内门弟子，只能从外门里挑';
   }
-  if (k === 'me') return `眼下：${REALMS[s.realm].name}${Math.floor(s.x)}`;
+  if (k === 'me') return `眼下：${REALMS[s.realm].name}、修为${Math.floor(s.x)}`;
   const v = pillarNow(s, k);
-  if (k === 'l') return `眼下：${v * 10}灵石`;
+  if (k === 'l') return v < 0 ? `眼下：欠着${-v * 10}灵石` : `眼下：${v * 10}灵石`;
   if (k === 'p') return `眼下：${v}人`;
   if (k === 'gate') return `眼下：${v ? lvText(v) : '没修'}`;
   if (k === 'bld') return `眼下：${v ? `一共${lvText(v)}` : '一处没修'}`;

@@ -107,6 +107,7 @@
 .moved .wish { white-space: nowrap; }
 .moved .wish b { font-weight: 400; color: #fff8e6; background: #47703f; border-radius: 2px; padding: 0 5px; margin: 0 5px 0 4px; }
 .moved .wish.far b { background: #a5483c; }
+.moved .wish.mix b { background: #7a5a2a; }
 
 /* 宝贝 */
 .bao-list { display: grid; gap: 8px; margin: 10px 0 0; }
@@ -214,7 +215,7 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 /* 画上的小字垫一条暗底，不靠运气看清 */
 #view .sub2 { width: fit-content; max-width: 100%; padding: 2px 8px; border-radius: 3px; background: rgba(13, 19, 21, .58); }
 .vs .yr { font-style: normal; }
-@media (max-width: 374px) { .vs .yr { display: none; } }
+@media (max-width: 440px) { .vs .yr { display: none; } } /* 手机上一格窄：四格都不写“/年”，不要有的写有的不写 */
 /* 小手机：来人的名字字小一号，少占一行 */
 @media (max-width: 374px) { #app .card .who { font-size: 19px; gap: 7px; } }
 /* 飞升那几页的底图亮，压暗一层，字才看得清 */
@@ -228,8 +229,6 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 /* 矮屏读帖子：季节那一行、修为的横条让开，字多的帖子签条放平，正文少滚 */
 @media (max-height: 760px) {
   #play #view .sub2.pl { display: none; }
-  #play.on-card .xline { display: none; }
-  #play.on-card .xbox { min-height: 30px; }
   #app .card .who .tg { writing-mode: horizontal-tb; padding: 1px 7px; letter-spacing: .08em; font-size: 13.5px; line-height: 1.6; }
   #app .card .who { min-height: 0; }
   #play.on-card .foot { gap: 6px; }
@@ -246,16 +245,27 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 #app .opts.ask > .opt:first-child, #app .opts.ask > .opt:nth-child(2):last-child { grid-column: 1 / -1; }
 /* 再矮的屏：案头那句说明让出来，两件事才看得全 */
 @media (max-height: 650px) { #play.on-desk .desk-note { display: none; } }
+/* 手机上读帖子：座次、箱子、名册、门史回案头再看，修为只留数，掌门名字让开，题头放平；正文一屏读完 */
+@media (max-width: 600px), (max-height: 860px) {
+  #play.on-card #view .sub2.pl, #play.on-card .more, #play.on-card .xline, #play.on-card #reign .rn { display: none; }
+  #play.on-card .top { gap: 4px; padding-top: 7px; padding-bottom: 5px; }
+  #play.on-card .top .panel { gap: 3px; }
+  #play.on-card .top .logo { width: 30px; height: 30px; }
+  #play.on-card .xbox { min-height: 28px; }
+  #play.on-card button.val { min-height: 38px; }
+  #play.on-card .vals { padding-top: 3px; }
+  #play.on-card .view { padding-top: 7px; padding-bottom: 6px; }
+  #play.on-card .foot { gap: 6px; }
+  #app .card .who .tg { writing-mode: horizontal-tb; padding: 1px 7px; letter-spacing: .08em; font-size: 13.5px; line-height: 1.6; }
+  #app .card .who { min-height: 0; }
+  #app .card.tight { padding-top: 11px; padding-bottom: 10px; }
+  #app .card.tight2 .text, #app .card.tight2 .ts { line-height: 1.62; }
+  #app .card.tight2 .ts p + p { margin-top: .3em; }
+}
 #play.on-card .view.underfold { -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), rgba(0, 0, 0, .12)); mask-image: linear-gradient(#000 calc(100% - 30px), rgba(0, 0, 0, .12)); }
 
-/* 名册：窄屏上标题和人数各占一段，不折行；传位的按钮离说明远一点 */
-#roster .sheet-box > .headline > span { white-space: nowrap; }
+/* 名册：传位的按钮离说明远一点 */
 .passon .go.small { margin-top: 12px; }
-@media (max-width: 379px) {
-  #roster .sheet-box > .headline { padding-left: 40px; padding-right: 40px; gap: 8px; }
-  #roster .sheet-box > .headline .h { letter-spacing: .06em; }
-  #r-count { font-size: 13.5px; }
-}
 
 /* 门史列传：每一代的标题，原版是浅金字压在米色纸上，看不清 */
 #chron .zhuan-d summary { color: var(--ink); }
@@ -336,14 +346,15 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 #app .dtags .n { background: rgba(176, 64, 47, .13); color: #a23a2e; }
 .dis .want { margin: 0; font: 15px/1.5 var(--f-say); color: var(--ink); }
 .dis .nm { color: var(--np); }
-.dis .fold > summary { min-height: 34px; font-size: 14px; }
+.dis .fold > summary { min-height: 38px; font-size: 14px; }
 
 /* 门史：屋子四块、门风四条 */
 .blds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .blds p { margin: 0; display: grid; justify-items: center; text-align: center; padding: 4px 2px; border: 1px solid var(--paper-edge); border-radius: 4px; background: rgba(255, 252, 244, .5); }
 .blds img { width: 44px; height: 36px; object-fit: contain; }
 .blds b { font: 14px/1.4 var(--f-title); } .blds small { font-size: 12px; color: var(--ink-soft); }
-.blds .off { opacity: .6; }
+.blds .off img { opacity: .5; filter: grayscale(.6); }
+.blds .off b { color: var(--ink-soft); }
 .fengs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; }
 .fengs p { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) 34px; align-items: center; gap: 6px; font-size: 13px; }
 .fengs em { font-style: normal; text-align: right; color: var(--ink-soft); font-size: 12.5px; }
@@ -370,9 +381,11 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 #foot .two .go { min-height: 52px; padding: 4px 8px; font-size: 17px; line-height: 1.25; }
 /* 名字上色：别的几页 */
 .bme b, .bfoe b, .fpick b, .heir .nm { color: var(--np); }
-#app #end .heir { --np: #a92f1a; --ns: #17608a; --ni: #7d5200; }
+#app #end .heir, #app #end .story { --np: #a92f1a; --ns: #17608a; --ni: #7d5200; }
 /* 门史右边是装订线，字和图让开 */
-#c-body > .blds, #c-body > .fengs, #c-body > .fold, #c-body > .zhuan-d { padding-right: 14px; }
+#c-body > .growth { width: calc(100% - 14px); }
+#c-body > .blds, #c-body > .fengs { padding-right: 14px; }
+#c-body > .fold, #c-body > .zhuan-d, #c-close { margin-right: 14px; }
 #app .zhuan-d { border-top: 1px dashed var(--paper-edge); }
 #app .zhuan-d summary { list-style: none; min-height: 40px; display: flex; align-items: center; padding: 0; font-size: 15px; }
 #app .zhuan-d summary::-webkit-details-marker { display: none; }
@@ -429,3 +442,72 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 .prep p:not(.dim) { position: relative; padding-left: 50px; text-indent: -50px; }
 .prep p:not(.dim) > * { text-indent: 0; }
 .prep b.nm { margin-right: 0; }
+/* 落印那一排：有几颗摆几颗，提示占中间，落印总在右边（开年议事没有神识、放回） */
+#play .tools { display: flex; align-items: center; } #play .tools .tool { flex: none; } #play .tools .hint { flex: 1 1 0; min-width: 0; }
+
+.sub2 .pass { color: #a9d39a; font-weight: 400; }
+
+/* 宝贝在帮忙的把握：镶一道金边 */
+.risk.gift { box-shadow: 0 0 0 1.5px #e0b953, 0 0 5px rgba(224, 185, 83, .55); }
+/* 神识看过的批语：成、败写在一行 */
+.opt .fx .fk { display: inline-block; margin-right: 3px; padding: 0 3px; border-radius: 2px; background: #3f6b45; color: #fbf3df; font: 700 11.5px/1.45 var(--f-body); }
+.opt .fx .fk.no { margin-left: 8px; background: #9c3b2d; }
+.dis .ds.why { margin: 4px 0 0; color: #9a3526; }
+
+/* ---------- 2026-12-25 界面检查查出来的 ---------- */
+/* 标题页：五本图鉴一排；头一回来的人先不摆（都还是空的）；背景跟着内容一样高，往下滚不露木案 */
+#app .qv-links { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 440px; margin: 10px auto; }
+#app .qv-links button, #app #chron .qv-links .qy-book { display: block; margin: 0; padding: 4px 0; min-height: 42px; font: 15px/1.4 var(--f-say); white-space: nowrap; }
+#app .qv-links button[hidden] { display: none; }
+#app .qv-links .qy-book, #app #chron .qv-links .qy-book { font-size: 0; }
+#app .qv-links .qy-book::after { content: '画录'; font-size: 15px; }
+#app #chron .qv-links { width: calc(100% - 14px); margin: 4px 14px 12px 0; }
+#title.fresh .qv-links { display: none; }
+#title .title-box > .go { min-width: 220px; }
+#title .how b { color: var(--ink); }
+@media (max-width: 374px) { #title .how { font-size: 14px; padding: 10px 12px; } }
+.credit a { display: inline-block; padding: 10px 6px; margin: -10px -6px; }
+#title .credit { margin: 18px 0 0; font-size: 11px; color: #c9bfa8; }
+#title .credit a { color: inherit; }
+/* 小窗题头一个样；人数写在题头底下；按钮不带影子 */
+.sheet-box > .headline .h { font-size: 18px; letter-spacing: .1em; white-space: nowrap; }
+.sheet-box > .headline #st-h.h { letter-spacing: .05em; }
+.r-count { margin: 0; text-align: center; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+.sheet .go { box-shadow: none; }
+.year-later.warn { background: rgba(178, 58, 42, .1); }
+.zero-top.warn, #app .sheet .sheet-box .year-later.warn .yb-h { color: #7f2117; }
+/* 屋子的名字用墨字：红的只留给人名 */
+#app #chron .blds b { color: var(--ink); }
+#app #chron .blds .off b { color: var(--ink-soft); }
+/* 编年：年份一栏，事一栏 */
+.chron .cl { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 0 6px; align-items: baseline; }
+.chron .cl .dim { font: 13px/1.6 var(--f-body); }
+/* 缘起、旧事重提的小签：底色浅一点，名字才看得清 */
+.cause.old { background: #e6dfec; }
+/* 立绘的底是半透明的灰白，压在纸上有个方框 */
+.dface { mix-blend-mode: multiply; }
+/* 手指点得准：看着还是那么大，能点的地方大一圈 */
+.sheet-x::before, .rw-card::after, .more .link::before { content: ''; position: absolute; }
+.sheet-x::before { inset: -7px; }
+#app .rw-card { position: relative; }
+.rw-card::after { inset: -6px -5px; }
+.more .link { position: relative; }
+.more .m1 .link::before { inset: -6px -2px 0; }
+.more .m2 .link::before { inset: 0 -2px -6px; }
+/* 顶上四格底下的小字亮一点 */
+.val .vn { color: #cdd8d3; }
+
+/* 几本图鉴：题头、按钮一样大；打开的时候按钮外头不套黄框 */
+.qy-viewer h2, .rw-book h2, .qy-atlasbook > header h2, .qy-shrine-dialog h2 { font: 20px/1.4 var(--f-title); letter-spacing: .12em; }
+.qy-viewer > header button, .rw-book > header button, .qy-atlasbook > header .ja-close, .qy-shrine-dialog > header button { min-height: 42px; min-width: 64px; padding: 4px 14px; font: 16px/1.4 var(--f-say); }
+.qy-shrine-dialog :focus:not(:focus-visible) { outline: 0; }
+.qy-atlasbook .ja-rel { display: none; } /* 快版没有写跟各派的往来，“势力关系”里都是“0 则” */
+.qy-vaultbook article p { white-space: pre-line; }
+.rw-list img { aspect-ratio: 1; object-fit: cover; }
+/* 画录：没得着的跟得着的一样高，上头一块空画、底下一行字；头像铺满一排 */
+.qy-leaves span.qy-lock { aspect-ratio: auto; background: #1d363966; padding: 4px; gap: 2px; align-content: start; font-size: 14px; }
+.qy-leaves span.qy-lock::before { content: ''; width: 100%; aspect-ratio: 757 / 332; background: repeating-linear-gradient(135deg, #0d2023 0 6px, #112a2d 6px 12px); }
+.qy-leaves .mt-ages { display: grid; }
+.qy-leaves .mt-ages button { width: auto; }
+/* 往事、缘起里的名字：只换颜色，字跟旁边一样大 */
+.dis .ds b, .dis .want b { font-size: inherit; letter-spacing: 0; }

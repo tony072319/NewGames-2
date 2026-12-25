@@ -17,7 +17,7 @@ const sum = await Promise.all(RUNS.map(async ({ n, w, h, seed }) => {
   await p.addInitScript((s) => { let a = s >>> 0; Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, seed);
   await p.goto(URL0); await p.waitForSelector('#start'); await p.waitForTimeout(400);
   const T = { 年: 0, 屏: 0, 点: 0, 论剑: 0, 换代: 0, 重开: 0, 接着玩: 0 };
-  const has = async (s) => { const e = await p.$(s); return !!e && await e.isVisible(); }, tap = async (s) => { await p.click(s, { timeout: 6000 }); T.点++; };
+  const has = async (s) => { const e = await p.$(s); return !!e && await e.isVisible(); }, HAND = /goon|shut|newyear|fight|leaveout|baotake|baono|birnext|birgo|cdone|yidone/, tap = async (s) => { if (HAND.test(s)) await p.waitForTimeout(320); await p.click(s, { timeout: 6000 }); T.点++; }; // 换屏头三百毫秒这几颗不认（main.js 的 ONCE）
   const look = async (t) => { T.屏++; const v = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, bad: (document.body.innerText.match(/undefined|NaN|\[object|\{(?:rival|a|b|ta)\}/) || [])[0] })); if (v.over > 0) bad(`${t} 横向多出 ${v.over} 像素`); if (v.bad) bad(`${t} 字里露出 ${v.bad}`); if (DIR && T.屏 <= 12) await p.screenshot({ path: `${DIR}/${n}-${String(T.屏).padStart(2, '0')}-${t}.png` }); };
   await look('标题'); await tap('#start');
   // 头一回开局有开场动画：小手机跳过，别的点着看完，最后按“接掌门令”那颗

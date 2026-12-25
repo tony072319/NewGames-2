@@ -36,15 +36,14 @@
       <p class="sub">青崖派 · <span id="t-gen">第一代</span></p>
       <div class="how">
         <p>案头的事，一张一张<b>亲手批</b>。</p>
-        <p>三年一回<b>论剑会</b>，十二家排座，青崖坐末席。</p>
+        <p>三年一回<b>论剑会</b>，十二家排座，青崖坐<span id="t-seat">末席</span>。</p>
       </div>
       <button id="start" class="go">接掌门令</button>
       <button type="button" id="t-film" class="t-film" hidden>看开场</button>
-      <button type="button" class="qy-book" hidden>青崖画录</button>
-      <div class="qv-links"><button type="button" class="qy-people">人物志</button><button type="button" class="qy-atlas">山河志</button><button type="button" class="qy-vault">百物志</button><button type="button" class="qy-shrine">祖师堂</button></div>
+      <div class="qv-links"><button type="button" class="qy-book" hidden>青崖画录</button><button type="button" class="qy-people">人物志</button><button type="button" class="qy-atlas">山河志</button><button type="button" class="qy-vault">百物志</button><button type="button" class="qy-shrine">祖师堂</button></div>
       <button type="button" class="qy-restart" hidden>重新开始</button>
       <ol id="t-history" class="history"></ol>
-      <p class="credit" style="margin:18px 0 0;font-size:11px;color:var(--dim);opacity:.8"><a href="sound/listen.html" target="_blank" rel="noopener" style="color:inherit">音乐致谢</a>：Kevin MacLeod (incompetech.com)，CC BY 4.0；音效来自 freesound.org（CC0）</p>
+      <p class="credit"><a href="sound/listen.html" target="_blank" rel="noopener">音乐致谢</a>：Kevin MacLeod (incompetech.com)，CC BY 4.0；音效来自 freesound.org（CC0）</p>
     </div>
   </section>
 
@@ -73,8 +72,8 @@
 
   <div id="chron" class="sheet" hidden role="dialog" aria-label="门史">
     <div class="sheet-box">
-      <div class="headline"><span class="h">青崖门史</span><button type="button" class="qy-book" hidden>青崖画录</button></div>
-      <div class="qv-links"><button type="button" class="qy-people">人物志</button><button type="button" class="qy-atlas">山河志</button><button type="button" class="qy-vault">百物志</button><button type="button" class="qy-shrine">祖师堂</button></div>
+      <div class="headline"><span class="h">青崖门史</span></div>
+      <div class="qv-links"><button type="button" class="qy-book" hidden>青崖画录</button><button type="button" class="qy-people">人物志</button><button type="button" class="qy-atlas">山河志</button><button type="button" class="qy-vault">百物志</button><button type="button" class="qy-shrine">祖师堂</button></div>
       <div id="c-body" class="chron"></div>
       <button id="c-close" class="ghost">合上</button>
     </div>
@@ -88,10 +87,11 @@
   </div>
   <div id="roster" class="sheet" hidden role="dialog" aria-label="弟子名册">
     <div class="sheet-box">
-      <div class="headline"><span class="h">弟子名册</span><span id="r-count"></span></div>
+      <div class="headline"><span class="h">弟子名册</span></div>
+      <p id="r-count" class="r-count"></p>
       <div id="r-list" class="dlist"></div>
       <div id="r-book" class="book"></div>
-      <button id="r-close" class="ghost">合上名册</button>
+      <button id="r-close" class="ghost">合上</button>
     </div>
   </div>
 
