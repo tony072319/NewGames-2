@@ -11,7 +11,7 @@ export const BAO = {
   jiu: { name: '葡萄叶封的酒', pic: 'tokens/3', desc: '年底下山的弟子少一半', sh: '年底下山的弟子少一半', turnMul: 0.5 },
   wadang: { name: '旧瓦当', pic: 'tokens/7', desc: '修屋子便宜三成', sh: '修屋子便宜30%', bldMul: 0.7 },
   zhong: { name: '小铜钟', pic: 'tokens/5', desc: '涨名声时多涨四成，名声不会自己淡', sh: '名声不会自己淡，涨的时候+40%', mUp: 1.4, noFade: true },
-  chazhan: { name: '缺口茶盏', pic: 'tokens/1', desc: '交涉的批语，把握多一成半', sh: '交涉的批语，把握+15%', odds: { talk: 0.15 } },
+  chazhan: { name: '缺口茶盏', pic: 'tokens/1', desc: '跟外头打交道的批语，把握多一成半', sh: '跟外头打交道的批语，把握+15%', odds: { talk: 0.15 } },
   ciping: { name: '白瓷瓶', pic: 'tokens/4', desc: '掉道心时少掉一半', sh: '掉道心时少掉一半', dDown: 0.5 },
   xingpai: { name: '星纹玉牌', pic: 'tokens/13', desc: '按席次分的份例多一半', sh: '按席次分的份例+50%', shareMul: 1.5 },
   tongjing: { name: '篆纹铜镜', pic: 'arms/4', desc: '神识每年多回两次', sh: '神识每年多2次', sense: 2 },

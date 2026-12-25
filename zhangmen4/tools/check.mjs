@@ -116,7 +116,7 @@ if (!only) {
   const P = (v) => `${Math.round(v * 100)}%`, less = (v) => (v === 0.5 ? /便宜一半|少一半|减半/ : `便宜${P(1 - v)}`), more = (v) => (v === 2 ? /多一倍/ : `+${P(v - 1)}`), fast = (v) => `快${P(v - 1)}`;
   const SAY = { l: (v) => `每季+${v * 10}灵石`, field: (v) => `每季+${v * 10}灵石`, recMul: more, turnMul: less, bldMul: less, mUp: (v) => `涨的时候+${P(v - 1)}`, noFade: () => '不会自己淡', dDown: () => '少掉一半', shareMul: more, sense: (v) => `神识每年多${v}次`, safe: () => '不怕坏年景', shutOk: () => '不掉名声', shutMul: (v) => `多涨${P(v - 1)}`, offer: () => '多一样可挑', keep: () => '一个不走',
     xMul: fast, disMul: fast, teachMul: more, trial: (v) => `每关把握+${P(v)}`, noHurt: () => '不折寿', pillMul: less, rival: (v) => `战力−${v}`, redo: () => '重比一回', spoil: () => '翻倍', risk: (v) => `“险”的批语，把握+${P(v)}`, mijing: (v) => `秘境，把握+${P(v)}`, guestMul: less };
-  const SUB = { odds: (k, v) => `${{ talk: '交涉', fight: '打斗' }[k]}的批语，把握+${P(v)}`, pow: (k, v) => new RegExp(`${{ jian: '比剑', zhen: '破阵', dan: '斗丹', fa: '斗法', quan: '比拳', me: '你上场', dis: '弟子(上场)?' }[k]}[，]?战力各?\\+${v}$`), now: (k, v) => ({ life: `多活${v}年`, x: `修为+${v}`, rise: '当场筑基', all: `修为各+${v}`, pill: '天雷那关' })[k] };
+  const SUB = { odds: (k, v) => `${{ talk: '跟外头打交道', fight: '打斗' }[k]}的批语，把握+${P(v)}`, pow: (k, v) => new RegExp(`${{ jian: '比剑', zhen: '破阵', dan: '斗丹', fa: '斗法', quan: '比拳', me: '你上场', dis: '弟子(上场)?' }[k]}[，]?战力各?\\+${v}$`), now: (k, v) => ({ life: `多活${v}年`, x: `修为+${v}`, rise: '当场筑基', all: `修为各+${v}`, pill: '天雷那关' })[k] };
   for (const [w, L] of [['BAO', BAO], ['WORKS', WORKS]]) for (const [id, b] of Object.entries(L)) {
     if (!b.sh) { err(`${w}.${id}`, '没有短句 sh'); continue; }
     if (len(b.sh) > 18) warn(`${w}.${id}`, `短句 ${len(b.sh)} 字，小窗里一行放不下`);

@@ -285,18 +285,21 @@ const pillarMid = (s, k) => {
   const P = PILLARS[k];
   return P.grow ? Math.min(P.growMax, P.mid + P.grow * (k === 'me' ? s.qs?.T ?? s.turn ?? 0 : (s.gen || 1) - 1)) : P.mid;
 };
+// 一样准备到了 v 这么多，有几成把握
+const oddsAt = (s, k, v) => Math.max(QUEST_LO, Math.min(QUEST_HI, 0.5 + (v - pillarMid(s, k)) / PILLARS[k].span + PREP_PT * (s.qs?.pts?.[k] || 0)));
+export const questFull = (s, k) => !!PILLARS[k] && oddsAt(s, k, pillarNow(s, k)) >= QUEST_HI; // 到顶了，再多也不涨
 // 一样准备眼下几成把握
 export function questOdds(s, k, bold = false) {
   const P = PILLARS[k];
   if (!P) return 0.5;
-  const v = 0.5 + (pillarNow(s, k) - pillarMid(s, k)) / P.span + PREP_PT * (s.qs?.pts?.[k] || 0);
-  const p = Math.max(QUEST_LO, Math.min(QUEST_HI, v)) - (bold ? BOLD_ODDS : 0);
+  const p = oddsAt(s, k, pillarNow(s, k)) - (bold ? BOLD_ODDS : 0);
   return Math.round(Math.max(0.05, p) * 100) / 100;
 }
 const lvText = (n) => `${n === 2 ? '两' : cnNum(n)}层`;
 // 还差多少，写给玩家看：不到五成写五成要多少，过了五成写八成要多少（先前的准备算进去）；差得太远就只写再多一成要多少
 function needText(s, k) {
   const P = PILLARS[k], shown = Math.round(questOdds(s, k) * 10); // 界面上四舍五入写成几成
+  if (questFull(s, k)) return '。到顶了';
   if (k === 'tie' || shown >= 8) return '';
   const need = (g) => Math.max(1, Math.ceil(pillarMid(s, k) + (g / 10 - 0.55 - PREP_PT * (s.qs?.pts?.[k] || 0)) * P.span - 1e-9));
   let goal = shown < 5 ? 5 : 8;
@@ -307,7 +310,8 @@ function needText(s, k) {
   let r = Math.min(REALMS.length - 1, Math.floor(n / step)), x = n - r * step;
   if (x > 100) { r = Math.min(REALMS.length - 1, r + 1); x = 0; }
   const t = k === 'l' ? `${n * 10}灵石` : k === 'p' ? `${n}人` : k === 'gate' || k === 'bld' ? lvText(n) : k === 'me' || k === 'dis' ? `${k === 'dis' ? '两人平均' : ''}${REALMS[r].name}${x ? `、修为${x}` : ''}` : n;
-  return `。${cnP(goal)}成把握要${t}`;
+  // 屋子一层一层修、境界一层一层破，够得着的那个数往往不止想要的那几成：照那个数实际有的写（盲玩：“一层五成，却写六成要两层”，两层其实是七成）
+  return `。${cnP(Math.round(oddsAt(s, k, k === 'me' || k === 'dis' ? r * step + x : n) * 10))}成把握要${t}`;
 }
 // 眼下是多少，写给玩家看
 function nowText(s, meta, heirs, k) {

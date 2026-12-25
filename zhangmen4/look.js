@@ -4,6 +4,7 @@ export const YI_PIC = {
   b_dan: 'hall/2', b_cang: 'hall/3', b_gate: 'gate/3', b_field: 'harvest', shoutu: 'gate/2', xiaozao: 'hall-08', yanwu: 'hall-08', biao: 'road-20', jiangdao: 'gate/3', yizhen: 'dream-47',
   jingzuo: 'meditate', dan: 'pill_big', fangshi: 'market', mijing: 'dream-46', kanlian: 'scenery/l1', puzi: 'market', xiansheng: 'hall-08', fangzhang: 'rich', jianli: 'poor', dang: 'poor',
   baijiu: 'scenery/l6', liumin: 'road-22', taojiao: 'scenery/l1', huanqian: 'council', save: 'hall/1',
+  zhuzi: 'wild-13', zuoguan: 'hall-09', zuyuan: 'home-01', shouye: 'fate-30', chaojing: 'hall-1', paiwei: 'hall-4', guaming: 'memory-39', hejiu: 'storyteller', jianpu: 'memory-42', denghui: 'town-3', xunren: 'town-2', lilian: 'road-19',
 };
 export const BAO_PIC = { start: 'hall/4', win: 'scenery/l5', shi: 'market', mijing: 'dream-46' };
 export const BI_PIC = { before: 'scenery/l5', win: 'scenery/l1', lose: 'rain', top: 'hall-10' };

@@ -11,5 +11,8 @@ export const WORKS = {
   xiyuan: { name: '待客西院', cost: 45, pic: 'wild-16', desc: '论剑会请客卿，价钱减半', sh: '论剑会请客卿，价钱减半', guestMul: 0.5, after: '西院有张藤榻，一棵老桂树。头一个住进来的是个过路的道士，住了四天，走的时候把院子扫了。' },
 };
 export const WORK_KEYS = Object.keys(WORKS);
-export const WORK_UP = 1.3;
+export const WORK_UP = 1.3; // 每建成一样，下一样贵三成
+export const WORK_FIRST = 0.65; // 头一样便宜：头一代攒得出来（原来一百局里只有十二局盖得起，“看得见够不着”）
+export const WORK_REST = 0.85; // 往后几样的底价打个折，免得第二样一下贵一倍
+export const workMul = (n) => (n ? WORK_REST * WORK_UP ** n : WORK_FIRST);
 export const WORK_NEAR = 0.6; // 库里够价钱的这一成，才拿出来议

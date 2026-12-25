@@ -35,9 +35,11 @@ const show = (html, names) => {
   for (const w of names) x = x.replaceAll(pad(w), nm(w));
   return x.replaceAll(PAD, '').replace(/<b class="nm">([^<]*)<\/b>/g, (_, w) => nm(w));
 };
+// 两三个字的一句话（“掌门。”“到。”）不从当中断行
+const whole = (html) => html.replace(/“[^“”<>]{1,5}”/g, (q) => `<span class="nb">${q}</span>`);
 const EVERY = { has: () => false, add() {} }; // 原版只给头一回出现的加粗；这里回回都认
 export const typeset = (text, kind, opts = {}) => {
   const names = opts.names ? [...WHOLE, ...opts.names] : WHOLE;
   const t = hide(String(text ?? ''), names);
-  return show(base(kind === 'letter' || kind === 'book' ? t : talk(keep(t)), kind, { ...opts, seen: EVERY }), [...names, '小石头']).replaceAll(L, '“').replaceAll(R, '”').replaceAll(`${C}：`, '，');
+  return whole(show(base(kind === 'letter' || kind === 'book' ? t : talk(keep(t)), kind, { ...opts, seen: EVERY }), [...names, '小石头']).replaceAll(L, '“').replaceAll(R, '”').replaceAll(`${C}：`, '，'));
 };

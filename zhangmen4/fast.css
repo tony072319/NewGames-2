@@ -75,6 +75,7 @@
 .opt .risk.mild { background: #6f7f7a; }
 .opt.on .risk.mild { color: #4f5f5a; background: #eef0ea; }
 /* 批语：左边是话，右边是小标识（几成把握、见底、会动到哪几样）。两句并排的，标识在话底下居中 */
+.nb { white-space: nowrap; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .opt .lab { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 8px; }
 .opt .tail { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
@@ -104,7 +105,7 @@
 /* 后果页：得失紧跟正文，注解往后排，不用滚就看得到数 */
 #app .card.result > .moved { order: 0; }
 #app .card.result > .dim { margin: 8px 0 0; }
-.moved .wish { white-space: nowrap; }
+.moved .wish { white-space: normal; } /* 只在两句中间断（.nb），一句里头不断 */
 .moved .wish b { font-weight: 400; color: #fff8e6; background: #47703f; border-radius: 2px; padding: 0 5px; margin: 0 5px 0 4px; }
 .moved .wish.far b { background: #a5483c; }
 .moved .wish.mix b { background: #7a5a2a; }
@@ -117,7 +118,6 @@
 .bao .bt b { font: 700 18px/1.3 var(--f-title); color: var(--ink); }
 button.bao:hover, button.bao:focus-visible { outline: 2px solid var(--seal); outline-offset: 1px; }
 .bao.on { border-color: var(--seal); box-shadow: inset 0 0 0 2px var(--seal); background: #fff8ea; }
-.bao.on .bt b { color: var(--seal); }
 .bao.off { opacity: .55; border-style: dashed; }
 .bao.off .bt b { text-decoration: line-through; }
 .bao.still { background: rgba(255, 252, 244, .55); }
@@ -405,6 +405,9 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 /* 名字上色：别的几页 */
 .bme b, .bfoe b, .fpick b, .heir .nm { color: var(--np); }
 #app #end .heir, #app #end .story { --np: #a92f1a; --ns: #17608a; --ni: #7d5200; }
+/* 传位那天的话：叙述一句一行，对白另起，跟帖子一样排 */
+#app #end .story .ts { font: inherit; line-height: 1.7; color: inherit; }
+#app #end .story .ts + .ts { margin-top: .7em; }
 #app #end .heir .p { color: #28603a; } #app #end .heir .n { color: #97331f; } #app #end .heir .why { color: #7b4414; }
 /* 门史右边是装订线，字和图让开 */
 #c-body > .growth { width: calc(100% - 14px); }
@@ -451,7 +454,7 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 /* 对面的人用蓝的，咱们的用红的 */
 #app .bfoe b { color: var(--ns); }
 /* 箱子、彩头里的东西 */
-#app .bao:not(.on) .bt > b { color: var(--ni); }
+#app .bao .bt > b { color: var(--ni); }
 /* “重立山门”不是人名 */
 #app .heir[data-new] .nm { color: var(--ink); }
 /* 案头两件：来人折成两行时，点号藏掉 */
@@ -544,6 +547,9 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 /* 段末不单剩一个字 */
 #app { text-wrap: pretty; }
 .opt .cl { display: inline-block; }
+.opt .kw { white-space: nowrap; }
+/* 最窄的手机：两句并排的批语，边上让出一个字 */
+@media (max-width: 380px) { #app .opts:not(.many):not(.ask) .opt { padding-left: 12px; padding-right: 12px; font-size: 16px; } }
 /* 纸上的小红按钮：不要那圈白框 */
 #app .card .go.small { box-shadow: none; }
 /* 后果页题头：成败紧跟名字，“前情”总在最右；放平以后不摆“展画”（上一页刚看过） */

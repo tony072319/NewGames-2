@@ -22,7 +22,7 @@ import { fight, firstLine, fixSeat, guestView, KIND_OF_BLD, mySeat, SEATS, seatD
 import { SECTS } from './sects.js';
 import { NIAN } from './nian.js';
 import { JING, rollJing, yishiCard, yishiMore, yiSaid } from './yishi.js';
-export { ARCS, PILLARS, PREP_PT, QUESTS, pillarNow, arcInfo, arcOf, arcTag, isHeart, legacyNow, passText, questCut, questName, questOdds, questOf, questView, sanText, takeText } from './heart.js';
+export { ARCS, PILLARS, PREP_PT, QUESTS, pillarNow, arcInfo, arcOf, arcTag, isHeart, legacyNow, passText, questCut, questFull, questName, questOdds, questOf, questView, sanText, takeText } from './heart.js';
 
 export const METERS = [
   { key: 'l', name: '灵石' },
@@ -184,8 +184,8 @@ export const D_MUL = [0.5, 0.7]; // 道心0时×0.5，100时×1.2（原0.7–1.1
 export const dMul = (s) => D_MUL[0] + D_MUL[1] * clamp(s.v.d, 0, 100) / 100;
 // 门派越往上走，办什么都贵、也都赚得多：每往前一席多一成
 export const wealthMul = (s) => 1 + 0.08 * (SEATS - (s?.seatN || SEATS));
-// 今年的年景（避祸双牌：坏年景碰不到青崖）
-export const jingOf = (s) => { const J = JING[s?.jing] || JING.ping; return J.bad && baoAny(s, 'safe') ? JING.ping : J; };
+// 今年的年景（避祸双牌：坏年景碰不到青崖）。年底那页看的是明年：今年的过去了，明年的还没定，照平常年算
+export const jingOf = (s) => { const J = (s?.phase !== 'ledger' && JING[s?.jing]) || JING.ping; return J.bad && baoAny(s, 'safe') ? JING.ping : J; };
 export const SALARY_CROWD = 220; // 人越多每人的月例越贵（2026-12-24 150→220：一百二十人以上的大门派年年倒贴，见底的二十一局有十七局是这么垮的）
 export function seasonFlow(s, meta) {
   const J = jingOf(s);
@@ -280,7 +280,7 @@ export const HEART_OK = 50;
 // 渡劫的险路：不花灵石，把握比稳路低这么多；过了添寿、道心更稳（2026-12-25 盲玩：“险，六成只多两点道心，没人会选，等于没得选”，原 0.4、只加道心）
 export const RISK_GAP = 0.2; // 比同一张劫卡上稳路写着的把握低这么多
 export const RISK_D = 2;
-export const RISK_LIFE = 2;
+export const RISK_LIFE = 3; // 2026-12-25 量过（plain 110局六代）：一直走稳飞升八成；添两年，把握过四成五就走险的只剩六成九，没人会选；添三年七成五，在位长一年；添四年在位拉到十三年，太长
 export const SAFE_COST = 0.08; // 渡劫的稳路：每关另花库存的这一成（布阵、请人、打点）
 export const HEART_LEAN = 0.08; // 心魔那关看道心（原0.15→0.10→第三轮0.15→2026-12-21 第四轮 0.08）
 export const HEART_MID = 50; // 心魔那关：道心以这个数为准
@@ -1278,7 +1278,7 @@ const ASK = {
   id: 'ask', who: '钱伯 · 后山石室', hook: '修为满了', brief: '闭关渡劫', raw: true,
   text: '修为满了，再往上就是破境的关口。“入夏进去，入冬前出来。这半年不收帖子，有人上门，我就说掌门在后山。”',
   left: { label: '闭关渡劫', retreat: 1, dao: 'ying', fx: {}, raw: true, after: '你进了石室。门在身后合上，外头的鸟叫一下子远了。' },
-  right: { label: '今年先不闭', dao: 'ren', fx: {}, raw: true, after: '你把这个念头压了下去。修为是满了，可寿数不等人。' },
+  right: { label: '先不闭，明年再问', dao: 'ren', fx: {}, raw: true, after: '你把这个念头压了下去。修为是满了，可寿数不等人。' },
 };
 const ASK_MORE = [
   { text: '石室门口的青苔刮干净了，蒲团换了新的，门轴也上过油。“修为满了，就差这一关。放不下门里，再等一年也使得。”' },
@@ -1306,8 +1306,8 @@ function askCard(s, meta, heirs) {
   s.reN.__ask = n + 1;
   const c = { ...ASK, ...(n ? ASK_MORE[(n - 1) % ASK_MORE.length] : {}) };
   const p = askReady(s, meta, heirs);
-  if (s.askNo >= 1) c.right = { ...ASK.right, label: '先不闭，过几年再说', hold: 1, after: '钱伯把石室的钥匙收回袖子里：“那我不年年来问了。您哪天想进去，叫我一声。”' };
-  else if (!(p.heart && p.pill && p.guard) && lifeLeft(s) > ASK_GAP) c.more = [{ label: '备齐了再问', hold: 1, dao: 'jing', fx: {}, raw: true, after: '钱伯在账本背面画了三个圈，底下写上字：一个心，一个丹，一个人。“哪个圈涂满了，我再来敲您的门。”' }];
+  if (s.askNo >= 1) c.right = { ...ASK.right, label: '先不闭，过几年再问', hold: 1, after: '钱伯把石室的钥匙收回袖子里：“那我不年年来问了。您哪天想进去，叫我一声。”' };
+  else if (!(p.heart && p.pill && p.guard) && lifeLeft(s) > ASK_GAP) c.more = [{ label: '先不闭，备齐了再问', hold: 1, dao: 'jing', fx: {}, raw: true, after: '钱伯在账本背面画了三个圈，底下写上字：一个心，一个丹，一个人。“哪个圈涂满了，我再来敲您的门。”' }];
   return c;
 }
 export const retreatBonus = () => 0;
@@ -1401,6 +1401,7 @@ export function startYear(s, cards, meta, heirs, rng = Math.random, chores = CHO
     }
     meta.worldNext = absYear(s) + WORLD_GAP[0] + Math.floor(rng() * (WORLD_GAP[1] - WORLD_GAP[0]));
     if (ids.length) { s.world = ids[Math.floor(rng() * ids.length)]; if (!(meta.worldDone ||= []).includes(s.world)) meta.worldDone.push(s.world); meta.worldGen[s.world] = s.gen; }
+    if (s.world === 'mijing' && s.jing === 'mijing') s.jing = 'ping'; // 一年里不开两处秘境（盲玩：刚卖了雾隐岛的名额，开年又请去望霞岭）
   }
   return openSpring(s, cards, meta, heirs, rng);
 }
@@ -2448,6 +2449,7 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   const tieMv = {}; // 谁跟你近了几层、远了几层（后果页写出来；不看界面上写不出的那几层）
   for (const [who, n] of Object.entries((failed && opt.fail?.aff) || opt.aff || {})) { const a0 = s.aff[who] || 0; s.aff[who] = clamp(a0 + n, -4, 4); const mv = tieLv(s.aff[who]) - tieLv(a0); if (mv) tieMv[who] = mv; if (n < 0) (s.affWhy ||= {})[who] = { y: s.turn, q: opt.label }; }
   setFlags(s, opt, 'you');
+  if (failed && opt.fail) setFlags(s, { ...opt.fail, label: opt.label }, 'you'); // 办砸了的记号：fail.set 添上，fail.unset 拿掉
   notePick(s, meta, c, side, opt, 'you');
   if (opt.dao && s.dao && opt.dao in s.dao) s.dao[opt.dao] += DAO_W[opt.dao] || 1;
   if (c.id !== 'ask') addFeng(meta, opt.dao, 1.5);
@@ -2596,7 +2598,7 @@ export const ASCEND_FLOOR = 0.12;
 // 现在去渡劫，三关过两关的把握（假定每关都选稳妥的）
 // 险路（没标稳妥的批语）的把握：比同一张帖子上的稳路低 RISK_GAP。稳路那句自己还要过一道的，连那一道一起算（原来只比劫力，那几张上险路只低半成）
 const safeOwn = (s, c) => { const o = c && s.trial ? optKeys(c).map((k) => optOf(c, k)).find((x) => x?.safe) : null; return o?.fail ? odds(s, o) : 1; };
-export const riskOdds = (s, prep, i, bonus = 0, c = s.card) => clamp(stepOdds(s, prep, i, bonus) * safeOwn(s, c) - RISK_GAP, 0.05, 0.9);
+export const riskOdds = (s, prep, i, bonus = 0, c = s.card) => { const p = stepOdds(s, prep, i, bonus) * safeOwn(s, c); return clamp(p - RISK_GAP, Math.min(0.05, p / 2), 0.9); };
 // 稳路这一关要另花多少（内部单位）
 export const safeCost = (s) => Math.round(Math.max(0, s.v.l) * SAFE_COST);
 // 第 i 关稳路那句批语本身成的把握（劫卡上的稳路批语多半还要过一道判定，没成这关就不算过）。
@@ -2653,7 +2655,8 @@ export const turnDMul = (d) => (d < 30 ? TURN_DLOW : d > 70 ? TURN_DHIGH : 1);
 export const FOUNDER_TURN = 0.85; // 第一代：老掌门留下的人念旧，走得慢一成半（2026-12-22：新玩家头一局别散得太快）
 export const turnoverRate = (s, meta) => TURNOVER * turnDMul(s.v.d) * (s.v.m < FAME_LOW ? FAME_LOW_TURN : 1) * (1 - 0.15 * bldLv(meta, 'gate')) * baoMul(s, 'turnMul');
 // 一年出岔子的机会：名声太低、席次高都招事；山门压事
-export const mishapRisk = (s, meta) => (baoAny(s, 'safe') ? 0 : clamp(0.15 + 0.014 * (SEATS - (s.seatN || SEATS)) + (jingOf(s).mis || 0) + (s.v.m < 20 ? 0.08 : 0) - 0.05 * bldLv(meta, 'gate'), 0, 0.6));
+// 事不过三：连着两年出过坏事，第三年放过去（2026-12-25 盲玩：“连着三年都是坏事，没得防”；原来十局里有一局头一代就碰上）
+export const mishapRisk = (s, meta) => (baoAny(s, 'safe') || (s.misRun || 0) >= 2 ? 0 : clamp(0.15 + 0.014 * (SEATS - (s.seatN || SEATS)) + (jingOf(s).mis || 0) + (s.v.m < 20 ? 0.08 : 0) - 0.05 * bldLv(meta, 'gate'), 0, 0.6));
 // 家大业大：库里过 HOARD（显示乘十），多出的每年花掉 HOARD_RATE
 export const HOARD_RATE = 0.15; // 试过 0.2：常人四代内散 75%
 export const hoardLoss = (l) => (l > HOARD ? Math.ceil((l - HOARD) * HOARD_RATE) : 0);
@@ -2726,7 +2729,7 @@ export function statInfo(s, meta, heirs = null) {
     out.m = {
       now: v.m, perYear: parts.reduce((a, b) => a + b.perYear, 0), parts, none: parts.length ? '' : '今年不涨不落',
       effects: [
-        `香火每季${ling(flow.香火)}灵石，${recruitRate(s) >= 0.5 ? `拜师的每年约${cnP(Math.round(recruitRate(s)))}个` : '没什么人来拜师'}`,
+        `香火每季${ling(flow.香火)}灵石，${recruitPlan(s) ? `${s.phase === 'ledger' ? '明年' : '今年'}会来${cnP(recruitPlan(s))}个拜师的` : '没什么人来拜师'}`,
         low('m', 30, `低过${FAME_LOW}，香火少一半，人走得快`),
         bend('跟外头打交道的事', 'talk'),
         low('m', 25, zeroLine(s, 'm', meta)),
@@ -2965,6 +2968,7 @@ export function endYear(s, meta, heirs, rng = Math.random) {
     odd('岔子', e.l);
     Y.bad.push({ t: m.text, moved: e });
   }
+  s.misRun = Y.bad.length ? (s.misRun || 0) + 1 : 0;
   // 借出去的钱到期
   for (const d of (meta.debts || []).filter((x) => x.due <= absYear(s))) { odd('药铺还钱', apply(s, { l: d.l }).l); Y.good.push(`药铺掌柜上山还钱，连本带利${d.l * 10}灵石，一文不少。`); }
   meta.debts = (meta.debts || []).filter((x) => x.due > absYear(s));
