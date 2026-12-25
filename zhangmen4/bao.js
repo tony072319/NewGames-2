@@ -29,7 +29,7 @@ export const BAO = {
   xuming: { name: '续命丹', pic: 'meds/4', desc: '当场服下，多活八年', sh: '当场服下，多活8年', now: { life: 8 }, once: true },
   yangqi: { name: '一碗养气丹', pic: 'meds/6', desc: '当场服下，修为涨四成', sh: '当场服下，修为+40', now: { x: 40 }, once: true },
   zhuji: { name: '筑基丹', pic: 'meds/3', desc: '修为最高的炼气弟子服下，当场筑基', sh: '修为最高的炼气弟子，当场筑基', now: { rise: 1 }, once: true },
-  lingzhi: { name: '紫灵芝', pic: 'meds/9', desc: '分给几个内门弟子，修为各涨两成半', sh: '内门弟子，修为各+25', now: { all: 25 }, once: true },
+  lingzhi: { name: '紫灵芝', pic: 'meds/9', desc: '内门弟子一人一份，修为各涨两成半', sh: '内门弟子，修为各+25', now: { all: 25 }, once: true },
   pojing: { name: '破境丹', pic: 'meds/1', desc: '收着，渡劫天雷那关服', sh: '收着，渡劫天雷那关服', now: { pill: 1 }, once: true },
   // ---- 论剑会 ----
   jianpu: { name: '《回风剑谱》', pic: 'books/1', desc: '比剑那一场，战力多十八', sh: '比剑战力+18', pow: { jian: 18 } },
@@ -40,7 +40,7 @@ export const BAO = {
   jiaojian: { name: '蛟纹剑', pic: 'arms/7', desc: '你自己上场，战力多十五', sh: '你上场，战力+15', pow: { me: 15 } },
   jiansui: { name: '半截剑穗', pic: 'arms/8', desc: '弟子上场，战力多八', sh: '弟子上场，战力+8', pow: { dis: 8 } },
   duanjian: { name: '锦盒断剑', pic: 'arms/6', desc: '论剑会上，对面三个人战力各少七', sh: '论剑会，对面三人战力−7', rival: 7 },
-  tongqian: { name: '末席铜钱', pic: 'relic/ji', desc: '论剑会上头一场输了，重比一回', sh: '论剑会头一场输了，重比一回', redo: true },
+  tongqian: { name: '末席铜钱', pic: 'relic/ji', desc: '论剑会上，先输的那一场重比一回', sh: '论剑会，先输的那场重比一回', redo: true },
   baihepai: { name: '白鹤玉佩', pic: 'tokens/11', desc: '论剑会赢了，彩头和名声翻倍', sh: '论剑会赢了，彩头和名声翻倍', spoil: 2 },
   // ---- 胆子 ----
   shuangdao: { name: '红缠双刀', pic: 'arms/3', desc: '打斗的批语，把握多两成', sh: '打斗的批语，把握+20%', odds: { fight: 0.2 } },
@@ -62,6 +62,7 @@ export function rollBao(s, rng, n = 3, start = false) {
   while (out.length < n && pool.length) {
     const id = pool.splice(Math.floor(rng() * pool.length), 1)[0];
     if (WAR(id) && out.filter(WAR).length >= 2) continue;
+    if (BAO[id].pow && out.some((x) => BAO[x].pow)) continue; // 加战力的只出一样：两样都是战力，等于没得挑（盲玩：断碾杆、蛟纹剑差不多）
     if (BAO[id].once && out.some((x) => BAO[x].once)) continue;
     out.push(id);
   }

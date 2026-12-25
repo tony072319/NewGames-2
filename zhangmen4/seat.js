@@ -151,7 +151,7 @@ export function fight(s, meta, heirs, line, rng) {
     const said = (S.said[k] ||= { win: [], lose: [] });
     let text = fill(pickNew(BOUT[k][win ? 'win' : 'lose'], said[win ? 'win' : 'lose'], rng), a, b.foe);
     const own = BOUT_WHO[id]?.[win ? 'win' : 'lose'];
-    if (own?.length) text += fill(pickNew(own, (S.said[id + (win ? 'w' : 'l')] ||= []), rng), a, b.foe);
+    { const key = id + (win ? 'w' : 'l'), n = (S.ownN ||= {})[key] || 0; if (own?.length > n) { text += fill(pickNew(own, (S.said[key] ||= []), rng), a, b.foe); S.ownN[key] = n + 1; } } // 各人自己那几句，一句只说一回
     return { k, name: b.name, foe: b.foe.n, foeT: b.foe.t, foePow: b.pow, id, who: a.name, mine, p, win, again, text };
   });
   const wins = bouts.filter((b) => b.win).length;

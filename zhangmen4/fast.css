@@ -77,11 +77,11 @@
 /* 批语：左边是话，右边是小标识（几成把握、见底、会动到哪几样）。两句并排的，标识在话底下居中 */
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .opt .lab { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 8px; }
-.opt .tail { display: inline-flex; align-items: center; gap: 6px; }
+.opt .tail { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
 .opts:not(.many):not(.ask) .opt .tail { flex-basis: 100%; justify-content: center; }
 .opts.many .opt .lab { justify-content: flex-start; }
 .opts.many .opt .tail { margin-left: auto; }
-.opt .tail .risk, .opt .tail .smk { margin: 0; vertical-align: 0; }
+.opt .tail .risk, .opt .tail .smk { flex: none; margin: 0; vertical-align: 0; white-space: nowrap; }
 .mks { display: inline-flex; align-items: center; gap: 4px; position: relative; }
 .mk { position: relative; display: block; width: 22px; height: 22px; }
 .mk img { display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -195,8 +195,6 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 #app .year > .flow.say { display: block; }
 .flow.say .fh { margin-right: 10px; }
 .flow.say .nw { white-space: nowrap; }
-.year-later.rise { background: rgba(95, 138, 90, .16); }
-.year-later.rise .yb-h { color: #2f6b3c; }
 
 /* 传位 */
 .heir.pick { text-align: left; }
@@ -248,6 +246,7 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 /* 手机上读帖子：座次、箱子、名册、门史回案头再看，修为只留数，掌门名字让开，题头放平；正文一屏读完 */
 @media (max-width: 600px), (max-height: 860px) {
   #play.on-card #view .sub2.pl, #play.on-card .more, #play.on-card .xline, #play.on-card #reign .rn, #play.on-card #fore { display: none; }
+  #app #play.on-card.roomy .more { display: grid; }
   #play.on-card .top { gap: 4px; padding-top: 7px; padding-bottom: 5px; }
   #play.on-card .top .panel { gap: 3px; }
   #play.on-card .top .logo { width: 30px; height: 30px; }
@@ -280,6 +279,8 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 #app .card.bir.tight2 .bt-row { padding: 3px 0 1px; }
 #app .card.bir.tight2 .vd { margin: 2px 0; }
 @media (max-height: 650px) { #play.on-card .opts.many { gap: 4px; } #play.on-card .foot { gap: 4px; } #app .card.tight2 .text, #app .card.tight2 .ts { line-height: 1.56; } }
+#app .card.tight3 { padding-top: 7px; padding-bottom: 4px; }
+#app .card.tight3 .text, #app .card.tight3 .ts { line-height: 1.52; }
 /* 高屏上这一页还放不下：同样让开，连席次、箱子那几行也收 */
 #play.yt .xline, #play.yt #reign .rn, #play.yt #fore .lf, #play.yt .more, #play.yt #view .sub2.pl { display: none; }
 #play.yt .top { gap: 4px; padding-top: 7px; padding-bottom: 5px; }
@@ -404,6 +405,7 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 /* 名字上色：别的几页 */
 .bme b, .bfoe b, .fpick b, .heir .nm { color: var(--np); }
 #app #end .heir, #app #end .story { --np: #a92f1a; --ns: #17608a; --ni: #7d5200; }
+#app #end .heir .p { color: #28603a; } #app #end .heir .n { color: #97331f; } #app #end .heir .why { color: #7b4414; }
 /* 门史右边是装订线，字和图让开 */
 #c-body > .growth { width: calc(100% - 14px); }
 #c-body > .blds, #c-body > .fengs { padding-right: 14px; }
@@ -491,6 +493,10 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 .credit a { display: inline-block; padding: 10px 6px; margin: -10px -6px; }
 #title .credit { margin: 18px 0 0; font-size: 11px; color: #c9bfa8; }
 #title .credit a { color: inherit; }
+/* 小窗滚到半截，题头和 × 还在顶上 */
+#app .sheet-box { display: flex; flex-direction: column; }
+#app .sheet-box > * { flex: none; }
+#app .sheet-box > .headline { position: sticky; top: -16px; z-index: 5; background-color: #ece0c4; }
 /* 小窗题头一个样；人数写在题头底下；按钮不带影子 */
 .sheet-box > .headline .h { font-size: 18px; letter-spacing: .1em; white-space: nowrap; }
 .sheet-box > .headline #st-h.h { letter-spacing: .05em; }
@@ -578,7 +584,9 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 /* 结局、交接：列传折着；大按钮钉在屏底；暗底垫上，字压在雾上也看得清 */
 #end .end-art { margin-top: -20px; }
 #end.down ~ .snd, body:has(#end.down:not([hidden])) .snd { opacity: 0; pointer-events: none; }
-.end-foot { position: sticky; bottom: -10px; z-index: 4; margin: 10px -16px 0; padding: 14px 16px 18px; background: linear-gradient(rgba(13, 22, 24, 0), rgba(13, 22, 24, .92) 34%); }
+.end-foot { position: sticky; bottom: -10px; z-index: 4; margin: 10px -16px 0; padding: 14px 16px 18px; }
+.end-foot.stuck { background: linear-gradient(rgba(13, 22, 24, 0), #0d1618 38%); }
+.history .cl { white-space: nowrap; }
 .end-box .end-foot .go.wide { margin-top: 0; }
 #end details.zhuan { padding: 0 14px; text-align: left; }
 #end details.zhuan > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--gold); font: 16px/1.4 var(--f-title); }

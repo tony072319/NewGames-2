@@ -10,9 +10,9 @@ import { audio } from '../zhangmen/audio.js';
 export const SHOTS = [
   { art: 'end-1', cam: [[38, 54, 1.5], [41, 46, 1.02]], fx: 'leaf', cut: 'dark', sfx: 'season', lines: ['你师父是青崖派的掌门，', ['咳了一秋的血。', 2]] },
   { art: 'road-23', cam: [[74, 46, 1.04], [42, 56, 1.12]], fx: 'snow', cut: 'dark', sfx: 'year', music: 'trial', lines: ['入冬，州城开论剑会，', ['他还是下了山。', 2]] },
-  { art: 'hall-10', cam: [[50, 50, 1.02], [92, 58, 1.2]], fx: 'candle', sfx: 'tap', lines: ['十二家争椅子，青崖坐最末一把。', ['连输两回就除名。', 2.6]] },
+  { art: 'hall-10', cam: [[50, 50, 1.02], [92, 58, 1.2]], fx: 'candle', sfx: 'tap', lines: ['十二家争椅子，青崖回回往后挪。', ['最末一把连输两回，就除名。', 2.6]] },
   { art: 'scroll/w1_dabi2a', cam: [[53, 36, 1.15], [16, 72, 1.35]], cut: 'dark', jolt: true, sfx: 'fail', lines: ['弟子打不动了，师父咳着上的台，', ['剑是现借的。', 3.4]] },
-  { art: 'scroll/w1_dabi2b', cam: [[16, 40, 1.35], [18, 56, 1.15]], sfx: 'good', lines: ['椅子保住了。'] },
+  { art: 'scroll/w1_dabi2b', cam: [[16, 40, 1.35], [18, 56, 1.15]], sfx: 'good', lines: ['椅子还在，是最末一把。'] },
   { art: 'seasons-4', cam: [[74, 84, 1.5], [68, 48, 1.12]], fx: 'snow', cut: 'dark', music: 'end', spots: [[72, 90, 1.5], [70.5, 83, 1.1], [73.5, 77, 1.4], [71, 71, 1], [74, 66, 1.1], [73, 61, 0.8]], lines: [['人是抬上山的。', 3]] },
   { art: 'gate/1', cam: [[36, 60, 1.35], [50, 52, 1.04]], fx: 'petal', cut: 'dark', sfx: 'season', lines: ['他挨到开春，山上只剩二十四个弟子，', ['半仓糙米，一抽屉欠条。', 2.4]] },
   { art: 'legacy-3', cam: [[28, 40, 1.05], [66, 52, 1.2]], fx: 'candle', cut: 'dark', snuff: 3.6, lines: ['“账，钱伯知道。人，你自己看。”', ['说完，就没再睁眼。', 3.4]] },

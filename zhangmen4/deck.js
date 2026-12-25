@@ -39,6 +39,8 @@ function keep(c) {
 const N0 = cnNum(START.p);
 // 寿元改短了（engine.js 的 REALMS）：写着岁数的跟着改
 const FIX = {
+  w1_mijing0: [['另一个的名字，你让人刻上了祖师堂的石壁。', '养好伤，他也下了山。另一个的名字，你让人刻上了祖师堂的石壁。']],
+  d2_t_heng2: [['阿蘅这回没提剑，捧着一本翻烂了的《百草经》：', '阿蘅捧着一本翻烂了的《百草经》来找你：'], ['你领着她在后山认了一年的草，', '你领着她在后山认草，'], ['秋天演武场有弟子划破了手', '演武场上有弟子划破了手']],
   g4zheng_t1: [['先跟着外门练根基', '先随外门练根基']],
   lg_wen2a: [['灵石有更要紧的用处', '灵石另有急用']],
   n6_r1_heir: [['富户求亲传名分', '富户来给儿子求亲传名分']],
@@ -163,7 +165,8 @@ const FIX = {
   n12_fn_box: [['原样锁回去，那袋灵石里的二十块入了账。', '原样锁回去，又从那袋里取了二十块灵石入账。']],
   n13_patron: [['韩家的供奉减了一半', '韩家的供奉减了一大半'], ['供奉只送了一半', '供奉只送来三十块灵石']],
   n13_seal: [['是个落第的书生。钱追回来一半。', '是个落第的书生，钱早花光了。']],
-  xa_pre_guard: [['快了，就这一两年。', '您这修为快满了，就这一两年的事。']],
+  xa_pre_guard: [['快了，就这一两年。', '您这修为到火候了，渡劫是早晚的事。'], ['渡劫的时候，门外总得', '门外总得']],
+  g4ruo_join: [['收下，云水观那边我去说', '收下，观里我去说']],
   n13_tax: [['数目里有十块是书吏自己加的', '数目里有二十块是书吏自己加的'], ['书吏多报了十块', '书吏多报了二十块'], ['数目少了十块', '数目少了二十块'], ['册子上青崖的山头少画了一半。税是少了，往后', '册子上只画了山门那一小块，税就免了。往后']],
   // 骗局，没有赢的可能：不写“赌一把”
   n12_fj_seaship: [['入一股，赌一把', '入一股']],
@@ -197,7 +200,7 @@ const NUM = {
   arc_heng_5: { right: { fx: { m: 6, d: -5 } } }, p10_w_jd1b: { left: { fx: { x: -3, m: 3 } } }, q_dihuo_1: { m1: { fx: { m: -3 } } }, q_yue_p1: { right: { fx: { d: -3 } } },
 };
 // 补的记号：帖子 → 哪一句（.fail 是砸了那边）；NOT 是有了这个记号就不出
-const TAG = { s1_open_r0: { right: 'r0_out', 'm0.fail': 'r0_out' } };
+const TAG = { s1_open_r0: { right: 'r0_out', 'm0.fail': 'r0_out' }, xa_pre_guard: { right: 'xa_guardy' } };
 const NOT = { s1_after_r0: ['r0_out'] };
 const spot = (c, k) => (k[0] === 'm' ? c.more?.[+k.slice(1)] : k[0] === 'o' ? c.opts?.[+k.slice(1)] : c[k]);
 const mark = (c0) => {
@@ -271,10 +274,36 @@ const short = (c0) => {
   }
   return c;
 };
+// 办砸了，人也冷了：批语本来写着跟你近几层，砸了照这里算（盲玩 2026-12-25：写着“人也更冷”，底下却是“跟你近了两层”）。没列的，砸了少近一层
+const COLD = {
+  arc_ruan_3: { left: 0 }, arc_gan_bye: { left: -1 }, arc_luo_bye: { m1: -1 }, arc_sui_bye: { left: -1 }, arc_liang_bye: { left: 0 }, arc_liang_3: { m0: 0 }, arc_que_bye: { left: 0, m1: -1 }, arc_zheng_bye: { left: 0, m1: 0 }, arc_ruo_bye: { left: 0, m1: 0 },
+  xb_shen1: { m0: 0 }, xb_shen3: { left: 0, m0: 0 }, xb_heng1: { m0: -1 }, xb_heng4: { left: 0 }, xb_heng5: { left: 0 }, xb_lu1: { m0: -1 }, xb_lu2: { left: -1, m1: 0 }, xb_man1: { m0: -1 }, xb_man2: { m0: 0 }, xb_man3: { m0: -1, m1: -1 },
+  f1_shen_leave: { left: -1, m0: -1 }, f1_heng_lure: { left: -1 }, f1_heng_name: { left: 0 }, f1_lu_hurt: { m1: -1 }, f1_lu_poach: { m1: 0 }, f1_xie_blood: { m0: 0 }, f1_song_leave: { left: 0 }, f1_song_wed: { left: -1 }, f1_man_poach: { right: -1, m0: -1 }, f1_man_name: { right: 0 }, f1_man_core: { right: -1 },
+  s2_xie1: { left: 0, m0: 0 }, s2_qs2: { left: 0 }, s2_qs3: { left: -1, m0: 0 }, s2_qs4: { m0: 0 }, s2_qs5: { left: 0 }, heng_wed: { right: 0 }, p1_song_grave_spar: { left: 0 }, p2_lu_passed: { m0: 0 }, g4que_s1: { right: 0 },
+};
+const less = (o) => { if (!o?.fail || o.fail.aff || !o.aff || typeof o.aff !== 'object' || !Object.values(o.aff).some((n) => n > 0)) return; o.fail.aff = Object.fromEntries(Object.entries(o.aff).map(([w, n]) => [w, n > 0 ? n - 1 : n]).filter(([, n]) => n)); };
+const cold = (c0) => {
+  const c = [c0.left, c0.right, ...(c0.more || [])].some((o) => o?.fail && o.aff && !o.fail.aff) ? JSON.parse(JSON.stringify(c0)) : c0;
+  if (c !== c0) for (const o of [c.left, c.right, ...(c.more || [])]) less(o);
+  if (!COLD[c.id]) return c;
+  const o = JSON.parse(JSON.stringify(c));
+  for (const [k, n] of Object.entries(COLD[c.id])) { const p = spot(o, k); if (!p?.fail || !p.aff) throw new Error(`COLD：${c.id}.${k} 没有砸了的写法，或者本来就不动情分`); p.fail.aff = Object.fromEntries(Object.keys(p.aff).map((w) => [w, n])); }
+  return o;
+};
+// 后果写的是往后几个月：“那年冬天”说的就是今年，写成“这年冬天”（盲玩 2026-12-25：秋天批的，翻过来写“那年冬天”，下一屏才入冬）
+const SOON = (t) => (typeof t !== 'string' ? t : t.replace(/(?<![的好去])那年([冬秋])天/g, '这年$1天').replace(/(?<![的好去])那年夏天/g, '入夏以后'));
+const soonIn = (o) => { if (!o) return o; const n = { ...o }; for (const k of ['after', 'win', 'lose', 'res']) if (n[k]) n[k] = Array.isArray(n[k]) ? n[k].map(SOON) : SOON(n[k]); if (n.fail) n.fail = soonIn(n.fail); return n; };
+const soon = (c) => ({ ...c, ...(c.left ? { left: soonIn(c.left) } : {}), ...(c.right ? { right: soonIn(c.right) } : {}), ...(c.more ? { more: c.more.map(soonIn) } : {}), ...(c.opts ? { opts: c.opts.map(soonIn) } : {}) });
 // 门房葛老头：丹房有位葛老，两个人的名字差一个字，新玩家当成一个人了。快版里门房改姓彭
 const door = (c) => { const t = JSON.stringify(c); return t.includes('葛老头') ? JSON.parse(t.replaceAll('葛老头', '彭老头')) : c; };
 export const WHOLE = [...withAfter([...CARDS, ...EXTRA], AFTER).filter(keep).map(fix).map(door).map(renum).map(mark).map(flat).map(first).map(jie).map(dot), ...MORE, ...RIVALS]; // 没减字的，给检查用
-export const DECK = WHOLE.map(short).map(ease);
+// 渡劫：稳路那句自己也要过一道，七成上下，看道心。老版来的六张没有这一道，比别的劫卡好过一成半，抽到哪张全凭运气（2026-12-25 量的）。护心丹那张帖子上明说多几成把握，给八成五
+const evenTrial = (c) => {
+  if (c.trial === undefined) return c;
+  const f = (o) => (!o?.safe || o.fail ? o : { ...o, fail: { odds: c.id === 'jie_enemy2' ? 0.85 : 0.7, fx: { ...o.fx }, gold: 1, after: o.lose || o.after } });
+  return { ...c, left: f(c.left), right: f(c.right), ...(c.more ? { more: c.more.map(f) } : {}) };
+};
+export const DECK = WHOLE.map(short).map(ease).map(cold).map(soon).map(evenTrial);
 // 庶务：修屋子的（开年议事里修）、开春拜师的不要
-export const CHORES = ALL.filter((t) => !t.lv && !CARD_OUT.has(t.id) && !t.id.startsWith('recruit') && !(t.opts || []).some((o) => o.up)).map(fix).map(door).map(renum).map(evenChore);
+export const CHORES = ALL.filter((t) => !t.lv && !CARD_OUT.has(t.id) && !t.id.startsWith('recruit') && !(t.opts || []).some((o) => o.up)).map(fix).map(door).map(renum).map(evenChore).map(soon);
 useChores(CHORES);
