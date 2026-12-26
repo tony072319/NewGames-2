@@ -284,6 +284,7 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 @media (max-height: 650px) { #play.on-card .opts.many { gap: 4px; } #play.on-card .foot { gap: 4px; } #app .card.tight2 .text, #app .card.tight2 .ts { line-height: 1.56; } }
 #app .card.tight3 { padding-top: 7px; padding-bottom: 4px; }
 #app .card.tight3 .text, #app .card.tight3 .ts { line-height: 1.52; }
+#app .card.result.tight3 { padding-bottom: 11px; }
 #app .card.result.trial.tight3 { padding-top: 11px; padding-bottom: 14px; } /* 渡劫的纸里头有一圈红框：末一行别压在框上 */
 /* 高屏上这一页还放不下：同样让开，连席次、箱子那几行也收 */
 #play.yt .xline, #play.yt #reign .rn, #play.yt #fore .lf, #play.yt .more, #play.yt #view .sub2.pl { display: none; }

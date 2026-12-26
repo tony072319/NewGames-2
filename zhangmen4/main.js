@@ -298,7 +298,11 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
     const excess = () => kids.reduce((a, k) => a + k.offsetHeight, 0) + (parseFloat(cs.rowGap) || 0) * (kids.length - 1) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) - v.clientHeight;
     // 差一点：配图压矮；差得多：收起配图；还放不下，字再小一号
     let ex = excess();
-    if (ex <= 1) { if (ex > -5 && !/\b(result|ledger|bir)\b/.test(card.className)) card.classList.add('tight'); return; } // 刚好顶满的：收几像素边，纸的毛边露出来
+    if (ex <= 1) { // 刚好顶满的：让几像素，纸的毛边露出来。有画的压矮一点，没画的收边
+      const pic = card.querySelector('.ill');
+      if (ex > -5 && !/\b(result|ledger|bir)\b/.test(card.className)) { if (pic && pic.offsetHeight >= 46) pic.style.height = `${pic.offsetHeight - 6}px`; else card.classList.add('tight'); }
+      return;
+    }
     if (card.classList.contains('ledger')) { // 过年、出关：景句先收，再收顶栏里回案头也看得见的几行
       card.querySelector('.nian')?.remove();
       if (excess() > 1) $('play').classList.add('yt');
@@ -762,10 +766,13 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
       const V = $('view'), Q = $('quote');
       Q.innerHTML = quoteOf(o);
       // 报价一长，开头那几句从末一句起让开，够了就停：题头不给顶出去。换一句先放回来再量，同一句批语只有一个样子
-      const tx = $('card').querySelector('.text'), lead = tx ? [...tx.querySelectorAll('.ts-ln, .ts-say')] : [];
+      const C = $('card'), tx = C.querySelector('.text'), lead = tx ? [...tx.querySelectorAll('.ts-ln, .ts-say')] : [], over = () => V.scrollHeight - V.clientHeight > 1;
+      const sq = (C.dataset.sq ??= ['tight2', 'tight3'].filter((k) => C.classList.contains(k)).join(' ')).split(' ').filter(Boolean), all = lead.length; // 刚翻开时收过的行距
+      C.classList.add(...sq);
       for (const e of [tx, ...lead]) if (e) e.style.display = '';
-      while (lead.length && V.scrollHeight - V.clientHeight > 6) lead.pop().style.display = 'none';
+      while (lead.length && over()) lead.pop().style.display = 'none';
       if (tx && !lead.length) tx.style.display = 'none';
+      if (sq.length && lead.length < all) { C.classList.remove(...sq); if (over()) C.classList.add(...sq); } // 让了句子，放得下就把行距放回来
       V.scrollTop = V.scrollHeight;
     }
     if (!payable(run, run.card).includes(side)) { armed = null; $('pi').textContent = ''; for (const k of optKeys(run.card)) $('opt-' + k).classList.remove('on'); $('seal').disabled = true; $('hint').textContent = optOf(run.card, side).raw || run.card.raw ? '灵石不够' : `最多赊${cn(DEBT_MAX * 10)}`; $('hint').classList.remove('armed'); $('seal').classList.remove('armed'); return; }
