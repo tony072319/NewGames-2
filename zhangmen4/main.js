@@ -306,12 +306,12 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
     }
     const ill = card.querySelector('.ill');
     if (ill && ill.offsetHeight - ex >= 40) { ill.style.height = `${ill.offsetHeight - Math.ceil(ex)}px`; return; }
-    // 后果页收了画就放得下的，字不缩
-    if (ill && card.classList.contains('result') && !card.classList.contains('ledger') && !card.classList.contains('bir')) { card.classList.add('noill'); if (excess() <= 1) return; card.classList.add('tight3'); if (excess() <= 1) return; card.classList.remove('tight3'); } // 先只收行距，字不缩
+    // 后果页收了画、收了行距就放得下的，字不缩（没有画的也一样）
+    if (card.classList.contains('result') && !card.classList.contains('ledger') && !card.classList.contains('bir')) { card.classList.add('noill'); if (excess() <= 1) return; card.classList.add('tight3'); if (excess() <= 1) return; card.classList.remove('tight3'); } // 先只收行距，字不缩
     card.classList.add('tight');
     slimWho(card);
     if (excess() > 1) card.classList.add('tight2');
-    { const pi = $('pi'), x = excess() - (pi && !pi.textContent ? pi.offsetHeight + 8 : 0); if (x > 1 && x <= 36) card.classList.add('tight3'); } // 就差一行：再挤一挤，免得末行压着纸边（纸底空着的那一行不算）
+    { const pi = $('pi'), x = excess() - (run?.card?.id !== 'ask' && pi && !pi.textContent ? pi.offsetHeight + 8 : 0); if (x > 1 && x <= 36) card.classList.add('tight3'); } // 就差一行：再挤一挤，免得末行压着纸边（纸底空着的那一行不算；问闭关那张短，算上，毛边要看得见）
   };
   // 底下的贴士挤得正文要滚：先收走，下一张帖子再说
   const dropTip = () => { const t = $('foot').querySelector('.sense-tip'), v = $('view'); if (!t || v.scrollHeight - v.clientHeight <= 6) return; t.remove(); delete meta.tips[t.dataset.k]; $('card').classList.remove('noill', 'tight', 'tight2', 'tight3'); fitCard($('card')); };
@@ -725,7 +725,7 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
         ${c.letter ? letterHtml(c.letter, body, pg === 0, lastPg) : body}
         ${pageDots(pg, pages.length)}
         ${lastPg && c.id === 'ask' ? prepHtml() : ''}
-        ${lastPg && c.id === 'yishi' ? `<div class="quote" id="quote"><p class="dim">点一样，听${nam(stew())}报价。</p></div>` : ''}
+        ${lastPg && c.id === 'yishi' ? `<div class="quote" id="quote">${quote0()}</div>` : ''}
         ${lastPg && run.revealed && c.heart ? `<p class="heart">神识一扫：${rich(c.heart, 'heart')}</p>` : ''}
         <p class="pi" id="pi"></p>
         <span class="stamp" id="stamp" aria-hidden="true"><b>青崖</b><b>掌门</b></span>
@@ -747,7 +747,9 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
     const p1 = powLine(back ? { ...run, bao: [...(run.bao || []), back] } : run, { ...meta, seat: { ...S, buff: (S.buff || 0) + (R.buff || 0), foeMod: (S.foeMod || 0) + (R.foe || 0) } }, HEIRS).odds, b = oddsTxt(p1);
     return `眼下${a}把握，${back ? '赎回来' : '办了'}${a !== b ? `能到${b}` : p1 - p0 >= 0.03 ? '能再高一点' : '也高不了多少'}。`;
   };
+  const quote0 = () => `<p class="dim">点一样，听${nam(stew())}报价。</p>`;
   const quoteOf = (o) => {
+    if (o.skip) return quote0(); // “就办这些”：前头那样的报价收走
     const l = o.fx?.l || 0, c = cn(Math.abs(l) * 10), short0 = l >= 0 || run.v.l + l >= 0 ? 0 : -l - run.v.l;
     const t = T(o.say || [l < 0 ? '{c}灵石。' : l > 0 ? '能进{c}灵石。' : '', o.note ? `${o.note}。` : ''].join('') || '不花钱。').replaceAll('{c}', c) + seatQuote(o);
     return rich(`“${t}${short0 > 0 ? `库里还差${cn(short0 * 10)}灵石。` : ''}”`, 'text');
@@ -756,11 +758,14 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
     const o = !busy && optOf(run.card, side);
     if (!o) return;
     // 开年议事：钱伯报价，滚到看得全
-    if ($('quote') && !o.skip) {
+    if ($('quote')) {
       const V = $('view'), Q = $('quote');
       Q.innerHTML = quoteOf(o);
-      // 报价一长，开头那两句让开：题头不给顶出去
-      if (V.scrollHeight - V.clientHeight > 6) for (let e = Q.previousElementSibling; e && !e.matches('.who, .ill'); e = e.previousElementSibling) e.style.display = 'none';
+      // 报价一长，开头那几句从末一句起让开，够了就停：题头不给顶出去。换一句先放回来再量，同一句批语只有一个样子
+      const tx = $('card').querySelector('.text'), lead = tx ? [...tx.querySelectorAll('.ts-ln, .ts-say')] : [];
+      for (const e of [tx, ...lead]) if (e) e.style.display = '';
+      while (lead.length && V.scrollHeight - V.clientHeight > 6) lead.pop().style.display = 'none';
+      if (tx && !lead.length) tx.style.display = 'none';
       V.scrollTop = V.scrollHeight;
     }
     if (!payable(run, run.card).includes(side)) { armed = null; $('pi').textContent = ''; for (const k of optKeys(run.card)) $('opt-' + k).classList.remove('on'); $('seal').disabled = true; $('hint').textContent = optOf(run.card, side).raw || run.card.raw ? '灵石不够' : `最多赊${cn(DEBT_MAX * 10)}`; $('hint').classList.remove('armed'); $('seal').classList.remove('armed'); return; }

@@ -284,6 +284,7 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 @media (max-height: 650px) { #play.on-card .opts.many { gap: 4px; } #play.on-card .foot { gap: 4px; } #app .card.tight2 .text, #app .card.tight2 .ts { line-height: 1.56; } }
 #app .card.tight3 { padding-top: 7px; padding-bottom: 4px; }
 #app .card.tight3 .text, #app .card.tight3 .ts { line-height: 1.52; }
+#app .card.result.trial.tight3 { padding-top: 11px; padding-bottom: 14px; } /* 渡劫的纸里头有一圈红框：末一行别压在框上 */
 /* 高屏上这一页还放不下：同样让开，连席次、箱子那几行也收 */
 #play.yt .xline, #play.yt #reign .rn, #play.yt #fore .lf, #play.yt .more, #play.yt #view .sub2.pl { display: none; }
 #play.yt .top { gap: 4px; padding-top: 7px; padding-bottom: 5px; }
@@ -568,6 +569,7 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 #app .card.result .who::after { order: 2; flex: none; float: none; margin: 0; }
 #app .card.result .flip { order: 3; flex: none; margin-left: auto; min-height: 32px; background: none; }
 #app .card.result.tight:not(.ledger):not(.bir) .ill, #app .card.result.noill .ill { display: none; }
+#app .card.result.noill:not(.tight):not(.tight3) { padding-top: 11px; } /* 收了画：题头别贴着纸边 */
 #app .card.result.tight:not(.ledger):not(.bir) .who, #app .card.result.noill .who { padding-right: 0; }
 /* 画条窄的几页：“展画”放在画条右头，压不到纸上 */
 @media (max-height: 760px) { #app .card.ledger:not(.tight) .qy-open, #app .card.bir:not(.tight) .qy-open { justify-content: flex-end; padding: 3px 6px; } #app .card.ledger:not(.tight) .qy-open span, #app .card.bir:not(.tight) .qy-open span { font-size: 13px; padding: 0 8px; } }
