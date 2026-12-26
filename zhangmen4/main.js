@@ -300,7 +300,7 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
     let ex = excess();
     if (ex <= 1) { // 刚好顶满的：让几像素，纸的毛边露出来。有画的压矮一点，没画的收边
       const pic = card.querySelector('.ill');
-      if (ex > -5 && !/\b(result|ledger|bir)\b/.test(card.className)) { if (pic && pic.offsetHeight >= 46) pic.style.height = `${pic.offsetHeight - 6}px`; else card.classList.add('tight'); }
+      if (ex > -5 && !/\b(result|ledger|bir)\b/.test(card.className)) { if (!pic?.offsetHeight) card.classList.add('tight'); else if (pic.offsetHeight >= 46) pic.style.height = `${pic.offsetHeight - 6}px`; } // 排版会再算一遍：已经压矮过的画不再收
       return;
     }
     if (card.classList.contains('ledger')) { // 过年、出关：景句先收，再收顶栏里回案头也看得见的几行
