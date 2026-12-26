@@ -96,7 +96,7 @@ export function play(seed, how = 'plain', maxGen = 30, log = null, tap = null, s
       if (E.canShut(s) && ((SHUT && rng() < SHUT) || (how === 'good' && s.x < 100 && s.x > 70 && rng() < 0.35))) { T.shut = (T.shut || 0) + 1; T.taps++; E.shutDoor(s, DECK, meta, HEIRS, rng, CHORES); continue; }
       const rank = (i) => { const it = s.desk[i]; return (it.k === 'story' ? 2 + (E.isHeart(it.card.id) ? 3 : 0) + (it.card.world ? 1 : 0) : 1) + rng() * 2; };
       const i = how === 'rand' ? idx[Math.floor(rng() * idx.length)] : idx.sort((a, b) => rank(b) - rank(a))[0];
-      if (s.desk[i].k !== 'chore') { E.openStory(s, i); continue; }
+      if (s.desk[i].k !== 'chore') { E.openStory(s, i, meta, HEIRS); continue; }
       E.openChore(s, i);
     }
     { const i = s.choreIdx, ch = s.desk[i].ch; T.screens += 2; T.taps += 3; T.n++; T.chars += (ch.text || '').length + (ch.scene || '').length;

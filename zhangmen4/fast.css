@@ -307,6 +307,7 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 #app b.nm { font-weight: 700; }
 #app b.np, #app .ts b.np, #app .ts .ts-lead b.np, #app .ts-book b.np { color: var(--np); }
 #app b.ns, #app .ts b.ns, #app .ts .ts-lead b.ns, #app .ts-book b.ns { color: var(--ns); }
+#app b.np, #app b.ns { white-space: nowrap; } /* 名字不从当中折行 */
 #app b.ni, #app .ts b.ni, #app .ts .ts-lead b.ni, #app .ts-book b.ni { color: var(--ni); }
 /* 压在暗底上的几处（结局页、案头那条交代、闲笔、提示）用浅的一套 */
 #app #end, #app .recap, #app .xianbi, #app .note.tip, #app .toast.dark { --np: #ffb79f; --ns: #a6d6ea; --ni: #f0cf87; }
@@ -442,7 +443,7 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 .yl .nw { font: 600 .88em var(--f-body); }
 /* 窄屏：批语和小标识排得进一行 */
 @media (max-width: 414px) {
-  #app .opts.many .opt { padding-left: 14px; padding-right: 14px; font-size: 16px; }
+  #app .opts.many .opt { padding-left: 19px; padding-right: 13px; font-size: 16px; }
   #app .opts.many .opt .lab { column-gap: 5px; }
   .opts.many .tail { gap: 4px; }
   .opts.many .mks { gap: 2px; }
@@ -485,7 +486,7 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 .opt .fx .fk.no { margin-left: 8px; background: #9c3b2d; }
 .opt .fx .fs { display: inline-block; max-width: 100%; vertical-align: top; } .opt .fx .fs + .fs .fk.no { margin-left: 0; } .opt .fx .fs:first-child { margin-right: 6px; }
 .opt .fx br + .fk.no { margin-left: 0; }
-#app .opts.many .opt:has(> .fx:not(:empty)) { padding-left: 20px; padding-bottom: 9px; }
+#app .opts.many .opt:has(> .fx:not(:empty)) { padding-bottom: 9px; }
 .dis .ds.why { margin: 4px 0 0; color: #9a3526; }
 
 /* ---------- 2026-12-25 界面检查查出来的 ---------- */
@@ -558,15 +559,16 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
 .opt .cl { display: inline-block; }
 .opt .kw { white-space: nowrap; }
 /* 最窄的手机：两句并排的批语，边上让出一个字 */
-@media (max-width: 380px) { #app .opts:not(.many):not(.ask) .opt { padding-left: 12px; padding-right: 12px; font-size: 16px; } }
+@media (max-width: 375px) { #app .opts.many .opt { padding-left: 15px; } }
+@media (max-width: 400px) { #app .opts:not(.many):not(.ask) .opt { padding-left: 12px; padding-right: 12px; font-size: 16px; } }
 /* 纸上的小红按钮：不要那圈白框 */
 #app .card .go.small { box-shadow: none; }
 /* 后果页题头：成败紧跟名字，“前情”总在最右；放平以后不摆“展画”（上一页刚看过） */
 #app .card.result .who { display: flex; align-items: center; gap: 8px; }
 #app .card.result .who::after { order: 2; flex: none; float: none; margin: 0; }
 #app .card.result .flip { order: 3; flex: none; margin-left: auto; min-height: 32px; background: none; }
-#app .card.result.tight:not(.ledger):not(.bir) .ill { display: none; }
-#app .card.result.tight:not(.ledger):not(.bir) .who { padding-right: 0; }
+#app .card.result.tight:not(.ledger):not(.bir) .ill, #app .card.result.noill .ill { display: none; }
+#app .card.result.tight:not(.ledger):not(.bir) .who, #app .card.result.noill .who { padding-right: 0; }
 /* 画条窄的几页：“展画”放在画条右头，压不到纸上 */
 @media (max-height: 760px) { #app .card.ledger:not(.tight) .qy-open, #app .card.bir:not(.tight) .qy-open { justify-content: flex-end; padding: 3px 6px; } #app .card.ledger:not(.tight) .qy-open span, #app .card.bir:not(.tight) .qy-open span { font-size: 13px; padding: 0 8px; } }
 /* 只有一张画的，底下不摆孤零零一颗“画境” */

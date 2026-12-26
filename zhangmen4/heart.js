@@ -479,12 +479,13 @@ export function heartAfter(s, meta, heirs, c, opt, failed, by) {
     // 同一样好处已经有两份了：先排着，前头的到了年头再接上
     const two = legacyNow(s, meta).filter((e) => e.k === L.k && e.v >= L.v), cur = two.length >= LEGACY_MAX, more = cur ? Math.max(0, now + L.years - Math.min(...two.map((e) => e.till))) : 0;
     meta.legacy.push({ name: L.name, k: L.k, v: L.v, till: now + L.years, line: fillPrev(meta, L.line), who: id ? heirs?.[id]?.name || '' : '', g: s.gen });
-    out = { ...(out || {}), legacy: { name: L.name, line: fillPrev(meta, L.line), ...(cur ? { same: two.map((e) => e.name), more } : {}) } };
+    out = { ...(out || {}), legacy: { name: L.name, line: fillPrev(meta, L.line), ...(cur ? { same: two.map((e) => e.name), more, now: { [L.k]: L.v * LEGACY_NOW } } : {}) } };
   }
   return out;
 }
 // 每年的余泽：还没过期的，按项加起来
 export const LEGACY_MAX = 2;
+export const LEGACY_NOW = 5; // 第三份起先排着，当场另折五年的给（盲玩：“好几年的主线做完，写着先排着，正动情的时候被泼一盆冷水”）
 export function legacyNow(s, meta) {
   const now = absYear(s);
   const by = {};

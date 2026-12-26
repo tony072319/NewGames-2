@@ -10,7 +10,7 @@ import { mountain } from '../zhangmen/mountain.js';
 import { installFX } from '../zhangmen/qfx.js';
 installFX();
 import { special, byPicture, setScrollSeason, setScrollMeta } from '../zhangmen/scroll.js';
-import { giftOf,
+import { giftOf, doReal,
   METERS, REALMS, FIRST_HEIR, HEART_OK, DAO, SEASONS, BAO_MAX,
   newMeta, newReign, choose, startYear, goOn, shutDoor, openStory, sealChore, leaveRetreat, nextTrial, eatOdds, prepFor, optKeys, optOf, yiDone, canShut, shutFame,
   openChore, closeChore, scaled, deskGain, fengOf, FENG_NAME, BLD, bldLv, jingOf, canPay, payable, sellBack, chorePay, zeroCalm, SAN_OF, DEBT_MAX, DEBT_FLOOR,
@@ -298,7 +298,7 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
     const excess = () => kids.reduce((a, k) => a + k.offsetHeight, 0) + (parseFloat(cs.rowGap) || 0) * (kids.length - 1) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) - v.clientHeight;
     // 差一点：配图压矮；差得多：收起配图；还放不下，字再小一号
     let ex = excess();
-    if (ex <= 1) return;
+    if (ex <= 1) { if (ex > -5 && !/\b(result|ledger|bir)\b/.test(card.className)) card.classList.add('tight'); return; } // 刚好顶满的：收几像素边，纸的毛边露出来
     if (card.classList.contains('ledger')) { // 过年、出关：景句先收，再收顶栏里回案头也看得见的几行
       card.querySelector('.nian')?.remove();
       if (excess() > 1) $('play').classList.add('yt');
@@ -306,13 +306,15 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
     }
     const ill = card.querySelector('.ill');
     if (ill && ill.offsetHeight - ex >= 40) { ill.style.height = `${ill.offsetHeight - Math.ceil(ex)}px`; return; }
+    // 后果页收了画就放得下的，字不缩
+    if (ill && card.classList.contains('result') && !card.classList.contains('ledger') && !card.classList.contains('bir')) { card.classList.add('noill'); if (excess() <= 1) return; card.classList.add('tight3'); if (excess() <= 1) return; card.classList.remove('tight3'); } // 先只收行距，字不缩
     card.classList.add('tight');
     slimWho(card);
     if (excess() > 1) card.classList.add('tight2');
     { const pi = $('pi'), x = excess() - (pi && !pi.textContent ? pi.offsetHeight + 8 : 0); if (x > 1 && x <= 36) card.classList.add('tight3'); } // 就差一行：再挤一挤，免得末行压着纸边（纸底空着的那一行不算）
   };
   // 底下的贴士挤得正文要滚：先收走，下一张帖子再说
-  const dropTip = () => { const t = $('foot').querySelector('.sense-tip'), v = $('view'); if (!t || v.scrollHeight - v.clientHeight <= 6) return; t.remove(); delete meta.tips[t.dataset.k]; $('card').classList.remove('tight', 'tight2', 'tight3'); fitCard($('card')); };
+  const dropTip = () => { const t = $('foot').querySelector('.sense-tip'), v = $('view'); if (!t || v.scrollHeight - v.clientHeight <= 6) return; t.remove(); delete meta.tips[t.dataset.k]; $('card').classList.remove('noill', 'tight', 'tight2', 'tight3'); fitCard($('card')); };
   // 同一张帖子上换个选法：不重新飘一遍
   const still = () => { viewAt = 0; const c = $('card'); if (!c) return; c.style.transition = 'none'; c.classList.remove('enter'); void c.offsetWidth; c.style.transition = ''; };
   // 底下还有没读到的字：末尾渐隐一截，滚到底就不隐了
@@ -608,7 +610,7 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
     return `<div class="prep">
       ${li(p.heart, `道心${run.v.d}${p.heart ? '，够了' : `，还差${HEART_OK - run.v.d}`}`, 'base-4')}
       ${li(p.pill, p.pill ? `${nm('破境丹')}${cnQ(run.pills)}颗` : tox ? `没有${nm('破境丹')}。服丹扣${cnQ(tox)}点道心，眼下刚够，这回不炼也行` : `没有${nm('破境丹')}，${run.v.l >= pillCost(meta, run) ? '渡劫前' : ''}现炼要${pillCost(meta, run) * 10}灵石${run.v.l >= pillCost(meta, run) ? '' : '，还不够'}`, 'act-8')}
-      ${li(p.guard, p.guard ? `${nm(esc(p.guardName))}护法` : near ? `没人护法。${nm(esc(near.name))}跟你还差${cnQ(2 - near.tie)}层，多顺着${near.she ? '她' : '他'}批` : '没人护法，门里没有内门弟子', 'base-2')}
+      ${li(p.guard, p.guard ? `${nm(esc(p.guardName))}护法` : near ? `没人护法。${nm(esc(near.name))}还差${cnQ(2 - near.tie)}层，多顺着${near.she ? '她' : '他'}批` : '没人护法，门里没有内门弟子', 'base-2')}
       <p class="dim">${hurtTxt()}</p>
       ${up ? `<p class="dim"><img class="mi" src="art/svg/sky-${sky.id}.svg" alt="">飞升看天。今年${sky.name}，${sky.fx > 0 ? `每关多${chengTxt(SKY_GOOD)}把握` : sky.fx < 0 ? `每关少${chengTxt(SKY_BAD)}把握` : '不加不减'}。</p>` : ''}
     </div>`;
@@ -643,6 +645,7 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
   // 批语动到下回论剑会的（神识看得到），一行写完：论剑会：对面战力各−7，砸了各+5
   function seatNote(a, z) {
     const g = (n, good) => `<span class="${good ? 'p' : 'n'}">各${n > 0 ? '+' : '−'}${Math.abs(n)}</span>`, say = (D, bare) => [D?.buff ? `${bare?.buff ? '' : '自己人战力'}${g(D.buff, D.buff > 0)}` : '', D?.foe ? `${bare?.foe ? '' : '对面战力'}${g(D.foe, D.foe < 0)}` : '', D?.guest ? '客卿白来助拳' : ''].filter(Boolean).join('，');
+    a = doReal(meta, a); z = doReal(meta, z);
     const x = say(a), y = say(z, a);
     return x || y ? `论剑会：${[x, y ? `砸了${y}` : ''].filter(Boolean).join('，')}` : '';
   }
@@ -732,19 +735,34 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
      <div class="tools">${canBack ? `<button class="tool" data-act="back"><img class="ti" src="${art('dao-14')}" alt="">放回</button>` : ''}${c.raw && !c.heart ? '' : `<button id="sense" class="tool" data-act="sense" ${run.sense <= 0 || run.revealed ? 'disabled' : ''}><img class="ti" src="${art('act-7')}" alt="">神识 <b>${run.sense}</b></button>`}<span class="hint" id="hint">${trial ? `${safeCost(run) > 0 ? '稳路开护阵，花灵石' : run.v.l > 0 ? '灵石不多，稳路不花' : '库里空了，稳路不花'}<br>${nerveOn() ? '险路过了，后头更稳' : safeCost(run) > 0 ? '险路不花，过了添寿' : '险路过了添寿'}` : c.quest?.step === 'round' ? `第${cn(c.quest.i + 1)}场 · 看${esc(c.quest.pillar)}<br>${c.quest.i === 0 ? '三场过两场算赢' : meta.quest?.wins ? `已过${cnQ(meta.quest.wins)}场${meta.quest.wins >= 2 ? '，赢定了' : ''}` : '一场还没过'}` : c.id === 'ask' ? `寿元还剩${cnQ(Math.max(0, lifeLeft(run)))}年` : run.sore && keys.some((k) => optOf(c, k)?.fail && !optOf(c, k).qk) ? `长记性<br>把握多${run.sore > 1 ? '两' : '一'}成` : c.id === 'yishi' ? '挑一样办' : run.sense <= 0 && !run.revealed && !c.raw && tipOnce('sense0', true) ? '神识用完了<br>开春再回' : '选一句批语'}</span><button id="seal" class="tool seal-btn" data-act="seal" disabled>落印</button></div>${c.raw ? '' : senseTip(keys.length)}`);
     armed = null;
     enter();
+    if (run.revealed) toHeart(); // 神识看过、放回又拿起来的：那句在底下，滚到看得见
   }
 
   // 钱伯报价：yishi.js 每样写好一句，{c} 换成眼下的价钱；付不起的，说还差多少
+  // 跟论剑会有关的，报一声眼下几成、办了能到几成（盲玩：三百灵石赎断剑，赢面还是不到一成，花完才知道）
+  const seatQuote = (o) => {
+    const D = o.do, S = meta.seat, P = D?.redeem && meta.pawn?.id, B = P && BAO[P], back = B && (B.pow || B.rival || B.redo) && (run.bao || []).length < BAO_MAX ? P : null; // 箱子满了要换一样出来，换哪样还不知道，不报
+    if (!S?.kinds || !(D?.buff || D?.foe || back)) return '';
+    const R = doReal(meta, D), p0 = powLine(run, meta, HEIRS).odds, a = oddsTxt(p0);
+    const p1 = powLine(back ? { ...run, bao: [...(run.bao || []), back] } : run, { ...meta, seat: { ...S, buff: (S.buff || 0) + (R.buff || 0), foeMod: (S.foeMod || 0) + (R.foe || 0) } }, HEIRS).odds, b = oddsTxt(p1);
+    return `眼下${a}把握，${back ? '赎回来' : '办了'}${a !== b ? `能到${b}` : p1 - p0 >= 0.03 ? '能再高一点' : '也高不了多少'}。`;
+  };
   const quoteOf = (o) => {
     const l = o.fx?.l || 0, c = cn(Math.abs(l) * 10), short0 = l >= 0 || run.v.l + l >= 0 ? 0 : -l - run.v.l;
-    const t = T(o.say || [l < 0 ? '{c}灵石。' : l > 0 ? '能进{c}灵石。' : '', o.note ? `${o.note}。` : ''].join('') || '不花钱。').replaceAll('{c}', c);
+    const t = T(o.say || [l < 0 ? '{c}灵石。' : l > 0 ? '能进{c}灵石。' : '', o.note ? `${o.note}。` : ''].join('') || '不花钱。').replaceAll('{c}', c) + seatQuote(o);
     return rich(`“${t}${short0 > 0 ? `库里还差${cn(short0 * 10)}灵石。` : ''}”`, 'text');
   };
   function arm(side) {
     const o = !busy && optOf(run.card, side);
     if (!o) return;
     // 开年议事：钱伯报价，滚到看得全
-    if ($('quote') && !o.skip) { $('quote').innerHTML = quoteOf(o); $('view').scrollTop = $('view').scrollHeight; }
+    if ($('quote') && !o.skip) {
+      const V = $('view'), Q = $('quote');
+      Q.innerHTML = quoteOf(o);
+      // 报价一长，开头那两句让开：题头不给顶出去
+      if (V.scrollHeight - V.clientHeight > 6) for (let e = Q.previousElementSibling; e && !e.matches('.who, .ill'); e = e.previousElementSibling) e.style.display = 'none';
+      V.scrollTop = V.scrollHeight;
+    }
     if (!payable(run, run.card).includes(side)) { armed = null; $('pi').textContent = ''; for (const k of optKeys(run.card)) $('opt-' + k).classList.remove('on'); $('seal').disabled = true; $('hint').textContent = optOf(run.card, side).raw || run.card.raw ? '灵石不够' : `最多赊${cn(DEBT_MAX * 10)}`; $('hint').classList.remove('armed'); $('seal').classList.remove('armed'); return; }
     armed = side;
     $('pi').textContent = T(optOf(run.card, side).label);
@@ -787,7 +805,7 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
   }
   // 后果分页：after 写成数组的，一页一页看（page 是第几页）；最后一页才出数值变化
   function backHtml(last, extra = '', page = 0) {
-    const verdict = last.failed ? '败' : last.risky || (last.trial && last.rolled) ? '成' : '';
+    const verdict = last.failed ? '败' : last.risky || last.rolled ? '成' : '';
     const t = last.taught;
     const pre = [last.text, ...(Array.isArray(last.pages) ? last.pages : [])].filter(Boolean);
     const orig = last.text ? `<div class="orig" hidden>${(() => { const seen = new Set(); return pre.map((x) => `<div class="text">${rich(x, 'text', seen)}</div>`).join(''); })()}</div>` : '';
@@ -825,7 +843,7 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
     if (h.end) out.push(row(h.glad ? '如愿' : '结局', `${nam(h.name)}：${esc(h.end)}`, h.glad ? ' mk-恩' : ''));
     if (h.prep) out.push(row('准备', prepTxt(h.prep, true)));
     if (h.round) out.push(row(`第${cn(h.round)}场`, `${h.ok ? '过了' : '没过'}。${h.last ? { win: `三场过了${cnQ(h.wins)}场，赢了。`, mid: '三场只过了一场，保住一半。', lose: '三场都没过，输了。' }[h.r] : ''}`, h.ok ? ' mk-恩' : ' mk-怨'));
-    if (h.legacy) out.push(row('余泽', `${esc(h.legacy.name)}：${esc(h.legacy.line)}${h.legacy.same ? `（这一样好处已经有两份，先排着${h.legacy.more ? `，往后多续${cnQ(h.legacy.more)}年` : ''}）` : ''}`, ' mk-恩'));
+    if (h.legacy) { const L = h.legacy, g = Object.entries(L.got || {})[0]; out.push(row('余泽', `${rich(`${L.name}：${L.line}`, 'heart')}${L.same ? `这样的好处已经有两份，${g ? `今年先折成<span class="p">${NAME[g[0]]}+${SHOW(...g)}</span>` : '先排着'}${L.more ? `，往后再多续${cnQ(L.more)}年` : ''}。` : ''}`, ' mk-恩')); }
     return out.join('');
   }
   const picFor = (last) => { const c = DECK.find((x) => x.who === last.who && x.text === last.text); return c ? cardArt(c) : last.trial ? art(last.failed ? 'jie_thunder2' : 'realm-4') : null; };
@@ -853,7 +871,7 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
   // 开年议事办完另得的那几样，小签写是哪一类
   const gotTag = (x) => (Object.values(WORKS).some((w) => x.startsWith(`${w.name}：`)) ? '建成' : /回到了箱子里|赎回来/.test(x) ? '赎当' : /近了一层$/.test(x) ? '人心' : /修为|成了(?:筑基|金丹|元婴)$/.test(x) ? '长进' : /每季\+/.test(x) ? '进项' : /来助拳/.test(x) ? '客卿' : '得');
   // 论剑会的铺垫，把握涨了多少（盲玩：战力各+5、−7，看不出有什么用）
-  const oddMv = (p0) => { if (p0 == null || !meta.seat?.kinds) return ''; const p = powLine(run, meta, HEIRS).odds, d = Math.round((p - p0) * 100); return d ? `，把握${d > 0 ? '+' : '−'}${Math.abs(d)}%，眼下${oddsTxt(p)}` : ''; };
+  const oddMv = (p0) => { if (p0 == null || !meta.seat?.kinds) return ''; const p = powLine(run, meta, HEIRS).odds, d = Math.round((p - p0) * 100); return d ? `，把握${d > 0 ? '+' : '−'}${Math.abs(d)}%，眼下${oddsTxt(p)}` : `，把握没动，眼下还是${oddsTxt(p)}`; };
   function viewResult() {
     const last = run.last;
     if (soundedLast !== last) {
@@ -899,7 +917,7 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
     shi: () => turn([
       ['摊主把布掀开，底下压着三样东西。', '“识货的才给看。”他说，“一回只卖一样。”'],
       ['收摊的锣敲过两遍，他才从车底下拖出一只箱子，里头三样。', '他竖起一根手指头：“一人一样。”'],
-      ['摊子支在背风的墙根，三样东西拿一顶旧毡帽扣着。', '“看可以，别上手。”他说，“要哪样，先说好。”'],
+      ['摊子支在背风的墙根，三样东西拿一块旧毡布盖着。', '“看可以，别上手。”他说，“要哪样，先说好。”'],
     ], absYear(run), '坊市'),
     shu: () => ['赎回来的', '你把箱子打开，里头挤得满满当当。', '要放它进去，得换一样出来。'],
     rise: () => turn([
@@ -1098,7 +1116,7 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
 
   // 主角弟子：你和他之间的几件事（收着）；想要什么、结局写在外头
   const wishHtml = (A) => (!A ? '' : `${A.log.map((e) => `<p class="ds">${rich(`${e.when}，${T(e.brief)}：${e.by}批了“${T(e.label)}”`, 'heart')}</p>`).join('')}`);
-  const wantHtml = (A, she) => (!A ? '' : A.end ? `<p class="want">${A.glad ? '如愿' : '结局'}：${rich(A.end, 'heart')}</p>` : A.want ? `<p class="want">想要：${rich(A.want, 'heart')}</p><p class="ds">${!A.gap ? `心愿够了，${she ? '她' : '他'}的事再批${A.soon && A.soon < A.left ? `${cnQ(A.soon)}到` : ''}${cnQ(A.left)}回就成` : A.last ? `心愿差了${cnQ(A.gap)}步，末一回难如愿` : `离心愿还差${cnQ(A.gap)}步`}</p>` : A.hint && A.own ? `<p class="want">心事：${rich(A.hint, 'heart')}</p>${A.seen > 0 ? `<p class="ds">离心愿还差${cnQ(A.gap)}步</p>` : ''}` : '');
+  const wantHtml = (A, she) => (!A ? '' : A.end ? `<p class="want">${A.glad ? '如愿' : '结局'}：${rich(A.end, 'heart')}</p>` : A.want ? `<p class="want">想要：${rich(A.want, 'heart')}</p><p class="ds">${!A.gap ? (A.last ? '心愿够了，<span class="nb">末一回看你怎么批</span>' : `心愿够了，还要批${A.soon && A.soon < A.left ? `${cnQ(A.soon)}到` : ''}${cnQ(A.left)}回，<span class="nb">别逆着${she ? '她' : '他'}</span>`) : A.last ? `心愿差了${cnQ(A.gap)}步，末一回难如愿` : `离心愿还差${cnQ(A.gap)}步`}</p>` : A.hint && A.own ? `<p class="want">心事：${rich(A.hint, 'heart')}</p>${A.seen > 0 ? `<p class="ds">离心愿还差${cnQ(A.gap)}步</p>` : ''}` : '');
   // 自己传位：在位满十年，名册最底下
   let passArm = false;
   const chengN = (v) => { const n = Math.round(v * 100); return `${cnQ(Math.floor(n / 10))}成${n % 10 ? '半' : ''}`; };
@@ -1278,7 +1296,7 @@ const HEIRS = { ...HEIRS0, shen: { ...HEIRS0.shen, desc: '老成持重，弟子�
     if (a === 'chron') return openChron();
     if (busy) return;
     const before = { ...run.v };
-    if (a === 'story') { openStory(run, Number(b.dataset.i)); save(); return render(); }
+    if (a === 'story') { openStory(run, Number(b.dataset.i), meta, HEIRS); save(); return render(); }
     if (a === 'chore') { openChore(run, Number(b.dataset.i)); save(); return render(); }
     if (a === 'copt') { const k = b.dataset.side; return armed === k ? commitChore() : armChore(Number(k)); }
     if (a === 'cseal') return commitChore();

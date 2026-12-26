@@ -18,7 +18,7 @@ import { HEIRS_G4 } from '../zhangmen/dis/g4.js';
 import { ARCS, deskNo, earlyYear, arcInfo, arcOf, arcState, arcTag, dieText, sanText, dressQuest, fixHeart, goneText, heartAfter, heartReign, hiddenSet, isHeart, legacyNow, nextArc, nextQuest, questCut, questDue, questOdds, questOf, questSkip, questSnap, questWants, arcStage, waitsBye, worldBlocked } from './heart.js';
 import { BAO, baoAny, baoMul, baoSum, rollBao } from './bao.js';
 import { WORKS } from './works.js';
-import { RICH_FROM, RICH_GAP, RICH_HOT } from './rich.js';
+import { RICH_FROM, RICH_GAP, RICH_GAP2, RICH_HOT } from './rich.js';
 import { bestLine, fight, fixSeat, guestView, KIND_OF_BLD, mySeat, powLine, SEATS, seatDue, seatLeft, setup as seatSetup, shareOf } from './seat.js';
 import { KINDS, SECTS } from './sects.js';
 import { NIAN } from './nian.js';
@@ -1346,17 +1346,26 @@ function askNow(s, meta, heirs) {
   s.askHold = null;
   return true;
 }
-function askCard(s, meta, heirs) {
-  const n = (s.reN ||= {}).__ask || 0;
-  s.reN.__ask = n + 1;
-  const c = { ...ASK, ...(n ? ASK_MORE[(n - 1) % ASK_MORE.length] : {}) };
-  const p = askReady(s, meta, heirs);
+// 帖子上的话按翻开时候的家底写（前头的开年议事花了钱、进了钱，摆上来的时候还不知道）；库里撑不住的，先说账，不说石室
+function askText(s, meta, n) {
   const left = lifeLeft(s), yrs = baoAny(s, 'noHurt') ? 0 : HURT_YEARS[s.flags?.jie_hurt ? 1 : 0];
   // 寿元没几年了：说清楚折不折得起，不劝人再等（盲玩：六十三岁，寿六十四，钱伯还说“再等一年也使得”）
   const deep = yrs > 0 && yrs >= left - 1; // 折完只剩今年这一年的，也等于折不起；箱里有回春丹不折寿的，不说
-  if (left <= ASK_GAP || deep) c.text = `石室的门轴上过了油，蒲团也换了新的。钱伯先看了一眼墙上的黄历。“掌门，寿元剩${cnP(Math.max(1, left))}年了。${deep ? `这一关要是没过，折${cnP(yrs)}年寿，您折不起。` : '往后怕是等不来第二回。'}进不进，您拿主意。”`;
-  { const net = seasonNet(s, meta), low = Math.min(s.v.l * 10 + net, s.v.l * 10 + net * 3); // 春夏秋三季的账，有一季发不出月例
-    if (low < 0) c.text += `\n${stewName(s)}又把账本翻开：“库里${s.v.l < 0 ? '还欠着账' : '撑不到入冬'}。您一进去，月例发不出，要走人的。”`; }
+  const f = Object.values(seasonFlow(s, meta)).reduce((a, b) => a + b, 0); let low = false, v = s.v.l, acc = s.lAcc || 0;
+  for (let q = 0; q < 3; q++) { const w = Math.trunc(f + acc); acc += f - w; v += w; if (v < 0) low = true; } // 春夏秋三季的账，照 settleSeason 一季一季走，有一季发不出月例就说
+  const owe = `库里${deep ? '也' : ''}${s.v.l < 0 ? '还欠着账' : '撑不到入冬'}，您一进去，月例发不出，要走人的。`;
+  if (left <= ASK_GAP || deep) {
+    const y = `寿元剩${cnP(Math.max(1, left))}年了。${deep ? `这关没过，折${cnP(yrs)}年寿，您折不起。` : '往后怕是等不来第二回。'}`;
+    return low ? `钱伯先看了一眼墙上的黄历，又把账本翻开。“掌门，${y}${deep ? '' : '可'}${owe}您拿主意。”` : `石室的门轴上过了油，蒲团也换了新的。钱伯先看了一眼墙上的黄历。“掌门，${y}进不进，您拿主意。”`;
+  }
+  return low ? `修为满了，石室也收拾好了。钱伯没提这个，先把账本翻开。“${owe}”` : n ? ASK_MORE[(n - 1) % ASK_MORE.length].text : ASK.text;
+}
+function askCard(s, meta, heirs, again = null) { // again：翻开的时候重写一遍（开春先办的事会动寿元、灵石），不算又问了一回
+  const n = again ?? ((s.reN ||= {}).__ask || 0);
+  if (again === null) s.reN.__ask = n + 1;
+  const c = { ...ASK, n, text: askText(s, meta, n) };
+  const p = askReady(s, meta, heirs);
+  const left = lifeLeft(s);
   if (left <= 1) { c.right = { ...ASK.right, label: '不闭了，把后事交代好', after: '你把石室的钥匙还给钱伯，叫人把弟子都喊到廊下。茶添了两回，话才说完。' }; return c; }
   if (s.askNo >= 1 && left > ASK_GAP + 1) c.right = { ...ASK.right, label: '先不闭，过几年再问', hold: 1, after: '钱伯把石室的钥匙收回袖子里：“那我不年年来问了。您哪天想进去，叫我一声。”' };
   else if (!(p.heart && p.pill && p.guard) && left > ASK_GAP + 1) c.more = [{ label: '先不闭，备齐了再问', hold: 1, dao: 'jing', fx: {}, raw: true, after: '钱伯在账本背面画了三个圈，底下写上字：一个心，一个丹，一个人。“哪个圈涂满了，我再来敲您的门。”' }];
@@ -1513,8 +1522,8 @@ const worldNow = (s, cards, meta, rng) => {
 
 // 库里宽裕了，隔几年来一张（rich.js）：没来过的先来，都来过了挑隔得最久的
 function richCard(s, cards, meta, rng) {
-  if (s.v.l < RICH_FROM || absYear(s) - (meta.richAt ?? -99) < RICH_GAP) return null;
-  const at = (c) => s.lastAt?.[c.id] ?? -99, list = deckOf(cards).rich.filter((c) => eligible(c, s, meta) && !cooled(c, s)), lo = Math.min(...list.map(at));
+  if (s.v.l < RICH_FROM || absYear(s) - (meta.richAt ?? -99) < (s.v.l >= RICH_HOT ? RICH_GAP2 : RICH_GAP)) return null;
+  const at = (c) => s.lastAt?.[c.id] ?? -99, list = deckOf(cards).rich.filter((c) => (!c.sea || c.sea === s.season) && eligible(c, s, meta) && !cooled(c, s)), lo = Math.min(...list.map(at));
   return list.length ? pick(list.filter((c) => at(c) === lo), rng) : null;
 }
 
@@ -1546,7 +1555,7 @@ function openNext(s, meta, heirs, rng) {
   if (i < 0) return false;
   if (s.desk[i].card?.wait) s.desk[i].card = yishiCard(s, meta, heirs, rng);
   s.phase = 'desk';
-  openStory(s, i);
+  openStory(s, i, meta, heirs);
   return true;
 }
 
@@ -2161,9 +2170,10 @@ function checkSteward(s, meta) {
 }
 
 // 打开一件要事
-export function openStory(s, i) {
+export function openStory(s, i, meta = null, heirs = null) {
   const it = s.desk[i];
   if (!it || it.k !== 'story' || it.done) return null;
+  if (meta && heirs && it.card?.id === 'ask') { const c = askCard(s, meta, heirs, it.card.n || 0); delete it.card.more; Object.assign(it.card, c); }
   s.card = it.card;
   s.deskIdx = i;
   s.revealed = !!it.seen;
@@ -2215,7 +2225,7 @@ function openRest(s, cards, meta, heirs) {
   const i = (s.desk || []).findIndex((it) => !it.done);
   if (i < 0) return false;
   s.phase = 'desk';
-  if (s.desk[i].k === 'chore') openChore(s, i); else openStory(s, i);
+  if (s.desk[i].k === 'chore') openChore(s, i); else openStory(s, i, meta, heirs);
   return true;
 }
 // 闭门谢客：夏、秋这一季来的事一件不见，练一季功（修为满了就是温养）。已经批过一件的，这一季就不能关门了
@@ -2348,6 +2358,7 @@ export function growDis(meta, heirs, id, n) {
 // 这句批语会不会动下回论剑会：写在批语底下，批之前就看得见
 export const BUFF_MAX = 16;
 const sg = (n) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
+export const doReal = (meta, D) => { const S = meta?.seat; if (!S || !(D?.buff || D?.foe)) return D; const f = (a, d) => clamp((a || 0) + d, -BUFF_MAX, BUFF_MAX) - (a || 0); return { ...D, ...(D.buff ? { buff: f(S.buff, D.buff) } : {}), ...(D.foe ? { foe: f(S.foeMod, D.foe) } : {}) }; }; // 封了顶的，只算真动的那些
 export const doNote = (D) => [D?.buff ? `下回论剑会，上场的人战力各${sg(D.buff)}` : '', D?.foe ? `下回论剑会，对面三人战力各${sg(D.foe)}` : '', D?.guest ? '客卿白来助拳，不收钱' : ''].filter(Boolean).join('，');
 // 开年议事批完另外办的事（yishi.js 的 do）。返回几句说明
 function doOffer(s, meta, heirs, D, rng) {
@@ -2357,8 +2368,9 @@ function doOffer(s, meta, heirs, D, rng) {
   if (D.tie) { for (const d of roster(s, meta, heirs)) s.aff[d.id] = clamp((s.aff[d.id] || 0) + D.tie, -4, 4); out.push('内门弟子都跟你近了一层'); }
   if (D.pill) { s.pills = Math.min(PILL_MAX, (s.pills || 0) + D.pill); out.push('破境丹+1'); }
   // 论剑会前头的铺垫：自己这边涨多少、对面压下去多少，累着算，打完清零
-  if (D.buff && meta.seat) { meta.seat.buff = clamp((meta.seat.buff || 0) + D.buff, -BUFF_MAX, BUFF_MAX); out.push(doNote({ buff: D.buff })); }
-  if (D.foe && meta.seat) { meta.seat.foeMod = clamp((meta.seat.foeMod || 0) + D.foe, -BUFF_MAX, BUFF_MAX); out.push(doNote({ foe: D.foe })); }
+  { const R = doReal(meta, D);
+    if (D.buff && meta.seat) { meta.seat.buff = (meta.seat.buff || 0) + R.buff; out.push(R.buff ? doNote({ buff: R.buff }) : D.buff > 0 ? '下回论剑会，自己人练到头了，再练不涨' : '下回论剑会，自己人已经乱到底了，没有再掉'); }
+    if (D.foe && meta.seat) { meta.seat.foeMod = (meta.seat.foeMod || 0) + R.foe; out.push(R.foe ? doNote({ foe: R.foe }) : D.foe < 0 ? '下回论剑会，对面压到底了，再压不动' : '下回论剑会，对面已经铆足了劲，没有再涨'); } }
   if (D.guest && meta.seat?.guest) { meta.seat.guest.hired = true; out.push(`${guestView(s, meta).n}答应来助拳，不收钱`); }
   if (D.shop) { meta.shop = (meta.shop || 0) + D.shop; out.push(`往后每季+${SHOP_IN * 10}灵石`); }
   if (D.tutor) { meta.tutor = absYear(s) + D.tutor; out.push(`${cnP(D.tutor)}年里弟子修为涨得快六成`); }
@@ -2547,7 +2559,8 @@ export function choose(s, side, rng = Math.random, meta = null, heirs = null) {
   s.lpg = 0;
   if (s.bio && !c.raw) remember(s, c, opt, failed);
   aftermath(s, c, opt, meta, heirs);
-  if (isHeart(c.id)) { const h = heartAfter(s, meta, heirs, c, opt, failed, 'you'); if (h) s.last.heart = h; }
+  if (isHeart(c.id)) { const h = heartAfter(s, meta, heirs, c, opt, failed, 'you'); if (h) s.last.heart = h;
+    if (h?.legacy?.now) { const g = apply(s, h.legacy.now); if (g.l) billAdd(s, meta, `余泽 · ${h.legacy.name}`, g.l); if (g.p) pEvAdd(s, `余泽 · ${h.legacy.name}`, g.p, 'you', meta); h.legacy.got = g; } }
   if (c.trial === undefined && !c.raw) addLater(s, meta, c, opt, failed, 'you');
   if (c.id === 'yishi') { yiSaid(meta, opt.yi, failed ? opt.fail.after : opt.after); s.yiN = (s.yiN || 0) + 1; s.yiRest = opt.yi === 'save' ? null : optKeys(c).map((k) => optOf(c, k)).filter((o) => o && o !== opt && o.yi !== 'save'); }
   // 开年议事：批完另外办的事（弟子长修为、开铺子、淘宝贝……）
@@ -2857,7 +2870,7 @@ export function statInfo(s, meta, heirs = null) {
         `满100，开春可以闭关渡劫。寿元还剩${cnP(Math.max(0, lifeLeft(s)))}年`,
         ...(s.x >= 60 && !founderLocked(s) ? [prepSay(s, meta)] : []),
         ...(s.realm >= REALMS.length - 1 ? [skySay(s)] : []),
-      ],
+      ].concat(((n, M, K) => (n <= 0 ? `神识用完了，开春回${cnP(K)}次，最多${cnP(M)}次` : n >= M ? `神识剩${cnP(n)}次，满了` : `神识剩${cnP(n)}次，最多${cnP(M)}次，开春回${cnP(K)}次`))(s.sense, SENSE_START + s.realm * SENSE_PER_REALM + baoSum(s, 'sense'), 1 + baoSum(s, 'sense'))),
       how: full ? '' : '道心高、修了藏经阁，涨得快。',
     };
   }

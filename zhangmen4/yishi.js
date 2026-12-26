@@ -1,6 +1,6 @@
 // 年景和开年议事：每年开春只有这一张帖子，挑一样办。数目就是写着的数目，不再折算。
 // 规则函数从 engine.js 拿（互相引用，顶层不碰）。
-import { BLD, BUILD_COST, bldCap, bldLv, BUILD_AFTER, cnNum, cnP, DIS_RATE, PILL_MAX, pillCost, realm, REALMS, roster, stewName, wealthMul, PAWN_BACK } from './engine.js';
+import { BLD, BUILD_COST, bldCap, bldLv, BUILD_AFTER, cnNum, cnP, DIS_RATE, PILL_MAX, pillCost, realm, REALMS, roster, stewName, wealthMul, PAWN_BACK, BAO_MAX } from './engine.js';
 import { BAO, baoMul, baoSum } from './bao.js';
 import { questWants } from './heart.js';
 import { rivalName, mySeat, KIND_OF_BLD } from './seat.js';
@@ -66,7 +66,7 @@ const OFFERS = [
   {
     id: 'shu', w: (s, m) => (s.v.l >= Math.round(m.pawn.l * PAWN_BACK) ? 40 : 5), // 断炊那年押出去的东西（engine.js 的 pawnOff）：钱够赎的年份，几乎一定摆上来
     when: (s, m) => !!m.pawn && !(m.pawn.id && (s.bao || []).includes(m.pawn.id)),
-    make: (s, m) => { const P = m.pawn; return { label: `把${P.name}赎回来`, kind: 'money', dao: 'ren', fx: { l: -Math.round(P.l * PAWN_BACK), d: 6, m: P.id || P.shop ? 2 : 6 }, do: { redeem: 1 }, note: P.id ? BAO[P.id].desc : '', say: `{c}灵石，连本带利。${P.id ? `${BAO[P.id].desc}。` : P.shop ? '往后每季多进二十灵石。' : '是祖上留下的，赎回来，上下看着都踏实。'}`,
+    make: (s, m) => { const P = m.pawn; return { label: `把${P.name}赎回来`, kind: 'money', dao: 'ren', fx: { l: -Math.round(P.l * PAWN_BACK), d: 6, m: P.id || P.shop ? 2 : 6 }, do: { redeem: 1 }, note: P.id ? BAO[P.id].desc : '', say: `{c}灵石，连本带利。${P.id ? `${BAO[P.id].desc}。${(s.bao || []).length >= BAO_MAX ? '箱子满了，得换一样出来。' : ''}` : P.shop ? '往后每季多进二十灵石。' : '是祖上留下的，赎回来，上下看着都踏实。'}`,
       after: P.shop ? '铺子的门板换过新的，招牌还压在后院柴堆底下。你把招牌翻出来，擦干净，挂了回去。' : P.id ? `当铺掌柜从柜台底下捧出来，说一直没舍得卖。${P.name}上头落了一层灰，你拿袖子擦干净了。` : P.back || `${P.name}赎回来那天，弟子们站在路两边看。`, pic: P.shop ? 'market' : 'memory-39' }; },
   },
   ...['dan', 'cang', 'gate', 'field'].map((k) => ({
@@ -136,13 +136,13 @@ const OFFERS = [
   },
   {
     id: 'fangshi', w: (s) => (s.jing === 'ji' ? 9 : 1.7),
-    make: (s, m, H, rng) => ({ label: '去坊市，淘一件宝贝', kind: 'money', dao: 'jing', fx: { l: -Math.round(cost(s, 26) * (s.jing === 'ji' ? 0.5 : 1)) }, do: { bao: 'shi' }, note: '三样里挑一样', say: '带{c}灵石去，三样里头能挑一样回来。', after: sayNew([
+    make: (s, m, H, rng) => ({ label: '去坊市，淘一件宝贝', kind: 'money', dao: 'jing', fx: { l: -Math.round(cost(s, 26) * (s.jing === 'ji' ? 0.5 : 1)) }, do: { bao: 'shi' }, note: '三样里挑一样', say: `带{c}灵石去，三样里头能挑一样回来。${(s.bao || []).length >= BAO_MAX ? '箱子满了，得换一样出来。' : ''}`, after: sayNew([
       '坊市从东街摆到西街。你走了三个来回，在三个摊子跟前停过脚。',
       '坊市摆到街尾，墙根蹲着个卖旧货的。旁人他都不理，只冲你点了点头。'], rng, m, 'fangshi') }),
   },
   {
     id: 'mijing', w: (s) => (s.world === 'mijing' ? 0 : s.jing === 'mijing' ? 9 : 1.1),
-    make: (s, m, H, rng) => ({ label: '带人进秘境', kind: 'fight', dao: 'ying', bold: true, p: Math.min(0.92, 0.55 + 0.06 * s.realm + baoSum(s, 'mijing') + (s.jing === 'mijing' ? 0.15 : 0)), fx: { x: xAt(s, 8) }, do: { bao: 'mijing' }, note: '找着了，宝贝三样里挑一样', say: '找着了，宝贝三样里挑一样。里头的路会动，进去的人未必都回得来。', fail: { fx: { p: -4, d: -3, x: -xAt(s, 10) }, after: sayNew([
+    make: (s, m, H, rng) => ({ label: '带人进秘境', kind: 'fight', dao: 'ying', bold: true, p: Math.min(0.92, 0.55 + 0.06 * s.realm + baoSum(s, 'mijing') + (s.jing === 'mijing' ? 0.15 : 0)), fx: { x: xAt(s, 8) }, do: { bao: 'mijing' }, note: '找着了，宝贝三样里挑一样', say: `找着了，宝贝三样里挑一样${(s.bao || []).length >= BAO_MAX ? '，箱子满了，得换一样出来' : ''}。里头的路会动，进去的人未必都回得来。`, fail: { fx: { p: -4, d: -3, x: -xAt(s, 10) }, after: sayNew([
       '里头的路会动。进去二十个人，出来十六个。你在洞口等到天亮，等到露水把鞋打湿，没有再出来的。',
       '石门关得比说好的早，有四个弟子没赶出来。你最后一个挤出来，袖子夹在门缝里，扯断了。'], rng, m, 'mijing') }, after: sayNew([
       '走了三天三夜，走到一间石室。灯还亮着，案上摆着三样东西，像是有人刚走。',
