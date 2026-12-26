@@ -102,6 +102,7 @@
 .quote > .dim { margin: 0; }
 .risk .up { font-style: normal; margin-left: 1px; }
 .mark-note.nob { border-top: 0; padding-top: 0; margin-top: 4px; }
+#app .mark-note { display: flex; align-items: baseline; gap: 6px; } #app .mark-note > b { flex: none; margin-right: 0; } #app .mark-note > span { min-width: 0; } /* 签一栏、话一栏，折了行跟头一行的字对齐 */
 #app .mark-note b.nm { display: inline; margin: 0; padding: 0; background: none; } /* 小签里的人名照人名写，不套小签的底色 */
 .moved:empty + .mark-note.nob { border-top: 1px dashed var(--paper-edge); padding-top: 6px; margin-top: 10px; } /* 没有涨落那一行的，小签自己带那道虚线 */
 /* 后果页：得失紧跟正文，注解往后排，不用滚就看得到数 */
@@ -638,3 +639,4 @@ div.guest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-ite
   #app .year > .flow { font-size: 13px; column-gap: 7px; }
 }
 .fu { color: #64553f; }
+#app .guest .gup { margin-left: .5em; font-size: 12.5px; color: var(--ink-2, #5b4a36); white-space: nowrap; }

@@ -217,7 +217,9 @@ export function arcInfo(s, meta, id, cards = null, n = 3) {
   }
   for (const e of meta.dis?.[id]?.deeds || []) log.push({ y: e.y, when: absYear(s) > e.y ? `${cnP(absYear(s) - e.y)}年前` : '今年早些时候', brief: e.brief, label: e.label, by: byWord(e.g, s.gen, 'you') }); // 大事里出过力的
   log.sort((x, y) => x.y - y.y);
-  return { want: !st.end && (seen >= (a.wantAt || 2) || st.w >= ARC_WISH) ? a.want : null, hint: st.end ? null : a.hint, seen, total: a.beats.length + 1, end: st.end || null, glad: !!st.glad, gap: last && wishOk(st) ? 0 : Math.max(0, ARC_WISH - st.w), last: last || !!st.end, own: cohortOf(id) === cohortNow(s.gen), log: log.slice(-n) };
+  // 还要几回：left 走到末一回，soon 是半路上有一句能提早了结的（阿蘅应了婚事）
+  const done = arcDone(s, id), early = C ? a.beats.findIndex((b, i) => i > done && i < a.beats.length - 1 && [].concat(b).some((x) => { const c = C.get(x); return c && optKeys(c).some((k) => optOf(c, k).arcEnd); })) : -1;
+  return { want: !st.end && (seen >= (a.wantAt || 2) || st.w >= ARC_WISH) ? a.want : null, hint: st.end ? null : a.hint, seen, total: a.beats.length + 1, left: a.beats.length - done, soon: early > done ? early - done : 0, end: st.end || null, glad: !!st.glad, gap: last && wishOk(st) ? 0 : Math.max(0, ARC_WISH - st.w), last: last || !!st.end, own: cohortOf(id) === cohortNow(s.gen), log: log.slice(-n) };
 }
 // 庶务、讲道帖用：这条线走到哪了。side 是圆满成哪一种（a 如愿、b 没如愿）
 export function arcStage(s, meta, id) {
@@ -474,18 +476,19 @@ export function heartAfter(s, meta, heirs, c, opt, failed, by) {
   }
   if (opt.legacy && (!opt.legacy.glad || out?.glad)) { // glad：如了愿才有
     const L = opt.legacy;
-    // 同一样好处不叠加：说清楚是换成新的、还是只把年头续长
-    const cur = legacyNow(s, meta).find((e) => e.k === L.k && e.v >= L.v), more = cur ? Math.max(0, now + L.years - cur.till) : 0;
+    // 同一样好处已经有两份了：先排着，前头的到了年头再接上
+    const two = legacyNow(s, meta).filter((e) => e.k === L.k && e.v >= L.v), cur = two.length >= LEGACY_MAX, more = cur ? Math.max(0, now + L.years - Math.min(...two.map((e) => e.till))) : 0;
     meta.legacy.push({ name: L.name, k: L.k, v: L.v, till: now + L.years, line: fillPrev(meta, L.line), who: id ? heirs?.[id]?.name || '' : '', g: s.gen });
-    out = { ...(out || {}), legacy: { name: L.name, line: fillPrev(meta, L.line), ...(cur ? { same: cur.name, more } : {}) } };
+    out = { ...(out || {}), legacy: { name: L.name, line: fillPrev(meta, L.line), ...(cur ? { same: two.map((e) => e.name), more } : {}) } };
   }
   return out;
 }
 // 每年的余泽：还没过期的，按项加起来
+export const LEGACY_MAX = 2;
 export function legacyNow(s, meta) {
   const now = absYear(s);
-  const best = {};
-  // 同一样好处只算最厚的那一份（攒多了门派就散不掉了，2026-12-22）
-  for (const e of meta?.legacy || []) if (e.till > now && (!best[e.k] || e.v > best[e.k].v || (e.v === best[e.k].v && e.till > best[e.k].till))) best[e.k] = e;
-  return Object.values(best);
+  const by = {};
+  // 同一样好处最多算两份，拣厚的、年头长的（攒多了门派就散不掉了，2026-12-22；一份改两份，2026-12-25）
+  for (const e of meta?.legacy || []) if (e.till > now) (by[e.k] ||= []).push(e);
+  return Object.values(by).flatMap((L) => L.sort((a, b) => b.v - a.v || b.till - a.till).slice(0, LEGACY_MAX));
 }

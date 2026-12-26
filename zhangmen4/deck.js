@@ -4,9 +4,11 @@ import { AFTER, EXTRA } from '../zhangmen/content.js';
 import { CHORES as ALL } from '../zhangmen/chores.js';
 import { MORE } from './cards.js';
 import { RIVALS } from './rivals.js';
+import { RICH, richen, richSay } from './rich.js';
 import { SHORT } from './short.js';
 import { JIE_TX } from './jie.js';
 import { cnNum, EMPTY_FX, isHeart, optKeys, optOf, REALMS, SAYS_L, START, useChores, withAfter } from './engine.js';
+import { LATER_OFF, ZHUAN_BAD } from './words.js';
 
 export const TEXT_MAX = 150; // 正文最多这么多字
 export const AFTER_MAX = 150; // 后果最多这么多字
@@ -25,6 +27,7 @@ const CARD_OUT = new Set(['tournament', 'g2_seat', 'g3_council_seat', 'g4_name_s
   'e1_sold_child_late', 'f1_xie_back', 'g2_charcoal', 'g3_cold_winter', 'g4_merge2', 'n6_winter_thief', 'n6_winter_rite', 'n6_new_year', 'mo_wine']);
 // 只在这一季出（1 夏，2 秋）。成串的故事里写着入冬、冬至、雪夜的，放在秋天
 const SEA = { harvest: 2, d3_down_well: 2, f1_shen_cough: 2, g2_guayue: 2, lt_zhixian_yao: 2, n6_hot_crack: 2, n6_autumn_exec: 2, n6_autumn_levy: 2, n12_fj_haggle: 2, lg_chang3b: 2, n4_tab_3a: 2, xc_yao3: 2, st_qian_3: 2, xb_heng5: 2, heng_cake: 2,
+  xa_r2_ask: 2, xc_yao1: 2, g3_new_blood: 2, g2c_oldhost: 2, // 盲玩：夏天跪了一夜“冻得嘴唇发紫”
   g3_south_tea: 1, xc_zai2: 1, n6_cattle_plague: 1, n6_summer_corpse: 1, n6_dragon_boat: 1, p3_fu_order: 1, p5_teller_old: 1 };
 const len = (x) => (Array.isArray(x) ? x.join('') : x || '').length;
 const longest = (c) => Math.max(0, ...optKeys(c).map((k) => optOf(c, k)).filter(Boolean).flatMap((o) => [len(o.after), len(o.fail?.after)]));
@@ -39,7 +42,10 @@ function keep(c) {
 const N0 = cnNum(START.p);
 // 寿元改短了（engine.js 的 REALMS）：写着岁数的跟着改
 const FIX = {
+  n4c_sell_self: [['脸冻得发紫', '脸上没一点血色']],
+  n4c_water_hire: [['有个孩子在溪边冻得直哆嗦，盆里还剩半盆', '有个孩子蹲得腿直打晃，盆里还剩半盆']],
   // 2026-12-25 弟子主线从头到尾通读、盲玩报的：出嫁那张她多大都读得通；陆青他爹不在了也读得通；掉修为的缘由
+  xa_d_channel: [['三年后他还在炼气三层，却说', '后来他还在炼气三层，却说']],
   heng_wed: [['把一个姑娘家的好日子耽误了', '耽误了人家的好日子'], ['扣着人家姑娘不放', '扣着人不放']],
   p2_lu_passed: [['每月领了就送下山去，送到打铁的那条街上。给谁', '每月领了就送下山去。给谁']],
   xb_shen1: [['钱伯其实知道钱的去处，那孩子的娘下葬时他也在。', '钱伯其实知道钱的去处：外门有个孩子死了娘，下葬那天他也在。']],
@@ -85,6 +91,7 @@ const FIX = {
   jie_heart: [['护法的弟子', '巡山的弟子']],
   jie_thunder2: [['三个弟子被抬下山顶', '两个弟子被抬下山顶']],
   xa_j0_heart: [['护法的弟子', '巡山的弟子']],
+  xa_j1_outer: [['雷还没散，正道盟的巡察使就到了山门口', '雷还没散，丹刚有个影子，正道盟的巡察使就到了山门口'], ['他要你当面出来验，不然，这颗金丹，正道盟只当没有。', '他要你这就出来，当面验根脚。不然，丹结成了，盟里也只当没有。']], // 盲玩：丹还没成，怎么就来验“这颗金丹”
   xa_d_life1: [['筑基寿七十五', `筑基寿${cnNum(REALMS[1].life)}`]],
   n13_lifespan: [['再过二三十年', '再过十来年'], ['寿元多了十几年', `寿元多了${cnNum(REALMS[1].life - REALMS[0].life)}年`], ['寿元又长了十几年', `寿元又长了${cnNum(REALMS[1].life - REALMS[0].life)}年`]],
   // 纪长川这条线原来在论剑会上开头：改成州城庙会的擂台，不跟三年一回的论剑会混
@@ -188,6 +195,7 @@ const FIX = {
 // 改过的数：帖子 → 哪一句 → 换上的那几样（fx 整个换；fail 里写了的换，写 null 就是不会办砸）。庶务的换写法写成 '1.o0'，拖成急件的写成 'esc.o1'
 const G = { fail: { gold: true } }; // 砸了付的就是正文写明的那笔，不放大
 const NUM = {
+  w1_lingmai1a: { left: { fx: { l: 8, m: -6, d: -1 } } }, w1_lingmai1b: { left: { fx: { l: 7, m: -4, d: -1 } } }, w1_lingmai2a: { right: { fx: { l: 18, m: -8, d: -6, p: -3 } } }, w1_lingmai2b: { left: { fx: { l: 16, p: -9, m: 4, d: -4 } } }, // 灵脉往后每季都有进项
   q_xuehe_mid: { left: { fx: { m: 5, l: -8, p: 2 } } }, // 红绳上多出来的两个，也跟着上了山
   // 写明了价钱，砸了却多扣的
   xa_pre_pill: { left: G, m0: G, m1: { fail: { fx: { m: -6 } } } }, d3_road_stall: { left: G }, n6_stolen_manual: { left: G, right: G }, arc_gan_4: { m0: G }, p8_first_heng_loan: { right: G },
@@ -219,7 +227,10 @@ const NUM = {
 };
 // 补的记号：帖子 → 哪一句（.fail 是砸了那边，前头带减号的是拿掉）；NOT 是有了这个记号就不出
 // 砸了跟成了结果相反的，后文也得换一头（2026-12-25 挨张对过：孩子全被带走了，几十年后却还“在贵派是什么人”）
-const TAG = { s1_open_r0: { right: 'r0_out', 'm0.fail': 'r0_out' }, xa_pre_guard: { right: 'xa_guardy', 'right.fail': '-xa_guardy' }, w1_zhengmo2b: { 'm1.fail': '-c_zm_kids c_zm_gave' }, s2_tyn_none: { 'm0.fail': '-c_tyn_side c_tyn_out' }, xueyi: { 'm1.fail': '-gave_xueyi' } };
+const TAG = { s1_open_r0: { right: 'r0_out', 'm0.fail': 'r0_out' }, xa_pre_guard: { right: 'xa_guardy', 'right.fail': '-xa_guardy' }, w1_zhengmo2b: { 'm1.fail': '-c_zm_kids c_zm_gave' }, s2_tyn_none: { 'm0.fail': '-c_tyn_side c_tyn_out' }, xueyi: { 'm1.fail': '-gave_xueyi' },
+  // 灵脉每季的进项跟着帖子走：封了就没了，分出去一半就减半（engine.js 的 veinOf）
+  w1_lingmai2a: { m1: 'lm_shut', 'm1.fail': '-lm_shut' }, n5_lm_half: { right: 'c_lm_thin', 'left.fail': 'c_lm_thin', m1: '-c_lm_half' },
+  n5_lm_whole: { right: '-c_lm_whole -c_lm_feud', m0: '-c_lm_whole -c_lm_feud' }, n5_lm_feud: { right: '-c_lm_whole c_lm_part', 'left.fail': '-c_lm_whole c_lm_part', m0: 'c_lm_pay', 'm0.fail': '-c_lm_pay' } };
 const NOT = { s1_after_r0: ['r0_out'] };
 const spot = (c, k) => (k[0] === 'm' ? c.more?.[+k.slice(1)] : k[0] === 'o' ? c.opts?.[+k.slice(1)] : c[k]);
 const mark = (c0) => {
@@ -379,14 +390,22 @@ const soonIn = (o) => { if (!o) return o; const n = { ...o }; for (const k of ['
 const soon = (c) => ({ ...c, ...(c.left ? { left: soonIn(c.left) } : {}), ...(c.right ? { right: soonIn(c.right) } : {}), ...(c.more ? { more: c.more.map(soonIn) } : {}), ...(c.opts ? { opts: c.opts.map(soonIn) } : {}) });
 // 门房葛老头：丹房有位葛老，两个人的名字差一个字，新玩家当成一个人了。快版里门房改姓彭
 const door = (c) => { const t = JSON.stringify(c); return t.includes('葛老头') ? JSON.parse(t.replaceAll('葛老头', '彭老头')) : c; };
-export const WHOLE = [...withAfter([...CARDS, ...EXTRA], AFTER).filter(keep).map(fix).map(door).map(renum).map(mark).map(flat).map(first).map(jie).map(dot), ...MORE, ...RIVALS]; // 没减字的，给检查用
+export const WHOLE = [...withAfter([...CARDS, ...EXTRA], AFTER).filter(keep).map(fix).map(door).map(renum).map(mark).map(flat).map(first).map(jie).map(dot).map(richen), ...MORE, ...RICH, ...RIVALS]; // 没减字的，给检查用
 // 渡劫：稳路那句自己也要过一道，七成上下，看道心。老版来的六张没有这一道，比别的劫卡好过一成半，抽到哪张全凭运气（2026-12-25 量的）。护心丹那张帖子上明说多几成把握，给八成五
 const evenTrial = (c) => {
   if (c.trial === undefined) return c;
   const f = (o) => (!o?.safe || o.fail ? o : { ...o, fail: { odds: c.id === 'jie_enemy2' ? 0.85 : 0.7, fx: { ...o.fx }, gold: 1, after: o.lose || o.after } });
   return { ...c, left: f(c.left), right: f(c.right), ...(c.more ? { more: c.more.map(f) } : {}) };
 };
-export const DECK = WHOLE.map(short).map(ease).map(cold).map(soon).map(evenTrial);
+// 办砸了的列传句、不该再来的回响（words.js）
+const BAD_AT = {}; for (const k of [...Object.keys(ZHUAN_BAD), ...LATER_OFF]) { const [id, key] = k.split(':'); (BAD_AT[id] ||= new Set()).add(key); }
+const sour = (c) => {
+  if (!BAD_AT[c.id]) return c;
+  const o = JSON.parse(JSON.stringify(c));
+  for (const k of BAD_AT[c.id]) { const p = spot(o, k), at = `${c.id}:${k}`; if (!p?.fail) throw new Error(`ZHUAN_BAD、LATER_OFF：${at} 没有砸了的写法`); if (ZHUAN_BAD[at]) p.fail.zhuan = ZHUAN_BAD[at]; if (LATER_OFF.includes(at)) p.fail.later = null; }
+  return o;
+};
+export const DECK = WHOLE.map(short).map(ease).map(cold).map(soon).map(evenTrial).map(sour).map(richSay);
 // 庶务：修屋子的（开年议事里修）、开春拜师的不要
 export const CHORES = ALL.filter((t) => !t.lv && !CARD_OUT.has(t.id) && !t.id.startsWith('recruit') && !(t.opts || []).some((o) => o.up)).map(fix).map(door).map(renum).map(evenChore).map(soon);
 useChores(CHORES);

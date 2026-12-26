@@ -8,8 +8,8 @@ import { BOUT, BOUT_WHO, GUESTS, KIND_KEYS, KINDS, ORDER0, SEAT_LINE, SECTS, sec
 export { KINDS };
 export const SEATS = 12;
 export const SEAT_GAP = 3; // 三年一回
-// 对面第几席，平均战力多少（下标是席次）。2026-12-25 各席提了二到六点：盲玩说论剑会偏容易，照玩家看得到的来，胜率六成五改到六成三，坐过第一席六成一改到五成二
-export const SEAT_POW = [0, 172, 156, 141, 126, 112, 99, 87, 75, 64, 54, 43, 33];
+// 对面第几席，平均战力多少（下标是席次）。2026-12-25 各席提了二到六点：盲玩说论剑会偏容易，照玩家看得到的来，胜率六成五改到六成三，坐过第一席六成一改到五成二。当天又把中间几席提高二到九点：盲玩说第二回起连赢五回、后半段松了；会玩的第二回以后从八成赢面降到七成五上下，头一回不动 同一天进场改成直接摆最好的阵，各席再提一到三点补回来
+export const SEAT_POW = [0, 174, 159, 146, 133, 121, 110, 98, 86, 73, 58, 44, 34];
 export const SPREAD = [8, 0, -7]; // 同一家三个人有强有弱
 export const DRIFT = 0.8; // 别家也在长：每年长这么多，最多 DRIFT_MAX
 export const DRIFT_MAX = 30;
@@ -108,7 +108,7 @@ export function fighters(s, meta, heirs) {
   return list;
 }
 export const powAt = (s, meta, f, k) => Math.round(basePow(f) + (f.k === k ? FORTE : 0) + (BLD_OF_KIND[k] ? BLD_POW * bldLv(meta, BLD_OF_KIND[k]) : 0)
-  + baoSum(s, 'pow', k) + (f.me ? baoSum(s, 'pow', 'me') : f.guest ? 0 : baoSum(s, 'pow', 'dis')) + (meta.seat?.buff || 0));
+  + baoSum(s, 'pow', k || '-') + (f.me ? baoSum(s, 'pow', 'me') : f.guest ? 0 : baoSum(s, 'pow', 'dis')) + (meta.seat?.buff || 0));
 export const winP = (a, b) => Math.round(clamp(0.5 + (a - b) / DIFF, P_LO, P_HI) * 100) / 100;
 export const twoOf = ([a, b, c]) => a * b * c + a * b * (1 - c) + a * (1 - b) * c + (1 - a) * b * c;
 export function lineOdds(s, meta, heirs, line) {
@@ -119,10 +119,7 @@ export function lineOdds(s, meta, heirs, line) {
   if (baoAny(s, 'redo')) { let t = 0; for (let m = 0; m < 8; m++) { const w = ps.map((_, j) => !!(m & (1 << j))); const p = ps.reduce((a, q, j) => a * (w[j] ? q : 1 - q), 1); const n = w.filter(Boolean).length; const j = w.indexOf(false); t += p * (n >= 2 ? 1 : n === 1 ? ps[j] : 0); } all = t; }
   return { ps, all };
 }
-// 钱伯先按辈分排一个：修为高的在前
-export function firstLine(s, meta, heirs) {
-  return fighters(s, meta, heirs).slice().sort((a, b) => (a.out ? 1 : 0) - (b.out ? 1 : 0) || basePow(b) - basePow(a)).slice(0, 3).map((f) => f.id);
-}
+// 上场的三个人怎么排最好。进场就照这个摆，座次小窗写的也是这个
 export function bestLine(s, meta, heirs) {
   const F = fighters(s, meta, heirs).sort((a, b) => basePow(b) - basePow(a)).slice(0, 6).map((f) => f.id);
   let best = null, bp = -1;
